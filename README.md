@@ -33,7 +33,8 @@ One click, latest version:
 
 | Platform | Download |
 |---|---|
-| **macOS** (Apple Silicon and Intel) | [**Hive-macOS-universal.dmg**](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-universal.dmg) |
+| **macOS**, Apple Silicon (M1, M2, M3, M4) | [**Hive-macOS-apple-silicon.dmg**](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-apple-silicon.dmg) |
+| **macOS**, Intel | [**Hive-macOS-intel.dmg**](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-intel.dmg) |
 | **Windows** 10 / 11 (x64) | [**Hive-windows-x64-setup.exe**](https://github.com/xhusnain/hive/releases/latest/download/Hive-windows-x64-setup.exe) |
 | **Linux**: Ubuntu, Debian, Mint, Pop!_OS | [**Hive-linux-amd64.deb**](https://github.com/xhusnain/hive/releases/latest/download/Hive-linux-amd64.deb) |
 | **Linux**: any distro | [**Hive-linux-x86_64.AppImage**](https://github.com/xhusnain/hive/releases/latest/download/Hive-linux-x86_64.AppImage) |
@@ -61,7 +62,7 @@ Most terminals get heavier with every release: sign-in walls, cloud sync, built-
 
 ### macOS
 
-1. Download [Hive-macOS-universal.dmg](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-universal.dmg), open it and drag **Hive** into **Applications**.
+1. Download [Hive-macOS-apple-silicon.dmg](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-apple-silicon.dmg) (or the [Intel version](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-intel.dmg) for older Macs), open it and drag **Hive** into **Applications**.
 2. Hive isn't signed with an Apple developer certificate yet, so the first time, macOS blocks it. Open **System Settings → Privacy & Security** and click **Open Anyway**, or run:
    ```bash
    xattr -dr com.apple.quarantine /Applications/Hive.app

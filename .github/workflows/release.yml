@@ -1,7 +1,8 @@
 # Builds Hive for macOS, Linux and Windows and publishes the files to a GitHub Release.
 #
-# Run it by pushing a version tag:   git tag v0.1.0 && git push origin v0.1.0
-# or from the Actions tab ("Release" -> "Run workflow") with a tag name.
+# Preferred: Actions tab -> "Release" -> "Run workflow" on main, with a new tag name.
+# Runs on main save their build cache where every later run can reuse it, so
+# releases after the first are much faster. Pushing a v* tag also works.
 name: Release
 
 on:
@@ -27,20 +28,32 @@ env:
 
 jobs:
   macos:
-    name: macOS (universal .dmg)
+    # One job per chip, in parallel: a universal build compiles Hive twice on one
+    # 3-core runner and takes over two hours.
+    name: macOS (${{ matrix.label }} .dmg)
     runs-on: macos-26
     timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            label: Apple Silicon
+            file: Hive-macOS-apple-silicon.dmg
+          - arch: x86_64
+            label: Intel
+            file: Hive-macOS-intel.dmg
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Rust toolchain
         run: |
           rustup show active-toolchain || rustup toolchain install
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          rustup target add ${{ matrix.arch }}-apple-darwin
 
       - uses: Swatinem/rust-cache@v2
         with:
-          key: macos
+          key: macos-${{ matrix.arch }}
 
       - name: Install build tools
         run: |
@@ -51,16 +64,16 @@ jobs:
 
       - name: Build and package
         id: bundle
-        run: ./script/macos/bundle --channel oss --selfsign --release-tag "$RELEASE_TAG"
+        run: ./script/macos/bundle --channel oss --selfsign --arch ${{ matrix.arch }} --release-tag "$RELEASE_TAG"
 
       - name: Rename
         run: |
           mkdir -p dist
-          cp "${{ steps.bundle.outputs.dmg_path }}" dist/Hive-macOS-universal.dmg
+          cp "${{ steps.bundle.outputs.dmg_path }}" "dist/${{ matrix.file }}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: hive-macos
+          name: hive-macos-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
 
@@ -179,7 +192,8 @@ jobs:
 
             | Platform | File |
             |---|---|
-            | macOS (Apple Silicon + Intel) | [Hive-macOS-universal.dmg](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-macOS-universal.dmg) |
+            | macOS, Apple Silicon (M1 and later) | [Hive-macOS-apple-silicon.dmg](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-macOS-apple-silicon.dmg) |
+            | macOS, Intel | [Hive-macOS-intel.dmg](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-macOS-intel.dmg) |
             | Windows 10/11 (x64) | [Hive-windows-x64-setup.exe](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-windows-x64-setup.exe) |
             | Linux, Debian/Ubuntu | [Hive-linux-amd64.deb](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-linux-amd64.deb) |
             | Linux, any distro | [Hive-linux-x86_64.AppImage](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-linux-x86_64.AppImage) |
