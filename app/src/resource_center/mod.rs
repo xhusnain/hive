@@ -86,6 +86,8 @@ pub enum TipAction {
     ThemePicker,
     HistorySearch,
     CommandSearch,
+    // `AiCommandSearch` and `WarpAI` belonged to features that were removed from Hive. They are
+    // kept so that tips already saved in user defaults still deserialize.
     AiCommandSearch,
     SaveNewLaunchConfig,
     WarpAI,

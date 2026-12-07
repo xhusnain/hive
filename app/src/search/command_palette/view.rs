@@ -9,7 +9,6 @@ use lazy_static::lazy_static;
 use warp_core::ui::appearance::Appearance;
 use warp_core::ui::theme::WarpTheme;
 use warp_core::{send_telemetry_from_app_ctx, send_telemetry_from_ctx};
-use warp_features::FeatureFlag;
 use warp_search_core::data_source::{QueryFilter, QueryResult};
 use warp_search_core::result_renderer::QueryResultRenderer;
 use warp_util::path::LineAndColumnArg;
@@ -52,7 +51,7 @@ lazy_static! {
     /// Set of hardcoded action names that we want to show in the command palette zero state.
     static ref SUGGESTED_ACTIONS: HashSet<&'static str> = HashSet::from_iter(
         [
-            if FeatureFlag::AgentMode.is_enabled() { "input:toggle_input_type" } else { "workspace:toggle_ai_assistant" },
+            "input:toggle_input_type",
             "workspace:show_theme_chooser",
             "workspace:create_personal_workflow",
         ]

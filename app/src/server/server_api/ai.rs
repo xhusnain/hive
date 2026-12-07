@@ -8,7 +8,7 @@ use ai::index::full_source_code_embedding::store_client::{IntermediateNode, Stor
 use ai::index::full_source_code_embedding::{
     self, CodebaseContextConfig, ContentHash, EmbeddingConfig, NodeHash, RepoMetadata,
 };
-use ai_types::{AmbientAgentTaskId, WarpAiExecutionContext};
+use ai_types::AmbientAgentTaskId;
 use anyhow::{Context as _, anyhow};
 use async_trait::async_trait;
 use base64::Engine;
@@ -51,15 +51,6 @@ use warp_graphql::mutations::disconnect_chatgpt::{
 use warp_graphql::mutations::generate_code_embeddings::{
     GenerateCodeEmbeddings, GenerateCodeEmbeddingsInput, GenerateCodeEmbeddingsResult,
     GenerateCodeEmbeddingsVariables,
-};
-use warp_graphql::mutations::generate_commands::{
-    GenerateCommands, GenerateCommandsInput, GenerateCommandsResult, GenerateCommandsStatus,
-    GenerateCommandsVariables,
-};
-use warp_graphql::mutations::generate_dialogue::{
-    GenerateDialogue, GenerateDialogueInput,
-    GenerateDialogueResult as GenerateDialogueResultGraphql, GenerateDialogueStatus,
-    GenerateDialogueVariables, TranscriptPart as TranscriptPartGraphql,
 };
 use warp_graphql::mutations::generate_metadata_for_command::{
     GenerateMetadataForCommand, GenerateMetadataForCommandInput, GenerateMetadataForCommandResult,
@@ -182,16 +173,13 @@ use crate::ai::request_usage_model::RequestLimitInfo;
 #[cfg(not(feature = "agent_mode_evals"))]
 use crate::ai::request_usage_model::WorkspaceIncludedUsage;
 use crate::ai::{AICreditAvailability, RequestUsageInfo};
-use crate::ai_assistant::requests::GenerateDialogueResult;
-use crate::ai_assistant::utils::TranscriptPart;
-use crate::ai_assistant::{AIGeneratedCommand, GenerateCommandsFromNaturalLanguageError};
 use crate::drive::workflows::ai_assist::{GeneratedCommandMetadata, GeneratedCommandMetadataError};
 use crate::server::team_scope::RequestTeamScope;
 use crate::terminal::model::block::SerializedBlock;
 #[cfg(not(feature = "agent_mode_evals"))]
 use crate::workspaces::{gql_convert::PLACEHOLDER_WORKSPACE_UID, workspace::WorkspaceUid};
 
-const AI_ASSISTANT_REQUEST_TIMEOUT_SECONDS: u64 = 30;
+const AI_REQUEST_TIMEOUT_SECONDS: u64 = 30;
 
 #[cfg(not(target_family = "wasm"))]
 pub(crate) struct ExecutionBootstrapData {
@@ -1592,19 +1580,6 @@ pub trait AIClient: 'static + Send + Sync {
         &self,
         task_id: &AmbientAgentTaskId,
     ) -> anyhow::Result<ListRunPreviewsResponse>;
-    async fn generate_commands_from_natural_language(
-        &self,
-        prompt: String,
-        ai_execution_context: Option<WarpAiExecutionContext>,
-    ) -> Result<Vec<AIGeneratedCommand>, GenerateCommandsFromNaturalLanguageError>;
-
-    async fn generate_dialogue_answer(
-        &self,
-        transcript: Vec<TranscriptPart>,
-        prompt: String,
-        ai_execution_context: Option<WarpAiExecutionContext>,
-    ) -> anyhow::Result<GenerateDialogueResult>;
-
     async fn generate_metadata_for_command(
         &self,
         command: String,
@@ -2392,99 +2367,6 @@ impl AIClient for ServerApi {
             .await
             .map_err(Into::into)
     }
-    async fn generate_commands_from_natural_language(
-        &self,
-        prompt: String,
-        // TODO: use relevant context from RequestContext and deprecate usage of ai_execution_context
-        _ai_execution_context: Option<WarpAiExecutionContext>,
-    ) -> Result<Vec<AIGeneratedCommand>, GenerateCommandsFromNaturalLanguageError> {
-        let default_err = GenerateCommandsFromNaturalLanguageError::Other;
-
-        let variables = GenerateCommandsVariables {
-            input: GenerateCommandsInput { prompt },
-            request_context: get_request_context(),
-        };
-
-        let operation = GenerateCommands::build(variables);
-        let response = self
-            .send_graphql_request(
-                operation,
-                Some(Duration::from_secs(AI_ASSISTANT_REQUEST_TIMEOUT_SECONDS)),
-            )
-            .await
-            .map_err(|_| default_err)?;
-
-        match response.generate_commands {
-            GenerateCommandsResult::GenerateCommandsOutput(output) => match output.status {
-                GenerateCommandsStatus::GenerateCommandsSuccess(success) => {
-                    Ok(success.commands.into_iter().map(Into::into).collect_vec())
-                }
-                GenerateCommandsStatus::GenerateCommandsFailure(failure) => {
-                    Err(failure.type_.into())
-                }
-                GenerateCommandsStatus::Unknown => {
-                    Err(GenerateCommandsFromNaturalLanguageError::Other)
-                }
-            },
-            _ => Err(GenerateCommandsFromNaturalLanguageError::Other),
-        }
-    }
-
-    async fn generate_dialogue_answer(
-        &self,
-        transcript: Vec<TranscriptPart>,
-        prompt: String,
-        // TODO: use relevant context from RequestContext and deprecate usage of ai_execution_context
-        _ai_execution_context: Option<WarpAiExecutionContext>,
-    ) -> anyhow::Result<GenerateDialogueResult> {
-        let graphql_transcript: Vec<TranscriptPartGraphql> = transcript
-            .into_iter()
-            .map(|part| TranscriptPartGraphql {
-                user: part.raw_user_prompt().to_string(),
-                assistant: part.raw_assistant_answer().to_string(),
-            })
-            .collect();
-        let variables = GenerateDialogueVariables {
-            input: GenerateDialogueInput {
-                transcript: graphql_transcript,
-                prompt,
-            },
-            request_context: get_request_context(),
-        };
-
-        let operation = GenerateDialogue::build(variables);
-        let response = self
-            .send_graphql_request(
-                operation,
-                Some(Duration::from_secs(AI_ASSISTANT_REQUEST_TIMEOUT_SECONDS)),
-            )
-            .await?;
-        match response.generate_dialogue {
-            GenerateDialogueResultGraphql::GenerateDialogueOutput(output) => match output.status {
-                GenerateDialogueStatus::GenerateDialogueSuccess(success) => {
-                    Ok(GenerateDialogueResult::Success {
-                        answer: success.answer,
-                        truncated: success.truncated,
-                        request_limit_info: success.request_limit_info.into(),
-                        transcript_summarized: success.transcript_summarized,
-                    })
-                }
-                GenerateDialogueStatus::GenerateDialogueFailure(failure) => {
-                    Ok(GenerateDialogueResult::Failure {
-                        request_limit_info: failure.request_limit_info.into(),
-                    })
-                }
-                GenerateDialogueStatus::Unknown => Err(anyhow!("failed to generate AI dialogue")),
-            },
-            GenerateDialogueResultGraphql::UserFacingError(e) => {
-                Err(anyhow!(get_user_facing_error_message(e)))
-            }
-            GenerateDialogueResultGraphql::Unknown => {
-                Err(anyhow!("failed to generate AI dialogue"))
-            }
-        }
-    }
-
     async fn generate_metadata_for_command(
         &self,
         command: String,
@@ -2499,7 +2381,7 @@ impl AIClient for ServerApi {
         let response = self
             .send_graphql_request(
                 operation,
-                Some(Duration::from_secs(AI_ASSISTANT_REQUEST_TIMEOUT_SECONDS)),
+                Some(Duration::from_secs(AI_REQUEST_TIMEOUT_SECONDS)),
             )
             .await
             .map_err(|_| default_err)?;
@@ -4562,6 +4444,41 @@ impl StoreClient for ServerApi {
             CodebaseContextConfigResult::Unknown => {
                 Err(anyhow!("failed to retrieve codebase context config").into())
             }
+        }
+    }
+}
+
+impl From<warp_graphql::ai::RequestLimitRefreshDuration>
+    for crate::ai::RequestLimitRefreshDuration
+{
+    fn from(value: warp_graphql::ai::RequestLimitRefreshDuration) -> Self {
+        use warp_graphql::ai::RequestLimitRefreshDuration as Graphql;
+        match value {
+            Graphql::Monthly => Self::Monthly,
+            Graphql::Weekly => Self::Weekly,
+            Graphql::EveryTwoWeeks => Self::EveryTwoWeeks,
+        }
+    }
+}
+
+impl From<warp_graphql::ai::RequestLimitInfo> for crate::ai::RequestLimitInfo {
+    fn from(value: warp_graphql::ai::RequestLimitInfo) -> Self {
+        Self {
+            is_unlimited: value.is_unlimited,
+            limit: value.request_limit as usize,
+            num_requests_used_since_refresh: value.requests_used_since_last_refresh as usize,
+            included_usage_cents: value.included_usage_cents,
+            usage_cents_used_since_last_refresh: value.usage_cents_used_since_last_refresh,
+            next_refresh_time: value.next_refresh_time,
+            request_limit_refresh_duration: value.request_limit_refresh_duration.into(),
+            is_unlimited_voice: value.is_unlimited_voice,
+            voice_request_limit: value.voice_request_limit as usize,
+            voice_requests_used_since_last_refresh: value.voice_requests_used_since_last_refresh
+                as usize,
+            is_unlimited_codebase_indices: value.is_unlimited_codebase_indices,
+            max_codebase_indices: value.max_codebase_indices as usize,
+            max_files_per_repo: value.max_files_per_repo as usize,
+            embedding_generation_batch_size: value.embedding_generation_batch_size as usize,
         }
     }
 }

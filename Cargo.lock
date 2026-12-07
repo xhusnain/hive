@@ -15653,7 +15653,6 @@ dependencies = [
  "tantivy",
  "warp_core",
  "warp_errors",
- "warp_features",
  "warpui_core",
 ]
 
