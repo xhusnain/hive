@@ -1,7 +1,8 @@
+mod program_status;
 mod v1;
 
 use serde::Deserialize;
-use warp_core::cli_agent_protocol::CLI_AGENT_NOTIFICATION_SENTINEL;
+use warp_core::cli_agent_protocol::{CLI_AGENT_NOTIFICATION_SENTINEL, PROGRAM_STATUS_SENTINEL};
 use warp_errors::report_error;
 
 use crate::terminal::CLIAgent;
@@ -24,6 +25,10 @@ pub enum CLIAgentEventType {
     QuestionAsked,
     NeedsInput,
     IdlePrompt,
+    /// OSC 7501 `state=working`: the agent is busy.
+    Working,
+    /// OSC 7501 `state=idle`: the agent finished and waits at its prompt.
+    Idle,
     Unknown(String),
 }
 
@@ -34,6 +39,8 @@ pub enum CLIAgentEventSource {
     RichPlugin,
     /// Native Codex OSC 9 fallback notification.
     CodexOsc9Fallback,
+    /// OSC 7501 program status sent by the agent itself (Codex, Claude Code).
+    ProgramStatus,
 }
 
 /// Event-specific fields that vary by event type.
@@ -87,7 +94,11 @@ const VERSIONED_PARSERS: &[EventParser] = &[v1::parse];
 /// Dispatches to the correct version-specific parser based on the `"v"` field. Returns `None`
 /// if the title doesn't match the sentinel, the body isn't valid JSON, or the version is unsupported.
 pub fn parse_event(title: Option<&str>, body: &str) -> Option<CLIAgentEvent> {
-    if title? != CLI_AGENT_NOTIFICATION_SENTINEL {
+    let title = title?;
+    if title == PROGRAM_STATUS_SENTINEL {
+        return program_status::parse(body);
+    }
+    if title != CLI_AGENT_NOTIFICATION_SENTINEL {
         return None;
     }
 

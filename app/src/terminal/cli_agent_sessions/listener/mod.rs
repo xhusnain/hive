@@ -141,7 +141,10 @@ impl CLIAgentSessionHandler for Osc9FallbackSessionHandler {
             if event.agent != self.agent {
                 return None;
             }
-            if self.agent == CLIAgent::Codex && !FeatureFlag::CodexPlugin.is_enabled() {
+            if self.agent == CLIAgent::Codex
+                && !FeatureFlag::CodexPlugin.is_enabled()
+                && event.source != CLIAgentEventSource::ProgramStatus
+            {
                 return None;
             }
             return Some(event);

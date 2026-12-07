@@ -79,6 +79,10 @@ pub struct CLIAgentSessionContext {
     /// What the agent is doing right now, e.g. tool `Bash` with `npm test`.
     /// Set when a tool starts and cleared when the turn ends.
     pub activity: Option<CLIAgentActivity>,
+    /// Whether the agent has started any work (a prompt, a tool or a
+    /// `working` report). An agent that only ever reported `idle` is ready
+    /// for its first prompt, not done.
+    pub has_worked: bool,
 }
 
 /// The tool an agent is currently running.
@@ -247,6 +251,9 @@ impl CLIAgentSession {
                     .unwrap_or_else(|| "Needs your input".to_owned()),
                 true,
             ),
+            CLIAgentSessionStatus::Success if !context.has_worked => {
+                ("Ready for a prompt".to_owned(), false)
+            }
             CLIAgentSessionStatus::Success => (
                 context
                     .response
@@ -328,6 +335,7 @@ impl CLIAgentSession {
 
         let new_status = match &event.event {
             CLIAgentEventType::PromptSubmit => {
+                self.session_context.has_worked = true;
                 self.session_context.query = event.payload.query.clone();
                 self.session_context.response = None;
                 self.session_context.activity = None;
@@ -335,6 +343,7 @@ impl CLIAgentSession {
                 CLIAgentSessionStatus::InProgress
             }
             CLIAgentEventType::ToolStart => {
+                self.session_context.has_worked = true;
                 self.session_context.activity =
                     event.payload.tool_name.clone().map(|tool_name| CLIAgentActivity {
                         tool_name,
@@ -423,6 +432,28 @@ impl CLIAgentSession {
             // IdlePrompt means the agent is sitting at its prompt waiting for input.
             // This should not affect status — otherwise it would override Success after a Stop event.
             CLIAgentEventType::IdlePrompt => return None,
+            CLIAgentEventType::Working => {
+                self.session_context.has_worked = true;
+                if event.payload.query.is_some() {
+                    self.session_context.query = event.payload.query.clone();
+                }
+                if self.status == CLIAgentSessionStatus::InProgress {
+                    return None;
+                }
+                self.clear_permission_scoped_state();
+                CLIAgentSessionStatus::InProgress
+            }
+            CLIAgentEventType::Idle => {
+                if !matches!(
+                    self.status,
+                    CLIAgentSessionStatus::InProgress | CLIAgentSessionStatus::Blocked { .. }
+                ) {
+                    return None;
+                }
+                self.clear_permission_scoped_state();
+                self.session_context.activity = None;
+                CLIAgentSessionStatus::Success
+            }
             CLIAgentEventType::SessionStart => {
                 self.plugin_version = event.payload.plugin_version.clone();
                 return None;
@@ -675,7 +706,10 @@ impl CLIAgentSessionsModel {
             .get_mut(&terminal_view_id)
             .expect("session presence checked above");
 
-        if event.source == CLIAgentEventSource::RichPlugin {
+        if matches!(
+            event.source,
+            CLIAgentEventSource::RichPlugin | CLIAgentEventSource::ProgramStatus
+        ) {
             session.received_rich_notification = true;
         }
 

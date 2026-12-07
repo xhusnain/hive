@@ -13702,7 +13702,10 @@ impl TerminalView {
                 // Intercept structured CLI agent notifications (e.g. from Claude Code plugin).
                 // The listener's own subscription handles subsequent events; we just
                 // suppress the raw JSON from becoming a toast/desktop notification.
-                if title.as_deref() == Some(CLI_AGENT_NOTIFICATION_SENTINEL) {
+                if title.as_deref() == Some(CLI_AGENT_NOTIFICATION_SENTINEL)
+                    || title.as_deref()
+                        == Some(warp_core::cli_agent_protocol::PROGRAM_STATUS_SENTINEL)
+                {
                     self.handle_cli_agent_notification(title.as_deref(), body, ctx);
                     return;
                 }
@@ -14089,7 +14092,10 @@ impl TerminalView {
             return;
         }
 
-        if notification.agent == CLIAgent::Codex && !FeatureFlag::CodexPlugin.is_enabled() {
+        if notification.agent == CLIAgent::Codex
+            && !FeatureFlag::CodexPlugin.is_enabled()
+            && notification.source != CLIAgentEventSource::ProgramStatus
+        {
             return;
         }
 

@@ -1289,6 +1289,29 @@ fn parse_osc777_missing_parts_ignored() {
 }
 
 #[test]
+fn parse_osc7501_program_status() {
+    // Codex terminates with ST; the status goes to the notification path.
+    let bytes: &[u8] = b"\x1b]7501;state=blocked:app=codex:kind=permission\x1b\\";
+    let (_, handler) = parse_bytes(bytes);
+
+    assert_eq!(handler.pluggable_notifications.len(), 1);
+    let (title, body) = &handler.pluggable_notifications[0];
+    assert_eq!(
+        title.as_deref(),
+        Some(warp_core::cli_agent_protocol::PROGRAM_STATUS_SENTINEL)
+    );
+    assert_eq!(body, "state=blocked:app=codex:kind=permission");
+}
+
+#[test]
+fn parse_osc7501_probe_ignored() {
+    let bytes: &[u8] = b"\x1b]7501;?\x07";
+    let (_, handler) = parse_bytes(bytes);
+
+    assert_eq!(handler.pluggable_notifications.len(), 0);
+}
+
+#[test]
 fn parse_osc1337_without_second_param_does_not_panic() {
     // Regression for #12817: a bare OSC 1337 with no second parameter
     // (`ESC ] 1337 BEL`) used to index `params[1]` unconditionally and panic

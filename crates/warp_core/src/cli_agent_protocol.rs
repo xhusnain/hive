@@ -4,6 +4,11 @@ use serde_with::skip_serializing_none;
 /// Sentinel title that identifies structured CLI-agent events sent via OSC 777.
 pub const CLI_AGENT_NOTIFICATION_SENTINEL: &str = "warp://cli-agent";
 
+/// Title Hive gives OSC 7501 "program status" reports (`state=working:app=codex`)
+/// when it forwards them through the notification path. Codex and Claude Code
+/// emit these to say whether they are working, blocked on the user, or idle.
+pub const PROGRAM_STATUS_SENTINEL: &str = "hive://program-status";
+
 /// Schema version emitted by the current CLI-agent notification protocol.
 pub const CLI_AGENT_PROTOCOL_VERSION: u32 = 1;
 

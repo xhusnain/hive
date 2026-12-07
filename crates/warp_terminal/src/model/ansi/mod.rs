@@ -1048,7 +1048,7 @@ where
                         })
                         .unwrap_or_default();
                     if !body.is_empty() {
-                        log::info!(
+                        log::debug!(
                             "Received OSC 777 notification: title={:?}, body={}",
                             title,
                             body
@@ -1058,6 +1058,30 @@ where
                     }
                 }
                 unhandled(params);
+            }
+
+            // OSC 7501: program status, e.g. `state=working:app=codex`. Sent by
+            // CLI coding agents (Codex, Claude Code) to report whether they are
+            // working, blocked on the user or idle. `?` is a capability probe,
+            // which we don't answer.
+            b"7501" => {
+                let body = params
+                    .get(1..)
+                    .map(|rest| {
+                        rest.iter()
+                            .flat_map(|x| str::from_utf8(x))
+                            .collect::<Vec<&str>>()
+                            .join(";")
+                    })
+                    .unwrap_or_default();
+                let body = body.trim();
+                if body.is_empty() || body == "?" {
+                    return;
+                }
+                self.handler.pluggable_notification(
+                    Some(warp_core::cli_agent_protocol::PROGRAM_STATUS_SENTINEL.to_owned()),
+                    body.to_owned(),
+                );
             }
 
             // iTerm inline image protocol.
