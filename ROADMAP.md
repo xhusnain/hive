@@ -10,10 +10,10 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 
 | | Feature | Issue |
 |---|---|---|
-| 🔨 | Live status for Claude Code in every tab: working, needs permission, asking a question, done, and the tool it's running. No plugin needed. | [#1](https://github.com/xhusnain/hive/issues/1) |
-| 🔨 | Agents panel: every agent, its activity, and the exact question it's waiting on; jump to the next agent that needs you | [#2](https://github.com/xhusnain/hive/issues/2) |
+| ✅ | Live status for Claude Code in every tab: working, needs permission, asking a question, done, and the tool it's running. No plugin needed. *(on main, next release)* | [#1](https://github.com/xhusnain/hive/issues/1) |
+| ✅ | Agents panel: every agent, its activity, and the exact question it's waiting on; Cmd/Ctrl-Shift-J jumps to the next agent that needs you *(on main, next release)* | [#2](https://github.com/xhusnain/hive/issues/2) |
 | 📋 | Answer agents from the panel: approve, deny or reply without switching tabs | [#3](https://github.com/xhusnain/hive/issues/3) |
-| 📋 | Live status for Codex, Gemini CLI, Copilot CLI, OpenCode and Aider | [#4](https://github.com/xhusnain/hive/issues/4) |
+| 🔨 | Live status for Codex ✅, Gemini CLI, Copilot CLI, OpenCode and Aider | [#4](https://github.com/xhusnain/hive/issues/4) |
 | 📋 | Task launcher: start several agents on one task, each in its own git worktree; compare results | [#5](https://github.com/xhusnain/hive/issues/5) |
 | 📋 | Review and merge: per-agent diff, same-file conflict warnings, pull requests, safe cleanup | [#6](https://github.com/xhusnain/hive/issues/6) |
 | 📋 | Cost, tokens and context usage per agent | [#7](https://github.com/xhusnain/hive/issues/7) |
@@ -29,6 +29,7 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 | ✅ | One-line macOS installer that skips the unsigned-app warning | |
 | ✅ | In-app notice when a new version is out | |
 | ✅ | Vertical tabs by default | |
+| 🔨 | Remove Warp's built-in AI code (Hive uses your own CLI agents instead) | [#15](https://github.com/xhusnain/hive/issues/15) |
 | 📋 | Signed and notarized macOS builds | [#11](https://github.com/xhusnain/hive/issues/11) |
 | 📋 | Agent status on Windows | [#12](https://github.com/xhusnain/hive/issues/12) |
 | 📋 | Homebrew cask, RPM and Flatpak packages | [#13](https://github.com/xhusnain/hive/issues/13) |
