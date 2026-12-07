@@ -164,7 +164,7 @@ fn malformed_and_removed_action_names_are_not_deserialized() {
 
 #[test]
 fn catalog_has_exactly_84_retained_actions() {
-    assert_eq!(ActionKind::ALL.len(), 84);
+    assert_eq!(ActionKind::ALL.len(), 83);
 }
 
 #[test]

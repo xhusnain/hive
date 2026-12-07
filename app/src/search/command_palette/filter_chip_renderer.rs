@@ -99,7 +99,6 @@ impl FilterChipRenderer for QueryFilter {
     fn icon_color(&self, appearance: &Appearance) -> ColorU {
         match self {
             QueryFilter::History
-            | QueryFilter::NaturalLanguage
             | QueryFilter::Actions
             | QueryFilter::Sessions
             | QueryFilter::Tabs

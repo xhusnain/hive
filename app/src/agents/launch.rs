@@ -78,11 +78,6 @@ pub struct LaunchRequest {
     pub use_worktrees: bool,
 }
 
-impl LaunchRequest {
-    pub fn total_agents(&self) -> usize {
-        self.agents.iter().map(|(_, n)| *n as usize).sum()
-    }
-}
 
 /// One agent to start: where, under which branch, and with what command.
 #[derive(Clone, Debug, PartialEq, Eq)]

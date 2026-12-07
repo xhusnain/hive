@@ -2880,7 +2880,7 @@ impl SingletonEntity for CompiledCommandsForCodingAgentToolbar {}
 mod tests;
 
 /// Whether this build is Hive's release channel, which has no built-in AI.
-/// Other channels (used by tests) keep Warp's AI code paths so they stay covered.
+/// Unit tests keep Warp's AI code paths until that code is deleted (#15).
 pub fn hive_builtin_ai_removed() -> bool {
-    warp_core::channel::ChannelState::channel() == warp_core::channel::Channel::Oss
+    !cfg!(test) && warp_core::channel::ChannelState::channel() == warp_core::channel::Channel::Oss
 }

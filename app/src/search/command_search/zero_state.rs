@@ -22,10 +22,6 @@ lazy_static! {
     static ref SAMPLE_QUERY_TO_FILTER: HashMap<&'static str, QueryFilter> = HashMap::from([
         ("history: git checkout", QueryFilter::History),
         ("workflows: run dev server", QueryFilter::Workflows),
-        (
-            "# find \"foo\" in files",
-            QueryFilter::NaturalLanguage
-        ),
     ]);
 }
 

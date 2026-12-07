@@ -10,8 +10,8 @@ use warp_util::standardized_path::StandardizedPath;
 use warpui::{AppContext, Entity, ModelContext, ModelHandle};
 
 use super::{Session, SessionType, Sessions};
-use crate::ai_assistant::execution_context::execution_context_for_session;
 use crate::terminal::model::session::SessionsEvent;
+use crate::terminal::model::session::execution_context::execution_context_for_session;
 use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 
 pub struct ActiveSession {
