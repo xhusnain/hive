@@ -5,3 +5,5 @@
 //! Hive's built-in hooks (see [`crate::agent_hooks`]).
 
 pub mod panel;
+pub mod launch;
+pub mod launch_modal;

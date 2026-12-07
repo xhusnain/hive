@@ -6,9 +6,12 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use instant::Instant;
+use warp_core::ui::Icon;
 use warp_core::ui::appearance::Appearance;
 use warp_core::ui::theme::Fill as ThemeFill;
 use warp_core::ui::theme::color::internal_colors;
+use warpui::r#async::{SpawnedFutureHandle, Timer};
+use warpui::elements::ChildView;
 use warpui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
 use warpui::elements::{
     Border, ClippedScrollStateHandle, ConstrainedBox, Container, CrossAxisAlignment,
@@ -20,14 +23,17 @@ use warpui::fonts::{Properties, Weight};
 use warpui::platform::Cursor;
 use warpui::text_layout::ClipConfig;
 use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::{AppContext, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext};
+use warpui::{
+    AppContext, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
 
 use crate::terminal::CLIAgent;
 use crate::terminal::cli_agent_sessions::{
     CLIAgentSession, CLIAgentSessionStatus, CLIAgentSessionsModel, CLIAgentSessionsModelEvent,
 };
 use crate::ui_components::icon_with_status::{IconWithStatusVariant, render_icon_with_status};
+use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme, PrimaryTheme};
+use crate::workspace::WorkspaceAction;
 
 /// How often elapsed times refresh while agents are running.
 const TICK: Duration = Duration::from_secs(5);
@@ -50,6 +56,8 @@ pub struct AgentsPanelView {
     mouse_states: HashMap<EntityId, MouseStateHandle>,
     scroll_state: ClippedScrollStateHandle,
     tick: Option<SpawnedFutureHandle>,
+    new_task_button: ViewHandle<ActionButton>,
+    empty_new_task_button: ViewHandle<ActionButton>,
 }
 
 /// Display order: agents that need the user first, then running ones.
@@ -84,9 +92,10 @@ pub(crate) fn short_duration(elapsed: Duration) -> String {
 fn counts<'a>(sessions: impl Iterator<Item = &'a CLIAgentSession>) -> (usize, usize) {
     sessions.fold((0, 0), |(needs, working), session| {
         match (&session.status, session.supports_rich_status()) {
-            (CLIAgentSessionStatus::Blocked { .. } | CLIAgentSessionStatus::Failed { .. }, true) => {
-                (needs + 1, working)
-            }
+            (
+                CLIAgentSessionStatus::Blocked { .. } | CLIAgentSessionStatus::Failed { .. },
+                true,
+            ) => (needs + 1, working),
             (CLIAgentSessionStatus::InProgress, _) => (needs, working + 1),
             _ => (needs, working),
         }
@@ -133,6 +142,20 @@ impl AgentsPanelView {
                 .collect(),
             scroll_state: Default::default(),
             tick: None,
+            new_task_button: ctx.add_view(|_| {
+                ActionButton::new("", NakedTheme)
+                    .with_icon(Icon::Plus)
+                    .with_size(ButtonSize::Small)
+                    .with_tooltip("New agent task")
+                    .with_tooltip_keybinding("workspace:open_agent_launcher")
+                    .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenAgentLauncher))
+            }),
+            empty_new_task_button: ctx.add_view(|_| {
+                ActionButton::new("New agent task", PrimaryTheme)
+                    .with_icon(Icon::Plus)
+                    .with_size(ButtonSize::Small)
+                    .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenAgentLauncher))
+            }),
         };
         view.ensure_ticking(ctx);
         view
@@ -140,7 +163,12 @@ impl AgentsPanelView {
 
     /// Refreshes elapsed times while any agent session exists.
     fn ensure_ticking(&mut self, ctx: &mut ViewContext<Self>) {
-        if self.tick.is_some() || CLIAgentSessionsModel::as_ref(ctx).sessions().next().is_none() {
+        if self.tick.is_some()
+            || CLIAgentSessionsModel::as_ref(ctx)
+                .sessions()
+                .next()
+                .is_none()
+        {
             return;
         }
         self.tick = Some(ctx.spawn(
@@ -176,10 +204,17 @@ impl AgentsPanelView {
     fn render_header(&self, app: &AppContext) -> Box<dyn Element> {
         let appearance = Appearance::as_ref(app);
         let theme = appearance.theme();
-        let (needs, working) = counts(CLIAgentSessionsModel::as_ref(app).sessions().map(|(_, s)| s));
+        let (needs, working) = counts(
+            CLIAgentSessionsModel::as_ref(app)
+                .sessions()
+                .map(|(_, s)| s),
+        );
         let mut parts = Vec::new();
         if needs > 0 {
-            parts.push(format!("{needs} need{} you", if needs == 1 { "s" } else { "" }));
+            parts.push(format!(
+                "{needs} need{} you",
+                if needs == 1 { "s" } else { "" }
+            ));
         }
         if working > 0 {
             parts.push(format!("{working} working"));
@@ -204,8 +239,18 @@ impl AgentsPanelView {
                 .finish(),
             );
         }
-        Container::new(column.finish())
-            .with_padding(Padding::default().with_horizontal(ROW_PADDING).with_vertical(12.))
+        let row = Flex::row()
+            .with_main_axis_size(MainAxisSize::Max)
+            .with_main_axis_alignment(MainAxisAlignment::SpaceBetween)
+            .with_cross_axis_alignment(CrossAxisAlignment::Start)
+            .with_child(Shrinkable::new(1., column.finish()).finish())
+            .with_child(ChildView::new(&self.new_task_button).finish());
+        Container::new(row.finish())
+            .with_padding(
+                Padding::default()
+                    .with_horizontal(ROW_PADDING)
+                    .with_vertical(12.),
+            )
             .with_border(Border::bottom(1.).with_border_color(theme.outline().into()))
             .finish()
     }
@@ -236,13 +281,18 @@ impl AgentsPanelView {
                 ))
                 .with_child(
                     Container::new(line(
-                        "Run claude, codex or gemini in any tab. Hive shows what each agent is \
-                         doing here, and the ones that need you come first.",
+                        "Start a task on several agents at once, each in its own worktree, or \
+                         run claude, codex or gemini in any tab. Agents that need you come first.",
                         theme.sub_text_color(theme.background()),
                         12.,
                     ))
                     .with_margin_top(4.)
                     .finish(),
+                )
+                .with_child(
+                    Container::new(ChildView::new(&self.empty_new_task_button).finish())
+                        .with_margin_top(12.)
+                        .finish(),
                 )
                 .finish(),
         )
@@ -274,7 +324,10 @@ impl AgentsPanelView {
             .map(|since| short_duration(since.elapsed()))
             .unwrap_or_default();
         let (live_text, needs_attention) = session.live_line().unwrap_or_else(|| {
-            ("Running (status appears after the first prompt)".to_owned(), false)
+            (
+                "Running (status appears after the first prompt)".to_owned(),
+                false,
+            )
         });
         let prompt = context.latest_user_prompt();
 
@@ -369,7 +422,11 @@ impl AgentsPanelView {
         EventHandler::new(
             Hoverable::new(mouse_state, move |state| {
                 let mut container = Container::new(content)
-                    .with_padding(Padding::default().with_horizontal(ROW_PADDING).with_vertical(10.))
+                    .with_padding(
+                        Padding::default()
+                            .with_horizontal(ROW_PADDING)
+                            .with_vertical(10.),
+                    )
                     .with_border(Border::bottom(1.).with_border_color(divider.into()));
                 if state.is_hovered() {
                     container = container.with_background(hover_background);

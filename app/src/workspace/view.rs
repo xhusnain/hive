@@ -1083,6 +1083,7 @@ pub struct Workspace {
         Option<PendingSessionConfigTabConfigChipTutorial>,
     onboarding_tutorial_deferred_by_modal: Option<DeferredOnboardingTutorial>,
     new_worktree_modal: ModalViewState<Modal<NewWorktreeModal>>,
+    agent_launch_modal: ModalViewState<Modal<crate::agents::launch_modal::AgentLaunchModal>>,
     close_session_confirmation_dialog: ViewHandle<CloseSessionConfirmationDialog>,
     rewind_confirmation_dialog: ViewHandle<RewindConfirmationDialog>,
     delete_conversation_confirmation_dialog: ViewHandle<DeleteConversationConfirmationDialog>,
@@ -2184,6 +2185,31 @@ impl Workspace {
         ModalViewState::new(modal)
     }
 
+    fn build_agent_launch_modal(
+        ctx: &mut ViewContext<Self>,
+    ) -> ModalViewState<Modal<crate::agents::launch_modal::AgentLaunchModal>> {
+        let body = ctx.add_typed_action_view(crate::agents::launch_modal::AgentLaunchModal::new);
+        ctx.subscribe_to_view(&body, |me, _, event, ctx| {
+            me.handle_agent_launch_modal_body_event(event, ctx);
+        });
+        let modal = ctx.add_typed_action_view(|ctx| {
+            Modal::new(None, body, ctx)
+                .with_modal_style(UiComponentStyles {
+                    width: Some(480.),
+                    ..Default::default()
+                })
+                .with_body_style(UiComponentStyles {
+                    padding: Some(Coords::uniform(0.)),
+                    background: Some(ElementFill::None),
+                    ..Default::default()
+                })
+        });
+        ctx.subscribe_to_view(&modal, |me, _, event, ctx| match event {
+            ModalEvent::Close => me.close_agent_launch_modal(ctx),
+        });
+        ModalViewState::new(modal)
+    }
+
     fn build_remove_tab_config_confirmation_dialog(
         ctx: &mut ViewContext<Self>,
     ) -> ViewHandle<RemoveTabConfigConfirmationDialog> {
@@ -3060,6 +3086,7 @@ impl Workspace {
 
         let tab_config_params_modal = Self::build_tab_config_params_modal(ctx);
         let new_worktree_modal = Self::build_new_worktree_modal(ctx);
+        let agent_launch_modal = Self::build_agent_launch_modal(ctx);
 
         let session_config_modal = Self::build_session_config_modal(ctx);
 
@@ -3457,6 +3484,7 @@ impl Workspace {
             pending_session_config_tab_config_chip_tutorial: None,
             onboarding_tutorial_deferred_by_modal: None,
             new_worktree_modal,
+            agent_launch_modal,
             close_session_confirmation_dialog,
             rewind_confirmation_dialog,
             delete_conversation_confirmation_dialog,
@@ -4924,6 +4952,145 @@ impl Workspace {
 
     /// Focuses the next CLI coding agent that is waiting on the user (a
     /// permission, a question or a failure), cycling past the focused one.
+    fn open_agent_launcher(&mut self, ctx: &mut ViewContext<Self>) {
+        let cwd = self
+            .active_session_view(ctx)
+            .and_then(|view| view.as_ref(ctx).pwd())
+            .map(PathBuf::from);
+        self.agent_launch_modal.view.update(ctx, |modal, ctx| {
+            modal.body().update(ctx, |body, ctx| body.on_open(cwd, ctx));
+        });
+        self.agent_launch_modal.open();
+        self.current_workspace_state.is_agent_launch_modal_open = true;
+        ctx.notify();
+    }
+
+    fn close_agent_launch_modal(&mut self, ctx: &mut ViewContext<Self>) {
+        self.current_workspace_state.is_agent_launch_modal_open = false;
+        self.agent_launch_modal.close();
+        ctx.notify();
+    }
+
+    fn handle_agent_launch_modal_body_event(
+        &mut self,
+        event: &crate::agents::launch_modal::AgentLaunchModalEvent,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        use crate::agents::launch_modal::AgentLaunchModalEvent;
+        match event {
+            AgentLaunchModalEvent::Close => self.close_agent_launch_modal(ctx),
+            AgentLaunchModalEvent::Launch(request) => {
+                self.close_agent_launch_modal(ctx);
+                self.launch_agents(request.clone(), ctx);
+            }
+            AgentLaunchModalEvent::PickNewRepo => {
+                ctx.dispatch_typed_action_deferred(WorkspaceAction::OpenAgentLauncherRepoPicker);
+            }
+        }
+    }
+
+    fn open_repo_picker_for_agent_launcher(&mut self, ctx: &mut ViewContext<Self>) {
+        let modal_view = self.agent_launch_modal.view.clone();
+        ctx.open_file_picker(
+            move |result, ctx| {
+                let Ok(paths) = result else { return };
+                let Some(path) = paths.into_iter().next() else {
+                    return;
+                };
+                let path_buf: PathBuf = path.into();
+                PersistedWorkspace::handle(ctx).update(ctx, |persisted, ctx| {
+                    persisted.user_added_workspace(path_buf.clone(), ctx);
+                });
+                modal_view.update(ctx, |modal, ctx| {
+                    modal.body().update(ctx, |body, ctx| {
+                        body.on_new_repo_selected(path_buf, ctx);
+                    });
+                });
+            },
+            warpui::platform::FilePickerConfiguration::new().folders_only(),
+        );
+    }
+
+    /// Starts every agent in `request`: creates their worktrees in the
+    /// background, then opens one tab per agent running its CLI on the task.
+    fn launch_agents(
+        &mut self,
+        request: crate::agents::launch::LaunchRequest,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        use crate::agents::launch;
+
+        let repo = request.repo.clone();
+        let existing_branches = if request.use_worktrees {
+            crate::util::git::list_local_branches_sync(&repo)
+        } else {
+            HashSet::new()
+        };
+        let slots = launch::plan(&request, &existing_branches, |name| {
+            crate::tab_configs::tab_config::generated_worktree_path(&repo, name)
+        });
+        if slots.is_empty() {
+            return;
+        }
+        if !request.use_worktrees {
+            self.open_agent_tabs(slots, ctx);
+            return;
+        }
+
+        let base = request.base.clone();
+        ctx.spawn(
+            async move {
+                let mut ready = Vec::new();
+                let mut errors = Vec::new();
+                for slot in slots {
+                    let branch = slot.branch.clone().unwrap_or_default();
+                    match launch::create_worktree(&repo, &base, &branch, &slot.cwd).await {
+                        Ok(()) => ready.push(slot),
+                        Err(err) => errors.push(err),
+                    }
+                }
+                (ready, errors)
+            },
+            |me, (ready, errors), ctx| {
+                if let Some(first) = errors.first() {
+                    log::warn!("Agent launcher: {} worktree(s) failed: {errors:?}", errors.len());
+                    let message = if errors.len() == 1 {
+                        first.clone()
+                    } else {
+                        format!("{} agents could not start. {first}", errors.len())
+                    };
+                    me.toast_stack.update(ctx, |view, ctx| {
+                        view.add_ephemeral_toast(DismissibleToast::error(message), ctx);
+                    });
+                }
+                me.open_agent_tabs(ready, ctx);
+            },
+        );
+    }
+
+    fn open_agent_tabs(
+        &mut self,
+        slots: Vec<crate::agents::launch::LaunchSlot>,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        use crate::launch_configs::launch_config::{CommandTemplate, PaneMode, PaneTemplateType};
+        for slot in slots {
+            let layout = PaneTemplateType::PaneTemplate {
+                cwd: slot.cwd,
+                commands: vec![CommandTemplate { exec: slot.command }],
+                is_focused: Some(true),
+                pane_mode: PaneMode::Terminal,
+                shell: None,
+            };
+            self.add_tab_with_pane_layout(
+                PanesLayout::Template(layout),
+                Arc::new(HashMap::new()),
+                Some(slot.title),
+                ctx,
+            );
+        }
+    }
+
     fn focus_next_agent_needing_attention(&mut self, ctx: &mut ViewContext<Self>) {
         use crate::terminal::cli_agent_sessions::{CLIAgentSessionStatus, CLIAgentSessionsModel};
         let mut waiting: Vec<warpui::EntityId> = CLIAgentSessionsModel::as_ref(ctx)
@@ -25385,6 +25552,8 @@ impl TypedActionView for Workspace {
             FocusNextAgentNeedingAttention => {
                 self.focus_next_agent_needing_attention(ctx);
             }
+            OpenAgentLauncher => self.open_agent_launcher(ctx),
+            OpenAgentLauncherRepoPicker => self.open_repo_picker_for_agent_launcher(ctx),
             StartNewConversation { terminal_view_id } => {
                 Self::set_pending_query_state_for_terminal_view(
                     *terminal_view_id,
@@ -27261,6 +27430,10 @@ impl View for Workspace {
 
         if self.new_worktree_modal.is_open() {
             stack.add_child(self.new_worktree_modal.render());
+        }
+
+        if self.agent_launch_modal.is_open() {
+            stack.add_child(self.agent_launch_modal.render());
         }
 
         if self.workflow_modal.as_ref(app).is_open() {

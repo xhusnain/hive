@@ -1490,6 +1490,15 @@ pub fn init(app: &mut AppContext) {
     .with_linux_or_windows_key_binding("ctrl-shift-J")]);
 
     app.register_editable_bindings([EditableBinding::new(
+        "workspace:open_agent_launcher",
+        "New agent task",
+        WorkspaceAction::OpenAgentLauncher,
+    )
+    .with_context_predicate(id!("Workspace"))
+    .with_mac_key_binding("cmd-alt-N")
+    .with_linux_or_windows_key_binding("ctrl-alt-N")]);
+
+    app.register_editable_bindings([EditableBinding::new(
         TOGGLE_NOTIFICATION_MAILBOX_BINDING_NAME,
         "Toggle notification mailbox",
         WorkspaceAction::ToggleNotificationMailbox { select_first: true },

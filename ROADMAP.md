@@ -14,7 +14,7 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 | ✅ | Agents panel: every agent, its activity, and the exact question it's waiting on; Cmd/Ctrl-Shift-J jumps to the next agent that needs you *(on main, next release)* | [#2](https://github.com/xhusnain/hive/issues/2) |
 | 📋 | Answer agents from the panel: approve, deny or reply without switching tabs | [#3](https://github.com/xhusnain/hive/issues/3) |
 | 🔨 | Live status for Codex ✅, Gemini CLI, Copilot CLI, OpenCode and Aider | [#4](https://github.com/xhusnain/hive/issues/4) |
-| 📋 | Task launcher: start several agents on one task, each in its own git worktree; compare results | [#5](https://github.com/xhusnain/hive/issues/5) |
+| ✅ | Task launcher: start several agents on one task, each in its own git worktree (Agents panel → +, or ⌘⌥N). Comparing their results is #6 | [#5](https://github.com/xhusnain/hive/issues/5) |
 | 📋 | Review and merge: per-agent diff, same-file conflict warnings, pull requests, safe cleanup | [#6](https://github.com/xhusnain/hive/issues/6) |
 | 📋 | Cost, tokens and context usage per agent | [#7](https://github.com/xhusnain/hive/issues/7) |
 | 📋 | Separate ports and environment per worktree | [#8](https://github.com/xhusnain/hive/issues/8) |

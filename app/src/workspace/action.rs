@@ -547,6 +547,10 @@ pub enum WorkspaceAction {
     JumpToLatestToast,
     /// Focus the next CLI coding agent that is waiting on the user.
     FocusNextAgentNeedingAttention,
+    /// Open the "New agent task" launcher.
+    OpenAgentLauncher,
+    /// Open a folder picker to add a repo to the agent launcher.
+    OpenAgentLauncherRepoPicker,
     /// Open a file in a new tab with a code pane
     OpenFileInNewTab {
         full_path: PathBuf,
@@ -1154,6 +1158,8 @@ impl WorkspaceAction {
             | UndoRevertInCodeReviewPane { .. }
             | JumpToLatestToast
             | FocusNextAgentNeedingAttention
+            | OpenAgentLauncher
+            | OpenAgentLauncherRepoPicker
             | NavigatePrevPaneOrPanel
             | NavigateNextPaneOrPanel
             | ToggleProjectExplorer
