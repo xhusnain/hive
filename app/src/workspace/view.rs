@@ -4341,6 +4341,7 @@ impl Workspace {
         self.left_panel_view.update(ctx, |lp, ctx| {
             // Restore which panel tab was active
             let active_view = match left_panel_snapshot.left_panel_displayed_tab {
+                LeftPanelDisplayedTab::Agents => ToolPanelView::Agents,
                 LeftPanelDisplayedTab::FileTree => ToolPanelView::ProjectExplorer,
                 LeftPanelDisplayedTab::GlobalSearch => ToolPanelView::GlobalSearch {
                     entry_focus: GlobalSearchEntryFocus::Results,
@@ -6749,6 +6750,14 @@ impl Workspace {
                     DeleteConversationDialogSource {
                         conversation_id: *conversation_id,
                         conversation_title: conversation_title.clone(),
+                        terminal_view_id: *terminal_view_id,
+                    },
+                    ctx,
+                );
+            }
+            LeftPanelEvent::NavigateToTerminal { terminal_view_id } => {
+                self.handle_action(
+                    &WorkspaceAction::FocusTerminalViewInWorkspace {
                         terminal_view_id: *terminal_view_id,
                     },
                     ctx,
@@ -20623,7 +20632,8 @@ impl Workspace {
                         .copied()
                         .unwrap_or(ToolPanelView::WarpDrive)
                     {
-                        ToolPanelView::ProjectExplorer => "Project explorer",
+                        ToolPanelView::Agents => "Agents",
+                ToolPanelView::ProjectExplorer => "Project explorer",
                         ToolPanelView::GlobalSearch { .. } => "Global search",
                         ToolPanelView::WarpDrive => "Drive",
                         ToolPanelView::ConversationListView => "Agent conversations",
@@ -20677,6 +20687,7 @@ impl Workspace {
                 .copied()
                 .unwrap_or(ToolPanelView::WarpDrive)
             {
+                ToolPanelView::Agents => "Agents",
                 ToolPanelView::ProjectExplorer => "Project explorer",
                 ToolPanelView::GlobalSearch { .. } => "Global search",
                 ToolPanelView::WarpDrive => "Drive",
@@ -23677,7 +23688,7 @@ impl Workspace {
 
     /// Computes the list of available left panel views based on current AI settings and feature flags.
     fn compute_left_panel_views(ctx: &AppContext) -> Vec<ToolPanelView> {
-        let mut views = vec![];
+        let mut views = vec![ToolPanelView::Agents];
         if cfg!(feature = "local_fs") && *CodeSettings::as_ref(ctx).show_project_explorer.value() {
             views.push(ToolPanelView::ProjectExplorer);
         }

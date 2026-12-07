@@ -222,6 +222,58 @@ pub struct CLIAgentSession {
 }
 
 impl CLIAgentSession {
+    /// What the agent is doing, in one short line: the tool it is running, the
+    /// question or permission it is waiting on, or how its last turn ended.
+    /// The flag is true when the agent needs the user. `None` until the agent
+    /// reports rich status.
+    pub fn live_line(&self) -> Option<(String, bool)> {
+        if !self.supports_rich_status() {
+            return None;
+        }
+        let context = &self.session_context;
+        Some(match &self.status {
+            CLIAgentSessionStatus::InProgress => (
+                context
+                    .activity
+                    .as_ref()
+                    .map(CLIAgentActivity::describe)
+                    .unwrap_or_else(|| "Thinking…".to_owned()),
+                false,
+            ),
+            CLIAgentSessionStatus::Blocked { message, .. } => (
+                message
+                    .clone()
+                    .filter(|m| !m.trim().is_empty())
+                    .unwrap_or_else(|| "Needs your input".to_owned()),
+                true,
+            ),
+            CLIAgentSessionStatus::Success => (
+                context
+                    .response
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|r| !r.is_empty())
+                    .map(|r| format!("Done: {r}"))
+                    .unwrap_or_else(|| "Done".to_owned()),
+                false,
+            ),
+            CLIAgentSessionStatus::Failed {
+                error_type,
+                message,
+            } => (
+                match (error_type.as_deref(), message.as_deref()) {
+                    (_, Some(message)) if !message.trim().is_empty() => {
+                        format!("Failed: {message}")
+                    }
+                    (Some(error), _) => format!("Failed: {}", error.replace('_', " ")),
+                    _ => "Failed".to_owned(),
+                },
+                true,
+            ),
+            CLIAgentSessionStatus::Cancelled => ("Interrupted".to_owned(), false),
+        })
+    }
+
     pub fn is_remote(&self) -> bool {
         self.remote_host.is_some()
     }
@@ -489,6 +541,11 @@ impl CLIAgentSessionsModel {
             ctrl_c_cancel_state: HashMap::new(),
             next_ctrl_c_token: 0,
         }
+    }
+
+    /// Every tracked agent session, keyed by its terminal view.
+    pub fn sessions(&self) -> impl Iterator<Item = (EntityId, &CLIAgentSession)> {
+        self.sessions.iter().map(|(id, session)| (*id, session))
     }
 
     pub fn session(&self, terminal_view_id: EntityId) -> Option<&CLIAgentSession> {

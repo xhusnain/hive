@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use crate::agents::panel::{AgentsPanelEvent, AgentsPanelView};
 use std::path::PathBuf;
 
 use ai_types::AIConversationId;
@@ -81,6 +82,7 @@ struct MouseStateHandles {
 
 #[derive(Clone, Debug)]
 pub enum LeftPanelAction {
+    Agents,
     ProjectExplorer,
     GlobalSearch { entry_focus: GlobalSearchEntryFocus },
     WarpDrive,
@@ -98,9 +100,9 @@ pub(crate) enum ToolPanelAvailability {
 impl ToolPanelView {
     fn availability(self, app: &AppContext) -> ToolPanelAvailability {
         match self {
-            ToolPanelView::ProjectExplorer | ToolPanelView::GlobalSearch { .. } => {
-                ToolPanelAvailability::Available
-            }
+            ToolPanelView::Agents
+            | ToolPanelView::ProjectExplorer
+            | ToolPanelView::GlobalSearch { .. } => ToolPanelAvailability::Available,
             ToolPanelView::WarpDrive => {
                 if WarpDriveSettings::is_warp_drive_available(app) {
                     ToolPanelAvailability::Available
@@ -142,10 +144,14 @@ pub enum LeftPanelEvent {
         terminal_view_id: Option<warpui::EntityId>,
     },
     SignInRequested,
+    /// A row in the Agents panel was clicked.
+    NavigateToTerminal { terminal_view_id: warpui::EntityId },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToolPanelView {
+    /// Hive's Agents panel: every CLI coding agent and what it is doing.
+    Agents,
     ProjectExplorer,
     GlobalSearch { entry_focus: GlobalSearchEntryFocus },
     WarpDrive,
@@ -217,6 +223,7 @@ pub struct LeftPanelView {
     close_button_mouse_state: MouseStateHandle,
     warp_drive_view: ViewHandle<DrivePanel>,
     conversation_list_view: ViewHandle<ConversationListView>,
+    agents_panel_view: ViewHandle<AgentsPanelView>,
     active_view: active_view_state::ActiveViewState,
     toolbelt_buttons: Vec<ToolbeltButtonConfig>,
     active_pane_group: Option<WeakViewHandle<PaneGroup>>,
@@ -267,13 +274,16 @@ impl LeftPanelView {
                 "Enable Hive AI to access your conversation history.",
             ),
             (
-                ToolPanelView::ProjectExplorer
+                ToolPanelView::Agents
+                | ToolPanelView::ProjectExplorer
                 | ToolPanelView::GlobalSearch { .. }
                 | ToolPanelView::WarpDrive,
                 ToolPanelAvailability::RequiresAi,
             )
             | (
-                ToolPanelView::ProjectExplorer | ToolPanelView::GlobalSearch { .. },
+                ToolPanelView::Agents
+                | ToolPanelView::ProjectExplorer
+                | ToolPanelView::GlobalSearch { .. },
                 ToolPanelAvailability::RequiresAccount,
             )
             | (_, ToolPanelAvailability::Available) => {
@@ -352,6 +362,14 @@ impl LeftPanelView {
         };
         let warp_drive_view = ctx.add_typed_action_view(DrivePanel::new);
         let conversation_list_view = ctx.add_typed_action_view(ConversationListView::new);
+        let agents_panel_view = ctx.add_typed_action_view(AgentsPanelView::new);
+        ctx.subscribe_to_view(&agents_panel_view, |_me, _, event, ctx| match event {
+            AgentsPanelEvent::NavigateToTerminal { terminal_view_id } => {
+                ctx.emit(LeftPanelEvent::NavigateToTerminal {
+                    terminal_view_id: *terminal_view_id,
+                });
+            }
+        });
 
         ctx.subscribe_to_view(&warp_drive_view, |_me, _, event, ctx| {
             ctx.emit(LeftPanelEvent::WarpDrive(event.clone()));
@@ -467,6 +485,7 @@ impl LeftPanelView {
             close_button_mouse_state: Default::default(),
             warp_drive_view,
             conversation_list_view,
+            agents_panel_view,
             active_view: active_view_state::new(active_view),
             toolbelt_buttons,
             active_pane_group: None,
@@ -543,6 +562,15 @@ impl LeftPanelView {
         ctx: &ViewContext<Self>,
     ) -> ToolbeltButtonConfig {
         match view {
+            ToolPanelView::Agents => ToolbeltButtonConfig {
+                icon: Icon::Users,
+                active_icon: None,
+                tooltip_text: "Agents".to_string(),
+                action: LeftPanelAction::Agents,
+                render_with_active_state: false,
+                tooltip_keybinding: None,
+                tooltip_keybinding_names: Vec::new(),
+            },
             ToolPanelView::ProjectExplorer => {
                 let tooltip_keybinding_names = vec![
                     LEFT_PANEL_PROJECT_EXPLORER_BINDING_NAME,
@@ -873,6 +901,7 @@ impl LeftPanelView {
                     view.on_left_panel_focused(ctx);
                 });
             }
+            ToolPanelView::Agents => ctx.focus(&self.agents_panel_view),
         }
     }
 
@@ -1029,6 +1058,7 @@ impl LeftPanelView {
     fn update_button_active_states(&mut self) {
         for button in &mut self.toolbelt_buttons {
             button.render_with_active_state = match &button.action {
+                LeftPanelAction::Agents => self.active_view.get() == ToolPanelView::Agents,
                 LeftPanelAction::ProjectExplorer => {
                     self.active_view.get() == ToolPanelView::ProjectExplorer
                 }
@@ -1188,6 +1218,9 @@ impl LeftPanelView {
             LeftPanelAction::SignIn => {
                 ctx.emit(LeftPanelEvent::SignInRequested);
             }
+            LeftPanelAction::Agents => {
+                active_view_state::set(self, ToolPanelView::Agents, ctx);
+            }
         }
     }
 
@@ -1293,6 +1326,7 @@ impl View for LeftPanelView {
                 }
                 ToolPanelView::WarpDrive => ctx.focus(&self.warp_drive_view),
                 ToolPanelView::ConversationListView => ctx.focus(&self.conversation_list_view),
+                ToolPanelView::Agents => ctx.focus(&self.agents_panel_view),
             }
         }
     }
@@ -1370,6 +1404,9 @@ impl View for LeftPanelView {
                 ToolPanelView::ConversationListView => {
                     Shrinkable::new(1.0, ChildView::new(&self.conversation_list_view).finish())
                         .finish()
+                }
+                ToolPanelView::Agents => {
+                    Shrinkable::new(1.0, ChildView::new(&self.agents_panel_view).finish()).finish()
                 }
             }
         };

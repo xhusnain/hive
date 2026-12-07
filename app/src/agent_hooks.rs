@@ -30,10 +30,6 @@ pub const AGENT_HOOK_ARG: &str = "--agent-hook";
 /// are hidden for sessions that report it.
 pub const HIVE_HOOKS_VERSION: &str = "hive-hooks-1";
 
-/// Environment variable naming the folder with the agent wrappers. Set in every
-/// local Hive terminal; the shell bootstrap moves it to the front of `PATH`.
-pub const AGENT_SHIMS_ENV: &str = "HIVE_AGENT_SHIMS";
-
 /// Environment variable with the path of the running `hive` executable, used
 /// by the hook commands.
 pub const HIVE_BIN_ENV: &str = "HIVE_BIN";

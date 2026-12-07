@@ -12,6 +12,7 @@ mod banner;
 mod billing;
 mod changelog_model;
 pub(crate) mod agent_hooks;
+pub(crate) mod agents;
 pub(crate) mod hive_update;
 mod chip_configurator;
 mod cloud_object;
