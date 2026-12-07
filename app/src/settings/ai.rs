@@ -2275,6 +2275,11 @@ impl AISettings {
     }
 
     pub fn is_any_ai_enabled(&self, app: &AppContext) -> bool {
+        // Hive ships no built-in AI: no assistant panel, credits or Agent Mode.
+        // Third-party CLI agents (Claude Code, Codex, ...) don't depend on this.
+        if hive_builtin_ai_removed() {
+            return false;
+        }
         // Disable AI for anonymous and logged-out users.
         let is_anonymous_or_logged_out = AuthStateProvider::as_ref(app)
             .get()
@@ -2873,3 +2878,9 @@ impl SingletonEntity for CompiledCommandsForCodingAgentToolbar {}
 #[cfg(test)]
 #[path = "ai_tests.rs"]
 mod tests;
+
+/// Whether this build is Hive's release channel, which has no built-in AI.
+/// Other channels (used by tests) keep Warp's AI code paths so they stay covered.
+pub fn hive_builtin_ai_removed() -> bool {
+    warp_core::channel::ChannelState::channel() == warp_core::channel::Channel::Oss
+}

@@ -4922,6 +4922,12 @@ impl Workspace {
     }
 
     fn toggle_ai_assistant_panel(&mut self, ctx: &mut ViewContext<Self>) {
+        // Hive has no built-in AI assistant; only allow closing a stale panel.
+        if crate::settings::hive_builtin_ai_removed()
+            && !self.current_workspace_state.is_ai_assistant_panel_open
+        {
+            return;
+        }
         // Now that the user has interacted with the panel, we can close
         // the dialogue and mark it as dismissed.
         if self.should_show_ai_assistant_warm_welcome {
@@ -19622,6 +19628,9 @@ impl Workspace {
     }
 
     fn ask_ai_assistant(&mut self, ask_type: &AskAIType, ctx: &mut ViewContext<Self>) {
+        if crate::settings::hive_builtin_ai_removed() {
+            return;
+        }
         if !self.current_workspace_state.is_ai_assistant_panel_open {
             self.toggle_ai_assistant_panel(ctx);
         }
@@ -21448,6 +21457,7 @@ impl Workspace {
         // Legacy AI assistant button (non-agent-mode only)
         if is_online
             && !FeatureFlag::AgentMode.is_enabled()
+            && !crate::settings::hive_builtin_ai_removed()
             && !is_web_anonymous_user
             && !self.current_workspace_state.is_ai_assistant_panel_open
         {
@@ -24908,7 +24918,8 @@ impl TypedActionView for Workspace {
                 }
             }
             ShowAIAssistantWarmWelcome => {
-                self.should_show_ai_assistant_warm_welcome = true;
+                self.should_show_ai_assistant_warm_welcome =
+                    !crate::settings::hive_builtin_ai_removed();
                 ctx.notify();
             }
             ClickedAIAssistantWarmWelcome => {

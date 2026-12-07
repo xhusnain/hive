@@ -4648,6 +4648,21 @@ fn render_terminal_row_content(
         }
     };
 
+    // For a coding agent with live status, line 2 says what it is doing now.
+    let second_line = match cli_agent_live_line(terminal_view, app) {
+        Some((text, needs_attention)) => render_text_line(
+            &text,
+            if needs_attention {
+                WarpThemeFill::Solid(theme.ansi_fg_yellow())
+            } else {
+                sub_text_color
+            },
+            ClipConfig::ellipsis(),
+            appearance,
+        ),
+        None => second_line,
+    };
+
     let first_line_element = render_row_title_line(
         first_line,
         row_shows_synced_inputs_indicator(props, app),
@@ -4676,6 +4691,60 @@ fn render_terminal_row_content(
         .finish(),
     );
     content.finish()
+}
+
+/// What a coding agent in this terminal is doing, for the tab row: the tool it
+/// is running, the question or permission it is waiting on, or how its last
+/// turn ended. The flag is true when the agent needs the user.
+pub(crate) fn cli_agent_live_line(
+    terminal_view: &TerminalView,
+    app: &AppContext,
+) -> Option<(String, bool)> {
+    use crate::terminal::cli_agent_sessions::CLIAgentSessionStatus;
+    let session = CLIAgentSessionsModel::as_ref(app).session(terminal_view.id())?;
+    if !session.supports_rich_status() {
+        return None;
+    }
+    let context = &session.session_context;
+    Some(match &session.status {
+        CLIAgentSessionStatus::InProgress => (
+            context
+                .activity
+                .as_ref()
+                .map(|activity| activity.describe())
+                .unwrap_or_else(|| "Thinking…".to_owned()),
+            false,
+        ),
+        CLIAgentSessionStatus::Blocked { message, .. } => (
+            message
+                .clone()
+                .filter(|m| !m.trim().is_empty())
+                .unwrap_or_else(|| "Needs your input".to_owned()),
+            true,
+        ),
+        CLIAgentSessionStatus::Success => (
+            context
+                .response
+                .as_deref()
+                .map(str::trim)
+                .filter(|r| !r.is_empty())
+                .map(|r| format!("Done: {r}"))
+                .unwrap_or_else(|| "Done".to_owned()),
+            false,
+        ),
+        CLIAgentSessionStatus::Failed {
+            error_type,
+            message,
+        } => (
+            match (error_type.as_deref(), message.as_deref()) {
+                (_, Some(message)) if !message.trim().is_empty() => format!("Failed: {message}"),
+                (Some(error), _) => format!("Failed: {}", error.replace('_', " ")),
+                _ => "Failed".to_owned(),
+            },
+            true,
+        ),
+        CLIAgentSessionStatus::Cancelled => ("Interrupted".to_owned(), false),
+    })
 }
 
 fn chip_entrypoint_for_granularity(
