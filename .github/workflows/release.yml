@@ -1,0 +1,187 @@
+# Builds Hive for macOS, Linux and Windows and publishes the files to a GitHub Release.
+#
+# Run it by pushing a version tag:   git tag v0.1.0 && git push origin v0.1.0
+# or from the Actions tab ("Release" -> "Run workflow") with a tag name.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  macos:
+    name: macOS (universal .dmg)
+    runs-on: macos-26
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macos
+
+      - name: Install build tools
+        run: |
+          brew install protobuf pkgconf create-dmg
+          xcodebuild -downloadComponent MetalToolchain || echo "Metal toolchain already available"
+          ./script/install_cargo_bundle
+          ./script/install_cargo_release_deps --no-build-deps
+
+      - name: Build and package
+        id: bundle
+        run: ./script/macos/bundle --channel oss --selfsign --release-tag "$RELEASE_TAG"
+
+      - name: Rename
+        run: |
+          mkdir -p dist
+          cp "${{ steps.bundle.outputs.dmg_path }}" dist/Hive-macOS-universal.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hive-macos
+          path: dist/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux (.deb + AppImage)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      # GitHub runners have no FUSE, so AppImages (linuxdeploy) extract themselves instead.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Install Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: linux
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot libwayland-dev libxkbcommon-dev libx11-xcb-dev libxcursor-dev libxi-dev
+          ./script/linux/install_build_deps
+          ./script/linux/install_linuxdeploy
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ./script/install_cargo_release_deps --no-build-deps
+
+      - name: Build and package
+        id: bundle
+        run: ./script/linux/bundle --channel oss --packages deb,appimage --release-tag "$RELEASE_TAG"
+
+      - name: Rename
+        run: |
+          mkdir -p dist
+          dir="${{ steps.bundle.outputs.packages_dir }}"
+          ls -la "$dir"
+          cp "$dir"/*.deb dist/Hive-linux-amd64.deb
+          cp "$dir"/*.AppImage dist/Hive-linux-x86_64.AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hive-linux
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    name: Windows (installer .exe)
+    runs-on: windows-2022
+    timeout-minutes: 240
+    steps:
+      - name: Allow long paths
+        run: git config --system core.longpaths true
+
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows
+
+      - name: Install build tools
+        shell: pwsh
+        run: |
+          choco install protoc innosetup -y --no-progress
+          "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Append
+          bash ./script/install_cargo_release_deps --no-build-deps
+
+      - name: Build and package
+        id: bundle
+        shell: pwsh
+        run: ./script/windows/bundle.ps1 -CHANNEL oss -RELEASE_TAG "$env:RELEASE_TAG" -FEATURES 'release_bundle,gui'
+
+      - name: Rename
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "${{ steps.bundle.outputs.installer_path }}" dist/Hive-windows-x64-setup.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hive-windows
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [macos, linux, windows]
+    if: ${{ !cancelled() && (needs.macos.result == 'success' || needs.linux.result == 'success' || needs.windows.result == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Hive ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          make_latest: true
+          files: dist/*
+          body: |
+            ## Download Hive ${{ env.RELEASE_TAG }}
+
+            | Platform | File |
+            |---|---|
+            | macOS (Apple Silicon + Intel) | [Hive-macOS-universal.dmg](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-macOS-universal.dmg) |
+            | Windows 10/11 (x64) | [Hive-windows-x64-setup.exe](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-windows-x64-setup.exe) |
+            | Linux, Debian/Ubuntu | [Hive-linux-amd64.deb](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-linux-amd64.deb) |
+            | Linux, any distro | [Hive-linux-x86_64.AppImage](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-linux-x86_64.AppImage) |
+
+            The builds are not signed with an Apple or Microsoft certificate yet. See the README's "Install" section for the one-time step to open Hive on macOS and Windows.

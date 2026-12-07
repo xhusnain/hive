@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Hive
+GenericName=Terminal Emulator
+Comment=A fast, open-source terminal for developers
+Exec=hive %U
+StartupWMClass=dev.hive.Hive
+Keywords=shell;prompt;command;commandline;cmd;terminal;
+Icon=dev.hive.Hive
+Categories=System;TerminalEmulator;
+Terminal=false
+MimeType=x-scheme-handler/hive;
