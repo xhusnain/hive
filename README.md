@@ -62,8 +62,18 @@ Most terminals get heavier with every release: sign-in walls, cloud sync, built-
 
 ### macOS
 
+**Easiest: one command.** Open Terminal and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/xhusnain/hive/main/install.sh | bash
+```
+
+It downloads the right build for your Mac (Apple Silicon or Intel), puts **Hive** in **Applications** and opens it. No security prompt.
+
+**Or download the .dmg:**
+
 1. Download [Hive-macOS-apple-silicon.dmg](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-apple-silicon.dmg) (or the [Intel version](https://github.com/xhusnain/hive/releases/latest/download/Hive-macOS-intel.dmg) for older Macs), open it and drag **Hive** into **Applications**.
-2. Hive isn't signed with an Apple developer certificate yet, so the first time, macOS blocks it. Open **System Settings → Privacy & Security** and click **Open Anyway**, or run:
+2. Hive isn't signed with an Apple developer certificate yet, so the first time you open it, macOS says **"Hive" Not Opened** (or "is damaged"). Click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or run this once in Terminal:
    ```bash
    xattr -dr com.apple.quarantine /Applications/Hive.app
    ```
