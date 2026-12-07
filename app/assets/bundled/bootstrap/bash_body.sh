@@ -1517,6 +1517,15 @@ esac
         export PATH="$PATH:$WARP_PATH_APPEND"
         unset WARP_PATH_APPEND
     fi
+    # Put Hive's agent wrappers first on PATH (after the user's rc files), so
+    # `claude` reports its status to Hive. See app/src/agent_hooks.rs.
+    if [[ -n "${HIVE_AGENT_SHIMS:-}" && -d "$HIVE_AGENT_SHIMS" ]]; then
+        _hive_path=":$PATH:"
+        _hive_path="${_hive_path//:"$HIVE_AGENT_SHIMS":/:}"
+        _hive_path="${_hive_path#:}"
+        export PATH="$HIVE_AGENT_SHIMS:${_hive_path%:}"
+        unset _hive_path
+    fi
     # Direct non-root cloud containers use a private command directory when system installation fails.
     # Restore the entrypoint-provided directory's precedence after profiles reset PATH.
     if [[ "${WARP_CLOUD_AGENT_FALLBACK_BIN:-}" == /* && "$WARP_CLOUD_AGENT_FALLBACK_BIN" != *:* \

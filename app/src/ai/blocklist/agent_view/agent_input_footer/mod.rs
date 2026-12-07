@@ -1232,6 +1232,13 @@ impl AgentInputFooter {
 
             let session = CLIAgentSessionsModel::as_ref(app).session(self.terminal_view_id)?;
 
+            // Hive's built-in hooks report this agent; no plugin needed.
+            if crate::agent_hooks::covers_agent(session.agent)
+                || crate::agent_hooks::is_hive_hooks_version(session.plugin_version.as_deref())
+            {
+                return None;
+            }
+
             let manager = plugin_manager_for(session.agent)?;
             let min_version = manager.minimum_plugin_version();
             let chip_key = plugin_chip_key(session.agent.command_prefix(), &session.remote_host);

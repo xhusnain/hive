@@ -44,6 +44,14 @@ if test -n "$WARP_PATH_APPEND"
     set -gx --path PATH "$PATH:$WARP_PATH_APPEND"
     set -e WARP_PATH_APPEND
 end
+# Put Hive's agent wrappers first on PATH, so `claude` reports its status to Hive.
+if test -n "$HIVE_AGENT_SHIMS"; and test -d "$HIVE_AGENT_SHIMS"
+    set -l _hive_path
+    for _p in $PATH
+        test "$_p" != "$HIVE_AGENT_SHIMS"; and set -a _hive_path $_p
+    end
+    set -gx PATH $HIVE_AGENT_SHIMS $_hive_path
+end
 # Direct non-root cloud containers use a private command directory when system installation fails.
 # Restore the entrypoint-provided directory's precedence after profiles reset PATH.
 if string match -q '/*' -- "$WARP_CLOUD_AGENT_FALLBACK_BIN"

@@ -15,6 +15,7 @@ pub(super) fn parse(body: &str) -> Option<CLIAgentEvent> {
     let event = match raw.event.as_str() {
         "session_start" | "task_started" => CLIAgentEventType::SessionStart,
         "prompt_submit" => CLIAgentEventType::PromptSubmit,
+        "tool_start" => CLIAgentEventType::ToolStart,
         "tool_complete" => CLIAgentEventType::ToolComplete,
         "stop" | "task_complete" => CLIAgentEventType::Stop,
         "stop_failure" => CLIAgentEventType::StopFailure,
@@ -27,9 +28,9 @@ pub(super) fn parse(body: &str) -> Option<CLIAgentEvent> {
     };
 
     let tool_input_preview = raw.tool_input.as_ref().and_then(|val| {
-        val.get("command")
-            .or_else(|| val.get("file_path"))
-            .and_then(|v| v.as_str())
+        ["command", "file_path", "path", "pattern", "url"]
+            .iter()
+            .find_map(|key| val.get(*key).and_then(|v| v.as_str()))
             .map(|s| s.to_string())
     });
 

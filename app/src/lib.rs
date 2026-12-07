@@ -11,6 +11,7 @@ mod auth;
 mod banner;
 mod billing;
 mod changelog_model;
+pub(crate) mod agent_hooks;
 pub(crate) mod hive_update;
 mod chip_configurator;
 mod cloud_object;
@@ -772,6 +773,12 @@ fn apply_scroll_multiplier(event: &mut Event, app: &AppContext) {
 /// parser and therefore do not require a separate mode flag.
 #[::tracing::instrument(skip_all, fields(tags.cloud_agent = true))]
 pub fn run() -> Result<()> {
+    // `hive --agent-hook <agent>` is run by agent hooks inside Hive terminals:
+    // convert the hook event and exit, before any app setup.
+    if let Some(result) = agent_hooks::run_hook_if_requested() {
+        return result;
+    }
+
     // Perform any necessary platform-specific initialization.
     platform::init();
 
@@ -2201,6 +2208,10 @@ pub(crate) fn initialize_app(
 
     ctx.add_singleton_model(|_| ChangelogModel::new(server_api.clone()));
     ctx.add_singleton_model(hive_update::HiveUpdateModel::new);
+    #[cfg(unix)]
+    if let Err(err) = agent_hooks::install() {
+        log::warn!("Could not install agent status hooks: {err}");
+    }
     ctx.add_singleton_model(|_| GitHubAuthNotifier::new());
     ctx.add_singleton_model(|_| NetworkStatus::new());
     ctx.add_singleton_model(|_| SystemStats::new());

@@ -76,6 +76,49 @@ pub struct CLIAgentSessionContext {
     pub summary: Option<String>,
     pub query: Option<String>,
     pub response: Option<String>,
+    /// What the agent is doing right now, e.g. tool `Bash` with `npm test`.
+    /// Set when a tool starts and cleared when the turn ends.
+    pub activity: Option<CLIAgentActivity>,
+}
+
+/// The tool an agent is currently running.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CLIAgentActivity {
+    pub tool_name: String,
+    pub detail: Option<String>,
+}
+
+impl CLIAgentActivity {
+    /// A short human phrase such as "Editing main.rs" or "Running npm test".
+    pub fn describe(&self) -> String {
+        let detail = self.detail.as_deref().map(|d| {
+            // Show file names rather than long absolute paths.
+            if d.starts_with('/') && !d.contains(' ') {
+                d.rsplit('/').next().unwrap_or(d).to_owned()
+            } else {
+                d.to_owned()
+            }
+        });
+        let verb = match self.tool_name.as_str() {
+            "Bash" | "BashOutput" | "PowerShell" | "shell" | "exec_command" => "Running",
+            "Edit" | "MultiEdit" | "NotebookEdit" | "apply_patch" => "Editing",
+            "Write" => "Writing",
+            "Read" => "Reading",
+            "Grep" | "Glob" | "LS" => "Searching",
+            "WebFetch" => "Fetching",
+            "WebSearch" => "Searching the web for",
+            "Task" | "Agent" => "Running subagent",
+            "TodoWrite" => return "Updating the plan".to_owned(),
+            other => return match detail {
+                Some(detail) => format!("{other}: {detail}"),
+                None => format!("Using {other}"),
+            },
+        };
+        match detail {
+            Some(detail) => format!("{verb} {detail}"),
+            None => verb.to_owned(),
+        }
+    }
 }
 
 /// State of the rich input editor for composing a prompt to send to a CLI agent.
@@ -235,8 +278,30 @@ impl CLIAgentSession {
             CLIAgentEventType::PromptSubmit => {
                 self.session_context.query = event.payload.query.clone();
                 self.session_context.response = None;
+                self.session_context.activity = None;
                 self.clear_permission_scoped_state();
                 CLIAgentSessionStatus::InProgress
+            }
+            CLIAgentEventType::ToolStart => {
+                self.session_context.activity =
+                    event.payload.tool_name.clone().map(|tool_name| CLIAgentActivity {
+                        tool_name,
+                        detail: event.payload.tool_input_preview.clone(),
+                    });
+                // A tool starting after an answered permission or question
+                // means the agent is working again.
+                if matches!(
+                    self.status,
+                    CLIAgentSessionStatus::Blocked {
+                        source: BlockedSource::QuestionAsked,
+                        ..
+                    } | CLIAgentSessionStatus::Cancelled
+                ) {
+                    self.clear_permission_scoped_state();
+                    CLIAgentSessionStatus::InProgress
+                } else {
+                    return None;
+                }
             }
             CLIAgentEventType::ToolComplete => {
                 if !matches!(self.status, CLIAgentSessionStatus::Blocked { .. }) {
@@ -246,8 +311,11 @@ impl CLIAgentSession {
                 CLIAgentSessionStatus::InProgress
             }
             CLIAgentEventType::Stop => {
-                self.session_context.query = event.payload.query.clone();
+                if event.payload.query.is_some() {
+                    self.session_context.query = event.payload.query.clone();
+                }
                 self.session_context.response = event.payload.response.clone();
+                self.session_context.activity = None;
                 self.clear_permission_scoped_state();
                 // The agent will wake itself again once that work finishes, so this turn
                 // boundary is a pause rather than the end of the session.
@@ -257,8 +325,11 @@ impl CLIAgentSession {
                 CLIAgentSessionStatus::Success
             }
             CLIAgentEventType::StopFailure => {
-                self.session_context.query = event.payload.query.clone();
+                if event.payload.query.is_some() {
+                    self.session_context.query = event.payload.query.clone();
+                }
                 self.session_context.response = event.payload.response.clone();
+                self.session_context.activity = None;
                 self.clear_permission_scoped_state();
                 CLIAgentSessionStatus::Failed {
                     error_type: event.payload.error_type.clone(),
@@ -576,6 +647,7 @@ impl CLIAgentSessionsModel {
             event_type,
             CLIAgentEventType::SessionStart
                 | CLIAgentEventType::PromptSubmit
+                | CLIAgentEventType::ToolStart
                 | CLIAgentEventType::ToolComplete
         ) {
             ctx.emit(CLIAgentSessionsModelEvent::SessionUpdated {

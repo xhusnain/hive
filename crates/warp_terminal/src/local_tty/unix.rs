@@ -328,6 +328,16 @@ fn build_host_shell_command(
     // Advertise 24-bit color support.
     builder.env("COLORTERM", "truecolor");
 
+    // Hive's agent status hooks: the hook commands run this executable, and the
+    // shell bootstrap puts the agent wrappers folder first on PATH.
+    if let Ok(exe) = std::env::current_exe() {
+        builder.env("HIVE_BIN", exe);
+    }
+    let agent_shims = warp_core::paths::data_dir().join("agent-hooks").join("bin");
+    if agent_shims.is_dir() {
+        builder.env("HIVE_AGENT_SHIMS", agent_shims);
+    }
+
     // Prevent child processes from inheriting startup notification env.
     // See: https://specifications.freedesktop.org/startup-notification-spec/startup-notification-latest.txt
     builder.env_remove("DESKTOP_STARTUP_ID");

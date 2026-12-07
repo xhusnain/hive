@@ -14,6 +14,8 @@ type EventParser = fn(&str) -> Option<CLIAgentEvent>;
 pub enum CLIAgentEventType {
     SessionStart,
     PromptSubmit,
+    /// The agent started running a tool (Hive's hooks send this for every tool call).
+    ToolStart,
     ToolComplete,
     Stop,
     StopFailure,
