@@ -185,7 +185,10 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           name: Hive ${{ env.RELEASE_TAG }}
           generate_release_notes: true
-          make_latest: true
+          # Only a complete release (every platform built) becomes "latest", so
+          # the README's download links never point at a missing file.
+          make_latest: ${{ needs.macos.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' }}
+          prerelease: ${{ !(needs.macos.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success') }}
           files: dist/*
           body: |
             ## Download Hive ${{ env.RELEASE_TAG }}
