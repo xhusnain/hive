@@ -469,7 +469,7 @@ impl HoaOnboardingFlow {
             styles: FormattedTextStyles {
                 underline: true,
                 hyperlink: Some(Hyperlink::Url(
-                    "https://docs.warp.dev/agents/capabilities/agent-notifications".into(),
+                    "https://github.com/xhusnain/hive#readme".into(),
                 )),
                 ..Default::default()
             },

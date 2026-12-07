@@ -2489,7 +2489,7 @@ fn authenticate_and_execute(
 /// within a Warp terminal session).
 pub fn is_running_in_warp() -> bool {
     std::env::var("TERM_PROGRAM")
-        .map(|v| v == "WarpTerminal")
+        .map(|v| v == "Hive")
         .unwrap_or(false)
 }
 

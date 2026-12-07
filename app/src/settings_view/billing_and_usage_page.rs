@@ -3524,13 +3524,13 @@ impl BillingAndUsagePageView {
                 vec![
                     FormattedTextFragment::hyperlink(
                         "Upgrade to Enterprise",
-                        "mailto:sales@warp.dev",
+                        "https://github.com/xhusnain/hive/issues",
                     ),
                     FormattedTextFragment::plain_text(" for custom limits and dedicated support."),
                 ]
             } else if !billing_metadata.is_usage_based_pricing_toggleable() {
                 vec![
-                    FormattedTextFragment::hyperlink("Contact support", "mailto:support@warp.dev"),
+                    FormattedTextFragment::hyperlink("Contact support", "https://github.com/xhusnain/hive/issues"),
                     FormattedTextFragment::plain_text(" for more AI usage."),
                 ]
             } else {

@@ -83,7 +83,7 @@ pub struct OzConfig {
 impl OzConfig {
     pub fn production() -> Self {
         Self {
-            oz_root_url: "https://oz.warp.dev".into(),
+            oz_root_url: "https://github.com/xhusnain/hive#readme".into(),
             workload_audience_url: None,
         }
     }

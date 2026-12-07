@@ -52,7 +52,7 @@ pub enum ThemePickerSlideAction {
     PrivacySettingsClicked,
 }
 
-const TOS_URL: &str = "https://www.warp.dev/terms-of-service";
+const TOS_URL: &str = "https://github.com/xhusnain/hive#readme";
 
 #[derive(Debug, Clone)]
 struct ThemeOption {

@@ -1155,7 +1155,7 @@ impl MCPServersListPageView {
                 ),
                 FormattedTextFragment::hyperlink(
                     "See supported providers.",
-                    "https://docs.warp.dev/agents/capabilities/mcp#file-based-mcp-servers",
+                    "https://github.com/xhusnain/hive#readme",
                 ),
             ]
         });
@@ -1193,7 +1193,7 @@ impl MCPServersListPageView {
             FormattedTextFragment::plain_text(DESCRIPTION_TEXT),
             FormattedTextFragment::hyperlink(
                 "Learn more.",
-                "https://docs.warp.dev/agents/capabilities/mcp",
+                "https://github.com/xhusnain/hive#readme",
             ),
         ];
 

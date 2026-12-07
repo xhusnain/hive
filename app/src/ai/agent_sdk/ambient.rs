@@ -57,7 +57,7 @@ const HTTP_UNPROCESSABLE_ENTITY: u16 = 422;
 #[cfg(not(target_family = "wasm"))]
 const HTTP_NOT_FOUND: u16 = 404;
 const OPERATION_NOT_SUPPORTED_TYPE_URI: &str =
-    "https://docs.warp.dev/errors/operation_not_supported";
+    "https://github.com/xhusnain/hive/issues";
 
 /// Singleton model that runs async work for ambient agent CLI commands.
 struct AmbientAgentRunner;

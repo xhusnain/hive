@@ -23,7 +23,7 @@ use super::OnboardingSlide;
 use crate::model::{AiSetupChoice, OnboardingStateModel};
 use crate::slides::{bottom_nav, layout, slide_content};
 
-/// Checklist shown on the "Use Warp agent" card.
+/// Checklist shown on the "Use agent" card.
 const WARP_AGENT_FEATURES: &[&str] = &[
     "Best harness for terminal tasks and agentic coding",
     "Frontier models from OpenAI, Anthropic, and Google",
@@ -65,7 +65,7 @@ impl AiSetupSlide {
 
     // The final DES-816 visual exports have not landed yet, so the right panel
     // reuses existing bundled assets that match each choice: the agent
-    // experience for "Use Warp agent" and the CLI-agent toolbar for
+    // experience for "Use agent" and the CLI-agent toolbar for
     // "Use third party agents".
     pub(crate) const VISUAL_IMAGE_PATHS: &'static [&'static str] = &[
         "async/png/onboarding/welcome_agent.png",

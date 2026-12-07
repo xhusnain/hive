@@ -110,7 +110,7 @@ pub struct GeapMintBinding {
 // body, so interpolating it would leak it to Sentry via `report_error!`.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum LoadGeapCredentialsError {
-    #[error("failed to mint a Warp identity token")]
+    #[error("failed to mint a Hive identity token")]
     MintIdentityToken { detail: String },
     #[error("STS token exchange failed")]
     ExchangeToken { status: Option<u16>, detail: String },

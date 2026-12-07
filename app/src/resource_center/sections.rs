@@ -63,19 +63,19 @@ pub fn sections(ctx: &mut ViewContext<ResourceCenterMainView>) -> Vec<Section> {
             ContentItem {
                 title: "Use your custom prompt",
                 description: "Set up Hive to honor your PS1 setting",
-                url: "https://docs.warp.dev/terminal/appearance/prompt",
+                url: "https://github.com/xhusnain/hive#readme",
                 button_label: "View documentation",
             },
             ContentItem {
                 title: "Integrate Hive with your IDE",
                 description: "Configure Hive to launch from your most used development tools",
-                url: "https://docs.warp.dev/terminal/integrations-and-plugins",
+                url: "https://github.com/xhusnain/hive#readme",
                 button_label: "View documentation",
             },
             ContentItem {
                 title: "How Hive uses Hive",
                 description: "Learn how Hive's engineering team uses their favorite features",
-                url: "https://www.warp.dev/blog/how-warp-uses-warp",
+                url: "https://github.com/xhusnain/hive#readme",
                 button_label: "Read article",
             },
         ],

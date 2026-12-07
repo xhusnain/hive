@@ -1325,7 +1325,7 @@ pub enum AgentDriverError {
         "This run has agent hooks, which only the Oz harness runs, but its harness is {harness}"
     )]
     HooksRequireOzHarness { harness: String },
-    #[error("This run has agent hooks, but this build of Warp cannot run them")]
+    #[error("This run has agent hooks, but this build of Hive cannot run them")]
     HooksUnsupportedByThisBuild,
     #[error("Failed to start MCP servers: {}", .details.join("; "))]
     MCPStartupFailed {
@@ -1363,7 +1363,7 @@ pub enum AgentDriverError {
         #[source]
         error: terminal::ShareSessionError,
     },
-    #[error("Error syncing Warp Drive")]
+    #[error("Error syncing Drive")]
     WarpDriveSyncFailed,
     #[error("Requested environment not found: {0}")]
     EnvironmentNotFound(String),

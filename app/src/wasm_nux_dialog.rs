@@ -229,7 +229,7 @@ impl View for WasmNUXDialog {
                 ))
         } else {
             let object_kind = match web_intent_parser::current_web_intent() {
-                Some(WebIntent::DriveObject(_)) => "Warp Drive objects",
+                Some(WebIntent::DriveObject(_)) => "Drive objects",
                 Some(WebIntent::SessionView(_)) => "shared sessions",
                 _ => "Hive links",
             };
@@ -287,12 +287,12 @@ impl TypedActionView for WasmNUXDialog {
                 }
             }
             WasmNUXDialogAction::OpenDownloadDesktopAppLink => {
-                ctx.open_url("https://app.warp.dev/get_warp");
+                ctx.open_url("https://github.com/xhusnain/hive#download");
                 self.requested_download = true;
                 ctx.notify();
             }
             WasmNUXDialogAction::LearnMore => {
-                ctx.open_url("https://www.warp.dev");
+                ctx.open_url("https://github.com/xhusnain/hive#readme");
             }
         }
     }

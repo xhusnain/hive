@@ -1363,7 +1363,7 @@ impl AppearanceSettingsPageView {
 
         if AppIconSettings::as_ref(ctx).is_supported_on_current_platform() {
             categories.push(Category::new(
-                "Icon",
+                "Dock",
                 vec![Box::new(CustomAppIconWidget::default())],
             ));
         }
@@ -2831,7 +2831,7 @@ impl SettingsWidget for CreateCustomThemeWidget {
                 .ui_builder()
                 .link(
                     "Create your own custom theme".to_string(),
-                    Some("https://docs.warp.dev/terminal/appearance/custom-themes".to_string()),
+                    Some("https://github.com/xhusnain/hive#readme".to_string()),
                     None,
                     self.mouse_state.clone(),
                 )
@@ -3041,7 +3041,7 @@ impl SettingsWidget for CustomAppIconWidget {
     type View = AppearanceSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "customize custom app icon icons dock cmd tab app switcher"
+        "dock icon cmd tab app switcher"
     }
 
     fn render(
@@ -3050,31 +3050,7 @@ impl SettingsWidget for CustomAppIconWidget {
         appearance: &Appearance,
         app: &AppContext,
     ) -> Box<dyn Element> {
-        #[allow(unused_mut)]
-        let show_bundle_warning = {
-            #[cfg(target_os = "macos")]
-            {
-                use objc2_app_kit::NSRunningApplication;
-                NSRunningApplication::currentApplication()
-                    .bundleIdentifier()
-                    .is_none()
-            }
-            #[cfg(not(target_os = "macos"))]
-            {
-                false
-            }
-        };
-
-        let dropdown = render_dropdown_item(
-            appearance,
-            "Customize your app icon",
-            show_bundle_warning.then_some("Changing the app icon requires the app to be bundled."),
-            None,
-            LocalOnlyIconState::Hidden,
-            None,
-            &view.app_icon_dropdown,
-        );
-
+        // Hive has a single app icon; Warp's alternative icons are not offered.
         let show_dock_icon_toggle = render_body_item::<AppearancePageAction>(
             "Show Hive in Dock".into(),
             None,
@@ -3097,54 +3073,14 @@ impl SettingsWidget for CustomAppIconWidget {
                 .finish(),
             None,
         );
-        let show_dock_icon_is_supported = AppIconSettings::as_ref(app)
+        if AppIconSettings::as_ref(app)
             .show_dock_icon
-            .is_supported_on_current_platform();
-
-        #[cfg(target_os = "macos")]
+            .is_supported_on_current_platform()
         {
-            use crate::appearance::AppearanceManager;
-
-            let app_icon_at_startup = AppearanceManager::as_ref(app).app_icon_at_startup();
-            let current_icon = *AppIconSettings::as_ref(app).app_icon;
-            if current_icon == AppIcon::Default
-                && ChannelState::channel() != Channel::Local
-                && app_icon_at_startup != AppIcon::Default
-            {
-                let theme = appearance.theme();
-                let column = Flex::column().with_child(dropdown).with_child(
-                    appearance
-                        .ui_builder()
-                        .wrappable_text(
-                            "You may need to restart Hive for MacOS to apply the preferred icon style.",
-                            true,
-                        )
-                        .with_style(UiComponentStyles {
-                            font_color: Some(
-                                theme.sub_text_color(theme.background()).into_solid(),
-                            ),
-                            margin: Some(Coords::default().bottom(8.)),
-                            ..Default::default()
-                        })
-                        .build()
-                        .finish(),
-                );
-                let column = if show_dock_icon_is_supported {
-                    column.with_child(show_dock_icon_toggle)
-                } else {
-                    column
-                };
-                return column.finish();
-            }
-        }
-
-        let column = Flex::column().with_child(dropdown);
-        let column = if show_dock_icon_is_supported {
-            column.with_child(show_dock_icon_toggle)
+            show_dock_icon_toggle
         } else {
-            column
-        };
-        column.finish()
+            Flex::column().finish()
+        }
     }
 }
 
@@ -3421,7 +3357,7 @@ impl SettingsWidget for WindowBlurWidget {
         let label_info = AdditionalInfo {
             mouse_state: self.info_button.clone(),
             on_click_action: Some(AppearancePageAction::OpenUrl(
-                "https://docs.warp.dev/terminal/appearance/size-opacity-blurring".into(),
+                "https://github.com/xhusnain/hive#readme".into(),
             )),
             secondary_text: None,
             tooltip_override_text: None,
@@ -3705,7 +3641,7 @@ impl SettingsWidget for ToolsPanelWarpDriveWidget {
         app: &AppContext,
     ) -> Box<dyn Element> {
         render_body_item::<AppearancePageAction>(
-            "Warp Drive".to_string(),
+            "Drive".to_string(),
             None,
             LocalOnlyIconState::Hidden,
             ToggleState::Enabled,
@@ -3719,7 +3655,7 @@ impl SettingsWidget for ToolsPanelWarpDriveWidget {
                     evt_ctx.dispatch_typed_action(AppearancePageAction::ToggleToolsPanelWarpDrive);
                 })
                 .finish(),
-            Some("Show the Warp Drive tab in the tools panel.".to_string()),
+            Some("Show the Drive tab in the tools panel.".to_string()),
         )
     }
 }
@@ -3755,7 +3691,7 @@ impl SettingsWidget for InputTypeWidget {
             .radio_buttons(
                 self.radio_buttons_states.clone(),
                 vec![
-                    RadioButtonItem::text("Warp"),
+                    RadioButtonItem::text("Hive"),
                     RadioButtonItem::text("Shell (PS1)"),
                 ],
                 view.input_type_radio_state.clone(),
@@ -5439,7 +5375,7 @@ impl SettingsWidget for AltScreenPaddingWidget {
             Some(AdditionalInfo {
                 mouse_state: self.additional_info_mouse_state.clone(),
                 on_click_action: Some(AppearancePageAction::OpenUrl(
-                    "https://docs.warp.dev/terminal/more-features/full-screen-apps#padding".into(),
+                    "https://github.com/xhusnain/hive#readme".into(),
                 )),
                 secondary_text: None,
                 tooltip_override_text: None,

@@ -49,7 +49,7 @@ const GIT_CREDENTIALS_REFRESH_BACKOFF: [Duration; 3] = [
     Duration::from_secs(4 * 60),
 ];
 
-const DEFAULT_GIT_NAME: &str = "Warp";
+const DEFAULT_GIT_NAME: &str = "Hive";
 const DEFAULT_GIT_EMAIL: &str = "agent@warp.dev";
 const READ_ONLY_CREDENTIAL_HELPER: &str =
     r#"!f() { test "$1" = get && exec git credential-store get; }; f"#;

@@ -7,7 +7,7 @@ use warpui::elements::{
 use warpui::ui_components::components::UiComponent;
 use warpui::{Action, AppContext, Element, SingletonEntity};
 
-const LOGIN_TROUBLESHOOTING_DOCS_URL: &str = "https://docs.warp.dev/support-and-community/troubleshooting-and-support/troubleshooting-login-issues";
+const LOGIN_TROUBLESHOOTING_DOCS_URL: &str = "https://github.com/xhusnain/hive/issues";
 
 /// Represents reasons why login failed.
 pub enum LoginFailureReason {

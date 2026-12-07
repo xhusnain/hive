@@ -31,10 +31,10 @@ use crate::completer::SessionAgnosticContext;
 use crate::view_components::action_button::{ActionButton, SecondaryTheme};
 use crate::workflows::WorkflowType;
 
-const DOCS_URL: &str = "https://docs.warp.dev/platform/";
+const DOCS_URL: &str = "https://github.com/xhusnain/hive#readme";
 const ENV_DOCS_URL: &str =
-    "https://docs.warp.dev/reference/cli/integration-setup#creating-an-environment";
-const OZ_URL: &str = "https://oz.warp.dev";
+    "https://github.com/xhusnain/hive#readme";
+const OZ_URL: &str = "https://github.com/xhusnain/hive#readme";
 
 const CONTENT_MAX_WIDTH: f32 = 720.;
 

@@ -2208,7 +2208,7 @@ impl SettingsWidget for UsageWidget {
                 }
             } else {
                 vec![
-                    FormattedTextFragment::hyperlink("Contact support", "mailto:support@warp.dev"),
+                    FormattedTextFragment::hyperlink("Contact support", "https://github.com/xhusnain/hive/issues"),
                     FormattedTextFragment::plain_text(" for more AI usage."),
                 ]
             }
@@ -2997,7 +2997,7 @@ impl AgentsWidget {
             ),
             FormattedTextFragment::hyperlink(
                 "Learn more",
-                "https://docs.warp.dev/agents/capabilities/codebase-context",
+                "https://github.com/xhusnain/hive#readme",
             ),
         ];
         let description = Container::new(
@@ -3075,7 +3075,7 @@ impl AgentsWidget {
                 FormattedTextFragment::plain_text(" or "),
                 FormattedTextFragment::hyperlink(
                     "learn more about MCPs.",
-                    "https://docs.warp.dev/agents/capabilities/mcp",
+                    "https://github.com/xhusnain/hive#readme",
                 ),
             ];
 
