@@ -3,6 +3,35 @@
 
 #import <UserNotifications/UserNotifications.h>
 
+// macOS refuses UNUserNotificationCenter to apps without a Developer ID signature
+// (UNErrorDomain code 1, "Notifications are not allowed for this application"), and
+// never shows a permission prompt. Unsigned builds deliver notifications through
+// osascript instead, which macOS shows under Script Editor.
+static BOOL useScriptNotifications = NO;
+
+static BOOL isNotAllowedError(NSError *error) {
+    return error != nil && [error.domain isEqualToString:UNErrorDomain] &&
+           error.code == UNErrorCodeNotificationsNotAllowed;
+}
+
+static void sendScriptNotification(NSString *title, NSString *body, BOOL playSound) {
+    NSMutableArray<NSString *> *args = [NSMutableArray arrayWithArray:@[
+        @"-e", @"on run argv",
+        @"-e",
+        playSound ? @"display notification (item 2 of argv) with title (item 1 of argv) "
+                    @"sound name \"default\""
+                  : @"display notification (item 2 of argv) with title (item 1 of argv)",
+        @"-e", @"end run"
+    ]];
+    // Title and body go in as arguments, never into the script text.
+    [args addObject:title ?: @""];
+    [args addObject:body ?: @""];
+    NSTask *task = [[[NSTask alloc] init] autorelease];
+    task.executableURL = [NSURL fileURLWithPath:@"/usr/bin/osascript"];
+    task.arguments = args;
+    [task launchAndReturnError:nil];
+}
+
 void requestNotificationPermissionsWithCompletionHandler(
     void (^completion_handler)(NSUInteger outcome_type, id outcome_msg)) {
     UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
@@ -11,10 +40,13 @@ void requestNotificationPermissionsWithCompletionHandler(
         requestAuthorizationWithOptions:(UNAuthorizationOptionAlert + UNAuthorizationOptionSound +
                                          UNAuthorizationOptionBadge)
                       completionHandler:^(BOOL granted, NSError *_Nullable error) {
-                        if (!granted) {
-                            completion_handler(1, @"User denied request to receive notifications.");
+                        if (isNotAllowedError(error)) {
+                            useScriptNotifications = YES;
+                            completion_handler(0, @"Using script notifications (unsigned app).");
                         } else if (error != nil) {
                             completion_handler(2, error.localizedDescription);
+                        } else if (!granted) {
+                            completion_handler(1, @"User denied request to receive notifications.");
                         } else {
                             // Create and register the notification category.
                             UNNotificationCategory *CustomizedNotification = [UNNotificationCategory
@@ -46,6 +78,10 @@ void requestNotificationPermissions(void *on_completion_callback) {
 void sendNotificationWithErrorHandler(NSString *title, NSString *body, NSString *data,
                                       void (^error_handler)(NSUInteger error_type, id error_msg),
                                       BOOL playSound) {
+    if (useScriptNotifications) {
+        sendScriptNotification(title, body, playSound);
+        return;
+    }
     UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
     [center getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings *settings) {
       if (settings.authorizationStatus == UNAuthorizationStatusDenied) {
@@ -81,7 +117,10 @@ void sendNotificationWithErrorHandler(NSString *title, NSString *body, NSString 
           // Schedule the notification.
           [center addNotificationRequest:request
                    withCompletionHandler:^(NSError *_Nullable err) {
-                     if (err != nil) {
+                     if (isNotAllowedError(err)) {
+                         useScriptNotifications = YES;
+                         sendScriptNotification(title, body, playSound);
+                     } else if (err != nil) {
                          error_handler(1, err.localizedDescription);
                      }
                    }];
