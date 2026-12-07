@@ -49,13 +49,14 @@ Most terminals get heavier with every release: sign-in walls, cloud sync, built-
 
 - **Fast, GPU-rendered terminal** written in Rust (Metal on macOS).
 - **No sign-in, no account.** Hive opens straight to your shell and uses your computer's user name.
-- **No tracking.** No telemetry, no crash reporting, no calls home.
+- **No tracking.** No telemetry and no crash reporting. The only thing Hive fetches on its own is a once-a-day check on GitHub for a new version, which you can turn off in Settings.
 - **Vertical tabs** with search, plus split panes, tab colours and pinned tabs.
 - **Blocks:** every command and its output grouped together, easy to copy and search.
 - **Modern input editor** with completions for hundreds of CLI tools.
 - **Built-in code editor and diff review** for quick edits without leaving the terminal.
 - **Bring your own AI agents:** run Claude Code, Codex, Gemini CLI or any CLI agent in panes, side by side.
-- **Orchestrator mode** *(in progress):* several CLI agents working on one task together. See the [roadmap](HIVE_PLAN.md).
+- **Live agent status:** Hive shows what each Claude Code session is doing (working, waiting for your permission, asking a question, done) and the tool it is running, with no plugin to install.
+- **Multi-agent orchestrator** *(in progress):* an Agents panel, a task launcher with a git worktree per agent, and review and merge. See the [roadmap](ROADMAP.md).
 - **Cross-platform:** macOS, Linux and Windows.
 
 ## Install
