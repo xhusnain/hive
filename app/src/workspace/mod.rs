@@ -1481,6 +1481,15 @@ pub fn init(app: &mut AppContext) {
     .with_group(bindings::BindingGroup::WarpAi.as_str())]);
 
     app.register_editable_bindings([EditableBinding::new(
+        "workspace:focus_next_agent_needing_attention",
+        "Jump to next agent that needs you",
+        WorkspaceAction::FocusNextAgentNeedingAttention,
+    )
+    .with_context_predicate(id!("Workspace"))
+    .with_mac_key_binding("cmd-shift-J")
+    .with_linux_or_windows_key_binding("ctrl-shift-J")]);
+
+    app.register_editable_bindings([EditableBinding::new(
         TOGGLE_NOTIFICATION_MAILBOX_BINDING_NAME,
         "Toggle notification mailbox",
         WorkspaceAction::ToggleNotificationMailbox { select_first: true },

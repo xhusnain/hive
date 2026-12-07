@@ -545,6 +545,8 @@ pub enum WorkspaceAction {
     },
     /// Jump to the terminal pane of the most recent agent toast
     JumpToLatestToast,
+    /// Focus the next CLI coding agent that is waiting on the user.
+    FocusNextAgentNeedingAttention,
     /// Open a file in a new tab with a code pane
     OpenFileInNewTab {
         full_path: PathBuf,
@@ -1151,6 +1153,7 @@ impl WorkspaceAction {
             | StartNewConversation { .. }
             | UndoRevertInCodeReviewPane { .. }
             | JumpToLatestToast
+            | FocusNextAgentNeedingAttention
             | NavigatePrevPaneOrPanel
             | NavigateNextPaneOrPanel
             | ToggleProjectExplorer

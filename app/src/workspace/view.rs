@@ -4922,6 +4922,42 @@ impl Workspace {
         });
     }
 
+    /// Focuses the next CLI coding agent that is waiting on the user (a
+    /// permission, a question or a failure), cycling past the focused one.
+    fn focus_next_agent_needing_attention(&mut self, ctx: &mut ViewContext<Self>) {
+        use crate::terminal::cli_agent_sessions::{CLIAgentSessionStatus, CLIAgentSessionsModel};
+        let mut waiting: Vec<warpui::EntityId> = CLIAgentSessionsModel::as_ref(ctx)
+            .sessions()
+            .filter(|(_, session)| {
+                session.supports_rich_status()
+                    && matches!(
+                        session.status,
+                        CLIAgentSessionStatus::Blocked { .. } | CLIAgentSessionStatus::Failed { .. }
+                    )
+            })
+            .map(|(id, _)| id)
+            .collect();
+        if waiting.is_empty() {
+            return;
+        }
+        waiting.sort();
+        let focused = self
+            .active_tab_pane_group()
+            .as_ref(ctx)
+            .active_session_view(ctx)
+            .map(|view| view.id());
+        let next = match focused.and_then(|id| waiting.iter().position(|w| *w == id)) {
+            Some(index) => waiting[(index + 1) % waiting.len()],
+            None => waiting[0],
+        };
+        self.handle_action(
+            &WorkspaceAction::FocusTerminalViewInWorkspace {
+                terminal_view_id: next,
+            },
+            ctx,
+        );
+    }
+
     fn toggle_ai_assistant_panel(&mut self, ctx: &mut ViewContext<Self>) {
         // Hive has no built-in AI assistant; only allow closing a stale panel.
         if crate::settings::hive_builtin_ai_removed()
@@ -25345,6 +25381,9 @@ impl TypedActionView for Workspace {
             }
             FocusPane(locator) => {
                 self.focus_pane(*locator, ctx);
+            }
+            FocusNextAgentNeedingAttention => {
+                self.focus_next_agent_needing_attention(ctx);
             }
             StartNewConversation { terminal_view_id } => {
                 Self::set_pending_query_state_for_terminal_view(
