@@ -70,7 +70,7 @@ cleanup_dmg_files() {
         find "$target_dir" -name "rw.*.dmg" -type f -delete
     fi
     # Also check if any volumes are mounted and unmount them
-    hdiutil info | grep "/Volumes/Warp.*" | awk '{print $1}' | while read -r disk; do
+    hdiutil info | grep -E "/Volumes/(Warp|Hive).*" | awk '{print $1}' | while read -r disk; do
         echo "Unmounting disk image: $disk"
         hdiutil detach "$disk" -force || true
     done
@@ -435,6 +435,7 @@ elif [[ $RELEASE_CHANNEL = "oss" ]]; then
     # The OSS channel does not ship Sentry, so drop the cocoa_sentry feature
     # (which would otherwise pull in the Sentry framework dependency).
     FEATURES="release_bundle,extern_plist"
+    DMG_BACKGROUND="app/assets/resources/mac/hive_install_image.png"
 fi
 
 OUT_DIR="target/$TARGET_PROFILE_DIR/bundle/osx"
@@ -967,10 +968,10 @@ if [[ "$ARTIFACT" = app ]]; then
     local source_folder="$1"
 
     local args=(
-      --volname Warp
+      --volname "$WARP_APP_NAME"
       # For --no-internet-enable, see https://github.com/create-dmg/create-dmg/issues/179
       --no-internet-enable
-      --background app/assets/resources/mac/warp_install_image.png
+      --background "${DMG_BACKGROUND:-app/assets/resources/mac/warp_install_image.png}"
       --icon-size 128
       --window-size 700 500
       --format UDZO
@@ -1020,7 +1021,13 @@ if [[ "$ARTIFACT" = app ]]; then
     echo "Cleaning up any existing DMG files before creating new ones..."
     cleanup_dmg_files "$DMG_DIR"
 
-    create_warp_dmg "$BUNDLE_DIR"
+    # Stage only the app: $BUNDLE_DIR also holds the dmg/ work folder, which
+    # would otherwise end up inside the disk image.
+    DMG_STAGE_DIR="$(dirname "$BUNDLE_DIR")/dmg-stage"
+    rm -rf "$DMG_STAGE_DIR" && mkdir -p "$DMG_STAGE_DIR"
+    cp -R "$BUNDLE_DIR/$WARP_APP_NAME.app" "$DMG_STAGE_DIR/"
+    create_warp_dmg "$DMG_STAGE_DIR"
+    rm -rf "$DMG_STAGE_DIR"
   fi
 fi
 
