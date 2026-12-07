@@ -11,6 +11,7 @@ mod auth;
 mod banner;
 mod billing;
 mod changelog_model;
+pub(crate) mod hive_update;
 mod chip_configurator;
 mod cloud_object;
 mod code;
@@ -2199,6 +2200,7 @@ pub(crate) fn initialize_app(
     ctx.add_singleton_model(|_| DisplayCount(display_count));
 
     ctx.add_singleton_model(|_| ChangelogModel::new(server_api.clone()));
+    ctx.add_singleton_model(hive_update::HiveUpdateModel::new);
     ctx.add_singleton_model(|_| GitHubAuthNotifier::new());
     ctx.add_singleton_model(|_| NetworkStatus::new());
     ctx.add_singleton_model(|_| SystemStats::new());

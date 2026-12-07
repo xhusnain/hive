@@ -77,7 +77,7 @@ use crate::settings::{
     PreferredGraphicsBackend, QUAKE_WINDOW_AUTOHIDE_SUPPORTED, QuakeModeSettings,
     RightClickBehavior, RightClickBehaviorSetting, ScrollSettings, ScrollSettingsChangedEvent,
     SelectionSettings, SelectionSettingsChangedEvent, ShowAutosuggestionIgnoreButton,
-    ShowChangelogAfterUpdate, ShowTerminalInputMessageBar, SshSettings, SyntaxHighlighting,
+    ShowTerminalInputMessageBar, SshSettings, SyntaxHighlighting,
     TabBehavior, UserNativeRedirectPreference, VimModeEnabled, VimStatusBar,
     VimUnnamedSystemClipboard, WarpCompletionsEnabled,
 };
@@ -822,6 +822,7 @@ pub enum FeaturesPageAction {
     ToggleAutosuggestions,
     ToggleConfirmCloseSession,
     ToggleShowChangelogAfterUpdate,
+    ToggleCheckForUpdates,
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     ToggleForceX11,
     ToggleAutosuggestionKeybindingHint,
@@ -1293,6 +1294,10 @@ impl FeaturesPageAction {
             Self::ToggleShowTerminalZeroStateBlock => TelemetryEvent::FeaturesPageAction {
                 action: "ToggleShowTerminalZeroStateBlock".to_string(),
                 value: to_string(*TerminalSettings::as_ref(ctx).show_terminal_zero_state_block),
+            },
+            Self::ToggleCheckForUpdates => TelemetryEvent::FeaturesPageAction {
+                action: "ToggleCheckForUpdates".to_string(),
+                value: to_string(*crate::settings::UpdateSettings::as_ref(ctx).check_for_updates),
             },
             Self::ToggleShowChangelogAfterUpdate => {
                 let changelog_settings = ChangelogSettings::as_ref(ctx);
@@ -2117,6 +2122,11 @@ impl TypedActionView for FeaturesPageView {
                     );
                 });
             }
+            ToggleCheckForUpdates => {
+                crate::settings::UpdateSettings::handle(ctx).update(ctx, |settings, ctx| {
+                    report_if_error!(settings.check_for_updates.toggle_and_save_value(ctx));
+                })
+            }
             ToggleShowChangelogAfterUpdate => {
                 ChangelogSettings::handle(ctx).update(ctx, |changelog_settings, ctx| {
                     report_if_error!(
@@ -2276,6 +2286,9 @@ impl FeaturesPageView {
             ctx.notify()
         });
         ctx.subscribe_to_model(&ChangelogSettings::handle(ctx), |_, _, _, ctx| ctx.notify());
+        ctx.subscribe_to_model(&crate::settings::UpdateSettings::handle(ctx), |_, _, _, ctx| {
+            ctx.notify()
+        });
         ctx.subscribe_to_model(&CommandSearchSettings::handle(ctx), |_, _, _, ctx| {
             ctx.notify()
         });
@@ -2818,13 +2831,9 @@ impl FeaturesPageView {
             general_widgets.push(Box::new(LoginItemWidget::default()));
         }
 
-        let changelog_settings = ChangelogSettings::as_ref(ctx);
-        if changelog_settings
-            .show_changelog_after_update
-            .is_supported_on_current_platform()
-        {
-            general_widgets.push(Box::new(ShowChangelogWidget::default()));
-        }
+        // Hive's changelog came from Warp's servers, so that toggle is gone;
+        // the update check replaces it.
+        general_widgets.push(Box::new(CheckForUpdatesWidget::default()));
 
         let scroll_settings = ScrollSettings::as_ref(ctx);
         if scroll_settings
@@ -4976,15 +4985,15 @@ impl SettingsWidget for QuitWhenAllWindowsClosedWidget {
 }
 
 #[derive(Default)]
-struct ShowChangelogWidget {
+struct CheckForUpdatesWidget {
     switch_state: SwitchStateHandle,
 }
 
-impl SettingsWidget for ShowChangelogWidget {
+impl SettingsWidget for CheckForUpdatesWidget {
     type View = FeaturesPageView;
 
     fn search_terms(&self) -> &str {
-        "changelog updates"
+        "check for updates update new version release download"
     }
 
     fn render(
@@ -4993,14 +5002,13 @@ impl SettingsWidget for ShowChangelogWidget {
         appearance: &Appearance,
         app: &AppContext,
     ) -> Box<dyn Element> {
-        let changelog_settings = ChangelogSettings::as_ref(app);
-        let ui_builder = appearance.ui_builder();
+        let update_settings = crate::settings::UpdateSettings::as_ref(app);
         render_body_item::<FeaturesPageAction>(
-            "Show changelog toast after updates".into(),
+            "Check for updates".into(),
             None,
             LocalOnlyIconState::for_setting(
-                ShowChangelogAfterUpdate::storage_key(),
-                ShowChangelogAfterUpdate::sync_to_cloud(),
+                crate::settings::CheckForUpdates::storage_key(),
+                crate::settings::CheckForUpdates::sync_to_cloud(),
                 &mut view
                     .button_mouse_states
                     .local_only_icon_tooltip_states
@@ -5009,15 +5017,20 @@ impl SettingsWidget for ShowChangelogWidget {
             ),
             ToggleState::Enabled,
             appearance,
-            ui_builder
+            appearance
+                .ui_builder()
                 .switch(self.switch_state.clone())
-                .check(*changelog_settings.show_changelog_after_update)
+                .check(*update_settings.check_for_updates)
                 .build()
                 .on_click(move |ctx, _, _| {
-                    ctx.dispatch_typed_action(FeaturesPageAction::ToggleShowChangelogAfterUpdate);
+                    ctx.dispatch_typed_action(FeaturesPageAction::ToggleCheckForUpdates);
                 })
                 .finish(),
-            None,
+            Some(
+                "Once a day, Hive asks GitHub whether a newer version is out and shows a banner if \
+                 there is one. Nothing is downloaded or installed automatically."
+                    .to_owned(),
+            ),
         )
     }
 }

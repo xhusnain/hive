@@ -744,6 +744,8 @@ pub enum WorkspaceBanner {
     WaylandCrashRecovery,
     /// to display when settings.toml has errors (parse failure or invalid values)
     InvalidSettings,
+    /// to display when a newer Hive release is available on GitHub
+    UpdateAvailable,
 }
 
 impl WorkspaceBanner {
@@ -753,6 +755,7 @@ impl WorkspaceBanner {
             #[cfg(target_os = "linux")]
             Self::WaylandCrashRecovery => true,
             Self::InvalidSettings => true,
+            Self::UpdateAvailable => true,
         }
     }
 }
@@ -881,6 +884,8 @@ pub enum BannerSeverity {
     Warning,
     /// Error banners use an ansi-blended red background.
     Error,
+    /// Info banners (e.g. an update is available) use an ansi-blended blue background.
+    Info,
 }
 
 /// Visual style for an individual banner action button.
@@ -2944,6 +2949,10 @@ impl Workspace {
         ctx.observe(&TabShortcutModifierState::handle(ctx), |_, _, ctx| {
             ctx.notify();
         });
+        ctx.subscribe_to_model(
+            &crate::hive_update::HiveUpdateModel::handle(ctx),
+            |_, _, _, ctx| ctx.notify(),
+        );
 
         let changelog_model = ChangelogModel::handle(ctx);
         ctx.subscribe_to_model(&changelog_model, |me, _, event, ctx| {
@@ -22170,7 +22179,31 @@ impl Workspace {
         #[cfg(enable_crash_recovery)]
         let banner_fields = banner_fields.or_else(|| crash_recovery::banner_metadata(app));
 
-        banner_fields
+        banner_fields.or_else(|| Self::render_update_available_banner(app))
+    }
+
+    fn render_update_available_banner(app: &AppContext) -> Option<WorkspaceBannerFields> {
+        let update = crate::hive_update::HiveUpdateModel::as_ref(app).update_to_show()?;
+        Some(WorkspaceBannerFields {
+            banner_type: WorkspaceBanner::UpdateAvailable,
+            severity: BannerSeverity::Info,
+            heading: Some(format!("Hive {} is available.", update.tag)),
+            description: "Download it and install over your current copy.".to_owned(),
+            secondary_button: Some(WorkspaceBannerButtonDetails {
+                text: "What's new".to_owned(),
+                action: WorkspaceAction::OpenLink(update.release_url.clone()),
+                variant: BannerButtonVariant::Naked,
+                icon: None,
+                more_info_button_action: None,
+            }),
+            button: Some(WorkspaceBannerButtonDetails {
+                text: "Download".to_owned(),
+                action: WorkspaceAction::OpenLink(update.download_url.clone()),
+                variant: BannerButtonVariant::Outlined,
+                icon: None,
+                more_info_button_action: None,
+            }),
+        })
     }
 
     fn render_settings_error_banner(&self, app: &AppContext) -> Option<WorkspaceBannerFields> {
@@ -22225,12 +22258,20 @@ impl Workspace {
         let bg_color = match fields.severity {
             BannerSeverity::Warning => theme.ansi_fg_yellow(),
             BannerSeverity::Error => theme.ansi_fg_red(),
+            BannerSeverity::Info => theme.ansi_fg_blue(),
         };
         let text_color = theme.main_text_color(Fill::Solid(bg_color)).into_solid();
 
         // Left side: alert icon + bold heading + regular description, all inline.
         let icon =
-            ConstrainedBox::new(Icon::AlertCircle.to_warpui_icon(text_color.into()).finish())
+            ConstrainedBox::new(
+                match fields.severity {
+                    BannerSeverity::Info => Icon::Download,
+                    BannerSeverity::Warning | BannerSeverity::Error => Icon::AlertCircle,
+                }
+                .to_warpui_icon(text_color.into())
+                .finish(),
+            )
                 .with_width(16.)
                 .with_height(16.)
                 .finish();
@@ -22445,6 +22486,10 @@ impl Workspace {
             WorkspaceBanner::InvalidSettings => {
                 self.settings_error_banner_dismissed = true;
                 self.sync_settings_error_state_into_settings_pane(ctx);
+            }
+            WorkspaceBanner::UpdateAvailable => {
+                crate::hive_update::HiveUpdateModel::handle(ctx)
+                    .update(ctx, |model, ctx| model.dismiss(ctx));
             }
         }
         ctx.notify();
