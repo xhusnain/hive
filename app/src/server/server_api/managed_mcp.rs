@@ -6,8 +6,8 @@ use async_trait::async_trait;
 use cynic::MutationBuilder;
 #[cfg(test)]
 use mockall::automock;
-use warp_graphql::client::{get_request_context, get_user_facing_error_message};
-use warp_graphql::mutations::create_managed_mcp_client_config::{
+use hive_graphql::client::{get_request_context, get_user_facing_error_message};
+use hive_graphql::mutations::create_managed_mcp_client_config::{
     CreateManagedMcpClientConfig, CreateManagedMcpClientConfigInput,
     CreateManagedMcpClientConfigOutput, CreateManagedMcpClientConfigResult,
     CreateManagedMcpClientConfigVariables,

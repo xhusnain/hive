@@ -1,6 +1,6 @@
 //! Exports helper test-only methods for use in unit and integration tests.
 use itertools::Itertools;
-use warp_terminal::model::BlockIndex;
+use hive_terminal::model::BlockIndex;
 
 use super::block_list::BlockListMatch;
 use super::{BlockListFindRun, TerminalFindModel};

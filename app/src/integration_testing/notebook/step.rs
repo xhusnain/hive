@@ -3,14 +3,14 @@ use std::sync::Arc;
 use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::{ClientId, SyncId};
 use string_offset::CharOffset;
-use warp_editor::model::CoreEditorModel;
-use warpui::integration::TestStep;
-use warpui::windowing::WindowManager;
-use warpui::{App, SingletonEntity, ViewHandle, WindowId, async_assert};
+use hive_editor::model::CoreEditorModel;
+use hiveui::integration::TestStep;
+use hiveui::windowing::WindowManager;
+use hiveui::{App, SingletonEntity, ViewHandle, WindowId, async_assert};
 
 use crate::cloud_object::Space;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::drive::OpenWarpDriveObjectSettings;
+use crate::drive::OpenHiveDriveObjectSettings;
 use crate::integration_testing::view_getters::{notebook_view, workspace_view};
 use crate::notebooks::manager::NotebookSource;
 use crate::server::cloud_objects::update_manager::UpdateManager;
@@ -80,7 +80,7 @@ pub fn open_notebook(window_key: impl Into<String>, notebook_key: impl Into<Stri
             WindowManager::as_ref(ctx).show_window_and_focus_app(*window_id);
             workspace.open_notebook(
                 &NotebookSource::Existing(*notebook_id),
-                &OpenWarpDriveObjectSettings::default(),
+                &OpenHiveDriveObjectSettings::default(),
                 ctx,
                 true,
             );

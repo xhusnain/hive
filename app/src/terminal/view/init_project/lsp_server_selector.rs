@@ -1,18 +1,18 @@
 use std::path::PathBuf;
 
 use lsp::supported_servers::LSPServerType;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded, Flex,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable,
 };
-use warpui::keymap::Keystroke;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::keyboard_shortcut::KeyboardShortcut;
-use warpui::ui_components::text::Span;
-use warpui::{AppContext, Element, SingletonEntity, TypedActionView, ViewContext, ViewHandle};
+use hiveui::keymap::Keystroke;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::keyboard_shortcut::KeyboardShortcut;
+use hiveui::ui_components::text::Span;
+use hiveui::{AppContext, Element, SingletonEntity, TypedActionView, ViewContext, ViewHandle};
 
 use super::{InitProjectBlockAction, InitStepBlock};
 use crate::ai::agent::icons::yellow_stop_icon;

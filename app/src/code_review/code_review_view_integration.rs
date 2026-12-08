@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 
-use warp_editor::model::CoreEditorModel;
-use warp_editor::render::model::{
+use hive_editor::model::CoreEditorModel;
+use hive_editor::render::model::{
     BlockItem, HitTestOptions, LineCount, Location, RenderLineLocation,
 };
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::units::Pixels;
-use warpui::{AppContext, ViewContext};
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::units::Pixels;
+use hiveui::{AppContext, ViewContext};
 
 use super::{CodeReviewView, CodeReviewViewState, FILE_HEADER_HEIGHT};
 use crate::code::editor::line::EditorLineLocation;

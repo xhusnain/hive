@@ -1,11 +1,11 @@
 pub mod mode_selector;
 
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     ChildView, Container, CornerRadius, CrossAxisAlignment, Flex, MouseStateHandle, ParentElement,
     Radius, Text,
 };
-use warpui::{
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

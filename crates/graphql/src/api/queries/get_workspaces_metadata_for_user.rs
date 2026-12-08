@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::ai::AICreditAvailability;
 use crate::billing::{ChargeUnit, PricingInfo, PurchaseAddOnCreditsPolicy};
@@ -64,7 +64,7 @@ query GetWorkspacesMetadataForUser($requestContext: RequestContext!) {
             tier {
               name
               description
-              warpAiPolicy {
+              hiveAiPolicy {
                 limit
                 isCodeSuggestionsToggleable
                 isPromptSuggestionsToggleable

@@ -1,4 +1,4 @@
-pub mod get_warp_drive_updates;
+pub mod get_hive_drive_updates;
 
 use std::collections::HashMap;
 

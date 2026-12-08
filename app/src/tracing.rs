@@ -56,7 +56,7 @@ pub(crate) fn init_child_process(
 /// broadening tracing initialization to ordinary application processes.
 pub fn start_auth_refresh(
     client: std::sync::Arc<crate::server::server_api::managed_secrets::AppManagedSecretsClient>,
-    ctx: &mut warpui::AppContext,
+    ctx: &mut hiveui::AppContext,
 ) {
     native::start_auth_refresh(client, ctx);
 }
@@ -65,7 +65,7 @@ pub fn start_auth_refresh(
 pub(crate) fn assign_run_credentials(
     runtime_env: &mut std::collections::HashMap<String, String>,
     client: std::sync::Arc<crate::server::server_api::managed_secrets::AppManagedSecretsClient>,
-    ctx: &mut warpui::AppContext,
+    ctx: &mut hiveui::AppContext,
 ) {
     native::assign_run_credentials(runtime_env, client, ctx);
 }

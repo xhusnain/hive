@@ -1,15 +1,15 @@
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warp_search_core::item::SearchItem;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{ConstrainedBox, Container, Flex, Highlight, ParentElement as _, Text};
-use warpui::fonts::{Properties, Style, Weight};
-use warpui::prelude::CrossAxisAlignment;
-use warpui::text_layout::ClipConfig;
-use warpui::{AppContext, Element, SingletonEntity as _};
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hive_search_core::item::SearchItem;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{ConstrainedBox, Container, Flex, Highlight, ParentElement as _, Text};
+use hiveui::fonts::{Properties, Style, Weight};
+use hiveui::prelude::CrossAxisAlignment;
+use hiveui::text_layout::ClipConfig;
+use hiveui::{AppContext, Element, SingletonEntity as _};
 
 use crate::ai::execution_profiles::ExecutionProfileId;
 use crate::terminal::input::inline_menu::styles as inline_styles;
@@ -82,7 +82,7 @@ impl SearchItem for ProfileSearchItem {
             ProfileSearchItemKind::Profile { .. } => Icon::Psychology,
             ProfileSearchItemKind::ManageProfiles => Icon::Gear,
         }
-        .to_warpui_icon(inline_styles::icon_color(appearance));
+        .to_hiveui_icon(inline_styles::icon_color(appearance));
 
         Container::new(
             ConstrainedBox::new(icon.finish())

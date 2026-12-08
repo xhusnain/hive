@@ -7,12 +7,12 @@ use std::sync::atomic::AtomicBool;
 
 use ai::hooks::{
     DispatchOutcome, HookBoundary, HookNotice, HookNoticeKind, HookPermissionPolicy,
-    PermissionDecision, PermissionFloors, RunFacts, SubagentLaunch, WarpPermissionResult,
+    PermissionDecision, PermissionFloors, RunFacts, SubagentLaunch, HivePermissionResult,
 };
 use ai_types::{AIAgentActionId, AIConversationId};
 use futures::FutureExt;
 use futures::future::{BoxFuture, join_all};
-use warpui::{AppContext, ModelHandle, SingletonEntity};
+use hiveui::{AppContext, ModelHandle, SingletonEntity};
 
 use super::envelope::{EnvelopeSite, envelope_for_subagent_start};
 use super::{HookRuntime, report_denial};
@@ -88,7 +88,7 @@ pub(crate) fn decide(
     let run = RunFacts {
         is_headless: HookRuntime::as_ref(ctx).is_headless(ctx),
     };
-    let warp = WarpPermissionResult {
+    let hive = HivePermissionResult {
         can_auto_execute: true,
         is_user_initiated: false,
         is_autonomous_shell_exception: false,
@@ -103,7 +103,7 @@ pub(crate) fn decide(
             }
             match HookPermissionPolicy::compose(
                 &outcome.effects,
-                warp,
+                hive,
                 &PermissionFloors::default(),
                 run,
             ) {

@@ -3,10 +3,10 @@ use std::collections::HashMap;
 use ai::api_keys::{ApiKeyManager, CustomEndpointParams, CustomEndpointSchema};
 use ai_types::AIConversationId;
 use persistence::model::{AgentConversationData, ChargedUsageTotals, ConversationUsageMetadata};
-use warp_features::FeatureFlag;
-use warp_multi_agent_api as api;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{App, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_multi_agent_api as api;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{App, SingletonEntity};
 
 use super::{
     AIConversation, AIConversationAutoexecuteMode, ConversationDriver, ConversationStatus,
@@ -56,7 +56,7 @@ fn conversation_data_with_usage_metadata(
         autoexecute_override: None,
         last_event_sequence: None,
         pinned: false,
-        use_warp_credits_instead_of_chatgpt: false,
+        use_hive_credits_instead_of_chatgpt: false,
     }
 }
 
@@ -314,7 +314,7 @@ fn custom_endpoint_usage_metadata(
         tool_usage_metadata: None,
         total_input_tokens: 0,
         total_charges: None,
-        warp_token_usage: HashMap::new(),
+        hive_token_usage: HashMap::new(),
         byok_token_usage: HashMap::new(),
         context_window_segments: Vec::new(),
         custom_endpoint_token_usage: HashMap::from([(
@@ -878,7 +878,7 @@ fn credits_usage_metadata(
         tool_usage_metadata: None,
         total_input_tokens: 0,
         total_charges: None,
-        warp_token_usage: HashMap::new(),
+        hive_token_usage: HashMap::new(),
         byok_token_usage: HashMap::new(),
         context_window_segments: Vec::new(),
         custom_endpoint_token_usage: HashMap::new(),
@@ -1053,7 +1053,7 @@ fn footer_model_token_usage_keeps_custom_endpoint_usage_distinct_from_same_label
             tool_usage_metadata: None,
             total_input_tokens: 0,
             total_charges: None,
-            warp_token_usage: HashMap::new(),
+            hive_token_usage: HashMap::new(),
             byok_token_usage: HashMap::from([(
                 "Resolved custom".to_string(),
                 api::response_event::stream_finished::ModelTokenUsage {
@@ -1095,8 +1095,8 @@ fn footer_model_token_usage_keeps_custom_endpoint_usage_distinct_from_same_label
                 .get(&category),
             Some(&6)
         );
-        assert_eq!(byok_usage.warp_tokens, 0);
-        assert_eq!(custom_usage.warp_tokens, 0);
+        assert_eq!(byok_usage.hive_tokens, 0);
+        assert_eq!(custom_usage.hive_tokens, 0);
         assert_eq!(custom_usage.byok_tokens, 0);
     });
 }
@@ -1119,7 +1119,7 @@ fn footer_model_token_usage_preserves_unresolved_custom_endpoint_usage_with_fall
             tool_usage_metadata: None,
             total_input_tokens: 0,
             total_charges: None,
-            warp_token_usage: HashMap::new(),
+            hive_token_usage: HashMap::new(),
             byok_token_usage: HashMap::new(),
             custom_endpoint_token_usage: HashMap::from([(
                 "missing-config-key".to_string(),
@@ -1148,7 +1148,7 @@ fn footer_model_token_usage_preserves_unresolved_custom_endpoint_usage_with_fall
                 .get(&category),
             Some(&9)
         );
-        assert_eq!(custom_usage.warp_tokens, 0);
+        assert_eq!(custom_usage.hive_tokens, 0);
     });
 }
 
@@ -1339,16 +1339,16 @@ fn restored_conversation_ignores_persisted_autoexecute_override_when_disabled() 
 }
 
 #[test]
-fn restored_conversation_keeps_use_warp_credits_instead_of_chatgpt() {
+fn restored_conversation_keeps_use_hive_credits_instead_of_chatgpt() {
     let conversation_data: AgentConversationData = serde_json::from_str(
-        r#"{"server_conversation_token":null,"use_warp_credits_instead_of_chatgpt":true}"#,
+        r#"{"server_conversation_token":null,"use_hive_credits_instead_of_chatgpt":true}"#,
     )
     .unwrap();
 
     let conversation = restored_conversation(Some(conversation_data));
 
-    assert!(conversation.use_warp_credits_instead_of_chatgpt());
-    assert!(!AIConversation::new(false, false).use_warp_credits_instead_of_chatgpt());
+    assert!(conversation.use_hive_credits_instead_of_chatgpt());
+    assert!(!AIConversation::new(false, false).use_hive_credits_instead_of_chatgpt());
 }
 
 #[test]

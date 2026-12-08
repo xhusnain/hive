@@ -1,11 +1,11 @@
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, FormattedTextElement,
     HighlightedHyperlink, Icon, MouseStateHandle, ParentElement, Shrinkable,
 };
-use warpui::ui_components::components::UiComponent;
-use warpui::{Action, AppContext, Element, SingletonEntity};
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{Action, AppContext, Element, SingletonEntity};
 
 const LOGIN_TROUBLESHOOTING_DOCS_URL: &str = "https://github.com/xhusnain/hive/issues";
 
@@ -148,7 +148,7 @@ pub fn render<A: Action + Clone>(
 }
 
 mod styles {
-    use warpui::elements::{CornerRadius, Radius};
+    use hiveui::elements::{CornerRadius, Radius};
 
     pub const NOTIFICATION_CONTAINER_PADDING: f32 = 8.;
     pub const NOTIFICATION_CONTAINER_CORNER_RADIUS: CornerRadius =

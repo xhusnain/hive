@@ -3,14 +3,14 @@ use std::sync::Arc;
 
 use repo_metadata::repositories::DetectedRepositories;
 use string_offset::CharOffset;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::content::buffer::InitialBufferState;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{App, Element as _, ModelHandle, SingletonEntity, ViewHandle};
+use hive_core::ui::appearance::Appearance;
+use hive_editor::content::buffer::InitialBufferState;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, Element as _, ModelHandle, SingletonEntity, ViewHandle};
 
 use super::*;
 use crate::NotebookKeybindings;
@@ -36,12 +36,12 @@ use crate::workspaces::user_workspaces::UserWorkspaces;
 #[derive(Default)]
 struct TestView;
 
-impl warpui::Entity for TestView {
+impl hiveui::Entity for TestView {
     type Event = ();
 }
 
-impl warpui::View for TestView {
-    fn render(&self, _: &warpui::AppContext) -> Box<dyn warpui::Element> {
+impl hiveui::View for TestView {
+    fn render(&self, _: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         Empty::new().finish()
     }
 
@@ -50,7 +50,7 @@ impl warpui::View for TestView {
     }
 }
 
-impl warpui::TypedActionView for TestView {
+impl hiveui::TypedActionView for TestView {
     type Action = ();
 }
 

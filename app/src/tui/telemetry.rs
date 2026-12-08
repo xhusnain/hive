@@ -1,8 +1,8 @@
 use instant::Instant;
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use warp_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use warp_server_client::auth::UserAuthenticationError;
+use hive_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use hive_server_client::auth::UserAuthenticationError;
 
 use super::TuiLoginPhase;
 
@@ -282,7 +282,7 @@ impl TelemetryEvent for TuiOnboardingTelemetryEvent {
     }
 
     fn event_descs() -> impl Iterator<Item = Box<dyn TelemetryEventDesc>> {
-        warp_core::telemetry::enum_events::<Self>()
+        hive_core::telemetry::enum_events::<Self>()
     }
 }
 
@@ -316,7 +316,7 @@ impl TelemetryEventDesc for TuiOnboardingTelemetryEventDiscriminants {
     }
 }
 
-warp_core::register_telemetry_event!(TuiOnboardingTelemetryEvent);
+hive_core::register_telemetry_event!(TuiOnboardingTelemetryEvent);
 
 struct ActiveFlow {
     journey: Journey,

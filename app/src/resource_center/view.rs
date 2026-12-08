@@ -1,19 +1,19 @@
 use vec1::{Vec1, vec1};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::builder::AnimatedButtonOptions;
-use warp_core::ui::icons;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::builder::AnimatedButtonOptions;
+use hive_core::ui::icons;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Align, Border, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Icon,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
 };
-use warpui::fonts::Weight;
-use warpui::platform::Cursor;
-use warpui::presenter::ChildView;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::windowing::{StateEvent, WindowManager};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::platform::Cursor;
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::windowing::{StateEvent, WindowManager};
+use hiveui::{
     AppContext, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity, TypedActionView,
     View, ViewContext, ViewHandle, WindowId,
 };
@@ -266,7 +266,7 @@ impl ResourceCenterView {
     fn render_back_button(&self, appearance: &Appearance) -> Box<dyn Element> {
         icon_button(
             appearance,
-            warp_core::ui::icons::Icon::ChevronLeft,
+            hive_core::ui::icons::Icon::ChevronLeft,
             false,
             self.button_mouse_states.navigate_back.clone(),
         )
@@ -310,7 +310,7 @@ impl ResourceCenterView {
         SavePosition::new(
             icon_button(
                 appearance,
-                warp_core::ui::icons::Icon::X,
+                hive_core::ui::icons::Icon::X,
                 false,
                 self.button_mouse_states.close.clone(),
             )

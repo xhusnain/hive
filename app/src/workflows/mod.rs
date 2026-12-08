@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use cloud_object_models::{CloudWorkflow, CloudWorkflowModel, Workflow, WorkflowId};
 use serde::{Deserialize, Serialize};
-use warp_core::context_flag::ContextFlag;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::context_flag::ContextFlag;
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, SingletonEntity};
 
 pub mod categories;
 use anyhow::Result;
@@ -29,12 +29,12 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
-use warp_core::ui::appearance::Appearance;
+use hive_core::ui::appearance::Appearance;
 
 use crate::cloud_object::CloudModelType;
 use crate::cloud_object::model::view::CloudViewModel;
-use crate::drive::items::WarpDriveItem;
-use crate::drive::items::workflow::WarpDriveWorkflow;
+use crate::drive::items::HiveDriveItem;
+use crate::drive::items::workflow::HiveDriveWorkflow;
 use crate::notebooks::NotebookLocation;
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
@@ -54,25 +54,25 @@ pub enum WorkflowSource {
         team_uid: ServerId,
     },
     PersonalCloud,
-    WarpAI,
+    HiveAI,
     Notebook {
         notebook_id: Option<NotebookId>,
         team_uid: Option<ServerId>,
         location: NotebookLocation,
     },
 
-    /// A hardcoded workflow type that allows Warp to surface features as Workflows (e.g.
+    /// A hardcoded workflow type that allows Hive to surface features as Workflows (e.g.
     /// a command to see our network log)
     App,
 }
 
 #[derive(Copy, Clone, Debug, Deserialize, Serialize, Eq, PartialEq, Hash, PartialOrd)]
 pub enum WorkflowSelectionSource {
-    WarpDrive,
+    HiveDrive,
     CommandPalette,
     UniversalSearch,
     Voltron,
-    WarpAI,
+    HiveAI,
     Notebook,
     SlashMenu,
     UpArrowHistory,
@@ -143,7 +143,7 @@ impl WorkflowViewMode {
 pub enum AIWorkflowOrigin {
     CommandSearch,
     AgentMode,
-    LegacyWarpAI,
+    LegacyHiveAI,
 }
 
 /// Wrapper type for a workflow that may be saved locally or using cloud sync.
@@ -153,7 +153,7 @@ pub enum WorkflowType {
     Local(Workflow),
     /// Saved workflows from personal or team collections, saved using cloud-sync.
     Cloud(Box<CloudWorkflow>),
-    /// Ephemeral/transient workflows created from Warp AI output
+    /// Ephemeral/transient workflows created from Hive AI output
     AIGenerated {
         workflow: Workflow,
         origin: AIWorkflowOrigin,
@@ -317,17 +317,17 @@ impl CloudModelType for CloudWorkflowModel {
             .await
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         true
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         id: SyncId,
         _appearance: &Appearance,
         workflow: &CloudWorkflow,
-    ) -> Option<Box<dyn WarpDriveItem>> {
-        Some(Box::new(WarpDriveWorkflow::new(
+    ) -> Option<Box<dyn HiveDriveItem>> {
+        Some(Box::new(HiveDriveWorkflow::new(
             self.cloud_object_type_and_id(id),
             workflow.clone(),
         )))

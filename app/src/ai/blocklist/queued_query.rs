@@ -4,9 +4,9 @@ use ai::hooks::PromptProvenance;
 use ai_types::AIConversationId;
 use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
 use uuid::Uuid;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api::AgentType;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_multi_agent_api::AgentType;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
 
 use crate::ai::agent::{AIAgentAttachment, BaseUserQuery};
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel, PendingAttachment};
@@ -38,7 +38,7 @@ pub enum QueuedQueryOrigin {
     SharedSessionInjection,
     /// Filed via the `/queue <prompt>` slash command.
     QueueSlashCommand,
-    /// Filed via the auto-queue toggle in the warping indicator.
+    /// Filed via the auto-queue toggle in the hiveing indicator.
     AutoQueueToggle,
     /// Filed because auto-queue was in effect during an agent-requested long-running command.
     LrcAutoQueue,
@@ -66,7 +66,7 @@ enum QueuedQueryKind {
         attachments: Vec<AgentAttachment>,
         /// None while downloading; Some also represents a settled partial or failed download.
         prepared_files: Option<HashMap<String, AIAgentAttachment>>,
-        /// The `Request.Input.UserQuery` warp-server injected with the prompt, when it sent one.
+        /// The `Request.Input.UserQuery` hive-server injected with the prompt, when it sent one.
         /// It seeds the input and is the base of the request once the row dispatches.
         base: Option<BaseUserQuery>,
     },
@@ -136,7 +136,7 @@ impl QueuedQuery {
         }
     }
 
-    /// The base user query warp-server injected with a shared-session prompt row, if any.
+    /// The base user query hive-server injected with a shared-session prompt row, if any.
     pub(crate) fn base_user_query(&self) -> Option<&BaseUserQuery> {
         match &self.kind {
             QueuedQueryKind::SharedSessionPrompt { base, .. } => base.as_ref(),
@@ -346,7 +346,7 @@ pub struct QueuedQueryModel {
     /// Cached value of the `AISettings::default_prompt_submission_mode` setting,
     /// refreshed by an `AISettingsChangedEvent::DefaultPromptSubmissionMode`
     /// subscription. Used as the fallback when a conversation has no explicit
-    /// per-conversation override. Caching keeps the warping-indicator render
+    /// per-conversation override. Caching keeps the hiveing-indicator render
     /// path doing only a hashmap lookup plus a comparison.
     default_mode: PromptSubmissionMode,
 }
@@ -665,7 +665,7 @@ impl QueuedQueryModel {
                 // Steering-mode conversations don't rely on this event to deliver queued rows:
                 // they're dispatched one at a time as soon as a natural request boundary occurs
                 // (see `BlocklistAIController::steer_head_prompt_for_request` and
-                // `dispatch_queued_warp_agent_prompt`). `TerminalView`'s own turn-completion
+                // `dispatch_queued_hive_agent_prompt`). `TerminalView`'s own turn-completion
                 // drain (`drain_queued_prompts`) remains the fallback for both modes once a
                 // turn genuinely finishes.
             }

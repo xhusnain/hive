@@ -1,4 +1,4 @@
-use warpui::{Entity, ModelContext};
+use hiveui::{Entity, ModelContext};
 
 use crate::editor::InteractionState;
 

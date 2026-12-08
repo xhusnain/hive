@@ -13,9 +13,9 @@ use persistence::model::{
     NewObjectPermissions, ObjectMetadata, ObjectPermissions,
 };
 use persistence::schema;
-use warp_features::FeatureFlag;
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::user_uid::UserUid;
+use hive_features::FeatureFlag;
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::user_uid::UserUid;
 
 use crate::{decode_guests, decode_link_sharing, encode_guests, encode_link_sharing};
 

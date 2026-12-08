@@ -4,11 +4,11 @@ use std::path::PathBuf;
 #[cfg(not(target_family = "wasm"))]
 use ai_types::AIConversationId;
 #[cfg(not(target_family = "wasm"))]
-use warp_cli::agent::Harness;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::core::subscribe_to_shared_dependencies;
 use super::{
@@ -287,7 +287,7 @@ impl GuiSlashCommandDataSource {
 
     /// Returns true when the active conversation is associated with a cloud Oz
     /// `AmbientAgentTask`. Used to gate `/continue-locally` to runs that can
-    /// actually be forked into a local Warp conversation.
+    /// actually be forked into a local Hive conversation.
     ///
     /// Permissive when the harness is not yet known: we consider an absent task or
     /// missing `agent_config_snapshot.harness` to be Oz, matching the existing

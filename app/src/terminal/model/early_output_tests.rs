@@ -1,6 +1,6 @@
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::ansi::{self, Handler};
-use warp_terminal::shell::ShellType;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::ansi::{self, Handler};
+use hive_terminal::shell::ShellType;
 
 use super::TypeaheadMode;
 use crate::terminal::model::blocks::BlockList;

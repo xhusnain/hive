@@ -1,5 +1,5 @@
 use anyhow::anyhow;
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
 
 use super::*;
 use crate::ai::agent_sdk::driver::error_classification::classify_driver_error;

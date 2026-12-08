@@ -6,15 +6,15 @@ use ::remote_server::client::RemoteServerClient;
 use ::remote_server::proto::{RunCommandErrorCode, run_command_response};
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use warp_completer::completer::{CommandExitStatus, CommandOutput};
-use warp_core::SessionId;
-use warp_core::command::ExitCode;
-use warp_terminal::shell::Shell;
+use hive_completer::completer::{CommandExitStatus, CommandOutput};
+use hive_core::SessionId;
+use hive_core::command::ExitCode;
+use hive_terminal::shell::Shell;
 
 use crate::terminal::model::session::command_executor::{CommandExecutor, ExecuteCommandOptions};
 
 /// `CommandExecutor` implementation that executes commands via a persistent
-/// `warp remote-server` process running on the remote host over SSH.
+/// `hive remote-server` process running on the remote host over SSH.
 ///
 /// The executor is always constructed with a live `RemoteServerClient` that
 /// was obtained from [`::remote_server::manager::RemoteServerManager`]
@@ -95,7 +95,7 @@ impl CommandExecutor for RemoteServerCommandExecutor {
             }
             Some(run_command_response::Result::Error(err)) => {
                 if err.code() == RunCommandErrorCode::SessionNotFound {
-                    warp_core::safe_error!(
+                    hive_core::safe_error!(
                         safe: ("Remote command SESSION_NOT_FOUND — SessionBootstrapped notification likely lost"),
                         full: ("Remote command SESSION_NOT_FOUND (session={:?}): {} — the SessionBootstrapped notification was likely lost", self.session_id, err.message)
                     );
@@ -108,7 +108,7 @@ impl CommandExecutor for RemoteServerCommandExecutor {
                 ))
             }
             None => {
-                warp_core::safe_error!(
+                hive_core::safe_error!(
                     safe: ("Remote command returned empty response — proto-level bug"),
                     full: ("Remote command returned empty response (session={:?}) — proto-level bug", self.session_id)
                 );

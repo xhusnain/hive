@@ -2,19 +2,19 @@ use std::cell::RefCell;
 
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hiveui::elements::{
     Border, ChildView, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
     MainAxisAlignment, MainAxisSize, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::keymap::Keystroke;
-use warpui::text_layout::ClipConfig;
-use warpui::units::Pixels;
-use warpui::{
+use hiveui::keymap::Keystroke;
+use hiveui::text_layout::ClipConfig;
+use hiveui::units::Pixels;
+use hiveui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -330,7 +330,7 @@ impl CommentEditor {
         let theme = appearance.theme();
         let sub_text_color = theme.sub_text_color(Fill::Solid(background)).into_solid();
         let icon = Icon::Github
-            .to_warpui_icon(Fill::Solid(sub_text_color))
+            .to_hiveui_icon(Fill::Solid(sub_text_color))
             .finish();
 
         let label = Text::new(

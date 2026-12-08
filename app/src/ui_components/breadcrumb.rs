@@ -1,12 +1,12 @@
 use std::fmt::Debug;
 
 use itertools::{Itertools, Position};
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     CrossAxisAlignment, Flex, Hoverable, MainAxisSize, MouseStateHandle, ParentElement, Shrinkable,
 };
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, EventContext};
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, EventContext};
 
 /// A value which may be rendered as a breadcrumb.
 pub trait Breadcrumb: Debug + 'static {

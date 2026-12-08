@@ -3,7 +3,7 @@
 
 use chrono::Utc;
 use cloud_object_models::AgentConfigSnapshot;
-use warpui::{App, ModelHandle, ViewHandle};
+use hiveui::{App, ModelHandle, ViewHandle};
 
 use super::*;
 use crate::ai::agent::conversation::AIConversation;

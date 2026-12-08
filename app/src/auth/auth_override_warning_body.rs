@@ -1,18 +1,18 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::builder::UiBuilder;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::color::{darken, lighten};
-use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
-use warpui::color::ColorU;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::builder::UiBuilder;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::color::{darken, lighten};
+use hiveui::accessibility::{AccessibilityContent, HiveA11yRole};
+use hiveui::color::ColorU;
+use hiveui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill, Flex, Icon,
     MouseStateHandle, ParentElement, Radius, Shrinkable,
 };
-use warpui::fonts::Weight;
-use warpui::keymap::FixedBinding;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::keymap::FixedBinding;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
 };
 
@@ -63,7 +63,7 @@ pub struct AuthOverrideWarningBody {
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([FixedBinding::new(
         "enter",
@@ -377,7 +377,7 @@ impl View for AuthOverrideWarningBody {
         Some(AccessibilityContent::new(
             "New login detected",
             "Hive has detected a new login from a web browser. Press escape to cancel and continue using Hive without login.",
-            WarpA11yRole::HelpRole,
+            HiveA11yRole::HelpRole,
         ))
     }
 

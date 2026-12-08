@@ -1,15 +1,15 @@
 //! Rendering logic for todo list components in AI blocks.
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex, Highlight,
     ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::Properties;
-use warpui::text_layout::TextStyle;
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::fonts::Properties;
+use hiveui::text_layout::TextStyle;
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use super::WithContentItemSpacing;
 use crate::ai::agent::conversation::{AIConversation, TodoStatus};
@@ -159,9 +159,9 @@ pub(super) fn render_completed_todo_items(
     // Create a check mark icon
     let check_icon = Container::new(
         ConstrainedBox::new(
-            warpui::elements::Icon::new(
+            hiveui::elements::Icon::new(
                 Icon::Check.into(),
-                warp_core::ui::theme::Fill::Solid(sub_text_color),
+                hive_core::ui::theme::Fill::Solid(sub_text_color),
             )
             .finish(),
         )

@@ -7,13 +7,13 @@ use ::remote_server::manager::{
     RemoteServerErrorKind, RemoteServerManager, RemoteServerManagerEvent, RemoteServerOperation,
     RemoteSessionState,
 };
-use warp_core::SessionId;
-use warp_errors::report_error;
-use warp_util::host_id::HostId;
-use warpui::integration::{
+use hive_core::SessionId;
+use hive_errors::report_error;
+use hive_util::host_id::HostId;
+use hiveui::integration::{
     AssertionCallback, AssertionOutcome, AssertionWithDataCallback, StepDataMap, TestStep,
 };
-use warpui::{App, SingletonEntity, WindowId, async_assert, async_assert_eq};
+use hiveui::{App, SingletonEntity, WindowId, async_assert, async_assert_eq};
 
 use crate::integration_testing::view_getters::single_terminal_view_for_tab;
 use crate::terminal::model::session::command_executor::remote_server_executor::RemoteServerCommandExecutor;

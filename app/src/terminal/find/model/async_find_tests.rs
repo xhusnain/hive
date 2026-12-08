@@ -4,10 +4,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use parking_lot::FairMutex;
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::grid::grid_handler::AbsolutePoint;
-use warp_terminal::model::index::Point;
-use warpui::{App, EntityId};
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::grid::grid_handler::AbsolutePoint;
+use hive_terminal::model::index::Point;
+use hiveui::{App, EntityId};
 
 use super::{
     AbsoluteMatch, AsyncFindConfig, AsyncFindController, AsyncFindStatus, BlockFindResults,

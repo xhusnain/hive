@@ -2,7 +2,7 @@ use ai_types::AIConversationId;
 use enum_iterator::Sequence;
 use instant::Instant;
 use uuid::Uuid;
-use warpui::EntityId;
+use hiveui::EntityId;
 
 use crate::ai::artifacts::Artifact;
 use crate::terminal::CLIAgent;

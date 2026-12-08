@@ -1,17 +1,17 @@
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warp_terminal::SizeInfo;
-use warp_terminal::model::blockgrid::BlockGrid;
-use warp_terminal::model::grid::Dimensions;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hive_terminal::SizeInfo;
+use hive_terminal::model::blockgrid::BlockGrid;
+use hive_terminal::model::grid::Dimensions;
+use hiveui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Highlight,
     ParentElement, Radius, Shrinkable, Wrap,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::units::IntoPixels;
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::units::IntoPixels;
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::context_chips::display_chip::{
     GitLineChanges, UdiChipConfig, chip_container, render_git_diff_stats_content, render_udi_chip,

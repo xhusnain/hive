@@ -5,18 +5,18 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai::paths::host_native_absolute_path;
-use ai_types::WarpAiExecutionContext;
+use ai_types::HiveAiExecutionContext;
 use chrono::Utc;
 #[cfg(not(target_family = "wasm"))]
 use command::r#async::Command;
 use parking_lot::FairMutex;
 use serde_json::json;
-use warp_core::safe_warn;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockId;
-use warpui::r#async::{FutureExt as AsyncFutureExt, SpawnedFutureHandle, Timer};
-use warpui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::safe_warn;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockId;
+use hiveui::r#async::{FutureExt as AsyncFutureExt, SpawnedFutureHandle, Timer};
+use hiveui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::static_prompt_suggestions::static_suggested_query;
 #[cfg(not(target_family = "wasm"))]
@@ -432,7 +432,7 @@ impl PassiveSuggestionsModel {
             .active_session
             .as_ref(ctx)
             .session_type(ctx)
-            .map(|session_type| matches!(session_type, SessionType::WarpifiedRemote { .. }))
+            .map(|session_type| matches!(session_type, SessionType::HiveifiedRemote { .. }))
             .unwrap_or(true);
         if !can_read_file || should_skip_for_remote {
             let reason = if !can_read_file {
@@ -676,7 +676,7 @@ fn fetch_static_prompt_suggestion(
 
 fn build_prompt_suggestions_request(
     block: &UserBlockCompleted,
-    execution_context: WarpAiExecutionContext,
+    execution_context: HiveAiExecutionContext,
     terminal_model: &FairMutex<TerminalModel>,
 ) -> Option<GenerateAMQuerySuggestionsRequest> {
     let serialized_block = block.serialized_block.get_with(|compute| {

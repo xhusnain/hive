@@ -1,5 +1,5 @@
 use ai::agent::action::RunAgentsExecutionMode;
-use warpui::{App, AppContext, Entity};
+use hiveui::{App, AppContext, Entity};
 
 use super::{
     accept_disabled_reason_with_auth, empty_env_recommendation_message, harness_is_selectable,
@@ -25,8 +25,8 @@ fn pi_orchestration_requires_cloud_execution() {
             accept_disabled_reason_with_auth(&state, ctx).as_deref(),
             Some("Pi child agents require Cloud execution."),
         );
-        assert!(!harness_is_selectable(warp_cli::agent::Harness::Pi, true));
-        assert!(harness_is_selectable(warp_cli::agent::Harness::Pi, false));
+        assert!(!harness_is_selectable(hive_cli::agent::Harness::Pi, true));
+        assert!(harness_is_selectable(hive_cli::agent::Harness::Pi, false));
     });
 }
 
@@ -66,7 +66,7 @@ fn state(
 fn cloud() -> RunAgentsExecutionMode {
     RunAgentsExecutionMode::Remote {
         environment_id: "env-1".to_string(),
-        worker_host: "warp".to_string(),
+        worker_host: "hive".to_string(),
         computer_use_enabled: false,
         runner_id: String::new(),
     }
@@ -86,7 +86,7 @@ fn accept_allowed_for_oz_local_and_cloud() {
 fn empty_environment_recommendation_uses_visible_environment_availability() {
     let mode = RunAgentsExecutionMode::Remote {
         environment_id: String::new(),
-        worker_host: "warp".to_string(),
+        worker_host: "hive".to_string(),
         computer_use_enabled: false,
         runner_id: String::new(),
     };

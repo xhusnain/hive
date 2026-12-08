@@ -4,11 +4,11 @@
 use std::collections::HashMap;
 
 use settings::Setting as _;
-use warp::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
-use warp::settings::{BlockVisibilitySettings, ScrollSettings};
-use warp_features::FeatureFlag;
-use warpui_core::integration::AssertionOutcome;
-use warpui_core::{SingletonEntity, async_assert, async_assert_eq};
+use hive::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
+use hive::settings::{BlockVisibilitySettings, ScrollSettings};
+use hive_features::FeatureFlag;
+use hiveui_core::integration::AssertionOutcome;
+use hiveui_core::{SingletonEntity, async_assert, async_assert_eq};
 
 use super::{Builder, new_builder};
 
@@ -65,7 +65,7 @@ pub fn test_settings_file_migration_from_native_store() -> Builder {
                 .add_named_assertion(
                     "TOML settings file should contain the migrated settings",
                     move |_app, _window_id| {
-                        let toml_path = warp::settings::user_preferences_toml_file_path();
+                        let toml_path = hive::settings::user_preferences_toml_file_path();
                         let contents = match std::fs::read_to_string(&toml_path) {
                             Ok(c) => c,
                             Err(err) => {

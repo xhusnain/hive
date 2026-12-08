@@ -3,19 +3,19 @@ use std::sync::LazyLock;
 
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::{AnsiColorIdentifier, Fill, WarpTheme};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::{AnsiColorIdentifier, Fill, HiveTheme};
+use hiveui::elements::{
     ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
     ParentOffsetBounds, Stack,
 };
-use warpui::fonts::Weight;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::text::Span;
-use warpui::{AppContext, Element, EntityId, EventContext, SingletonEntity};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::text::Span;
+use hiveui::{AppContext, Element, EntityId, EventContext, SingletonEntity};
 
 use crate::ai::AIRequestUsageModel;
 use crate::ai::agent::{
@@ -28,19 +28,19 @@ use crate::workspaces::workspace::ChargeUnit;
 const PROVIDER_BUTTON_ICON_SIZE: f32 = 14.;
 const PROVIDER_BUTTON_ICON_TEXT_GAP: f32 = 8.;
 const ERROR_APOLOGY_TEXT: &str = "I'm sorry, I couldn't complete that request.";
-const INTERNAL_WARP_ERROR: &str = "Internal Hive error.";
+const INTERNAL_HIVE_ERROR: &str = "Internal Hive error.";
 pub const FAILED_OUTPUT_USAGE_NOTICE_TEXT: &str = "This response won't count towards your usage.";
 pub const OUT_OF_CREDITS_SUBSCRIBE_LABEL: &str = "Subscribe";
 /// Disclosure shown in place of a ChatGPT subscription error once the user has switched the
-/// conversation to Warp-funded inference.
-pub const CHATGPT_CONTINUED_WITH_WARP_CREDITS_TEXT: &str = "Continued with Warp credits. Your \
+/// conversation to Hive-funded inference.
+pub const CHATGPT_CONTINUED_WITH_HIVE_CREDITS_TEXT: &str = "Continued with Hive credits. Your \
      ChatGPT subscription won't be used for the rest of this conversation.";
 /// Text to use as a label throughout the app for user interactions that will attach selected
 /// block(s) or text selections to a new AI query.
 pub static ATTACH_AS_AGENT_MODE_CONTEXT_TEXT: LazyLock<&'static str> =
     LazyLock::new(|| "Attach as agent context");
 
-/// Label we use for the the command palette action to create a new local Warp Agent pane.
+/// Label we use for the the command palette action to create a new local Hive Agent pane.
 pub static NEW_AGENT_PANE_LABEL: LazyLock<&'static str> = LazyLock::new(|| "New Agent Pane");
 
 /// Claude/Anthropic brand color (official brand orange #D97757).
@@ -54,7 +54,7 @@ pub const CLAUDE_ORANGE: ColorU = ColorU {
 
 /// Returns the color to be used for various AI signifiers
 /// input with AI mode).
-pub fn ai_brand_color(theme: &WarpTheme) -> ColorU {
+pub fn ai_brand_color(theme: &HiveTheme) -> ColorU {
     AnsiColorIdentifier::Magenta
         .to_ansi_color(&theme.terminal_colors().normal)
         .into()
@@ -62,7 +62,7 @@ pub fn ai_brand_color(theme: &WarpTheme) -> ColorU {
 
 /// Returns the color to be used for error UI throughout Agent Mode (like the "request limit
 /// exceeded" chip).
-pub fn error_color(theme: &WarpTheme) -> ColorU {
+pub fn error_color(theme: &HiveTheme) -> ColorU {
     AnsiColorIdentifier::Red
         .to_ansi_color(&theme.terminal_colors().normal)
         .into()
@@ -94,21 +94,21 @@ pub enum FailedOutputPresentation {
         message: String,
         actions: Vec<ChatGPTSubscriptionErrorAction>,
     },
-    /// The conversation has since been switched to Warp-funded inference, so the failure is
+    /// The conversation has since been switched to Hive-funded inference, so the failure is
     /// shown as a disclosure line instead of an actionable error.
-    ChatGPTSubscriptionContinuedWithWarpCredits,
+    ChatGPTSubscriptionContinuedWithHiveCredits,
 }
 
 /// Returns the user-facing presentation for an Agent Mode request failure.
 ///
-/// `conversation_uses_warp_credits_instead_of_chatgpt` is the owning conversation's
+/// `conversation_uses_hive_credits_instead_of_chatgpt` is the owning conversation's
 /// per-conversation ChatGPT opt-out; it only affects ChatGPT subscription errors.
 ///
 /// Recovery-pending failures are intentionally suppressed so callers cannot accidentally render
 /// an alarming terminal error while an automatic resume is still in flight.
 pub fn failed_output_presentation(
     error: &RenderableAIError,
-    conversation_uses_warp_credits_instead_of_chatgpt: bool,
+    conversation_uses_hive_credits_instead_of_chatgpt: bool,
     app: &AppContext,
 ) -> Option<FailedOutputPresentation> {
     if error.should_suppress_during_recovery() {
@@ -142,8 +142,8 @@ pub fn failed_output_presentation(
         RenderableAIError::ServerOverloaded => FailedOutputPresentation::Message(
             "Hive is currently overloaded. Please try again later.".to_string(),
         ),
-        RenderableAIError::InternalWarpError => FailedOutputPresentation::Message(format!(
-            "{ERROR_APOLOGY_TEXT}\n\n{INTERNAL_WARP_ERROR}"
+        RenderableAIError::InternalHiveError => FailedOutputPresentation::Message(format!(
+            "{ERROR_APOLOGY_TEXT}\n\n{INTERNAL_HIVE_ERROR}"
         )),
         RenderableAIError::ContextWindowExceeded(message) => {
             FailedOutputPresentation::ContextWindowExceeded {
@@ -192,9 +192,9 @@ pub fn failed_output_presentation(
             FailedOutputPresentation::Message(msg.clone())
         }
         RenderableAIError::ChatGPTSubscriptionError { .. }
-            if conversation_uses_warp_credits_instead_of_chatgpt =>
+            if conversation_uses_hive_credits_instead_of_chatgpt =>
         {
-            FailedOutputPresentation::ChatGPTSubscriptionContinuedWithWarpCredits
+            FailedOutputPresentation::ChatGPTSubscriptionContinuedWithHiveCredits
         }
         RenderableAIError::ChatGPTSubscriptionError {
             title,
@@ -224,7 +224,7 @@ pub fn chatgpt_subscription_message_with_links(
                 Some(format!("{}:\n{text}", action.label))
             }
             ChatGPTSubscriptionErrorActionKind::Retry
-            | ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits => None,
+            | ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits => None,
         })
         .fold(message.to_string(), |text, link| {
             format!("{text}\n\n{link}")
@@ -281,7 +281,7 @@ pub fn render_ai_follow_up_icon(
                 .tool_tip("Follow up with existing conversation".to_owned())
                 .with_style(UiComponentStyles {
                     font_size: Some(12.),
-                    background: Some(warpui::elements::Fill::Solid(tooltip_background)),
+                    background: Some(hiveui::elements::Fill::Solid(tooltip_background)),
                     font_color: Some(appearance.theme().background().into_solid()),
                     ..Default::default()
                 });
@@ -306,7 +306,7 @@ fn render_input_icon(icon: Icon, color: Fill, app: &AppContext) -> Box<dyn Eleme
     // height.
     let icon_size = ai_indicator_height(app);
     ConstrainedBox::new(
-        Container::new(icon.to_warpui_icon(color).finish())
+        Container::new(icon.to_hiveui_icon(color).finish())
             .with_uniform_padding(icon_size / 8.)
             .finish(),
     )
@@ -464,7 +464,7 @@ where
     let theme = appearance.theme();
     let font_color = theme.foreground().into_solid();
     let mut label_children = vec![
-        ConstrainedBox::new(icon.to_warpui_icon(color).finish())
+        ConstrainedBox::new(icon.to_hiveui_icon(color).finish())
             .with_width(PROVIDER_BUTTON_ICON_SIZE)
             .with_height(PROVIDER_BUTTON_ICON_SIZE)
             .finish(),

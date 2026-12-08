@@ -164,7 +164,7 @@ fn malformed_and_removed_action_names_are_not_deserialized() {
 
 #[test]
 fn catalog_has_exactly_86_actions() {
-    // 83 kept from Warp plus agent.list, agent.start and agent.send.
+    // 83 kept from Hive plus agent.list, agent.start and agent.send.
     assert_eq!(ActionKind::ALL.len(), 86);
 }
 

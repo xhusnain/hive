@@ -3,7 +3,7 @@ use cloud_object_models::CloudNotebook;
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{ClientId, SyncId};
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use super::{CloudNotebookModel, NotebookId};
 use crate::cloud_object::breadcrumbs::ContainingObject;

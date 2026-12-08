@@ -5,29 +5,29 @@ use cloud_objects::ids::ServerId;
 use cynic::{MutationBuilder, QueryBuilder};
 #[cfg(test)]
 use mockall::{automock, predicate::*};
-use warp_graphql::client::{get_request_context, get_user_facing_error_message};
-use warp_graphql::error::UserFacingErrorInterface;
-use warp_graphql::mutations::purchase_addon_credits::{
+use hive_graphql::client::{get_request_context, get_user_facing_error_message};
+use hive_graphql::error::UserFacingErrorInterface;
+use hive_graphql::mutations::purchase_addon_credits::{
     PurchaseAddonCredits, PurchaseAddonCreditsInput, PurchaseAddonCreditsResult,
     PurchaseAddonCreditsVariables,
 };
-use warp_graphql::mutations::remove_user_from_workspace::{
+use hive_graphql::mutations::remove_user_from_workspace::{
     RemoveUserFromWorkspace, RemoveUserFromWorkspaceInput, RemoveUserFromWorkspaceResult,
     RemoveUserFromWorkspaceVariables,
 };
-use warp_graphql::mutations::stripe_billing_portal::{
+use hive_graphql::mutations::stripe_billing_portal::{
     StripeBillingPortal, StripeBillingPortalInput, StripeBillingPortalResult,
     StripeBillingPortalVariables,
 };
-use warp_graphql::mutations::update_workspace_settings::{
+use hive_graphql::mutations::update_workspace_settings::{
     AddonCreditsSettingsInput, UpdateWorkspaceSettings, UpdateWorkspaceSettingsInput,
     UpdateWorkspaceSettingsResult, UpdateWorkspaceSettingsVariables,
     UsageBasedPricingSettingsInput,
 };
-use warp_graphql::queries::get_ai_overages_for_workspace::{
+use hive_graphql::queries::get_ai_overages_for_workspace::{
     GetAiOveragesForWorkspace, GetAiOveragesForWorkspaceVariables, UserResult,
 };
-use warp_server_auth::user_uid::UserUid;
+use hive_server_auth::user_uid::UserUid;
 
 use super::ServerApi;
 use super::team::TeamClient;

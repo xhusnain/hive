@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use ai::llm_provider::LLMProvider;
 use cloud_object_models::AIExecutionProfile;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::App;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::App;
 
 use super::ui_helpers::context_window_snap_values;
 use crate::LaunchMode;

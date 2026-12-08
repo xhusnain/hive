@@ -18,15 +18,15 @@ use futures::future::{self, BoxFuture};
 use futures::stream::BoxStream;
 use futures::{FutureExt as _, Sink, SinkExt as _, StreamExt as _, sink, stream};
 use instant::Instant;
-use warp_cli::agent::{Harness, RunCloudStandbyArgs};
-use warp_cli::skill::SkillSpec;
-use warp_core::{safe_info, safe_warn};
-use warp_features::FeatureFlag;
-use warp_graphql::queries::execution_config::ExecutionConfiguration;
-use warp_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
-use warpui::r#async::Timer;
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelSpawner, SingletonEntity};
+use hive_cli::agent::{Harness, RunCloudStandbyArgs};
+use hive_cli::skill::SkillSpec;
+use hive_core::{safe_info, safe_warn};
+use hive_features::FeatureFlag;
+use hive_graphql::queries::execution_config::ExecutionConfiguration;
+use hive_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
+use hiveui::r#async::Timer;
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelSpawner, SingletonEntity};
 
 use crate::ai::agent_sdk::driver::agent_setup::configured_skills::{
     merge_skill_dirs, resolve_configured_skills,
@@ -764,14 +764,14 @@ async fn prepare(
             })
             .await?;
         setup_events
-            .record_result(SetupStep::WarpDriveSync, async {
+            .record_result(SetupStep::HiveDriveSync, async {
                 if foreground
-                    .spawn(|_, ctx| super::common::refresh_warp_drive(ctx))
+                    .spawn(|_, ctx| super::common::refresh_hive_drive(ctx))
                     .await?
                     .await
                     .is_err()
                 {
-                    return Err(AgentDriverError::WarpDriveSyncFailed);
+                    return Err(AgentDriverError::HiveDriveSyncFailed);
                 }
                 Ok(())
             })

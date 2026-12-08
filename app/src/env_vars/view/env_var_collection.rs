@@ -6,23 +6,23 @@ use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use secret_redaction::{SecretLevel, find_secrets_in_text_with_levels};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::icons::Icon;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::icons::Icon;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     Align, AnchorPair, ChildAnchor, Clipped, ClippedScrollStateHandle, ClippedScrollable,
     ConstrainedBox, Container, CrossAxisAlignment, DispatchEventResult, EventHandler, Fill, Flex,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, OffsetType, ParentAnchor,
     ParentElement, ParentOffsetBounds, PositioningAxis, SavePosition, ScrollbarWidth, Shrinkable,
     Stack, XAxisAnchor, YAxisAnchor,
 };
-use warpui::keymap::EditableBinding;
-use warpui::platform::Cursor;
-use warpui::presenter::ChildView;
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::keymap::EditableBinding;
+use hiveui::platform::Cursor;
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, BlurContext, Element, Entity, FocusContext, ModelAsRef, ModelHandle,
     SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WindowId, id,
 };
@@ -31,7 +31,7 @@ use super::command_dialog::EnvVarCommandDialog;
 use super::menus::Menus;
 use crate::cloud_object::breadcrumbs::ContainingObject;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
-use crate::drive::items::WarpDriveItemId;
+use crate::drive::items::HiveDriveItemId;
 use crate::drive::sharing::{ContentEditability, ShareableObject};
 use crate::editor::EditorView;
 use crate::env_vars::EnvVarCollectionType;
@@ -305,7 +305,7 @@ pub struct EnvVarCollectionView {
 pub enum EnvVarCollectionEvent {
     Pane(PaneEvent),
     UpdatedEnvVarCollection(SyncId),
-    ViewInWarpDrive(WarpDriveItemId),
+    ViewInHiveDrive(HiveDriveItemId),
     Invoke(EnvVarCollectionType),
 }
 #[derive(Debug, Clone)]
@@ -341,7 +341,7 @@ pub enum EnvVarCollectionAction {
     ForceClose,
     CloseUnsavedChangesDialog,
     // Breadcrumbs action
-    ViewInWarpDrive(WarpDriveItemId),
+    ViewInHiveDrive(HiveDriveItemId),
 }
 
 /// Defines the view for a collection of environment variables
@@ -663,7 +663,7 @@ impl EnvVarCollectionView {
         if let Some(server_id) = env_var_collection.id.into_server() {
             self.pane_configuration.update(ctx, |pane_config, ctx| {
                 pane_config
-                    .set_shareable_object(Some(ShareableObject::WarpDriveObject(server_id)), ctx);
+                    .set_shareable_object(Some(ShareableObject::HiveDriveObject(server_id)), ctx);
             });
         }
 
@@ -959,7 +959,7 @@ impl EnvVarCollectionView {
                 self.update_breadcrumbs(ctx);
                 self.pane_configuration.update(ctx, |pane_config, ctx| {
                     pane_config.set_shareable_object(
-                        Some(ShareableObject::WarpDriveObject(*server_id)),
+                        Some(ShareableObject::HiveDriveObject(*server_id)),
                         ctx,
                     );
                 });
@@ -1094,8 +1094,8 @@ impl EnvVarCollectionView {
             });
     }
 
-    fn view_in_warp_drive(&mut self, id: WarpDriveItemId, ctx: &mut ViewContext<Self>) {
-        ctx.emit(EnvVarCollectionEvent::ViewInWarpDrive(id));
+    fn view_in_hive_drive(&mut self, id: HiveDriveItemId, ctx: &mut ViewContext<Self>) {
+        ctx.emit(EnvVarCollectionEvent::ViewInHiveDrive(id));
     }
 
     // This is a public re-export of close since it's a trait method
@@ -1282,7 +1282,7 @@ impl View for EnvVarCollectionView {
         }
     }
 
-    fn render(&self, app: &AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &AppContext) -> Box<dyn hiveui::Element> {
         let appearance = Appearance::as_ref(app);
         let theme = appearance.theme();
         let mut content = Flex::column();
@@ -1305,7 +1305,7 @@ impl View for EnvVarCollectionView {
                             self.breadcrumbs.clone(),
                             appearance,
                             |ctx, _, breadcrumb| {
-                                ctx.dispatch_typed_action(EnvVarCollectionAction::ViewInWarpDrive(
+                                ctx.dispatch_typed_action(EnvVarCollectionAction::ViewInHiveDrive(
                                     breadcrumb.kind.into_item_id(),
                                 ));
                             },
@@ -1535,7 +1535,7 @@ impl TypedActionView for EnvVarCollectionView {
                 self.update_open_modal_state(ctx);
                 ctx.notify();
             }
-            EnvVarCollectionAction::ViewInWarpDrive(id) => self.view_in_warp_drive(*id, ctx),
+            EnvVarCollectionAction::ViewInHiveDrive(id) => self.view_in_hive_drive(*id, ctx),
         }
     }
 }

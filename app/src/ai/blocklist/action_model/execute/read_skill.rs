@@ -1,8 +1,8 @@
 use ai::agent::action::{AIAgentActionType, ReadSkillRequest};
 use ai::agent::action_result::{AnyFileContent, FileContext, ReadSkillResult};
 use futures::future::{BoxFuture, FutureExt};
-use warp_core::send_telemetry_from_ctx;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::send_telemetry_from_ctx;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::blocklist::SessionContext;

@@ -4,21 +4,21 @@ use anyhow::{Result, anyhow};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use url::Url;
-use warp_core::ui::appearance::Appearance;
-use warp_core::{safe_anyhow, safe_error};
-use warp_errors::{ErrorExt, report_error};
-use warp_features::FeatureFlag;
-use warp_server_auth::credentials::RefreshToken;
-use warp_server_auth::user_uid::UserUid;
-use warp_server_client::auth::UserAuthenticationError;
-use warpui::actions::StandardAction;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::{safe_anyhow, safe_error};
+use hive_errors::{ErrorExt, report_error};
+use hive_features::FeatureFlag;
+use hive_server_auth::credentials::RefreshToken;
+use hive_server_auth::user_uid::UserUid;
+use hive_server_client::auth::UserAuthenticationError;
+use hiveui::actions::StandardAction;
+use hiveui::elements::{
     ChildAnchor, ChildView, Container, Fill, HighlightedHyperlink, MouseStateHandle,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
 };
-use warpui::keymap::FixedBinding;
-use warpui::ui_components::components::{Coords, UiComponentStyles};
-use warpui::{
+use hiveui::keymap::FixedBinding;
+use hiveui::ui_components::components::{Coords, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -32,7 +32,7 @@ use crate::root_view::unthemed_window_border;
 use crate::util::bindings::CustomAction;
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([
         // Bindings for paste require the StandardAction and CustomAction binding to work on all platforms.
@@ -97,7 +97,7 @@ pub struct AuthRedirectPayload {
 }
 
 impl AuthRedirectPayload {
-    /// Attempts to parse the `AuthRedirectPayload` from URL sent to Warp. To parse successfully, the URL
+    /// Attempts to parse the `AuthRedirectPayload` from URL sent to Hive. To parse successfully, the URL
     /// must be of format {scheme}://auth/desktop_redirect?refresh_token={token}.
     pub fn from_url(url: Url) -> Result<Self> {
         if url.host_str() != Some(AUTH_URL_HOST) {
@@ -243,7 +243,7 @@ impl AuthView {
     }
 
     /// Parses the given 'clipboard_content' string into a URL which is assumed to represent the
-    /// OAuth redirect URL containing the user's refresh token after the user authenticated Warp.
+    /// OAuth redirect URL containing the user's refresh token after the user authenticated Hive.
     fn handle_pasted_auth_url(&mut self, pasted_url: String, ctx: &mut ViewContext<Self>) {
         self.set_auth_token_input_editable(false, ctx);
         match AuthRedirectPayload::from_raw_url(pasted_url) {

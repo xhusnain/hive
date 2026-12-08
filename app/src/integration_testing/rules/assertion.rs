@@ -1,7 +1,7 @@
 use cloud_object_models::CloudAIFactModel;
 use cloud_objects::ids::{GenericStringObjectId, SyncId};
-use warpui::integration::{AssertionCallback, AssertionWithDataCallback};
-use warpui::{AppContext, SingletonEntity, async_assert, async_assert_eq};
+use hiveui::integration::{AssertionCallback, AssertionWithDataCallback};
+use hiveui::{AppContext, SingletonEntity, async_assert, async_assert_eq};
 
 use crate::ai::facts::view::AIFactPage;
 use crate::cloud_object::model::persistence::CloudModel;

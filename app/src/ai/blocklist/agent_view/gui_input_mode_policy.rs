@@ -1,8 +1,8 @@
 //! GUI implementation of [`InputModePolicy`].
 
 use input_classifier::InputType;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, EntityId, ModelHandle, SingletonEntity};
 
 use super::super::conversation_selection::ConversationSelectionEvent;
 use super::super::input_mode_policy::{InputModePolicy, PolicyConfigUpdate};

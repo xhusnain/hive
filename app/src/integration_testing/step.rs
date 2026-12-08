@@ -1,5 +1,5 @@
-use warpui::async_assert;
-use warpui::integration::{AssertionCallback, TestStep};
+use hiveui::async_assert;
+use hiveui::integration::{AssertionCallback, TestStep};
 
 use super::terminal::assert_no_block_executing;
 use crate::integration_testing::view_getters::terminal_view;

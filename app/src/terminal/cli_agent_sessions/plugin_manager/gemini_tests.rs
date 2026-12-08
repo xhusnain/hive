@@ -39,7 +39,7 @@ fn installed_when_extension_present() {
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
-        "name": "warp",
+        "name": "hive",
         "version": "1.0.0",
         "description": "Hive terminal integration for Gemini CLI"
     });
@@ -75,7 +75,7 @@ fn installed_version_returns_version_when_present() {
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
-        "name": "warp",
+        "name": "hive",
         "version": "1.5.0"
     });
     fs::write(
@@ -94,7 +94,7 @@ fn installed_version_returns_none_when_no_version_field() {
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
-        "name": "warp"
+        "name": "hive"
     });
     fs::write(
         ext_dir.join("gemini-extension.json"),
@@ -118,7 +118,7 @@ fn needs_update_logic_true_when_version_outdated() {
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
-        "name": "warp",
+        "name": "hive",
         "version": "0.9.0"
     });
     fs::write(
@@ -141,7 +141,7 @@ fn needs_update_logic_false_when_version_current() {
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
-        "name": "warp",
+        "name": "hive",
         "version": "1.0.0"
     });
     fs::write(

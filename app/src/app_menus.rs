@@ -8,17 +8,17 @@ use enclose::enclose;
 use itertools::Itertools;
 use settings::Setting as _;
 use settings::manager::SettingsManager;
-use warp_core::features::runtime_flags_menu_items;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_util::path::user_friendly_path;
-use warpui::actions::StandardAction;
-use warpui::keymap::{Keystroke, Trigger};
-use warpui::platform::menu::{
+use hive_core::features::runtime_flags_menu_items;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_util::path::user_friendly_path;
+use hiveui::actions::StandardAction;
+use hiveui::keymap::{Keystroke, Trigger};
+use hiveui::platform::menu::{
     CustomMenuItem, Menu, MenuBar, MenuItem, MenuItemProperties, MenuItemPropertyChanges,
 };
-use warpui::windowing::WindowManager;
-use warpui::{AppContext, SingletonEntity};
+use hiveui::windowing::WindowManager;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::default_terminal::DefaultTerminal;
@@ -29,7 +29,7 @@ use crate::terminal::alt_screen_reporting::AltScreenReporting;
 use crate::terminal::session_settings::SessionSettings;
 use crate::terminal::settings::{SpacingMode, TerminalSettings};
 use crate::undo_close::UndoCloseStack;
-use crate::user_config::WarpConfig;
+use crate::user_config::HiveConfig;
 use crate::util::bindings::{self, CustomAction, trigger_to_keystroke};
 use crate::util::links;
 use crate::workspace::sync_inputs::SyncedInputState;
@@ -54,7 +54,7 @@ const HIDE_SSH_COMMAND_BLOCKS_MENU_ITEM_NAME: &str = "Hide SSH Shell Integration
 const EXPORT_DEFAULT_SETTINGS_CSV_MENU_ITEM_NAME: &str =
     "Export Default Settings as CSV to home dir";
 
-const SETTINGS_CSV_FILE_NAME: &str = "warp_default_settings.csv";
+const SETTINGS_CSV_FILE_NAME: &str = "hive_default_settings.csv";
 const MAX_RECENT_REPOS_IN_MENU: usize = 10;
 
 /// Creates the root app menu bar
@@ -134,7 +134,7 @@ fn updateable_custom_item_without_checkmark(action: CustomAction, ctx: &AppConte
 
 fn make_new_app_menu(ctx: &AppContext) -> Menu {
     let mut menu_items = vec![updateable_custom_item_without_checkmark(
-        CustomAction::ShowAboutWarp,
+        CustomAction::ShowAboutHive,
         ctx,
     )];
 
@@ -196,15 +196,15 @@ fn make_new_app_menu(ctx: &AppContext) -> Menu {
         "Set Hive as Default Terminal",
         move |ctx| {
             DefaultTerminal::handle(ctx).update(ctx, |default_terminal, ctx| {
-                default_terminal.make_warp_default(ctx)
+                default_terminal.make_hive_default(ctx)
             });
         },
         move |_props, ctx| {
             let default_terminal = DefaultTerminal::handle(ctx).as_ref(ctx);
             MenuItemPropertyChanges {
                 disabled: Some(
-                    !DefaultTerminal::can_warp_become_default()
-                        || default_terminal.is_warp_default(),
+                    !DefaultTerminal::can_hive_become_default()
+                        || default_terminal.is_hive_default(),
                 ),
                 ..Default::default()
             }
@@ -826,7 +826,7 @@ fn make_new_help_menu() -> Menu {
 fn make_launch_config_menu_items(ctx: &mut AppContext) -> Vec<MenuItem> {
     let mut launch_config_menu_items = vec![];
 
-    let launch_configs = WarpConfig::handle(ctx).as_ref(ctx).launch_configs();
+    let launch_configs = HiveConfig::handle(ctx).as_ref(ctx).launch_configs();
     for config in launch_configs {
         launch_config_menu_items.push(MenuItem::Custom(CustomMenuItem::new(
             &config.name,
@@ -950,7 +950,7 @@ fn open_new_default_tab_or_window(ctx: &mut AppContext) {
     }
 }
 
-/// Dispatch event to open a new Warp window
+/// Dispatch event to open a new Hive window
 fn open_new_window(ctx: &mut AppContext) {
     ctx.dispatch_global_action("root_view:open_new", &());
     ctx.dispatch_global_action("workspace:save_app", &());

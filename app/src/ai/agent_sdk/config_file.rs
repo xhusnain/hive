@@ -3,8 +3,8 @@ use std::path::Path;
 use anyhow::Context as _;
 use cloud_object_models::AgentConfigSnapshot;
 use serde_json::{Map, Value};
-use warp_cli::mcp::MCPSpec;
-use warp_features::FeatureFlag;
+use hive_cli::mcp::MCPSpec;
+use hive_features::FeatureFlag;
 
 /// A strict, file-based representation of `AgentConfigSnapshot`.
 ///
@@ -101,8 +101,8 @@ fn supported_keys_context() -> String {
 /// Convert an unwrapped `mcp_servers` map into runtime MCP specs for AgentDriver.
 ///
 /// Behavior:
-/// - Entries with a UUID `warp_id` become `MCPSpec::Uuid`.
-/// - Entries with any other non-empty `warp_id` (e.g. `"linear"`) become `MCPSpec::WellKnown`
+/// - Entries with a UUID `hive_id` become `MCPSpec::Uuid`.
+/// - Entries with any other non-empty `hive_id` (e.g. `"linear"`) become `MCPSpec::WellKnown`
 ///   when `FeatureFlag::WellKnownMcpIds` is enabled (and are rejected otherwise);
 ///   the server owns the set of recognized ids and unknown ids are skipped at resolution.
 /// - Entries with `command`/`url` remain as inline JSON (`MCPSpec::Json`) containing the unwrapped server map.
@@ -118,19 +118,19 @@ pub fn mcp_specs_from_mcp_servers(
             .as_object()
             .ok_or_else(|| anyhow::anyhow!("MCP server '{name}' config must be a JSON object"))?;
 
-        if let Some(warp_id) = obj.get("warp_id").and_then(Value::as_str) {
-            if let Ok(uuid) = uuid::Uuid::parse_str(warp_id) {
+        if let Some(hive_id) = obj.get("hive_id").and_then(Value::as_str) {
+            if let Ok(uuid) = uuid::Uuid::parse_str(hive_id) {
                 uuids.push(uuid);
             } else if !FeatureFlag::WellKnownMcpIds.is_enabled() {
                 return Err(anyhow::anyhow!(
-                    "MCP server '{name}' field 'warp_id' must be a UUID"
+                    "MCP server '{name}' field 'hive_id' must be a UUID"
                 ));
-            } else if warp_id.trim().is_empty() {
+            } else if hive_id.trim().is_empty() {
                 return Err(anyhow::anyhow!(
-                    "MCP server '{name}' field 'warp_id' must be non-empty"
+                    "MCP server '{name}' field 'hive_id' must be non-empty"
                 ));
             } else {
-                well_known.push(warp_id.to_string());
+                well_known.push(hive_id.to_string());
             }
         } else {
             json_map.insert(name.clone(), config.clone());

@@ -7,8 +7,8 @@ use async_trait::async_trait;
 use cloud_object_models::EnvVarValue;
 use command::r#async::Command;
 use itertools::Itertools as _;
-use warp_core::safe_warn;
-use warp_terminal::shell::{Shell, ShellType};
+use hive_core::safe_warn;
+use hive_terminal::shell::{Shell, ShellType};
 
 use super::{CommandExecutor, CommandOutput, ExecuteCommandOptions};
 use crate::env_vars::serialize_variables_for_shell;

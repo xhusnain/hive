@@ -3,19 +3,19 @@ use cloud_objects::cloud_object::Owner;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{GenericStringObjectId, SyncId};
 use pathfinder_geometry::vector::vec2f;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::editor::NavigationKey;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::editor::NavigationKey;
+use hiveui::elements::{
     Align, Border, ChildAnchor, ChildView, ClippedScrollStateHandle, ClippedScrollable,
     ConstrainedBox, Container, CornerRadius, Flex, OffsetPositioning, ParentElement,
     PositionedElementAnchor, PositionedElementOffsetBounds, Radius, ScrollbarWidth,
 };
-use warpui::fonts::Weight;
-use warpui::keymap::FixedBinding;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::keymap::FixedBinding;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -38,7 +38,7 @@ const HEADER_TEXT: &str = "Suggested rule";
 const MAX_EDITOR_HEIGHT: f32 = 240.;
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([FixedBinding::new(
         "escape",
@@ -578,7 +578,7 @@ impl SuggestedRuleView {
                             ScrollbarWidth::Auto,
                             appearance.theme().nonactive_ui_detail().into(),
                             appearance.theme().active_ui_detail().into(),
-                            warpui::elements::Fill::None,
+                            hiveui::elements::Fill::None,
                         )
                         .finish(),
                     )

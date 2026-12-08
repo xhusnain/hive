@@ -6,12 +6,12 @@ use ai::skills::SkillPathOrigin;
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use chrono::Local;
 use persistence::model::ChargedUsageTotals;
-use warp_multi_agent_api as api;
-use warp_multi_agent_api::client_action::{
+use hive_multi_agent_api as api;
+use hive_multi_agent_api::client_action::{
     Action, AddMessagesToTask, CreateTask, MoveMessagesToNewTask,
 };
-use warp_multi_agent_api::message::request_metadata;
-use warpui::{App, EntityId};
+use hive_multi_agent_api::message::request_metadata;
+use hiveui::{App, EntityId};
 
 use super::*;
 use crate::ai::agent::conversation::AIConversation;
@@ -911,7 +911,7 @@ fn records_resolve_in_restored_summarized_history() {
         "call-sum",
         "root",
         "summary-sub",
-        Some(warp_multi_agent_api::message::tool_call::subagent::Metadata::Summarization(())),
+        Some(hive_multi_agent_api::message::tool_call::subagent::Metadata::Summarization(())),
     );
     summarization_call.request_id = "req-sum".to_string();
     summarization_call.timestamp = Some(timestamp(900));

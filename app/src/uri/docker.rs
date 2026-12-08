@@ -4,10 +4,10 @@ use std::fmt::Display;
 use anyhow::{Result, anyhow};
 use regex::Regex;
 use url::Url;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_terminal::shell::ShellType;
-use warp_util::path::{ShellFamily, is_posix_portable_pathname};
-use warpui::AppContext;
+use hive_core::send_telemetry_from_app_ctx;
+use hive_terminal::shell::ShellType;
+use hive_util::path::{ShellFamily, is_posix_portable_pathname};
+use hiveui::AppContext;
 
 use crate::root_view::SubshellCommandArg;
 use crate::server::telemetry::TelemetryEvent;
@@ -44,7 +44,7 @@ impl Display for DockerContainerId {
 
 /// Given a Url with query parameters in the correct format, dispatch an action to create a new tab
 /// (or open a new window if there is no window), then run a command to open a subshell into the
-/// specified Docker container, and then warpify that new subshell.
+/// specified Docker container, and then hiveify that new subshell.
 pub fn open_docker_container(url: &Url, ctx: &mut AppContext) -> Result<()> {
     let query_params: HashMap<String, String> = url
         .query_pairs()
@@ -109,7 +109,7 @@ pub fn open_docker_container(url: &Url, ctx: &mut AppContext) -> Result<()> {
     );
 
     send_telemetry_from_app_ctx!(
-        TelemetryEvent::OpenAndWarpifyDockerSubshell { shell_type },
+        TelemetryEvent::OpenAndHiveifyDockerSubshell { shell_type },
         ctx
     );
 

@@ -14,7 +14,7 @@ use crate::{STOP_RECORDING_TIMEOUT, ToolError, publish};
 /// Where finished recordings are published.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RecordingDestination {
-    /// Uploaded as artifacts of an Oz run by the Warp CLI at `cli`.
+    /// Uploaded as artifacts of an Oz run by the Hive CLI at `cli`.
     OzRun { cli: PathBuf, run_id: String },
     /// Moved into a local directory.
     Directory(PathBuf),

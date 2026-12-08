@@ -2,8 +2,8 @@
 //!
 //! Mirrors [`crate::tui::TuiMcpManager`]: one app-side singleton model that
 //! joins data scattered across auth/workspace singletons into a single plain
-//! snapshot the headless `warp_tui` front-end can read without depending on
-//! `warp_server_auth` or the workspace client directly. Both the `/status`
+//! snapshot the headless `hive_tui` front-end can read without depending on
+//! `hive_server_auth` or the workspace client directly. Both the `/status`
 //! inline menu and the zero-state login line read it.
 //!
 //! The snapshot is computed live from [`AuthStateProvider`] and
@@ -11,8 +11,8 @@
 //! only drive `Updated` events so observers re-render when auth or workspace
 //! metadata changes.
 
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::auth::auth_manager::AuthManager;
 use crate::workspaces::user_workspaces::UserWorkspaces;
@@ -39,7 +39,7 @@ pub enum TuiUserInfoManagerEvent {
     Updated,
 }
 
-/// Singleton model exposing [`TuiUserInfoSnapshot`] to the `warp_tui` front-end.
+/// Singleton model exposing [`TuiUserInfoSnapshot`] to the `hive_tui` front-end.
 ///
 /// It subscribes to [`AuthManager`] and [`UserWorkspaces`] so it emits an event
 /// whenever the underlying auth or workspace state changes; the snapshot

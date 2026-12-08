@@ -1,5 +1,5 @@
 //! The `tool_input` object for the tool events: the action's arguments as the model gave them, one
-//! hand-written JSON view per `AIAgentActionType`. Where Warp's action maps onto one of Cursor's
+//! hand-written JSON view per `AIAgentActionType`. Where Hive's action maps onto one of Cursor's
 //! tools, the view uses Cursor's field names (`file_path`, `old_string`, `new_string`, and the
 //! MCP arguments as the whole input) so a script written for Cursor reads it unchanged.
 

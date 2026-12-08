@@ -1,17 +1,17 @@
-use warp::cmd_or_ctrl_shift;
-use warp::integration_testing::terminal::util::current_shell_starter_and_version;
-use warp::integration_testing::terminal::{
+use hive::cmd_or_ctrl_shift;
+use hive::integration_testing::terminal::util::current_shell_starter_and_version;
+use hive::integration_testing::terminal::{
     assert_context_menu_is_open, initialize_secret_regexes,
     wait_until_bootstrapped_single_pane_for_tab,
 };
-use warp::integration_testing::view_getters::single_terminal_view_for_tab;
-use warp::settings_view::{PrivacyPageAction, SettingsAction};
-use warp::terminal::GridType;
-use warp::terminal::model::terminal_model::{WithinBlock, WithinModel};
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::index::Point;
-use warp_terminal::shell::ShellType;
-use warpui_core::{async_assert, async_assert_eq};
+use hive::integration_testing::view_getters::single_terminal_view_for_tab;
+use hive::settings_view::{PrivacyPageAction, SettingsAction};
+use hive::terminal::GridType;
+use hive::terminal::model::terminal_model::{WithinBlock, WithinModel};
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::index::Point;
+use hive_terminal::shell::ShellType;
+use hiveui_core::{async_assert, async_assert_eq};
 
 use super::new_builder;
 use crate::Builder;

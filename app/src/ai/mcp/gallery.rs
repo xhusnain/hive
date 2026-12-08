@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use cloud_object_models::{GalleryData, JsonTemplate, TemplatableMCPServer, TemplateVariable};
 use uuid::Uuid;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::server::cloud_objects::update_manager::{UpdateManager, UpdateManagerEvent};
 
@@ -127,7 +127,7 @@ impl MCPGalleryManager {
     /// Update gallery items from the server response
     pub fn update_gallery_items(
         &mut self,
-        templates: Vec<warp_graphql::mcp_gallery_template::MCPGalleryTemplate>,
+        templates: Vec<hive_graphql::mcp_gallery_template::MCPGalleryTemplate>,
         ctx: &mut ModelContext<Self>,
     ) {
         let mut gallery_items = HashMap::new();

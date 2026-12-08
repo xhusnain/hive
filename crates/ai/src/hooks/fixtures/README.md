@@ -19,9 +19,9 @@ commands run from the repository root, exactly as Cursor runs them, and name the
 | `afterShellExecution` | `audit.sh` | Appends its whole input, one JSON object per line, to `.hook-audit.log`. |
 | `stop` | `true` | Asks for no follow-up. |
 
-Every file the scripts write lands in `$WARP_PROJECT_DIR`, which Warp sets to the repository root
+Every file the scripts write lands in `$HIVE_PROJECT_DIR`, which Hive sets to the repository root
 for a source selected from a repository.
-The scripts expect one JSON object on one line on stdin, which is what Warp sends; they match
+The scripts expect one JSON object on one line on stdin, which is what Hive sends; they match
 fields with `grep` and `sed`, so they tolerate spaces after a colon but not a pretty-printed
 object spread over several lines.
 

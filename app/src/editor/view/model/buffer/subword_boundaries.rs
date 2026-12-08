@@ -1,9 +1,9 @@
 use std::iter::Peekable;
 
 use itertools::Either;
-use warpui::text::TextBuffer;
-use warpui::text::word_boundaries::WordBoundariesApproach;
-use warpui::text::words::is_subword_boundary_char;
+use hiveui::text::TextBuffer;
+use hiveui::text::word_boundaries::WordBoundariesApproach;
+use hiveui::text::words::is_subword_boundary_char;
 
 use super::{CharOffset, Point};
 

@@ -30,10 +30,10 @@ use cloud_object_models::{AgentConfigSnapshot, CloudAmbientAgentEnvironment};
 use cloud_objects::ids::{ServerId, SyncId};
 use futures::channel::oneshot;
 use futures::future::{Either, select};
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::{AppContext, EntityId, ModelHandle, SingletonEntity};
 
 use super::snapshot::{HandoffUploadResult, SnapshotUploadTarget, upload_handoff_snapshot};
 use super::touched_repos::extract_paths_from_conversation;

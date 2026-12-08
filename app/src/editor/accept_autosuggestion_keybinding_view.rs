@@ -2,20 +2,20 @@
 //! shown inline in the input.
 use lazy_static::lazy_static;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DEFAULT_UI_LINE_HEIGHT_RATIO, Element, Flex, Hoverable, MouseStateHandle, OffsetPositioning,
     ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Stack,
 };
-use warpui::keymap::Keystroke;
-use warpui::platform::Cursor;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::keyboard_shortcut::KeyboardShortcut;
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::keymap::Keystroke;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::keyboard_shortcut::KeyboardShortcut;
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::EditorElement;
 use crate::editor::ACCEPT_AUTOSUGGESTION_KEYBINDING_NAME;
@@ -303,7 +303,7 @@ impl View for AcceptAutosuggestionKeybinding {
             let chevron_down = Container::new(
                 ConstrainedBox::new(
                     Icon::ArrowDropDown
-                        .to_warpui_icon(Fill::Solid(font_color))
+                        .to_hiveui_icon(Fill::Solid(font_color))
                         .finish(),
                 )
                 .with_height(height_without_border)

@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::billing::BillingMetadata;
 use crate::request_context::RequestContext;

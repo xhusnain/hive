@@ -4,16 +4,16 @@ use std::ops::Range;
 use cloud_object_models::ExternalSecret;
 use itertools::Itertools;
 use lazy_static::lazy_static;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
+use hiveui::elements::{
     Align, ConstrainedBox, Container, CornerRadius, Dismiss, Empty, Fill, Flex, ParentElement,
     Radius, SavePosition, ScrollStateHandle, Scrollable, ScrollableElement, Shrinkable,
     UniformList, UniformListState,
 };
-use warpui::presenter::ChildView;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
@@ -364,9 +364,9 @@ impl TypedActionView for ExternalSecretsMenu {
 
 pub mod styles {
     use pathfinder_color::ColorU;
-    use warp_core::ui::appearance::Appearance;
-    use warp_core::ui::theme::Fill;
-    use warpui::elements::{Border, DropShadow, ScrollbarWidth};
+    use hive_core::ui::appearance::Appearance;
+    use hive_core::ui::theme::Fill;
+    use hiveui::elements::{Border, DropShadow, ScrollbarWidth};
 
     pub const CORNER_RADIUS: f32 = 6.;
     pub const VIEW_WIDTH: f32 = 450.;

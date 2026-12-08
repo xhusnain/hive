@@ -1,6 +1,6 @@
 use cloud_objects::ids::ServerId;
 use session_sharing_protocol::common::ProfileData;
-use warp_server_auth::user_uid::UserUid;
+use hive_server_auth::user_uid::UserUid;
 
 /// Public struct for storing all the UserProfile data that's fed in from either sqlite or the server.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -22,8 +22,8 @@ impl From<ProfileData> for UserProfileWithUID {
     }
 }
 
-impl From<warp_graphql::user::PublicUserProfile> for UserProfileWithUID {
-    fn from(value: warp_graphql::user::PublicUserProfile) -> Self {
+impl From<hive_graphql::user::PublicUserProfile> for UserProfileWithUID {
+    fn from(value: hive_graphql::user::PublicUserProfile) -> Self {
         UserProfileWithUID {
             firebase_uid: UserUid::new(&value.uid),
             display_name: value.display_name,

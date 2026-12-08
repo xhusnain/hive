@@ -13,10 +13,10 @@ use std::{
 use chrono::{Local, SecondsFormat};
 #[cfg(test)]
 use parking_lot::Mutex;
-use warp_completer::completer::{CommandExitStatus, CommandOutput};
+use hive_completer::completer::{CommandExitStatus, CommandOutput};
 #[cfg(not(target_family = "wasm"))]
-use warp_errors::report_error;
-use warp_terminal::shell::ShellType;
+use hive_errors::report_error;
+use hive_terminal::shell::ShellType;
 
 use super::ContextChipKind;
 
@@ -101,7 +101,7 @@ impl PromptChipLogger {
 
     #[cfg(not(target_family = "wasm"))]
     fn init_runtime() -> Self {
-        if !warp_core::channel::ChannelState::enable_debug_features() {
+        if !hive_core::channel::ChannelState::enable_debug_features() {
             return Self::Disabled;
         }
 
@@ -133,7 +133,7 @@ impl PromptChipLogger {
 
 #[cfg(not(target_family = "wasm"))]
 pub(crate) fn log_file_path() -> anyhow::Result<PathBuf> {
-    let log_path = warp_logging::log_file_path()?;
+    let log_path = hive_logging::log_file_path()?;
     prompt_chip_log_file_path(&log_path)
 }
 

@@ -21,12 +21,12 @@ use rand::Rng;
 use serde::{Deserialize, Serialize};
 use string_offset::{ByteOffset, CharOffset, impl_offset};
 use sum_tree::{Cursor, SeekBias, SumTree};
-use warp_features::FeatureFlag;
-use warpui_core::AppContext;
-use warpui_core::elements::ListIndentLevel;
-use warpui_core::fonts::{Properties, Style, Weight};
-use warpui_core::text::BlockHeaderSize as HeaderSize;
-use warpui_core::text::point::Point;
+use hive_features::FeatureFlag;
+use hiveui_core::AppContext;
+use hiveui_core::elements::ListIndentLevel;
+use hiveui_core::fonts::{Properties, Style, Weight};
+use hiveui_core::text::BlockHeaderSize as HeaderSize;
+use hiveui_core::text::point::Point;
 
 use super::buffer::Buffer;
 use super::core::CursorType;

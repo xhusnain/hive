@@ -1,7 +1,7 @@
 {
   "name": "@warp-dot-dev/opencode-warp",
   "version": "0.2.0",
-  "description": "Warp terminal integration for OpenCode - native notifications and more",
+  "description": "Hive terminal integration for OpenCode - native notifications and more",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -34,11 +34,11 @@
   "keywords": [
     "opencode",
     "opencode-plugin",
-    "warp",
+    "hive",
     "terminal",
     "notifications"
   ],
-  "author": "Warp (https://warp.dev)",
+  "author": "Hive (https://hive.dev)",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/warpdotdev/opencode-warp",

@@ -3,8 +3,8 @@ use std::collections::HashSet;
 
 use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
-use warp_search_core::data_source::Query;
-use warpui::App;
+use hive_search_core::data_source::Query;
+use hiveui::App;
 
 use super::*;
 use crate::code::opened_files::OpenedFilesModel;

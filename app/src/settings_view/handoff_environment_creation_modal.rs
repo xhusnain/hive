@@ -1,14 +1,14 @@
 use cloud_objects::ids::{ClientId, SyncId};
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_errors::report_error;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_errors::report_error;
+use hiveui::elements::{
     Align, ChildView, ClippedScrollStateHandle, ClippedScrollable, CrossAxisAlignment, Dismiss,
     Element, Flex, MouseStateHandle, ParentElement, ScrollbarWidth,
 };
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -186,11 +186,11 @@ impl HandoffEnvironmentCreationModal {
             ScrollbarWidth::Auto,
             theme.nonactive_ui_text_color().into(),
             theme.active_ui_text_color().into(),
-            warpui::elements::Fill::None,
+            hiveui::elements::Fill::None,
         )
         .finish();
 
-        let padded_form = warpui::elements::Container::new(scrollable_form)
+        let padded_form = hiveui::elements::Container::new(scrollable_form)
             .with_uniform_padding(8.)
             .finish();
 
@@ -211,7 +211,7 @@ impl HandoffEnvironmentCreationModal {
             })
             .finish();
 
-        warpui::elements::Container::new(Align::new(dialog).finish())
+        hiveui::elements::Container::new(Align::new(dialog).finish())
             .with_background_color(ColorU::new(0, 0, 0, MODAL_BACKDROP_OPACITY))
             .with_corner_radius(app.windows().window_corner_radius())
             .finish()

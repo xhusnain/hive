@@ -9,23 +9,23 @@ use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine, p
 use parking_lot::FairMutex;
 use pathfinder_color::ColorU;
 use settings::Setting;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Clipped, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult, EventHandler, Flex,
     FormattedTextElement, HighlightedHyperlink, MainAxisSize, MouseStateHandle, ParentElement,
     Radius, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::Keystroke;
-use warpui::prelude::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::Keystroke;
+use hiveui::prelude::{
     Align, ConstrainedBox, Cursor, Empty, Hoverable, MainAxisAlignment, SavePosition,
 };
-use warpui::scene::Border;
-use warpui::ui_components::components::{UiComponent as _, UiComponentStyles};
-use warpui::{
+use hiveui::scene::Border;
+use hiveui::ui_components::components::{UiComponent as _, UiComponentStyles};
+use hiveui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
@@ -57,7 +57,7 @@ use crate::util::time_format::format_approx_duration_from_now_utc;
 const CLOUD_AGENT_DOCS_URL: &str = "https://github.com/xhusnain/hive#readme";
 const OZ_UPDATES_SECTION_HEADER: &str = "Latest updates";
 
-// The maximum number of Warp Agent updates from the changelog rendered in-line in the 'Latest updates' section.
+// The maximum number of Hive Agent updates from the changelog rendered in-line in the 'Latest updates' section.
 const MAX_OZ_UPDATE_COUNT: usize = 4;
 
 const MAX_RECENT_CONVERSATION_COUNT: usize = 3;
@@ -374,7 +374,7 @@ fn format_session_location(session: &Session, working_directory: Option<&str>) -
     let hostname = session.hostname();
     match session_type {
         SessionType::Local => Some(display_path),
-        SessionType::WarpifiedRemote { .. } => Some(format!("{user}@{hostname}:{display_path}")),
+        SessionType::HiveifiedRemote { .. } => Some(format!("{user}@{hostname}:{display_path}")),
     }
 }
 
@@ -556,7 +556,7 @@ fn current_working_directory_for_zero_state(terminal_model: &TerminalModel) -> O
                     .is_some_and(|pending_session_info| {
                         matches!(
                             pending_session_info.session_type,
-                            BootstrapSessionType::WarpifiedRemote
+                            BootstrapSessionType::HiveifiedRemote
                         )
                     });
             (!terminal_model.block_list().is_bootstrapped() && !is_bootstrapping_remote_shell)
@@ -1050,7 +1050,7 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
                                     } else {
                                         Icon::ChevronRight
                                     }
-                                    .to_warpui_icon(theme.sub_text_color(theme.background()))
+                                    .to_hiveui_icon(theme.sub_text_color(theme.background()))
                                     .finish(),
                                 )
                                 .with_height(appearance.monospace_font_size())
@@ -1136,7 +1136,7 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
                                 .with_child(
                                     ConstrainedBox::new(
                                         Icon::Share3
-                                            .to_warpui_icon(
+                                            .to_hiveui_icon(
                                                 theme.sub_text_color(theme.background()),
                                             )
                                             .finish(),
@@ -1326,7 +1326,7 @@ where
 }
 
 mod styles {
-    use warp_core::ui::appearance::Appearance;
+    use hive_core::ui::appearance::Appearance;
 
     pub const CONTAINER_VERTICAL_PADDING: f32 = 16.;
     pub const TITLE_MARGIN_BOTTOM: f32 = 8.;

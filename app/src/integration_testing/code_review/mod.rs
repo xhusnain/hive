@@ -1,5 +1,5 @@
-use warpui::integration::{AssertionCallback, AssertionOutcome, TestStep};
-use warpui::{App, ViewHandle, WindowId, async_assert};
+use hiveui::integration::{AssertionCallback, AssertionOutcome, TestStep};
+use hiveui::{App, ViewHandle, WindowId, async_assert};
 
 use crate::code_review::code_review_view::{CodeReviewView, CodeReviewVisibleAnchorForTest};
 

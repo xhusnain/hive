@@ -4,8 +4,8 @@ use std::path::Path;
 
 use build_cache::metadata::write_cache_metadata;
 use cloud_object_models::{CodeForge, SourceRepo};
-use warp_isolation_platform::IsolationPlatformType;
-use warp_terminal::shell::ShellType;
+use hive_isolation_platform::IsolationPlatformType;
+use hive_terminal::shell::ShellType;
 
 use super::{build_export_command, repository_cache_source, should_setup_cache};
 
@@ -35,13 +35,13 @@ fn gate_matrix_requires_namespace_and_nonempty_root() {
 fn substituted_remote_uses_target_cache_identity_and_source_checkout() {
     let remote = SourceRepo::new(
         CodeForge::GitHub,
-        "warpdotdev".to_owned(),
-        "warp-for-benchmarks".to_owned(),
+        "xhusnain".to_owned(),
+        "hive-for-benchmarks".to_owned(),
     );
-    let mapped = repository_cache_source(&remote, "warp", Path::new("/work"));
-    assert_eq!(mapped.name, "warpdotdev/warp-for-benchmarks");
-    assert_eq!(mapped.identity.repo, "warp-for-benchmarks");
-    assert_eq!(mapped.cwd, Path::new("/work/warp"));
+    let mapped = repository_cache_source(&remote, "hive", Path::new("/work"));
+    assert_eq!(mapped.name, "xhusnain/hive-for-benchmarks");
+    assert_eq!(mapped.identity.repo, "hive-for-benchmarks");
+    assert_eq!(mapped.cwd, Path::new("/work/hive"));
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn final_snapshot_includes_caller_usage_with_or_without_build_mounts() {
     assert_eq!(
         document["user_request"],
         serde_json::json!({
-            "git-mirrors": {"source": "warp", "cache_framework": "git", "mount_target": []}
+            "git-mirrors": {"source": "hive", "cache_framework": "git", "mount_target": []}
         })
     );
     write_cache_metadata(

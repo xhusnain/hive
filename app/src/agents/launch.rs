@@ -308,7 +308,7 @@ pub async fn create_worktree(
             .map_err(|e| format!("Can't create {}: {e}", parent.display()))?;
     }
     let path_str = path.to_string_lossy();
-    warp_util::git::run_git_command(
+    hive_util::git::run_git_command(
         repo,
         &["worktree", "add", "-b", branch, path_str.as_ref(), base],
     )

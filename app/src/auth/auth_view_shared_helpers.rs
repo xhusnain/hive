@@ -1,20 +1,20 @@
 use pathfinder_color::ColorU;
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::builder::UiBuilder;
-use warp_core::ui::color::{darken, lighten};
-use warp_core::ui::theme::ColorScheme;
-use warp_features::FeatureFlag;
-use warpui::assets::asset_cache::AssetSource;
-use warpui::elements::{
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::builder::UiBuilder;
+use hive_core::ui::color::{darken, lighten};
+use hive_core::ui::theme::ColorScheme;
+use hive_features::FeatureFlag;
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::elements::{
     Border, CacheOption, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill, Flex,
     Image, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable,
 };
-use warpui::fonts::Weight;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{Action, AppContext, Element, SingletonEntity as _};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{Action, AppContext, Element, SingletonEntity as _};
 
 use crate::settings::PrivacySettings;
 use crate::themes::theme::ThemeKind;
@@ -119,9 +119,9 @@ where
 
 pub fn render_square_logo(appearance: &Appearance) -> Box<dyn Element> {
     let image_path = if appearance.theme().inferred_color_scheme() == ColorScheme::LightOnDark {
-        "bundled/svg/warp-logo-light.svg"
+        "bundled/svg/hive-logo-light.svg"
     } else {
-        "bundled/svg/warp-logo-dark.svg"
+        "bundled/svg/hive-logo-dark.svg"
     };
 
     ConstrainedBox::new(
@@ -556,7 +556,7 @@ pub fn render_privacy_settings_toggles<A: Action + Clone + 'static>(
 
     let mut col = Flex::column().with_cross_axis_alignment(CrossAxisAlignment::Stretch);
 
-    // Builds without a telemetry/crash reporting config (e.g. OpenWarp) cannot
+    // Builds without a telemetry/crash reporting config (e.g. OpenHive) cannot
     // ship the corresponding events, so the toggles would be no-ops. Hide each
     // one independently based on whether its backing config is present.
     if ChannelState::is_telemetry_available() && !FeatureFlag::GlobalAIAnalyticsBanner.is_enabled()

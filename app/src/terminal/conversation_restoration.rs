@@ -8,7 +8,7 @@
 //! views without duplicating command restoration or placement logic.
 
 use chrono::{DateTime, Local};
-use warp_terminal::model::BlockIndex;
+use hive_terminal::model::BlockIndex;
 
 use crate::ai::agent::AIAgentExchange;
 use crate::ai::agent::conversation::AIConversation;

@@ -1,5 +1,5 @@
-use warpui::text::point::Point;
-use warpui::{Entity, ModelContext, ViewHandle};
+use hiveui::text::point::Point;
+use hiveui::{Entity, ModelContext, ViewHandle};
 
 use crate::editor::{self, EditorView};
 

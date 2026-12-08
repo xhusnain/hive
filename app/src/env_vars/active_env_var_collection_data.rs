@@ -2,7 +2,7 @@ use cloud_object_models::CloudEnvVarCollection;
 use cloud_objects::cloud_object::{Owner, Revision};
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::CloudEnvVarCollectionModel;
 use crate::cloud_object::breadcrumbs::ContainingObject;

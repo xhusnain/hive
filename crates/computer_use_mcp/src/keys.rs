@@ -1,6 +1,6 @@
 //! Translation of key names such as `"cmd+shift+t"` into platform key presses.
 //!
-//! Ported from warp-server's `logic/ai/computer_use/keycodes`.
+//! Ported from hive-server's `logic/ai/computer_use/keycodes`.
 
 use std::fmt;
 

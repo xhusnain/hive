@@ -4,13 +4,13 @@ use onboarding::{
     UICustomizationSettings,
 };
 use session_sharing_protocol::common::SessionId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::user_preferences::GetUserPreferences as _;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::user_preferences::GetUserPreferences as _;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{
     App, AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewHandle,
 };
 
@@ -167,7 +167,7 @@ fn refreshing_pending_onboarding_choices_replaces_stale_settings() {
             show_conversation_history: false,
             show_project_explorer: true,
             show_global_search: false,
-            show_warp_drive: false,
+            show_hive_drive: false,
             show_code_review_button: true,
         }),
         cli_agent_toolbar_enabled: true,

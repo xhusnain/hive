@@ -3,13 +3,13 @@ use std::path::PathBuf;
 
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::item::{IconLocation, SearchItem};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warp_util::path::LineAndColumnArg;
-use warpui::elements::{Align, ConstrainedBox, Container, Flex, Icon, ParentElement, Text};
-use warpui::fonts::{Properties, Weight};
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::item::{IconLocation, SearchItem};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hive_util::path::LineAndColumnArg;
+use hiveui::elements::{Align, ConstrainedBox, Container, Flex, Icon, ParentElement, Text};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::command_palette::styles;

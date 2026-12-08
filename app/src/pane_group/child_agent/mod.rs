@@ -8,9 +8,9 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
-use warp_cli::agent::Harness;
-use warp_errors::report_error;
-use warpui::{EntityId, SingletonEntity, ViewContext, ViewHandle};
+use hive_cli::agent::Harness;
+use hive_errors::report_error;
+use hiveui::{EntityId, SingletonEntity, ViewContext, ViewHandle};
 
 use crate::ai::agent::RenderableAIError;
 use crate::ai::agent::conversation::ConversationStatus;

@@ -2,22 +2,22 @@ use ai_types::AIConversationId;
 use ordered_float::OrderedFloat;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::color::coloru_with_opacity;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_search_core::item::{IconLocation, SearchItem};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::color::coloru_with_opacity;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_search_core::item::{IconLocation, SearchItem};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{
     AnchorPair, Container, CrossAxisAlignment, Expanded, Fill, Flex, Highlight, MainAxisSize,
     MouseStateHandle, OffsetPositioning, OffsetType, ParentElement, ParentOffsetBounds,
     PositioningAxis, Stack, Text, XAxisAnchor, YAxisAnchor,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::ui_components::button::ButtonTooltipPosition;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, Gradient, SingletonEntity};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::ui_components::button::ButtonTooltipPosition;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, Gradient, SingletonEntity};
 
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
 use crate::search::command_palette::conversations::search::MatchedConversation;

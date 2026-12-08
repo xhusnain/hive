@@ -11,8 +11,8 @@ use repo_metadata::{DirectoryEntry, Entry, FileMetadata};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use string_offset::ByteOffset;
-use warp_errors::report_error;
-use warp_util::standardized_path::StandardizedPath;
+use hive_errors::report_error;
+use hive_util::standardized_path::StandardizedPath;
 
 use super::hash::MerkleHash;
 use super::serialized_tree::{SerializedFilesystemInfo, SerializedMerkleNode};

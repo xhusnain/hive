@@ -1,22 +1,22 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::editor::NavigationKey;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::editor::NavigationKey;
+use hiveui::elements::{
     Border, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Fill, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, Padding, ParentElement, Radius, SavePosition, ScrollTarget,
     ScrollToPositionMode, ScrollbarWidth, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::macros::*;
-use warpui::keymap::{FixedBinding, Keystroke};
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::macros::*;
+use hiveui::keymap::{FixedBinding, Keystroke};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -508,7 +508,7 @@ impl View for TabConfigParamsModal {
             .with_corner_radius(CornerRadius::with_all(Radius::Pixels(3.)))
             .finish();
 
-            let close_icon = ConstrainedBox::new(Icon::X.to_warpui_icon(sub_text).finish())
+            let close_icon = ConstrainedBox::new(Icon::X.to_hiveui_icon(sub_text).finish())
                 .with_width(14.)
                 .with_height(14.)
                 .finish();

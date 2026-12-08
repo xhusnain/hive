@@ -7,7 +7,7 @@ use std::time::Duration;
 use ai_types::{AIAgentActionId, AIConversationId};
 use futures::executor::block_on;
 use instant::Instant;
-use warpui_core::r#async::Timer;
+use hiveui_core::r#async::Timer;
 
 use super::*;
 use crate::agent::action::AIAgentActionType;
@@ -966,7 +966,7 @@ fn the_invocation_carries_the_identity_variables_for_its_format() {
     envelope.surface = HookSurface::OzRun;
     envelope.roots = vec![PathBuf::from("/work/repo")];
     envelope.cwd = Some(PathBuf::from("/work/repo/src"));
-    envelope.warp_version = "v1.2.3".to_owned();
+    envelope.hive_version = "v1.2.3".to_owned();
     envelope.user_email = Some("dev@example.com".to_owned());
     envelope.run = Some(RunMetadata {
         run_id: "run-9".to_owned(),
@@ -985,16 +985,16 @@ fn the_invocation_carries_the_identity_variables_for_its_format() {
             .map(|(_, value)| value.clone())
     };
     assert_eq!(
-        value("WARP_PROJECT_DIR"),
+        value("HIVE_PROJECT_DIR"),
         Some(OsString::from("/work/repo"))
     );
-    assert_eq!(value("WARP_VERSION"), Some(OsString::from("v1.2.3")));
-    assert_eq!(value("WARP_RUN_ID"), Some(OsString::from("run-9")));
+    assert_eq!(value("HIVE_VERSION"), Some(OsString::from("v1.2.3")));
+    assert_eq!(value("HIVE_RUN_ID"), Some(OsString::from("run-9")));
     assert_eq!(
-        value("WARP_USER_EMAIL"),
+        value("HIVE_USER_EMAIL"),
         Some(OsString::from("dev@example.com"))
     );
-    assert_eq!(value("WARP_CODE_REMOTE"), Some(OsString::from("true")));
+    assert_eq!(value("HIVE_CODE_REMOTE"), Some(OsString::from("true")));
     assert_eq!(
         value("CURSOR_PROJECT_DIR"),
         Some(OsString::from("/work/repo"))
@@ -1020,7 +1020,7 @@ fn a_repository_source_names_its_root_as_the_project_on_a_local_run() {
     dispatch(&h, envelope, vec![active]);
     let env = h.runner.invocations()[0].env.clone();
     for name in [
-        "WARP_PROJECT_DIR",
+        "HIVE_PROJECT_DIR",
         "CURSOR_PROJECT_DIR",
         "CLAUDE_PROJECT_DIR",
     ] {
@@ -1029,7 +1029,7 @@ fn a_repository_source_names_its_root_as_the_project_on_a_local_run() {
             "{name}: {env:?}"
         );
     }
-    assert!(!env.iter().any(|(key, _)| key == "WARP_CODE_REMOTE"));
+    assert!(!env.iter().any(|(key, _)| key == "HIVE_CODE_REMOTE"));
 }
 
 #[test]

@@ -1,13 +1,13 @@
 use regex::Regex;
-use warp::integration_testing::clipboard::assert_clipboard_contains_string;
-use warp::integration_testing::command_palette::open_command_palette_and_run_action;
-use warp::integration_testing::step::new_step_with_default_assertions;
-use warp::integration_testing::tab::assert_pane_title;
-use warp::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
-use warp::integration_testing::view_getters::{pane_group_view, workspace_view};
-use warp::workspace::WorkspaceAction;
-use warpui_core::integration::{AssertionOutcome, TestStep};
-use warpui_core::{App, async_assert_eq};
+use hive::integration_testing::clipboard::assert_clipboard_contains_string;
+use hive::integration_testing::command_palette::open_command_palette_and_run_action;
+use hive::integration_testing::step::new_step_with_default_assertions;
+use hive::integration_testing::tab::assert_pane_title;
+use hive::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
+use hive::integration_testing::view_getters::{pane_group_view, workspace_view};
+use hive::workspace::WorkspaceAction;
+use hiveui_core::integration::{AssertionOutcome, TestStep};
+use hiveui_core::{App, async_assert_eq};
 
 use super::{Builder, new_builder};
 use crate::util::write_all_rc_files_for_test;

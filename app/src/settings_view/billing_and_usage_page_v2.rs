@@ -10,24 +10,24 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use settings::Setting;
 use thousands::Separable;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warp_graphql::billing::{AddonCreditsOption, BonusGrantType};
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hive_graphql::billing::{AddonCreditsOption, BonusGrantType};
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hiveui::elements::{
     Align, Border, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Expanded, Flex, FormattedTextElement, HighlightedHyperlink, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Shrinkable, Text, Wrap,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::prelude::ChildView;
-use warpui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::prelude::ChildView;
+use hiveui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, UpdateView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
@@ -554,7 +554,7 @@ impl BillingAndUsagePageV2View {
                     self.show_toast(CHECKOUT_PENDING_MESSAGE, ToastFlavor::Default, ctx);
                     // Credits are granted via webhook once checkout completes;
                     // `on_page_selected` refreshes billing data when the user
-                    // returns (e.g. via the confirmation page's Open Warp link).
+                    // returns (e.g. via the confirmation page's Open Hive link).
                 }
             }
             UserWorkspacesEvent::PurchaseAddonCreditsRejected(err) => {
@@ -761,7 +761,7 @@ impl BillingAndUsagePageV2View {
                                 TextAndIcon::new(
                                     TextAndIconAlignment::IconFirst,
                                     "Manage billing",
-                                    Icon::CoinsStacked.to_warpui_icon(fg_color),
+                                    Icon::CoinsStacked.to_hiveui_icon(fg_color),
                                     MainAxisSize::Min,
                                     MainAxisAlignment::Center,
                                     vec2f(14., 14.),
@@ -809,7 +809,7 @@ impl BillingAndUsagePageV2View {
                                 TextAndIcon::new(
                                     TextAndIconAlignment::IconFirst,
                                     "Open admin panel",
-                                    Icon::Users.to_warpui_icon(fg_color),
+                                    Icon::Users.to_hiveui_icon(fg_color),
                                     MainAxisSize::Min,
                                     MainAxisAlignment::Center,
                                     vec2f(14., 14.),
@@ -853,7 +853,7 @@ impl BillingAndUsagePageV2View {
                                 TextAndIconAlignment::IconFirst,
                                 "Compare plans",
                                 Icon::CoinsStacked
-                                    .to_warpui_icon(appearance.theme().active_ui_text_color()),
+                                    .to_hiveui_icon(appearance.theme().active_ui_text_color()),
                                 MainAxisSize::Min,
                                 MainAxisAlignment::Center,
                                 vec2f(14., 14.),
@@ -895,9 +895,9 @@ impl BillingAndUsagePageV2View {
         let theme = appearance.theme();
         let icon_color = theme.sub_text_color(theme.background());
         let mouse_state = self.plan_mouse_states.refresh_button.clone();
-        warpui::elements::Hoverable::new(mouse_state, move |_| {
+        hiveui::elements::Hoverable::new(mouse_state, move |_| {
             Container::new(
-                ConstrainedBox::new(Icon::Refresh.to_warpui_icon(icon_color).finish())
+                ConstrainedBox::new(Icon::Refresh.to_hiveui_icon(icon_color).finish())
                     .with_width(16.)
                     .with_height(16.)
                     .finish(),
@@ -905,7 +905,7 @@ impl BillingAndUsagePageV2View {
             .with_uniform_padding(2.)
             .finish()
         })
-        .with_cursor(warpui::platform::Cursor::PointingHand)
+        .with_cursor(hiveui::platform::Cursor::PointingHand)
         .on_click(|ctx, _, _| {
             ctx.dispatch_typed_action(BillingAndUsagePageAction::RefreshWorkspaceData);
         })
@@ -1463,8 +1463,8 @@ impl BillingAndUsagePageV2View {
                 .with_hyperlink_font_color(theme.accent().into_solid())
                 .register_default_click_handlers_with_action_support(
                     |lens, event, ctx| match lens {
-                        warpui::elements::HyperlinkLens::Url(u) => ctx.open_url(u),
-                        warpui::elements::HyperlinkLens::Action(a) => {
+                        hiveui::elements::HyperlinkLens::Url(u) => ctx.open_url(u),
+                        hiveui::elements::HyperlinkLens::Action(a) => {
                             if let Some(act) =
                                 a.as_any().downcast_ref::<BillingAndUsagePageAction>()
                             {
@@ -1908,7 +1908,7 @@ impl BillingAndUsagePageV2View {
         let theme = appearance.theme();
         let icon = ConstrainedBox::new(
             Icon::AlertTriangle
-                .to_warpui_icon(theme.ui_error_color().into())
+                .to_hiveui_icon(theme.ui_error_color().into())
                 .finish(),
         )
         .with_height(16.)
@@ -2103,7 +2103,7 @@ impl BillingAndUsagePageV2View {
                     Container::new(
                         ConstrainedBox::new(
                             Icon::Conversation
-                                .to_warpui_icon(
+                                .to_hiveui_icon(
                                     internal_colors::text_sub(
                                         appearance.theme(),
                                         appearance.theme().surface_1(),
@@ -2428,7 +2428,7 @@ impl TypedActionView for BillingAndUsagePageV2View {
             BillingAndUsagePageAction::NavigateToByokSettings => {
                 ctx.dispatch_typed_action_deferred(WorkspaceAction::ShowSettingsPageWithSearch {
                     search_query: "api".to_string(),
-                    section: Some(SettingsSection::WarpAgent),
+                    section: Some(SettingsSection::HiveAgent),
                 });
             }
         }

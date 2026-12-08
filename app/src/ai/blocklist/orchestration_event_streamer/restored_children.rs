@@ -2,10 +2,10 @@ use std::time::Duration;
 
 use ai_types::AIConversationId;
 use anyhow::Context as _;
-use warp_errors::report_error;
-use warp_graphql::ai::AgentTaskState;
-use warpui::AppContext;
-use warpui::r#async::Timer;
+use hive_errors::report_error;
+use hive_graphql::ai::AgentTaskState;
+use hiveui::AppContext;
+use hiveui::r#async::Timer;
 
 use super::{
     AgentEventDriverConfig, BlocklistAIHistoryModel, DormantClaudeWakeConsumer, Harness,

@@ -1,13 +1,13 @@
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, Expanded, Flex, MainAxisAlignment,
     MainAxisSize, ParentElement as _, Percentage, Radius, Rect, Stack, Text,
 };
-use warpui::prelude::{Align, CrossAxisAlignment};
-use warpui::text_layout::ClipConfig;
-use warpui::{AppContext, Element, SingletonEntity as _};
+use hiveui::prelude::{Align, CrossAxisAlignment};
+use hiveui::text_layout::ClipConfig;
+use hiveui::{AppContext, Element, SingletonEntity as _};
 
 use crate::ai::llms::LLMSpec;
 use crate::terminal::input::inline_menu::styles as inline_styles;

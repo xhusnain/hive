@@ -1,15 +1,15 @@
 FROM ubuntu:24.04
 
-# Opt into the agent entrypoint's non-root rollout gate (see warp-agent-docker's README).
-ENV WARP_AGENT_NONROOT=1
+# Opt into the agent entrypoint's non-root rollout gate (see hive-agent-docker's README).
+ENV HIVE_AGENT_NONROOT=1
 
 ENV RUSTUP_HOME=/usr/local/rustup
 ENV CARGO_HOME=/usr/local/cargo
 ENV TFENV_ROOT=/usr/local/tfenv
 ENV PATH=/usr/local/cargo/bin:/usr/local/go/bin:/usr/local/tfenv/bin:$PATH
 
-# This set of packages is adapted from ./script/bootstrap in warp-internal and warp-server.
-# It doesn't include *everything* (ex. no wgslfmt), but is enough to build and test Warp.
+# This set of packages is adapted from ./script/bootstrap in hive-internal and hive-server.
+# It doesn't include *everything* (ex. no wgslfmt), but is enough to build and test Hive.
 
 # Install system-level packages. These are needed to build on Linux, and/or to run integration tests.
 #
@@ -19,10 +19,10 @@ ENV PATH=/usr/local/cargo/bin:/usr/local/go/bin:/usr/local/tfenv/bin:$PATH
 # existing cluster and create your own role/db, e.g.:
 #   sudo pg_ctlcluster 16 main start
 #   sudo -u postgres createuser -s "$(whoami)" && sudo -u postgres createdb "$(whoami)"
-# postgresql-16-pgvector: warp-server's migrations run `CREATE EXTENSION IF
+# postgresql-16-pgvector: hive-server's migrations run `CREATE EXTENSION IF
 # NOT EXISTS vector` (db/migrations/20241011184444_enable_pgvector.sql), so a
 # local cluster needs pgvector to run migrations. The other extensions
-# warp-server uses (pg_trgm, pgcrypto) already ship as part of postgresql-16
+# hive-server uses (pg_trgm, pgcrypto) already ship as part of postgresql-16
 # itself, so they need no extra package here.
 RUN set -eux; \
   apt-get update; \
@@ -53,7 +53,7 @@ RUN set -eux; \
   curl --proto '=https' --tlsv1.2 -fsSLO https://go.dev/dl/go1.26.5.linux-$ARCH.tar.gz; \
   tar -C /usr/local -xzf go1.26.5.linux-$ARCH.tar.gz; \
   go version; \
-  go env -w "GOPRIVATE=github.com/warpdotdev/*"; \
+  go env -w "GOPRIVATE=github.com/xhusnain/*"; \
   CGO_ENABLED=0 go install -tags='no_clickhouse no_libsql no_mssql no_mysql no_sqlite3 no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@v3.24.1; \
   echo "Installed goose"; \
   go install github.com/vektra/mockery/v2@v2.53.5; \
@@ -113,7 +113,7 @@ RUN set -eux; \
   rustup toolchain install; \
   rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
 
-# Install all dependencies needed to build, run, and test Warp
+# Install all dependencies needed to build, run, and test Hive
 COPY ./script ./setup/script
 RUN cd ./setup && ./script/linux/install_test_deps
 

@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use ::remote_server::protocol::RequestId;
-use warp_editor::content::buffer::Buffer;
-use warp_util::file::FileId;
-use warpui::{ModelContext, ModelHandle, SingletonEntity};
+use hive_editor::content::buffer::Buffer;
+use hive_util::file::FileId;
+use hiveui::{ModelContext, ModelHandle, SingletonEntity};
 
 use super::server_model::{ConnectionId, ServerModel};
 use crate::code::global_buffer_model::GlobalBufferModel;

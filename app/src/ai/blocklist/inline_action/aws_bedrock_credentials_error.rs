@@ -1,14 +1,14 @@
 use settings::Setting as _;
-use warp_core::ui::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_if_error;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_if_error;
+use hiveui::elements::{
     ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, ParentElement, Shrinkable, SizeConstraintCondition,
     SizeConstraintSwitch, Text,
 };
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -129,7 +129,7 @@ impl View for AwsBedrockCredentialsErrorView {
         let make_alert_icon = || {
             ConstrainedBox::new(
                 Icon::AlertTriangle
-                    .to_warpui_icon(error_color(theme).into())
+                    .to_hiveui_icon(error_color(theme).into())
                     .finish(),
             )
             .with_width(icon_size(app))

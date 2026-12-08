@@ -1,16 +1,16 @@
 //! The "Editor and Code Review" settings page, shown under the Code umbrella.
 
 use ::settings::{Setting as _, ToggleableSetting as _};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warpui::elements::Element;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hiveui::elements::Element;
 #[cfg(feature = "local_fs")]
-use warpui::elements::{ChildView, Empty};
-use warpui::keymap::ContextPredicate;
-use warpui::ui_components::components::UiComponent;
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{
+use hiveui::elements::{ChildView, Empty};
+use hiveui::keymap::ContextPredicate;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{
     Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

@@ -5,10 +5,10 @@ use std::time::Duration;
 use ai_types::AIConversationId;
 use futures::future::{Either, select};
 use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::r#async::Timer;
-use warpui::{ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::r#async::Timer;
+use hiveui::{ModelContext, SingletonEntity};
 
 use super::BlocklistAIController;
 use super::external_harness::ExternalHarnessPrompt;
@@ -117,13 +117,13 @@ impl BlocklistAIController {
     /// Routes a shared-session-injected prompt while this controller is bound to a native
     /// conversation: always queues it (preserving FIFO order with anything already queued),
     /// then immediately attempts to dispatch the queue's head via
-    /// [`Self::dispatch_queued_warp_agent_prompt`] when nothing is currently streaming for the
+    /// [`Self::dispatch_queued_hive_agent_prompt`] when nothing is currently streaming for the
     /// conversation. When a stream *is* active, the row is left queued for the `Steering`
     /// dispatch mechanism to pick up at the next natural request boundary (or the existing
     /// idle-triggered drain once the turn finishes) -- dispatching immediately in that case
     /// would interrupt whatever's already in flight, dropping it before it produces any output.
     ///
-    /// Returns `true` when the caller (`execute_warp_agent_prompt_from_shared_session_injection`
+    /// Returns `true` when the caller (`execute_hive_agent_prompt_from_shared_session_injection`
     /// and friends) must not fall through to legacy conversation resolution for this prompt:
     /// covers every case where this controller is bound to a native conversation, whether the
     /// prompt was queued, dispatched immediately, or rejected outright for naming a different
@@ -208,12 +208,12 @@ impl BlocklistAIController {
         if needs_preparation {
             self.prepare_queued_attachments(id, query_id, attachments.to_vec(), ctx);
         }
-        self.dispatch_queued_warp_agent_prompt(id, None, ctx);
+        self.dispatch_queued_hive_agent_prompt(id, None, ctx);
         true
     }
 
     /// Sends a prepared queued prompt. An explicit ID may interrupt; automatic sends preserve FIFO.
-    pub(crate) fn dispatch_queued_warp_agent_prompt(
+    pub(crate) fn dispatch_queued_hive_agent_prompt(
         &mut self,
         conversation_id: AIConversationId,
         query_id: Option<QueuedQueryId>,
@@ -222,7 +222,7 @@ impl BlocklistAIController {
         if self.rejects_shared_session_prompts(ctx) {
             return;
         }
-        if query_id.is_none() && !self.can_dispatch_queued_warp_agent_prompt(conversation_id, ctx) {
+        if query_id.is_none() && !self.can_dispatch_queued_hive_agent_prompt(conversation_id, ctx) {
             return;
         }
         let has_active_subagent = BlocklistAIHistoryModel::as_ref(ctx)

@@ -20,19 +20,19 @@ use instant::Instant;
 use itertools::Itertools;
 pub use query::query_conversation_entries;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use warp_cli::agent::Harness;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::WarpTheme;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_client::HttpStatusError;
-use warpui::r#async::Timer;
-use warpui::color::ColorU;
-use warpui::windowing::{StateEvent, WindowManager};
-use warpui::{
+use hive_cli::agent::Harness;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::HiveTheme;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_client::HttpStatusError;
+use hiveui::r#async::Timer;
+use hiveui::color::ColorU;
+use hiveui::windowing::{StateEvent, WindowManager};
+use hiveui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, RequestState, SingletonEntity,
     WindowId, duration_with_jitter,
 };
@@ -538,7 +538,7 @@ impl AgentRunDisplayStatus {
         )
     }
 
-    pub fn status_icon_and_color(&self, theme: &WarpTheme) -> (Icon, ColorU) {
+    pub fn status_icon_and_color(&self, theme: &HiveTheme) -> (Icon, ColorU) {
         match self {
             AgentRunDisplayStatus::TaskQueued
             | AgentRunDisplayStatus::TaskPending

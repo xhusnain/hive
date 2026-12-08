@@ -12,9 +12,9 @@ use ai::agent::action::FileEdit;
 use ai::diff_validation::AIRequestedCodeDiff;
 use futures::FutureExt;
 use vec1::Vec1;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::r#async::BoxFuture;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity as _};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::r#async::BoxFuture;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity as _};
 
 use super::diff_application::{DiffApplicationError, FileReadResult, apply_edits};
 use crate::ai::agent::AIIdentifiers;

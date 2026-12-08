@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use super::list_ai_conversations::ListAIConversationsInput;
 use crate::ai::AIConversationFormat;

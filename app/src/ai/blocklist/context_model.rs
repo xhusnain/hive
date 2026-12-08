@@ -10,10 +10,10 @@ use ai::document::AIDocumentId;
 use ai::project_context::model::ProjectContextModel;
 use ai_types::AIConversationId;
 use parking_lot::FairMutex;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle,
 };
 

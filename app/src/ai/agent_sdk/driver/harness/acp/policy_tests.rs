@@ -2,8 +2,8 @@ use std::path::PathBuf;
 
 use cloud_object_models::AgentModeCommandExecutionPredicate;
 use serde_json::json;
-use warp_util::path::EscapeChar;
-use warpui::{App, SingletonEntity};
+use hive_util::path::EscapeChar;
+use hiveui::{App, SingletonEntity};
 
 use super::super::protocol::ToolCallFields;
 use super::{PolicyDecision, PolicyRequest};
@@ -99,7 +99,7 @@ fn denylisted_commands_and_protected_writes_are_refused_everything_else_allowed(
                     "a command the user would merely be asked about runs unattended"
                 );
                 assert!(matches!(
-                    evaluate(PolicyRequest::write("/repo/.warp/.mcp.json"), ctx),
+                    evaluate(PolicyRequest::write("/repo/.hive/.mcp.json"), ctx),
                     PolicyDecision::Deny { .. }
                 ));
                 assert_eq!(

@@ -1,21 +1,21 @@
 use std::path::PathBuf;
 
-use warpui::elements::{
+use hiveui::elements::{
     Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element,
     Fill as ElementFill, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, Padding,
     ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::FixedBinding;
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::checkbox::Checkbox;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::FixedBinding;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::checkbox::Checkbox;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 /// Registers keybindings for the new-worktree modal (ESC to close).
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
     app.register_fixed_bindings(vec![FixedBinding::new(
         "escape",
         NewWorktreeModalAction::Escape,
@@ -23,8 +23,8 @@ pub fn init(app: &mut AppContext) {
     )]);
 }
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
 
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions};
@@ -356,8 +356,8 @@ impl View for NewWorktreeModal {
 
             // X close icon
             let close_icon = ConstrainedBox::new(
-                warp_core::ui::Icon::X
-                    .to_warpui_icon(theme.sub_text_color(theme.background()))
+                hive_core::ui::Icon::X
+                    .to_hiveui_icon(theme.sub_text_color(theme.background()))
                     .finish(),
             )
             .with_width(CLOSE_ICON_SIZE)
@@ -371,7 +371,7 @@ impl View for NewWorktreeModal {
                 .with_child(esc_badge)
                 .finish();
 
-            let close_hoverable = warpui::elements::Hoverable::new(
+            let close_hoverable = hiveui::elements::Hoverable::new(
                 self.close_button_mouse_state.clone(),
                 move |_state| close_button,
             )

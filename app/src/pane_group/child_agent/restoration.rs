@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use instant::Instant;
-use warp_errors::report_error;
-use warpui::r#async::Timer;
-use warpui::{SingletonEntity, ViewContext};
+use hive_errors::report_error;
+use hiveui::r#async::Timer;
+use hiveui::{SingletonEntity, ViewContext};
 
 use super::{HiddenChildAgentTaskContext, apply_hidden_child_agent_task_context};
 use crate::ai::agent::conversation::AIConversation;

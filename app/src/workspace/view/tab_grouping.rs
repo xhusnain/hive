@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use itertools::{Either, Itertools};
-use warp_features::FeatureFlag;
-use warpui::{EntityId, UpdateView, ViewContext};
+use hive_features::FeatureFlag;
+use hiveui::{EntityId, UpdateView, ViewContext};
 
 use super::{Workspace, group_member_indices};
 use crate::menu::{MenuItem, MenuItemFields};

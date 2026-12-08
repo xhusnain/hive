@@ -21,16 +21,16 @@ use repo_metadata::watcher::DirectoryWatcher;
 use session_sharing_protocol::common::SessionId;
 use shared_session::permissions_manager::SessionPermissionsManager;
 use uuid::Uuid;
-use warp_features::FeatureFlag;
-use warp_server_auth::user::TEST_USER_UID;
-use warp_server_client::HttpStatusError;
-use warp_server_client::base_client::TEAM_UID_HEADER;
-use warp_server_client::iap::IapManager;
-use warp_terminal::local_tty::spawner::PtySpawner;
-use warpui::platform::{WindowBounds, WindowStyle};
-use warpui::windowing::WindowManager;
-use warpui::windowing::state::ApplicationStage;
-use warpui::{App, ModelHandle};
+use hive_features::FeatureFlag;
+use hive_server_auth::user::TEST_USER_UID;
+use hive_server_client::HttpStatusError;
+use hive_server_client::base_client::TEAM_UID_HEADER;
+use hive_server_client::iap::IapManager;
+use hive_terminal::local_tty::spawner::PtySpawner;
+use hiveui::platform::{WindowBounds, WindowStyle};
+use hiveui::windowing::WindowManager;
+use hiveui::windowing::state::ApplicationStage;
+use hiveui::{App, ModelHandle};
 use watcher::HomeDirectoryWatcher;
 
 use super::child_agent::restoration::is_stale_ancestor_list_completion;
@@ -106,7 +106,7 @@ use crate::terminal::view::Event as TerminalViewEvent;
 use crate::test_util::assert_eventually;
 use crate::test_util::settings::initialize_settings_for_tests;
 use crate::undo_close::UndoCloseStack;
-use crate::warp_managed_paths_watcher::WarpManagedPathsWatcher;
+use crate::hive_managed_paths_watcher::HiveManagedPathsWatcher;
 use crate::workflows::local_workflows::LocalWorkflows;
 use crate::workspace::sync_inputs::SyncedInputState;
 use crate::workspace::{ActiveSession, OneTimeModalModel, WorkspaceRegistry};
@@ -324,7 +324,7 @@ fn restored_local_child_subtree_setup_failure() {
         client.expect_update_agent_task().times(1).returning({
             let reported = reported.clone();
             move |_, state, _, _, _, status, _, _| {
-                assert_eq!(state, Some(warp_graphql::ai::AgentTaskState::Error));
+                assert_eq!(state, Some(hive_graphql::ai::AgentTaskState::Error));
                 assert!(status.is_some());
                 reported.store(true, Ordering::SeqCst);
                 Ok(())
@@ -480,8 +480,8 @@ fn restored_local_child_subtree_message() {
                 let mut metadata = test_server_conversation_metadata(Some(task_id));
                 metadata.server_conversation_token = token;
                 Ok((
-                    warp_multi_agent_api::ConversationData {
-                        tasks: vec![warp_multi_agent_api::Task {
+                    hive_multi_agent_api::ConversationData {
+                        tasks: vec![hive_multi_agent_api::Task {
                             id: "existing-root".into(),
                             ..Default::default()
                         }],
@@ -525,7 +525,7 @@ fn restored_local_child_subtree_message() {
                 let env = crate::ai::agent_sdk::task_env_vars(
                     Some(&grandchild_run),
                     Some(&child_run.to_string()),
-                    warp_cli::agent::Harness::Oz,
+                    hive_cli::agent::Harness::Oz,
                 );
                 let (grandchild_id, grandchild_terminal) = panes.prepare_restored_local_child(
                     child_id,
@@ -719,7 +719,7 @@ fn initialize_app_with_streamer(
     app.add_singleton_model(|_| DetectedRepositories::default());
     app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
     app.add_singleton_model(DirectoryWatcher::new);
-    app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+    app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
     app.add_singleton_model(FileMCPWatcher::new);
     app.add_singleton_model(|_| FileBasedMCPManager::default());
 
@@ -960,7 +960,7 @@ fn local_child_dispatch_fails_after_window_team_change() {
 
         let team_a_header = team_a_uid.to_string();
         let request_mock = {
-            let mut server = warp_core::channel::ChannelState::mock_server();
+            let mut server = hive_core::channel::ChannelState::mock_server();
             server
                 .mock("POST", "/graphql/v2")
                 .match_query(Matcher::UrlEncoded(
@@ -4411,7 +4411,7 @@ fn test_terminal_pane_headers() {
 
 /// Tests that focusing two different panes in quick succession does not cause
 /// an infinite loop of focus changes, as outlined in this PR's description:
-/// https://github.com/warpdotdev/warp-internal/pull/8990
+/// https://github.com/xhusnain/hive-internal/pull/8990
 #[cfg_attr(windows, ignore = "TODO(CORE-3626)")]
 #[test]
 fn test_pane_focus_does_not_have_an_infinite_event_loop() {
@@ -4645,7 +4645,7 @@ fn test_focused_pane_is_synchronized_with_application_focus() {
 #[cfg(feature = "local_fs")]
 #[test]
 fn test_undo_close_keeps_a_file_pane_watching_its_file() {
-    use warp_files::FileModel;
+    use hive_files::FileModel;
 
     let _undo_closed_panes = FeatureFlag::UndoClosedPanes.override_enabled(true);
 

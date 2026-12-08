@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::error::UserFacingError;
 use crate::request_context::RequestContext;
@@ -52,7 +52,7 @@ pub struct TaskGitCredentialsOutput {
 /// Pre-#16215 operation: omits `acceptsPartialRefresh` and `failedHosts` so a
 /// server that has not deployed those fields can still validate the query.
 pub mod legacy {
-    use warp_graphql_schema::schema;
+    use hive_graphql_schema::schema;
 
     use super::TaskGitCredential;
     use crate::error::UserFacingError;

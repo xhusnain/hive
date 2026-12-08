@@ -3,38 +3,38 @@ use std::collections::HashMap;
 use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
 use cynic::{MutationBuilder, QueryBuilder};
-use warp_graphql::client::{get_request_context, get_user_facing_error_message};
-use warp_graphql::managed_secrets::{ManagedSecret, ManagedSecretType};
-use warp_graphql::mutations::create_managed_secret::{
+use hive_graphql::client::{get_request_context, get_user_facing_error_message};
+use hive_graphql::managed_secrets::{ManagedSecret, ManagedSecretType};
+use hive_graphql::mutations::create_managed_secret::{
     CreateManagedSecret, CreateManagedSecretInput, CreateManagedSecretResult,
     CreateManagedSecretVariables,
 };
-use warp_graphql::mutations::delete_managed_secret::{
+use hive_graphql::mutations::delete_managed_secret::{
     DeleteManagedSecret, DeleteManagedSecretInput, DeleteManagedSecretResult,
     DeleteManagedSecretVariables,
 };
-use warp_graphql::mutations::issue_task_identity_token::{
+use hive_graphql::mutations::issue_task_identity_token::{
     IssueTaskIdentityToken, IssueTaskIdentityTokenInput, IssueTaskIdentityTokenResult,
     IssueTaskIdentityTokenVariables,
 };
-use warp_graphql::mutations::update_managed_secret::{
+use hive_graphql::mutations::update_managed_secret::{
     UpdateManagedSecret, UpdateManagedSecretInput, UpdateManagedSecretResult,
     UpdateManagedSecretVariables,
 };
-use warp_graphql::object_permissions::{Owner, OwnerType};
-use warp_graphql::queries::list_harness_auth_secrets::{
+use hive_graphql::object_permissions::{Owner, OwnerType};
+use hive_graphql::queries::list_harness_auth_secrets::{
     ListHarnessAuthSecrets, ListHarnessAuthSecretsInput, ListHarnessAuthSecretsVariables,
 };
-use warp_graphql::queries::list_managed_secrets::{
+use hive_graphql::queries::list_managed_secrets::{
     ListManagedSecrets, ListManagedSecretsVariables, ManagedSecretsInput, ManagedSecretsResult,
 };
-use warp_graphql::queries::managed_secret_config::{
+use hive_graphql::queries::managed_secret_config::{
     GetManagedSecretConfig, GetManagedSecretConfigVariables, UserResult,
 };
-use warp_graphql::queries::task_secrets::{
+use hive_graphql::queries::task_secrets::{
     ManagedSecretValue, TaskSecrets, TaskSecretsInput, TaskSecretsResult, TaskSecretsVariables,
 };
-use warp_managed_secrets::client::{
+use hive_managed_secrets::client::{
     ManagedSecretConfigs, ManagedSecretsClient, SecretOwner, TaskIdentityToken,
 };
 
@@ -42,7 +42,7 @@ use super::ServerApi;
 use crate::server::team_scope::RequestTeamScope;
 
 pub(crate) type AppManagedSecretManager =
-    warp_managed_secrets::ManagedSecretManager<RequestTeamScope>;
+    hive_managed_secrets::ManagedSecretManager<RequestTeamScope>;
 pub(crate) type AppManagedSecretsClient = dyn ManagedSecretsClient<RequestScope = RequestTeamScope>;
 /// A server-sanitized error suitable for displaying when identity-token issuance fails.
 #[derive(Debug, thiserror::Error)]
@@ -232,10 +232,10 @@ impl ManagedSecretsClient for ServerApi {
     async fn list_harness_auth_secrets(
         &self,
         request_scope: &Self::RequestScope,
-        harness: warp_graphql::ai::AgentHarness,
+        harness: hive_graphql::ai::AgentHarness,
     ) -> Result<Vec<ManagedSecret>> {
         let Some(harness_input) = Option::<
-            warp_graphql::queries::list_harness_auth_secrets::AgentHarnessInput,
+            hive_graphql::queries::list_harness_auth_secrets::AgentHarnessInput,
         >::from(harness) else {
             return Ok(vec![]);
         };
@@ -251,13 +251,13 @@ impl ManagedSecretsClient for ServerApi {
             .await?;
 
         match response.harness_auth_secrets {
-            warp_graphql::queries::list_harness_auth_secrets::HarnessAuthSecretsResult::HarnessAuthSecretsOutput(output) => {
+            hive_graphql::queries::list_harness_auth_secrets::HarnessAuthSecretsResult::HarnessAuthSecretsOutput(output) => {
                 Ok(output.managed_secrets)
             }
-            warp_graphql::queries::list_harness_auth_secrets::HarnessAuthSecretsResult::UserFacingError(error) => {
+            hive_graphql::queries::list_harness_auth_secrets::HarnessAuthSecretsResult::UserFacingError(error) => {
                 Err(anyhow!(get_user_facing_error_message(error)))
             }
-            warp_graphql::queries::list_harness_auth_secrets::HarnessAuthSecretsResult::Unknown => {
+            hive_graphql::queries::list_harness_auth_secrets::HarnessAuthSecretsResult::Unknown => {
                 Err(anyhow!("Unknown error while listing harness auth secrets"))
             }
         }
@@ -313,7 +313,7 @@ impl ManagedSecretsClient for ServerApi {
     async fn issue_task_identity_token(
         &self,
         request_scope: Option<&Self::RequestScope>,
-        options: warp_managed_secrets::client::IdentityTokenOptions,
+        options: hive_managed_secrets::client::IdentityTokenOptions,
     ) -> Result<TaskIdentityToken> {
         let requested_duration_seconds = options
             .requested_duration

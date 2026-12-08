@@ -1,4 +1,4 @@
-//! Applies Warp's agent permission policy to the requests an ACP agent makes of its client:
+//! Applies Hive's agent permission policy to the requests an ACP agent makes of its client:
 //! `session/request_permission` and the `fs/*` methods.
 //!
 //! Runs are unattended, so anything the native executor would *ask* the user about is allowed
@@ -8,8 +8,8 @@
 //! separate piece of work.
 use std::path::PathBuf;
 
-use warp_util::path::EscapeChar;
-use warpui::{AppContext, EntityId, SingletonEntity};
+use hive_util::path::EscapeChar;
+use hiveui::{AppContext, EntityId, SingletonEntity};
 
 use super::mapping::{command_from_raw_input, first_diff, path_from_raw_input};
 use super::protocol::{ToolCallFields, ToolKind};
@@ -18,7 +18,7 @@ use crate::ai::blocklist::{
     CommandExecutionPermissionDeniedReason, FileWritePermission, FileWritePermissionDeniedReason,
 };
 
-/// Something the agent wants to do that Warp's permission policy has an opinion on.
+/// Something the agent wants to do that Hive's permission policy has an opinion on.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum PolicyRequest {
     Execute { command: String },

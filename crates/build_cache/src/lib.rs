@@ -35,8 +35,8 @@ use is_executable::IsExecutable as _;
 use itertools::Itertools;
 use sha2::{Digest, Sha256};
 use tokio::sync::watch;
-use warp_core::safe_info;
-use warp_errors::{ErrorExt, register_error};
+use hive_core::safe_info;
+use hive_errors::{ErrorExt, register_error};
 
 mod discovery;
 pub mod metadata;
@@ -1206,7 +1206,7 @@ fn create_retained_scratch_directory<'a>(
 ) -> Result<PathBuf, CacheSetupError> {
     let repository_paths = repository_paths.collect::<Vec<_>>();
     let mut builder = tempfile::Builder::new();
-    builder.prefix("warp-spacectl-");
+    builder.prefix("hive-spacectl-");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;

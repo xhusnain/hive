@@ -15,16 +15,16 @@ pub use data_source::*;
 pub use mixer::{SlashCommandMixer, build_slash_command_mixer, slash_command_query};
 pub use view::{CloseReason, InlineSlashCommandView, SlashCommandsEvent};
 #[cfg(not(target_family = "wasm"))]
-use warp_cli::agent::Harness;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
+use hive_cli::agent::Harness;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
 #[cfg(feature = "local_fs")]
-use warp_util::path::{CleanPathResult, LineAndColumnArg, expand_session_home};
-use warpui::clipboard::ClipboardContent;
-use warpui::{AppContext, SingletonEntity, ViewContext};
+use hive_util::path::{CleanPathResult, LineAndColumnArg, expand_session_home};
+use hiveui::clipboard::ClipboardContent;
+use hiveui::{AppContext, SingletonEntity, ViewContext};
 
 use crate::TelemetryEvent;
 #[cfg(not(target_family = "wasm"))]
@@ -419,7 +419,7 @@ impl Input {
 
                 self.show_workflows_info_box_on_workflow_selection(
                     WorkflowType::Cloud(Box::new(workflow)),
-                    WorkflowSource::WarpAI,
+                    WorkflowSource::HiveAI,
                     WorkflowSelectionSource::SlashMenu,
                     None,
                     ctx,
@@ -764,7 +764,7 @@ impl Input {
                             Ok(metadata) if metadata.is_file() => {
                                 use crate::util::file::external_editor;
 
-                                ctx.dispatch_typed_action(&TerminalAction::OpenCodeInWarp {
+                                ctx.dispatch_typed_action(&TerminalAction::OpenCodeInHive {
                                     path: file_path,
                                     layout: external_editor::settings::EditorLayout::SplitPane,
                                     line_col,

@@ -1,6 +1,6 @@
-use warp_search_core::data_source::{Query, QueryFilter};
-use warp_search_core::mixer::{AddAsyncSourceOptions, SearchMixer, SyncDataSource};
-use warpui::{Entity, ModelContext, ModelHandle};
+use hive_search_core::data_source::{Query, QueryFilter};
+use hive_search_core::mixer::{AddAsyncSourceOptions, SearchMixer, SyncDataSource};
+use hiveui::{Entity, ModelContext, ModelHandle};
 
 use crate::terminal::input::slash_commands::AcceptSlashCommandOrSavedPrompt;
 

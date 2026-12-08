@@ -8,19 +8,19 @@ use lsp::supported_servers::LSPServerType;
 use lsp_server_selector::{LSPServerInfo, create_lsp_server_selector};
 pub use model::{InitProjectModel, InitProjectModelEvent, InitStepKind};
 use model::{InitStepData, InitStepStatus};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
 #[cfg(feature = "local_fs")]
-use warp_errors::report_error;
-use warpui::elements::{
+use hive_errors::report_error;
+use hiveui::elements::{
     Border, ChildView, Container, CrossAxisAlignment, Empty, Flex, MouseStateHandle, ParentElement,
     Text,
 };
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -45,9 +45,9 @@ use crate::workspace::ToastStack;
 
 const ONBOARDING_TEXT: &str = "Great - let's begin setting up this project! Would you like to give me permission to index this codebase? It allows me to quickly understand context and provide more targeted solutions when working in this codebase. No code is stored on Hive servers.";
 const ALREADY_SETUP_TEXT: &str = "It looks like this project has already been initialized. You can re-generate the AGENTS.md for this codebase by clicking the button below.";
-// Native Warp rules file format.
-pub const FILES_TO_CHECK: [&str; 2] = ["AGENTS.md", "WARP.md"];
-// File formats that can be linked to WARP.md.
+// Native Hive rules file format.
+pub const FILES_TO_CHECK: [&str; 2] = ["AGENTS.md", "HIVE.md"];
+// File formats that can be linked to HIVE.md.
 pub const LINKABLE_FILES: [&str; 7] = [
     "CLAUDE.md",
     ".cursorrules",
@@ -498,7 +498,7 @@ impl InitStepBlock {
     /// Renders a success completion state with check icon.
     fn render_success_completion(text: &str, app: &AppContext) -> Box<dyn Element> {
         RenderableAction::new(text, app)
-            .with_icon(Icon::Check.to_warpui_icon(Fill::success()).finish())
+            .with_icon(Icon::Check.to_hiveui_icon(Fill::success()).finish())
             .with_content_item_spacing()
             .render(app)
             .finish()
@@ -507,7 +507,7 @@ impl InitStepBlock {
     /// Renders a skipped/cancelled completion state with X icon.
     fn render_skipped_completion(text: &str, app: &AppContext) -> Box<dyn Element> {
         RenderableAction::new(text, app)
-            .with_icon(Icon::X.to_warpui_icon(Fill::error()).finish())
+            .with_icon(Icon::X.to_hiveui_icon(Fill::error()).finish())
             .with_content_item_spacing()
             .render(app)
             .finish()
@@ -674,7 +674,7 @@ impl InitStepBlock {
         match indexing_result {
             CodebaseIndexingResult::Accepted => {
                 RenderableAction::new("Codebase index started", app)
-                    .with_icon(Icon::Check.to_warpui_icon(Fill::success()).finish())
+                    .with_icon(Icon::Check.to_hiveui_icon(Fill::success()).finish())
                     .with_action_button(
                         Appearance::as_ref(app)
                             .ui_builder()
@@ -930,7 +930,7 @@ impl InitStepBlock {
                 button_disabled, ..
             } => {
                 let mut action = RenderableAction::new("Project rules configured", app)
-                    .with_icon(Icon::Check.to_warpui_icon(Fill::success()).finish());
+                    .with_icon(Icon::Check.to_hiveui_icon(Fill::success()).finish());
                 if init_completed {
                     action = action.with_action_button(Self::regenerate_button(
                         &mouse_states.regenerate_button,
@@ -942,7 +942,7 @@ impl InitStepBlock {
             }
             ProjectScopedRulesResult::AlreadyExists { button_disabled } => {
                 let mut action = RenderableAction::new("Project rules already configured", app)
-                    .with_icon(Icon::Check.to_warpui_icon(Fill::success()).finish());
+                    .with_icon(Icon::Check.to_hiveui_icon(Fill::success()).finish());
                 if init_completed {
                     action = action.with_action_button(Self::regenerate_button(
                         &mouse_states.regenerate_button,
@@ -1224,7 +1224,7 @@ impl TypedActionView for InitStepBlock {
             InitProjectBlockAction::GenerateRules => {
                 send_telemetry_from_ctx!(
                     TelemetryEvent::AgentModeSetupProjectScopedRulesAction {
-                        action: AgentModeSetupProjectScopedRulesActionType::GenerateWarpMd,
+                        action: AgentModeSetupProjectScopedRulesActionType::GenerateHiveMd,
                     },
                     ctx
                 );
@@ -1236,7 +1236,7 @@ impl TypedActionView for InitStepBlock {
             InitProjectBlockAction::RegenerateRules => {
                 send_telemetry_from_ctx!(
                     TelemetryEvent::AgentModeSetupProjectScopedRulesAction {
-                        action: AgentModeSetupProjectScopedRulesActionType::RegenerateWarpMd,
+                        action: AgentModeSetupProjectScopedRulesActionType::RegenerateHiveMd,
                     },
                     ctx
                 );

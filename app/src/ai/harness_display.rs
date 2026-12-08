@@ -5,10 +5,10 @@
 //! icon, and brand color from here so the two surfaces cannot drift.
 
 use pathfinder_color::ColorU;
-use warp_cli::agent::Harness;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{Fill as WarpThemeFill, WarpTheme};
+use hive_cli::agent::Harness;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{Fill as HiveThemeFill, HiveTheme};
 
 use crate::ai::agent::conversation::AIAgentHarness;
 use crate::ai::blocklist::CLAUDE_ORANGE;
@@ -55,23 +55,23 @@ pub fn brand_color(harness: Harness) -> Option<ColorU> {
 
 /// Circle background fill for a [`Harness`] icon rendered in a branded circle.
 /// Matches the treatment used in the vertical-tabs sidebar.
-pub fn circle_background(harness: Harness, theme: &WarpTheme) -> WarpThemeFill {
+pub fn circle_background(harness: Harness, theme: &HiveTheme) -> HiveThemeFill {
     match harness {
         Harness::Oz => theme.background(),
-        Harness::Claude => WarpThemeFill::Solid(CLAUDE_ORANGE),
-        Harness::Codex => WarpThemeFill::Solid(OPENAI_COLOR),
-        Harness::Gemini => WarpThemeFill::Solid(GEMINI_BLUE),
-        Harness::OpenCode => WarpThemeFill::Solid(OPENCODE_COLOR),
+        Harness::Claude => HiveThemeFill::Solid(CLAUDE_ORANGE),
+        Harness::Codex => HiveThemeFill::Solid(OPENAI_COLOR),
+        Harness::Gemini => HiveThemeFill::Solid(GEMINI_BLUE),
+        Harness::OpenCode => HiveThemeFill::Solid(OPENCODE_COLOR),
         Harness::Pi | Harness::Unknown => internal_colors::fg_overlay_2(theme),
     }
 }
 
 /// Icon fill color when rendered on the branded circle background.
-pub fn icon_fill_on_circle(harness: Harness, theme: &WarpTheme) -> WarpThemeFill {
+pub fn icon_fill_on_circle(harness: Harness, theme: &HiveTheme) -> HiveThemeFill {
     match harness {
         Harness::Oz => theme.main_text_color(theme.background()),
         Harness::Claude | Harness::Codex | Harness::Gemini | Harness::OpenCode => {
-            WarpThemeFill::Solid(ColorU::white())
+            HiveThemeFill::Solid(ColorU::white())
         }
         Harness::Pi | Harness::Unknown => {
             theme.main_text_color(internal_colors::fg_overlay_2(theme))

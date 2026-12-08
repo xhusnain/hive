@@ -6,9 +6,9 @@ use ai::agent::action_result::AIAgentActionResultType;
 use ai::agent::convert::ConvertToAPITypeError;
 use anyhow::anyhow;
 use chrono::{DateTime, Local, Timelike};
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
-use crate::ai::agent::base_user_query::warp_client_origin;
+use crate::ai::agent::base_user_query::hive_client_origin;
 use crate::ai::agent::{
     AIAgentActionResult, AIAgentAttachment, AIAgentContext, AIAgentInput, BaseUserQuery,
     DriveObjectPayload, MCPContext, PassiveSuggestionResultType, PassiveSuggestionTrigger,
@@ -289,7 +289,7 @@ pub(super) fn convert_input(
 }
 
 /// Builds the outgoing `Request.Input.UserQuery` by writing the fields this client models over
-/// `base`, the query warp-server injected with a shared-session prompt (if any).
+/// `base`, the query hive-server injected with a shared-session prompt (if any).
 ///
 /// `query`, `mode`, and `intended_agent` were seeded from the base when the input was built
 /// (see `BaseUserQuery::seed_input_fields`), so writing them back wholesale drops nothing the
@@ -319,14 +319,14 @@ fn user_query_proto(
 
 /// Marks a query this client built from local input as freshly typed here.
 ///
-/// warp-server attributes an input to the authenticated caller only when it carries a bare
-/// `WarpClient` origin. An input with no origin at all is deliberately left alone, because an
+/// hive-server attributes an input to the authenticated caller only when it carries a bare
+/// `HiveClient` origin. An input with no origin at all is deliberately left alone, because an
 /// older relay could have forwarded it from another participant. Without this marker, locally
 /// typed queries would be recorded with no author. A query with a base is never marked: its
 /// fields, including an absent origin, are what the server or viewer decided.
 fn mark_fresh_local(base: Option<&BaseUserQuery>, query: &mut api::request::input::UserQuery) {
     if base.is_none() && query.origin.is_none() {
-        query.origin = Some(warp_client_origin());
+        query.origin = Some(hive_client_origin());
     }
 }
 
@@ -545,15 +545,15 @@ impl From<PassiveSuggestionTrigger> for api::request::input::generate_passive_su
     }
 }
 
-impl From<UserQueryMode> for warp_multi_agent_api::UserQueryMode {
+impl From<UserQueryMode> for hive_multi_agent_api::UserQueryMode {
     fn from(value: UserQueryMode) -> Self {
         match value {
-            UserQueryMode::Normal => warp_multi_agent_api::UserQueryMode { r#type: None },
-            UserQueryMode::Plan => warp_multi_agent_api::UserQueryMode {
-                r#type: Some(warp_multi_agent_api::user_query_mode::Type::Plan(())),
+            UserQueryMode::Normal => hive_multi_agent_api::UserQueryMode { r#type: None },
+            UserQueryMode::Plan => hive_multi_agent_api::UserQueryMode {
+                r#type: Some(hive_multi_agent_api::user_query_mode::Type::Plan(())),
             },
-            UserQueryMode::Orchestrate => warp_multi_agent_api::UserQueryMode {
-                r#type: Some(warp_multi_agent_api::user_query_mode::Type::Orchestrate(())),
+            UserQueryMode::Orchestrate => hive_multi_agent_api::UserQueryMode {
+                r#type: Some(hive_multi_agent_api::user_query_mode::Type::Orchestrate(())),
             },
         }
     }
@@ -713,16 +713,16 @@ impl TryFrom<AIAgentActionResult> for api::request::input::user_inputs::user_inp
                 Some(suggest_prompt_result.try_into()?)
             }
             AIAgentActionResultType::OpenCodeReview => Some(
-                warp_multi_agent_api::request::input::tool_call_result::Result::OpenCodeReview(
-                    warp_multi_agent_api::OpenCodeReviewResult {},
+                hive_multi_agent_api::request::input::tool_call_result::Result::OpenCodeReview(
+                    hive_multi_agent_api::OpenCodeReviewResult {},
                 ),
             ),
             AIAgentActionResultType::InsertReviewComments(insert_review_comments_result) => {
                 Some(insert_review_comments_result.try_into()?)
             }
             AIAgentActionResultType::InitProject => Some(
-                warp_multi_agent_api::request::input::tool_call_result::Result::InitProject(
-                    warp_multi_agent_api::InitProjectResult {},
+                hive_multi_agent_api::request::input::tool_call_result::Result::InitProject(
+                    hive_multi_agent_api::InitProjectResult {},
                 ),
             ),
             AIAgentActionResultType::ReadDocuments(read_documents_result) => {
@@ -1009,25 +1009,25 @@ fn convert_mcp_tool(tool: rmcp::model::Tool) -> Option<api::request::mcp_context
     })
 }
 
-/// Builds the `MCPContext.MCPServer.identity` for a server from its `warp_id`
-/// (the `MCPServerConfig.warp_id` it was resolved from).
+/// Builds the `MCPContext.MCPServer.identity` for a server from its `hive_id`
+/// (the `MCPServerConfig.hive_id` it was resolved from).
 ///
-/// A uuid is a managed MCP server; other known ids are integrations owned by warp-server. An id
+/// A uuid is a managed MCP server; other known ids are integrations owned by hive-server. An id
 /// this build does not know yields `None`, so a newer server-side integration is simply unnamed
 /// rather than misattributed; so does an empty id (local and ad-hoc servers). `display_name` is
-/// left unset: `MCPContext.MCPServer.name` carries it, and warp-server fills it in when it copies
+/// left unset: `MCPContext.MCPServer.name` carries it, and hive-server fills it in when it copies
 /// the identity onto tool calls.
-pub(crate) fn mcp_server_identity(warp_id: &str) -> Option<api::McpServerIdentity> {
-    if warp_id.is_empty() {
+pub(crate) fn mcp_server_identity(hive_id: &str) -> Option<api::McpServerIdentity> {
+    if hive_id.is_empty() {
         return None;
     }
-    if uuid::Uuid::parse_str(warp_id).is_ok() {
+    if uuid::Uuid::parse_str(hive_id).is_ok() {
         return Some(api::McpServerIdentity {
-            managed_server_uid: warp_id.to_string(),
+            managed_server_uid: hive_id.to_string(),
             ..Default::default()
         });
     }
-    let integration = match warp_id {
+    let integration = match hive_id {
         "linear" => api::McpIntegration::Linear,
         "slack" => api::McpIntegration::Slack,
         "jira" => api::McpIntegration::Jira,
@@ -1069,7 +1069,7 @@ impl From<MCPContext> for api::request::McpContext {
                 .servers
                 .into_iter()
                 .map(|server| {
-                    let identity = mcp_server_identity(&server.warp_id);
+                    let identity = mcp_server_identity(&server.hive_id);
                     api::request::mcp_context::McpServer {
                         id: server.id,
                         name: server.name,

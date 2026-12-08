@@ -7,8 +7,8 @@ use cloud_objects::cloud_object::{
     CloudObjectMetadata, CloudObjectPermissions, CloudObjectStatuses, CloudObjectSyncStatus, Owner,
 };
 use cloud_objects::ids::SyncId;
-use warp_core::ui::appearance::Appearance;
-use warpui::{App, EntityId};
+use hive_core::ui::appearance::Appearance;
+use hiveui::{App, EntityId};
 
 use super::*;
 use crate::ai::agent::AIAgentAction;

@@ -16,7 +16,7 @@ use crate::recording::RecordingDestination;
 /// The most time to spend on a recording's thumbnail, which is optional.
 const THUMBNAIL_TIMEOUT: Duration = Duration::from_secs(60);
 
-/// The Oz run that reported screenshots are published to, by the Warp CLI at `cli`.
+/// The Oz run that reported screenshots are published to, by the Hive CLI at `cli`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScreenshotDestination {
     pub cli: PathBuf,
@@ -35,7 +35,7 @@ pub(crate) async fn publish_screenshot(
     // Closing the handle lets the CLI open the file on every platform; the path still deletes
     // the file when dropped.
     let file = tempfile::Builder::new()
-        .prefix("warp-computer-use-screenshot-")
+        .prefix("hive-computer-use-screenshot-")
         .suffix(image_file_suffix(&image.mime_type))
         .tempfile()
         .map_err(saving_error)?
@@ -66,7 +66,7 @@ fn image_file_suffix(mime_type: &str) -> &'static str {
 }
 
 /// Arguments for `harness-support report-artifact screenshot`, which authenticates with the
-/// `WARP_API_KEY` in its environment.
+/// `HIVE_API_KEY` in its environment.
 pub(crate) fn report_screenshot_args(
     file: &Path,
     run_id: &str,
@@ -159,7 +159,7 @@ async fn upload_thumbnail(
     uploaded
 }
 
-/// Arguments for `artifact upload`, which authenticates with the `WARP_API_KEY` in its
+/// Arguments for `artifact upload`, which authenticates with the `HIVE_API_KEY` in its
 /// environment.
 pub(crate) fn upload_args(
     file: &Path,
@@ -184,7 +184,7 @@ pub(crate) fn upload_args(
     args
 }
 
-/// Runs the Warp CLI at `cli` with `args` to upload a `subject`, which names what is being
+/// Runs the Hive CLI at `cli` with `args` to upload a `subject`, which names what is being
 /// uploaded in errors, and returns the uploaded artifact's ID.
 async fn upload_artifact(
     cli: &Path,

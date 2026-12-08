@@ -1,10 +1,10 @@
 use float_cmp::ApproxEq;
 use string_offset::CharOffset;
 use sum_tree::{SeekBias, SumTree};
-use warpui_core::SizeConstraint;
-use warpui_core::geometry::rect::RectF;
-use warpui_core::geometry::vector::{Vector2F, vec2f};
-use warpui_core::units::{IntoPixels, Pixels};
+use hiveui_core::SizeConstraint;
+use hiveui_core::geometry::rect::RectF;
+use hiveui_core::geometry::vector::{Vector2F, vec2f};
+use hiveui_core::units::{IntoPixels, Pixels};
 
 use super::positioned::PositionedCursor;
 use super::{

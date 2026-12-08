@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use super::create_file_artifact_upload_target::FileArtifact;
 use crate::error::UserFacingError;

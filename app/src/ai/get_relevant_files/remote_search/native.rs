@@ -20,7 +20,7 @@ use ai::agent::action_result::{
 };
 use itertools::Itertools;
 use string_offset::ByteOffset;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::ai::blocklist::SessionContext;
 use crate::ai::codebase_auto_indexing::{

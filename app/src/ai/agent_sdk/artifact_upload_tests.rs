@@ -6,7 +6,7 @@ use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
 use persistence::model::ConversationUsageMetadata;
 use tempfile::tempdir;
-use warp_cli::artifact::UploadArtifactArgs;
+use hive_cli::artifact::UploadArtifactArgs;
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;

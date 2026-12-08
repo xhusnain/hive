@@ -27,7 +27,7 @@ use rmcp::{RoleClient, ServiceExt as _};
 use simple_logger::SimpleLogger;
 use tokio::io::AsyncBufReadExt as _;
 use uuid::Uuid;
-use warp_errors::report_error;
+use hive_errors::report_error;
 
 use super::TemplatableMCPServerInfo;
 use crate::refreshable_headers::{RefreshableHeaderClient, RefreshableHeaders};
@@ -89,7 +89,7 @@ fn build_header_map(headers: &HashMap<String, String>) -> reqwest::header::Heade
     headers.try_into().unwrap_or_default()
 }
 
-/// Header names whose value Warp treats as a caller-supplied credential when
+/// Header names whose value Hive treats as a caller-supplied credential when
 /// deciding whether a `401` means "authenticate me" or "your token was
 /// rejected".
 ///
@@ -177,8 +177,8 @@ fn challenge_parameter_names(www_authenticate: &str) -> Vec<&str> {
     names
 }
 
-/// The `User-Agent` sent to remote MCP servers. Matches the one warp-server sends on managed MCP
-/// requests, so servers and WAF allowlists see one Warp MCP client identity.
+/// The `User-Agent` sent to remote MCP servers. Matches the one hive-server sends on managed MCP
+/// requests, so servers and WAF allowlists see one Hive MCP client identity.
 ///
 /// reqwest sends no `User-Agent` by default, and some servers (e.g. Snowflake's managed MCP
 /// servers) reject such requests with a `400`.
@@ -210,7 +210,7 @@ pub async fn spawn_server(
     server_name: String,
     description: Option<String>,
     uuid: Uuid,
-    warp_id: Option<String>,
+    hive_id: Option<String>,
     transport_type: TransportType,
     logger: SimpleLogger,
     auth_context: Option<crate::oauth::AuthContext>,
@@ -472,7 +472,7 @@ pub async fn spawn_server(
         resources,
         tools,
         installation_id: uuid,
-        warp_id,
+        hive_id,
         description,
         is_authenticated_transport,
     })
@@ -909,8 +909,8 @@ fn make_client_info() -> ClientConfig {
     ClientConfig::new(
         Default::default(),
         Implementation::new(
-            warp_core::channel::ChannelState::app_id().to_string(),
-            warp_core::channel::ChannelState::app_version()
+            hive_core::channel::ChannelState::app_id().to_string(),
+            hive_core::channel::ChannelState::app_version()
                 .map(|v| v.to_string())
                 .unwrap_or_default(),
         ),

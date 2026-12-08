@@ -4,7 +4,7 @@ use ai::api_keys::{
 };
 use settings::Setting;
 use uuid::Uuid;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::LaunchMode;
 use crate::global_resource_handles::GlobalResourceHandlesProvider;
@@ -12,7 +12,7 @@ use crate::settings::cloud_preferences_syncer::{
     CloudPreferencesSyncer, CloudPreferencesSyncerEvent,
 };
 use crate::settings::{AISettings, AISettingsChangedEvent, SettingsFileError};
-use crate::user_config::{WarpConfig, WarpConfigUpdateEvent};
+use crate::user_config::{HiveConfig, HiveConfigUpdateEvent};
 
 const CUSTOM_ENDPOINTS_TOML_KEY: &str = "custom_endpoints";
 
@@ -34,24 +34,24 @@ impl CustomEndpointSettingsModel {
             }
         });
         ctx.subscribe_to_model(
-            &WarpConfig::handle(ctx),
+            &HiveConfig::handle(ctx),
             |model, _, event, ctx| match event {
-                WarpConfigUpdateEvent::SettingsErrors(error) => {
+                HiveConfigUpdateEvent::SettingsErrors(error) => {
                     model.settings_invalid = settings_error_affects_custom_endpoints(error);
                     model.sync_or_migrate(ctx);
                 }
-                WarpConfigUpdateEvent::SettingsErrorsCleared => {
+                HiveConfigUpdateEvent::SettingsErrorsCleared => {
                     model.settings_invalid = false;
                     model.sync_or_migrate(ctx);
                 }
-                WarpConfigUpdateEvent::Themes
-                | WarpConfigUpdateEvent::LocalUserWorkflows
-                | WarpConfigUpdateEvent::LaunchConfigs
-                | WarpConfigUpdateEvent::TabConfigs
-                | WarpConfigUpdateEvent::TabConfigErrors(_)
-                | WarpConfigUpdateEvent::ModelConfigs
-                | WarpConfigUpdateEvent::ModelConfigErrors(_)
-                | WarpConfigUpdateEvent::Settings => {}
+                HiveConfigUpdateEvent::Themes
+                | HiveConfigUpdateEvent::LocalUserWorkflows
+                | HiveConfigUpdateEvent::LaunchConfigs
+                | HiveConfigUpdateEvent::TabConfigs
+                | HiveConfigUpdateEvent::TabConfigErrors(_)
+                | HiveConfigUpdateEvent::ModelConfigs
+                | HiveConfigUpdateEvent::ModelConfigErrors(_)
+                | HiveConfigUpdateEvent::Settings => {}
             },
         );
         ctx.subscribe_to_model(

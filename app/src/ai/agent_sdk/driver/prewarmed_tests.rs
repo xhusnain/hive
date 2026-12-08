@@ -6,11 +6,11 @@ use cloud_object_models::{AwsProviderConfig, GcpProviderConfig, ProvidersConfig}
 #[cfg(not(feature = "skip_login"))]
 use mockito::Matcher;
 use session_sharing_protocol::common::ParticipantId;
-use warp_graphql::queries::execution_config::{
+use hive_graphql::queries::execution_config::{
     CodeForge, ExecutionRepository, FactoryBranchExecutionConfig,
 };
-use warp_multi_agent_api as api;
-use warpui::App;
+use hive_multi_agent_api as api;
+use hiveui::App;
 
 use super::environment_preparation::{FILE_ENV, MODE_ENV, PreparationPolicy};
 use super::*;
@@ -27,16 +27,16 @@ const TASK_ID: &str = "550e8400-e29b-41d4-a716-446655440000";
 #[cfg(not(target_family = "wasm"))]
 fn assignment_without_active_exporter_removes_otlp_secret_without_starting_tracing() {
     // Exporter initialization is process-global and cannot be undone between tests.
-    if std::env::var_os("WARP_TEST_OTLP_INACTIVE_ASSIGNMENT").is_none() {
+    if std::env::var_os("HIVE_TEST_OTLP_INACTIVE_ASSIGNMENT").is_none() {
         let output = command::blocking::Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
                 "ai::agent_sdk::driver::prewarmed::tests::assignment_without_active_exporter_removes_otlp_secret_without_starting_tracing",
                 "--nocapture",
             ])
-            .env("WARP_TEST_OTLP_INACTIVE_ASSIGNMENT", "1")
-            .env_remove("WARP_CLOUD_AGENT_OTLP_ENDPOINT")
-            .env_remove("WARP_CLOUD_AGENT_OTLP_TOKEN")
+            .env("HIVE_TEST_OTLP_INACTIVE_ASSIGNMENT", "1")
+            .env_remove("HIVE_CLOUD_AGENT_OTLP_ENDPOINT")
+            .env_remove("HIVE_CLOUD_AGENT_OTLP_TOKEN")
             .output()
             .unwrap();
         let stdout = String::from_utf8_lossy(&output.stdout);
@@ -51,15 +51,15 @@ fn assignment_without_active_exporter_removes_otlp_secret_without_starting_traci
         initialize_app_for_terminal_view(&mut app);
         let mut runtime_env = HashMap::from([
             (
-                "WARP_CLOUD_AGENT_OTLP_TOKEN".into(),
+                "HIVE_CLOUD_AGENT_OTLP_TOKEN".into(),
                 "assigned-token".into(),
             ),
             (
-                "WARP_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT".into(),
+                "HIVE_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT".into(),
                 (Utc::now() + TimeDelta::hours(1)).to_rfc3339(),
             ),
             ("OZ_RUN_ID".into(), TASK_ID.into()),
-            ("WARP_API_KEY".into(), "run-key".into()),
+            ("HIVE_API_KEY".into(), "run-key".into()),
         ]);
 
         app.update(|ctx| {
@@ -67,9 +67,9 @@ fn assignment_without_active_exporter_removes_otlp_secret_without_starting_traci
             crate::tracing::assign_run_credentials(&mut runtime_env, client, ctx);
         });
 
-        assert!(!runtime_env.contains_key("WARP_CLOUD_AGENT_OTLP_TOKEN"));
-        assert!(!runtime_env.contains_key("WARP_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT"));
-        assert_eq!(runtime_env["WARP_API_KEY"], "run-key");
+        assert!(!runtime_env.contains_key("HIVE_CLOUD_AGENT_OTLP_TOKEN"));
+        assert!(!runtime_env.contains_key("HIVE_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT"));
+        assert_eq!(runtime_env["HIVE_API_KEY"], "run-key");
         assert!(crate::tracing::create_child_process_handoff(Path::new("unused-scope")).is_none());
     });
 }
@@ -129,8 +129,8 @@ fn runner_assignment_defers_workspace_and_switches_harness_with_run_values() {
             let terminal = terminal::TerminalDriver::create_from_existing_view(terminal, ctx);
             let mut driver = AgentDriver::new_for_test(root.path().into(), terminal, ctx);
             Arc::make_mut(&mut driver.resolved_env_vars).insert(
-                "WARP_VARS_FILE".into(),
-                root.path().join(".warp.vars").into_os_string(),
+                "HIVE_VARS_FILE".into(),
+                root.path().join(".hive.vars").into_os_string(),
             );
             driver
         });
@@ -142,7 +142,7 @@ fn runner_assignment_defers_workspace_and_switches_harness_with_run_values() {
         AgentDriver::prepare_resources(
             &foreground,
             Harness::Oz,
-            vec![warp_cli::mcp::MCPSpec::Json("invalid".into())],
+            vec![hive_cli::mcp::MCPSpec::Json("invalid".into())],
             agent_setup::GlobalSkillResolution {
                 specs: Vec::new(),
                 repos: Vec::new(),
@@ -173,13 +173,13 @@ fn runner_assignment_defers_workspace_and_switches_harness_with_run_values() {
                     .contains(&PathBuf::from("factory/.agents/skills"))
             );
         });
-        let vars_path = root.path().join(".warp.vars");
+        let vars_path = root.path().join(".hive.vars");
         std::fs::write(&vars_path, "RUNNER_VALUE=prepared\n").unwrap();
         AgentDriver::read_setup_vars(&foreground, false, false)
             .await
             .unwrap();
         let mut configuration = config();
-        configuration.harness = warp_graphql::ai::AgentHarness::ClaudeCode;
+        configuration.harness = hive_graphql::ai::AgentHarness::ClaudeCode;
         configuration.setup_commands = vec!["run-only-setup".into()];
         configuration.factory_skill_dirs = vec!["factory/.agents/skills".into()];
         let (mut options, _, _, _) = app.update(|ctx| {
@@ -203,7 +203,7 @@ fn runner_assignment_defers_workspace_and_switches_harness_with_run_values() {
             .insert("RUN_ONLY".into(), "assigned".into());
         options.secrets.insert(
             "RUN_SECRET".into(),
-            warp_managed_secrets::ManagedSecretValue::raw_value("secret"),
+            hive_managed_secrets::ManagedSecretValue::raw_value("secret"),
         );
         options.github_credential_mode = GitHubCredentialMode::RestrictedInstallation;
         let (terminal, config) = split_run_options(options).unwrap();
@@ -241,14 +241,14 @@ fn assignment_transport_defaults_to_pty_and_rejects_invalid_values() {
         assignment_harness_transport(&HashMap::new()).unwrap(),
         HarnessTransport::Pty
     );
-    let runtime_env = HashMap::from([("WARP_HARNESS_TRANSPORT".into(), "invalid".into())]);
+    let runtime_env = HashMap::from([("HIVE_HARNESS_TRANSPORT".into(), "invalid".into())]);
     assert!(assignment_harness_transport(&runtime_env).is_err());
 }
 
 #[test]
 fn claude_acp_assignment_applies_run_environment_and_model() {
     assert_third_party_assignment(
-        warp_graphql::ai::AgentHarness::ClaudeCode,
+        hive_graphql::ai::AgentHarness::ClaudeCode,
         Harness::Claude,
         HarnessTransport::Acp,
         "acp",
@@ -258,7 +258,7 @@ fn claude_acp_assignment_applies_run_environment_and_model() {
 #[test]
 fn codex_pty_assignment_applies_run_environment_and_model() {
     assert_third_party_assignment(
-        warp_graphql::ai::AgentHarness::Codex,
+        hive_graphql::ai::AgentHarness::Codex,
         Harness::Codex,
         HarnessTransport::Pty,
         "pty",
@@ -268,7 +268,7 @@ fn codex_pty_assignment_applies_run_environment_and_model() {
 #[test]
 fn pi_acp_assignment_applies_run_environment_and_model() {
     assert_third_party_assignment(
-        warp_graphql::ai::AgentHarness::Pi,
+        hive_graphql::ai::AgentHarness::Pi,
         Harness::Pi,
         HarnessTransport::Acp,
         "acp",
@@ -282,7 +282,7 @@ fn third_party_assignment_omits_computer_use_config_without_computer_use_mcp() {
         initialize_app_for_terminal_view(&mut app);
         let root = tempfile::tempdir().unwrap();
         let mut configuration = config();
-        configuration.harness = warp_graphql::ai::AgentHarness::ClaudeCode;
+        configuration.harness = hive_graphql::ai::AgentHarness::ClaudeCode;
         configuration.model_id = Some("assigned-model".into());
         configuration.computer_use_enabled = true;
         validate_assignment(&configuration, true).unwrap();
@@ -307,7 +307,7 @@ fn third_party_assignment_omits_computer_use_config_without_computer_use_mcp() {
 }
 
 fn assert_third_party_assignment(
-    server_harness: warp_graphql::ai::AgentHarness,
+    server_harness: hive_graphql::ai::AgentHarness,
     harness: Harness,
     transport: HarnessTransport,
     transport_name: &str,
@@ -329,8 +329,8 @@ fn assert_third_party_assignment(
         configuration.computer_use_enabled = true;
         configuration.computer_use_model_id = Some("computer-use-model".into());
         let runtime_env = HashMap::from([
-            ("WARP_HARNESS_TRANSPORT".into(), transport_name),
-            ("WARP_API_KEY".into(), "run-key".into()),
+            ("HIVE_HARNESS_TRANSPORT".into(), transport_name),
+            ("HIVE_API_KEY".into(), "run-key".into()),
             ("RUN_SETTING".into(), "assigned".into()),
         ]);
         validate_assignment(&configuration, true).unwrap();
@@ -365,7 +365,7 @@ fn assert_third_party_assignment(
         options.environment_variables = runtime_env;
         options.secrets.insert(
             "HARNESS_SECRET".into(),
-            warp_managed_secrets::ManagedSecretValue::raw_value("assigned-secret"),
+            hive_managed_secrets::ManagedSecretValue::raw_value("assigned-secret"),
         );
         let prepared_configuration = options.workspace.clone();
         let (terminal_inputs, run_config) = split_run_options(options).unwrap();
@@ -380,7 +380,7 @@ fn assert_third_party_assignment(
                 .apply_prewarmed_run_configuration(terminal_inputs, run_config, ctx)
                 .unwrap();
             assert_eq!(
-                driver.resolved_env_vars[OsStr::new("WARP_API_KEY")],
+                driver.resolved_env_vars[OsStr::new("HIVE_API_KEY")],
                 "run-key"
             );
             assert_eq!(
@@ -392,7 +392,7 @@ fn assert_third_party_assignment(
                 "assigned-secret"
             );
             assert_eq!(
-                driver.resolved_env_vars[OsStr::new("WARP_HARNESS")],
+                driver.resolved_env_vars[OsStr::new("HIVE_HARNESS")],
                 harness.config_name()
             );
             assert_eq!(
@@ -416,7 +416,7 @@ fn assert_third_party_assignment(
 #[test]
 #[cfg(not(feature = "skip_login"))]
 fn installation_failures_are_reported_against_the_run_with_its_credential() {
-    if std::env::var_os("WARP_TEST_PREWARMED_ASSIGNMENT_HOME").is_none() {
+    if std::env::var_os("HIVE_TEST_PREWARMED_ASSIGNMENT_HOME").is_none() {
         let home = tempfile::tempdir().unwrap();
         let output = command::blocking::Command::new(std::env::current_exe().unwrap())
             .args([
@@ -424,11 +424,11 @@ fn installation_failures_are_reported_against_the_run_with_its_credential() {
                 "ai::agent_sdk::driver::prewarmed::tests::installation_failures_are_reported_against_the_run_with_its_credential",
                 "--nocapture",
             ])
-            .env("WARP_TEST_PREWARMED_ASSIGNMENT_HOME", home.path())
+            .env("HIVE_TEST_PREWARMED_ASSIGNMENT_HOME", home.path())
             .env("HOME", home.path())
             .env("GH_CONFIG_DIR", home.path().join("gh"))
-            .env("WARP_ISOLATION_PLATFORM", "docker")
-            .env("WARP_WORKLOAD_TOKEN", "test-workload-token")
+            .env("HIVE_ISOLATION_PLATFORM", "docker")
+            .env("HIVE_WORKLOAD_TOKEN", "test-workload-token")
             .output()
             .unwrap();
         assert!(
@@ -439,7 +439,7 @@ fn installation_failures_are_reported_against_the_run_with_its_credential() {
         );
         return;
     }
-    let home = PathBuf::from(std::env::var_os("WARP_TEST_PREWARMED_ASSIGNMENT_HOME").unwrap());
+    let home = PathBuf::from(std::env::var_os("HIVE_TEST_PREWARMED_ASSIGNMENT_HOME").unwrap());
     std::fs::write(
         home.join(".git-credentials"),
         "https://x-access-token:standby-token@github.com\n",
@@ -473,7 +473,7 @@ fn installation_failures_are_reported_against_the_run_with_its_credential() {
         // Production builds the server API over the shared auth state, so installing the run
         // credential changes what every later request sends.
         app.add_singleton_model(|_| {
-            warp_server_client::network_logging::NetworkLogModel::default()
+            hive_server_client::network_logging::NetworkLogModel::default()
         });
         let auth_state = app.read(|ctx| AuthStateProvider::as_ref(ctx).get().clone());
         ServerApiProvider::handle(&app).update(&mut app, |provider, ctx| {
@@ -525,7 +525,7 @@ fn installation_failures_are_reported_against_the_run_with_its_credential() {
         let error = AgentDriver::prepare_prewarmed_assignment(
             &spawner,
             unsupported,
-            HashMap::from([("WARP_GITHUB_CREDENTIAL_MODE".into(), "future_mode".into())]),
+            HashMap::from([("HIVE_GITHUB_CREDENTIAL_MODE".into(), "future_mode".into())]),
             "assigned-run-key".into(),
             Utc::now() + TimeDelta::hours(1),
             false,
@@ -553,11 +553,11 @@ fn prewarmed_accepts_server_assignments() {
     configuration.conversation_id = Some("conversation".into());
     validate_assignment(&configuration, true).unwrap();
     configuration.conversation_id = None;
-    configuration.harness = warp_graphql::ai::AgentHarness::ClaudeCode;
+    configuration.harness = hive_graphql::ai::AgentHarness::ClaudeCode;
     validate_assignment(&configuration, true).unwrap();
-    configuration.harness = warp_graphql::ai::AgentHarness::Codex;
+    configuration.harness = hive_graphql::ai::AgentHarness::Codex;
     validate_assignment(&configuration, true).unwrap();
-    configuration.harness = warp_graphql::ai::AgentHarness::Gemini;
+    configuration.harness = hive_graphql::ai::AgentHarness::Gemini;
     validate_assignment(&configuration, true).unwrap();
 }
 
@@ -614,9 +614,9 @@ fn prewarmed_config_conversion_and_state_binding_preserve_run_settings() {
         });
         configuration.snapshot_disabled = true;
         let runtime_env = HashMap::from([
-            ("WARP_API_KEY".into(), "assigned-key".into()),
-            ("WARP_FACTORY_ID".into(), "factory-id".into()),
-            ("WARP_METADATA_TICKET_ID".into(), "ENG-42".into()),
+            ("HIVE_API_KEY".into(), "assigned-key".into()),
+            ("HIVE_FACTORY_ID".into(), "factory-id".into()),
+            ("HIVE_METADATA_TICKET_ID".into(), "ENG-42".into()),
         ]);
         let (mut options, task, _, _) = app.update(|ctx| {
             build_execution_task_and_options(
@@ -661,11 +661,11 @@ fn prewarmed_config_conversion_and_state_binding_preserve_run_settings() {
                     .unwrap_or_default()
                     .to_owned()
             };
-            assert_eq!(value("WARP_API_KEY"), "assigned-key");
-            assert_eq!(value("WARP_RUN_ID"), TASK_ID);
-            assert_eq!(value("WARP_METADATA_TICKET_ID"), "ENG-42");
+            assert_eq!(value("HIVE_API_KEY"), "assigned-key");
+            assert_eq!(value("HIVE_RUN_ID"), TASK_ID);
+            assert_eq!(value("HIVE_METADATA_TICKET_ID"), "ENG-42");
             assert_eq!(value(MODE_ENV), "execution");
-            assert_eq!(value("WARP_EXECUTION_ID"), "42");
+            assert_eq!(value("HIVE_EXECUTION_ID"), "42");
             let policy: PreparationPolicy =
                 serde_json::from_slice(&std::fs::read(value(FILE_ENV)).unwrap()).unwrap();
             assert_eq!(policy.task_id, TASK_ID);
@@ -726,7 +726,7 @@ fn a_standby_loads_hooks_only_after_it_claims_a_task() {
             );
         AgentDriver::prepare_resources(
             &foreground,
-            warp_cli::agent::Harness::Oz,
+            hive_cli::agent::Harness::Oz,
             Vec::new(),
             super::agent_setup::GlobalSkillResolution {
                 specs: Vec::new(),
@@ -860,7 +860,7 @@ fn install_resumed_configuration(
     skip_initial_turn: bool,
 ) -> (
     ModelHandle<AgentDriver>,
-    warpui::ViewHandle<crate::terminal::TerminalView>,
+    hiveui::ViewHandle<crate::terminal::TerminalView>,
     Task,
 ) {
     let terminal = add_window_with_terminal(app, None);
@@ -1017,7 +1017,7 @@ fn prewarmed_promptless_resume_idles_until_a_queued_followup_arrives() {
         });
         let controller = terminal.read(&app, |terminal, _| terminal.ai_controller().clone());
         controller.update(&mut app, |controller, ctx| {
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "queued followup".into(),
                 None,
                 Vec::new(),

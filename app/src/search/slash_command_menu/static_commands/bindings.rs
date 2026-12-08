@@ -1,4 +1,4 @@
-use warpui::keymap::{BindingDescription, PerPlatformKeystroke};
+use hiveui::keymap::{BindingDescription, PerPlatformKeystroke};
 
 use super::StaticCommand;
 

@@ -191,7 +191,7 @@ fn prepare_gemini_settings_merges_remote_and_command_mcp_servers() {
                             "Authorization".to_owned(),
                             "Bearer test-proxy-token".to_owned(),
                         ),
-                        ("X-Warp-Run-ID".to_owned(), "test-run".to_owned()),
+                        ("X-Hive-Run-ID".to_owned(), "test-run".to_owned()),
                     ]),
                 },
             },
@@ -222,7 +222,7 @@ fn prepare_gemini_settings_merges_remote_and_command_mcp_servers() {
             "httpUrl": "https://proxy.example/mcp",
             "headers": {
                 "Authorization": "Bearer test-proxy-token",
-                "X-Warp-Run-ID": "test-run"
+                "X-Hive-Run-ID": "test-run"
             }
         })
     );

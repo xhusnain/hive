@@ -2,10 +2,10 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use ai_types::AIConversationId;
-use warp_multi_agent_api::client_action::Action;
-use warp_multi_agent_api::message::Message;
-use warp_multi_agent_api::{self as api};
-use warpui::{AppContext, ModelHandle, SingletonEntity};
+use hive_multi_agent_api::client_action::Action;
+use hive_multi_agent_api::message::Message;
+use hive_multi_agent_api::{self as api};
+use hiveui::{AppContext, ModelHandle, SingletonEntity};
 
 use super::envelope::{
     EnvelopeSite, envelope_for_reasoning_complete, envelope_for_response_complete,

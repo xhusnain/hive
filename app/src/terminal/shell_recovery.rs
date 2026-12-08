@@ -6,9 +6,9 @@ use ai_types::AIAgentActionId;
 use chrono::{DateTime, Local};
 use instant::Instant;
 use uuid::Uuid;
-use warp_core::SessionId;
-use warp_terminal::event::ObservedExitStatus;
-use warp_terminal::model::BlockId;
+use hive_core::SessionId;
+use hive_terminal::event::ObservedExitStatus;
+use hive_terminal::model::BlockId;
 
 #[derive(Clone)]
 pub struct ShellReplacementRequest {

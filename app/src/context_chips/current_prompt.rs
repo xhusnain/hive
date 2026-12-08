@@ -6,13 +6,13 @@ use std::time::Duration;
 use futures::{FutureExt as _, pin_mut};
 use itertools::Itertools;
 use parking_lot::FairMutex;
-use warp_completer::completer::CommandExitStatus;
-use warp_core::r#async::debounce;
-use warp_core::user_preferences::GetUserPreferences;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::{
+use hive_completer::completer::CommandExitStatus;
+use hive_core::r#async::debounce;
+use hive_core::user_preferences::GetUserPreferences;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::{
     AppContext, Entity, EntityId, ModelAsRef, ModelContext, ModelHandle, SingletonEntity,
     ViewHandle, WeakModelHandle,
 };
@@ -32,7 +32,7 @@ use crate::code_review::github_repo_model::{GitHubRepoEvent, GitHubRepoModel};
 use crate::context_chips::display_chip::GitLineChanges;
 use crate::editor::EditorView;
 use crate::menu::{MenuItem, MenuItemFields};
-use crate::settings::{AISettings, AISettingsChangedEvent, InputSettings, WarpPromptSeparator};
+use crate::settings::{AISettings, AISettingsChangedEvent, InputSettings, HivePromptSeparator};
 use crate::terminal::event::BlockType;
 use crate::terminal::model::block::{Block, BlockMetadata};
 use crate::terminal::model::session::{ExecuteCommandOptions, Session, Sessions, SessionsEvent};
@@ -153,8 +153,8 @@ pub struct CurrentPrompt {
     renderable_chips: HashSet<ContextChipKind>,
 
     same_line_prompt_enabled: bool,
-    /// The separator to use as a trailing character at the end of Warp prompt, if any.
-    separator: WarpPromptSeparator,
+    /// The separator to use as a trailing character at the end of Hive prompt, if any.
+    separator: HivePromptSeparator,
 
     latest_context: Option<PromptContext>,
     sessions: ModelHandle<Sessions>,
@@ -204,7 +204,7 @@ struct ShellCommandExecutionContext {
     command: String,
     current_dir_path: Option<String>,
     environment_variables: Option<HashMap<String, String>>,
-    shell_type: warp_terminal::shell::ShellType,
+    shell_type: hive_terminal::shell::ShellType,
 }
 
 impl CurrentPrompt {
@@ -368,13 +368,13 @@ impl CurrentPrompt {
             .collect()
     }
 
-    /// Whether same line prompt is enabled for the Warp prompt.
+    /// Whether same line prompt is enabled for the Hive prompt.
     pub fn same_line_prompt_enabled(&self) -> bool {
         self.same_line_prompt_enabled
     }
 
-    /// The separator for the current Warp prompt.
-    pub fn separator(&self) -> WarpPromptSeparator {
+    /// The separator for the current Hive prompt.
+    pub fn separator(&self) -> HivePromptSeparator {
         self.separator
     }
 
@@ -644,7 +644,7 @@ impl CurrentPrompt {
         current_dir_path: Option<String>,
         environment_variables: Option<HashMap<String, String>>,
         timeout: Option<Duration>,
-    ) -> (Option<warp_completer::completer::CommandOutput>, bool) {
+    ) -> (Option<hive_completer::completer::CommandOutput>, bool) {
         let command_future = session
             .execute_command(
                 &command,
@@ -1288,7 +1288,7 @@ impl CurrentPrompt {
     #[cfg(test)]
     pub fn await_generators(
         &self,
-        ctx: &mut warpui::AppContext,
+        ctx: &mut hiveui::AppContext,
     ) -> futures_util::future::BoxFuture<'static, ()> {
         use futures_util::FutureExt;
         use itertools::Itertools;

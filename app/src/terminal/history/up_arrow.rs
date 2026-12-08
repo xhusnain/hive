@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use warp_core::SessionId;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, EntityId, SingletonEntity};
+use hive_core::SessionId;
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, EntityId, SingletonEntity};
 
 use super::History;
 use crate::ai::blocklist::history_model::AIQueryHistory;

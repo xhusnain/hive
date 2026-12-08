@@ -34,16 +34,16 @@ use parking_lot::FairMutex;
 use pending_response_streams::PendingResponseStreams;
 use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
 pub use slash_command::*;
-use warp_core::assertions::safe_assert;
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api::{AgentType, Task, ToolType, message};
-use warp_terminal::model::BlockId;
-use warp_terminal::shell::ShellLaunchData;
-use warp_util::host_id::HostId;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::{
+use hive_core::assertions::safe_assert;
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_multi_agent_api::{AgentType, Task, ToolType, message};
+use hive_terminal::model::BlockId;
+use hive_terminal::shell::ShellLaunchData;
+use hive_util::host_id::HostId;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakViewHandle,
 };
 
@@ -131,11 +131,11 @@ impl SessionContext {
         &self.current_working_directory
     }
 
-    /// Returns the remote host ID if this is a `WarpifiedRemote` session with
+    /// Returns the remote host ID if this is a `HiveifiedRemote` session with
     /// a connected `RemoteServerClient`.
     pub fn host_id(&self) -> Option<&HostId> {
         match &self.session_type {
-            Some(SessionType::WarpifiedRemote { host_id }) => host_id.as_ref(),
+            Some(SessionType::HiveifiedRemote { host_id }) => host_id.as_ref(),
             Some(SessionType::Local) | None => None,
         }
     }
@@ -143,17 +143,17 @@ impl SessionContext {
     /// Returns `true` if this is a remote session (regardless of whether
     /// the remote server client is connected).
     pub fn is_remote(&self) -> bool {
-        matches!(self.session_type, Some(SessionType::WarpifiedRemote { .. }))
+        matches!(self.session_type, Some(SessionType::HiveifiedRemote { .. }))
     }
 
     pub fn skill_path_origin(&self) -> SkillPathOrigin {
         match &self.session_type {
-            Some(SessionType::WarpifiedRemote {
+            Some(SessionType::HiveifiedRemote {
                 host_id: Some(host_id),
             }) => SkillPathOrigin::Remote {
                 host_id: host_id.clone(),
             },
-            Some(SessionType::WarpifiedRemote { host_id: None }) => SkillPathOrigin::Unavailable,
+            Some(SessionType::HiveifiedRemote { host_id: None }) => SkillPathOrigin::Unavailable,
             Some(SessionType::Local) | None => SkillPathOrigin::Local,
         }
     }
@@ -211,7 +211,7 @@ pub enum BlocklistAIControllerEvent {
     },
 
     /// An agent hook stopped the prompt an ambient agent run starts with, so the run has nothing
-    /// to do. `reason` is what the hook said, or Warp's default when it said nothing.
+    /// to do. `reason` is what the hook said, or Hive's default when it said nothing.
     RunPromptHalted {
         conversation_id: AIConversationId,
         reason: String,
@@ -361,7 +361,7 @@ pub struct BlocklistAIController {
     shared_session_state: shared_session::SharedSessionState,
     native_prompt_conversation_id: Option<AIConversationId>,
     /// When set, prompts injected into the bound native conversation are handed to an external
-    /// harness driving it instead of being sent to Warp's agent.
+    /// harness driving it instead of being sent to Hive's agent.
     external_harness_prompt_sink:
         Option<async_channel::Sender<external_harness::ExternalHarnessPrompt>>,
     /// When set, cancellations of the bound native conversation are handed to the external
@@ -370,12 +370,12 @@ pub struct BlocklistAIController {
         Option<async_channel::Sender<external_harness::ExternalHarnessCancel>>,
 
     /// Ambient agent task ID attached to this controller. This is a property of the controller, and not an individual
-    /// conversation, because the ambient agent task driver owns the entire Warp window working on a task, and any
+    /// conversation, because the ambient agent task driver owns the entire Hive window working on a task, and any
     /// sessions within it. In the future, one task may span several sessions with background processes.
     ambient_agent_task_id: Option<AmbientAgentTaskId>,
 
     /// Per-session directory for downloading file attachments.
-    /// Set by the agent driver based on the workspace directory (e.g. `{working_dir}/.warp/attachments`).
+    /// Set by the agent driver based on the workspace directory (e.g. `{working_dir}/.hive/attachments`).
     attachments_download_dir: Option<std::path::PathBuf>,
 
     /// Pending auto-resume tasks that are waiting for network connectivity.
@@ -419,7 +419,7 @@ enum InputQueryType {
         query: String,
         static_query_type: Option<StaticQueryType>,
         running_command: Option<RunningCommand>,
-        /// The `Request.Input.UserQuery` warp-server injected with a shared-session prompt, when
+        /// The `Request.Input.UserQuery` hive-server injected with a shared-session prompt, when
         /// this query came from one. `input_for_query` seeds the input's text, mode, and
         /// intended agent from it and keeps it as the base the outgoing request is written over.
         base: Option<BaseUserQuery>,
@@ -745,7 +745,7 @@ impl BlocklistAIController {
                     .ready_query(*conversation_id, *query_id)
                     .is_some()
             {
-                me.dispatch_queued_warp_agent_prompt(*conversation_id, None, ctx);
+                me.dispatch_queued_hive_agent_prompt(*conversation_id, None, ctx);
             }
             // Re-check held events as soon as the setup barrier lifts: a promptless run sends no
             // initial turn whose end would otherwise trigger the check.
@@ -1269,7 +1269,7 @@ impl BlocklistAIController {
                 .active_conversation_id(self.terminal_surface_id)
                 == Some(conversation_id);
         if is_this_surfaces_conversation && !self.turn_in_flight(conversation_id, ctx) {
-            self.dispatch_queued_warp_agent_prompt(conversation_id, None, ctx);
+            self.dispatch_queued_hive_agent_prompt(conversation_id, None, ctx);
         }
         hooks::turn::end_follow_up_wait(conversation_id, ctx);
         if self.turn_in_flight(conversation_id, ctx) {
@@ -2115,8 +2115,8 @@ impl BlocklistAIController {
         let owns_conversation = BlocklistAIHistoryModel::as_ref(ctx)
             .all_live_conversations_for_terminal_surface(self.terminal_surface_id)
             .any(|conversation| conversation.id() == conversation_id);
-        if owns_conversation && self.can_dispatch_queued_warp_agent_prompt(conversation_id, ctx) {
-            self.dispatch_queued_warp_agent_prompt(conversation_id, Some(query_id), ctx);
+        if owns_conversation && self.can_dispatch_queued_hive_agent_prompt(conversation_id, ctx) {
+            self.dispatch_queued_hive_agent_prompt(conversation_id, Some(query_id), ctx);
         }
     }
 
@@ -3187,8 +3187,8 @@ impl BlocklistAIController {
                 // separate, read-only requests.
                 ambient_agent_task_id: None,
                 existing_suggestions: None,
-                use_warp_credits_instead_of_chatgpt: conversation
-                    .use_warp_credits_instead_of_chatgpt(),
+                use_hive_credits_instead_of_chatgpt: conversation
+                    .use_hive_credits_instead_of_chatgpt(),
             };
             (conversation_id, task_id, conversation_data)
         } else if !matches!(
@@ -3207,7 +3207,7 @@ impl BlocklistAIController {
                 // separate, read-only requests.
                 ambient_agent_task_id: None,
                 existing_suggestions: None,
-                use_warp_credits_instead_of_chatgpt: false,
+                use_hive_credits_instead_of_chatgpt: false,
             };
             (conversation_id, task_id, conversation_data)
         } else {
@@ -3386,7 +3386,7 @@ impl BlocklistAIController {
             active_tasks,
             parent_agent_id,
             agent_name,
-            use_warp_credits_instead_of_chatgpt,
+            use_hive_credits_instead_of_chatgpt,
         ) = {
             let Some(conversation) = history_model
                 .as_ref(ctx)
@@ -3414,7 +3414,7 @@ impl BlocklistAIController {
                 active_tasks,
                 conversation.parent_agent_id().map(str::to_string),
                 conversation.agent_name().map(str::to_string),
-                conversation.use_warp_credits_instead_of_chatgpt(),
+                conversation.use_hive_credits_instead_of_chatgpt(),
             )
         };
 
@@ -3473,7 +3473,7 @@ impl BlocklistAIController {
                 .as_ref(ctx)
                 .existing_suggestions_for_conversation(conversation_id)
                 .cloned(),
-            use_warp_credits_instead_of_chatgpt,
+            use_hive_credits_instead_of_chatgpt,
         };
 
         // Log an error if tool call results do not have corresponding tool calls in task context
@@ -3663,7 +3663,7 @@ impl BlocklistAIController {
     }
 
     /// Whether a fresh automatic prompt can start without interrupting ongoing work.
-    pub(crate) fn can_dispatch_queued_warp_agent_prompt(
+    pub(crate) fn can_dispatch_queued_hive_agent_prompt(
         &self,
         conversation_id: AIConversationId,
         ctx: &AppContext,
@@ -3965,7 +3965,7 @@ impl BlocklistAIController {
     /// Forwards a response event to shared-session viewers when this controller is the sharer.
     fn tee_response_event_to_viewers(
         &self,
-        event: &warp_multi_agent_api::ResponseEvent,
+        event: &hive_multi_agent_api::ResponseEvent,
         conversation_id: AIConversationId,
         ctx: &AppContext,
     ) {
@@ -4003,7 +4003,7 @@ impl BlocklistAIController {
         &mut self,
         stream_id: &ResponseStreamId,
         conversation_id: AIConversationId,
-        event: warp_multi_agent_api::ResponseEvent,
+        event: hive_multi_agent_api::ResponseEvent,
         did_input_contain_user_query: Option<bool>,
         ctx: &mut ModelContext<Self>,
     ) {
@@ -4013,7 +4013,7 @@ impl BlocklistAIController {
         };
         let history_model = BlocklistAIHistoryModel::handle(ctx);
         match event {
-            warp_multi_agent_api::response_event::Type::Init(init_event) => {
+            hive_multi_agent_api::response_event::Type::Init(init_event) => {
                 history_model.update(ctx, |history_model, ctx| {
                     history_model.initialize_output_for_response_stream(
                         stream_id,
@@ -4032,7 +4032,7 @@ impl BlocklistAIController {
                     }
                 });
             }
-            warp_multi_agent_api::response_event::Type::Finished(finished_event) => {
+            hive_multi_agent_api::response_event::Type::Finished(finished_event) => {
                 let did_input_contain_user_query =
                     did_input_contain_user_query.unwrap_or_else(|| {
                         history_model
@@ -4053,7 +4053,7 @@ impl BlocklistAIController {
                     ctx,
                 );
             }
-            warp_multi_agent_api::response_event::Type::ClientActions(actions) => {
+            hive_multi_agent_api::response_event::Type::ClientActions(actions) => {
                 let client_actions = actions.actions;
                 let hook_observations =
                     hooks::stream::collect_observations(&client_actions, conversation_id, ctx);
@@ -4470,7 +4470,7 @@ impl BlocklistAIController {
     pub(super) fn handle_response_stream_finished(
         &mut self,
         stream_id: &ResponseStreamId,
-        mut finished_event: warp_multi_agent_api::response_event::StreamFinished,
+        mut finished_event: hive_multi_agent_api::response_event::StreamFinished,
         conversation_id: AIConversationId,
         did_request_contain_user_query: bool,
         ctx: &mut ModelContext<Self>,
@@ -4497,7 +4497,7 @@ impl BlocklistAIController {
 
         let history_model = BlocklistAIHistoryModel::handle(ctx);
         match finished_event.reason {
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::Done(_)) | None => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::Done(_)) | None => {
                 let turn_ended = history_model.update(ctx, |history_model, ctx| {
                     history_model.mark_response_stream_completed_successfully(
                         stream_id,
@@ -4510,7 +4510,7 @@ impl BlocklistAIController {
                     self.hold_or_finalize_turn(conversation_id, ctx);
                 }
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::Other(_)) => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::Other(_)) => {
                 let error_message = "Response stream finished unexpectedly (with finish reason `Other`).";
                 history_model.update(ctx, |history_model, ctx| {
                     history_model.mark_response_stream_completed_with_error(
@@ -4525,7 +4525,7 @@ impl BlocklistAIController {
                     );
                 });
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::ContextWindowExceeded(_)) => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::ContextWindowExceeded(_)) => {
                 let error_message = "Input exceeded context window limit.";
                 history_model.update(ctx, |history_model, ctx| {
                     history_model.mark_response_stream_completed_with_error(
@@ -4538,7 +4538,7 @@ impl BlocklistAIController {
                     );
                 });
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::QuotaLimit(_)) => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::QuotaLimit(_)) => {
                 history_model.update(ctx, |history_model, ctx| {
                     history_model.mark_response_stream_completed_with_error(
                         RenderableAIError::QuotaLimit {
@@ -4552,7 +4552,7 @@ impl BlocklistAIController {
                     );
                 });
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::LlmUnavailable(_)) => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::LlmUnavailable(_)) => {
                 let error_message = "The LLM is currently unavailable.";
                 history_model.update(ctx, |history_model, ctx| {
                     history_model.mark_response_stream_completed_with_error(
@@ -4567,8 +4567,8 @@ impl BlocklistAIController {
                     );
                 });
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::InvalidApiKey(details)) => {
-                use warp_multi_agent_api::LlmProvider;
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::InvalidApiKey(details)) => {
+                use hive_multi_agent_api::LlmProvider;
                 let is_aws_bedrock = details
                     .provider
                     .try_into()
@@ -4614,7 +4614,7 @@ impl BlocklistAIController {
                     );
                 });
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::ChatgptSubscriptionError(error)) => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::ChatgptSubscriptionError(error)) => {
                 history_model.update(ctx, |history_model, ctx| {
                     history_model.mark_response_stream_completed_with_error(
                         RenderableAIError::from_chatgpt_subscription_error(error),
@@ -4626,8 +4626,8 @@ impl BlocklistAIController {
                     );
                 });
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::InternalError(
-                warp_multi_agent_api::response_event::stream_finished::InternalError{ message})) => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::InternalError(
+                hive_multi_agent_api::response_event::stream_finished::InternalError{ message})) => {
                 let error_message = format!(
                     "Response stream finished unexpectedly with internal error: {message}",
                 );
@@ -4642,7 +4642,7 @@ impl BlocklistAIController {
                     );
                 });
             }
-            Some(warp_multi_agent_api::response_event::stream_finished::Reason::MaxTokenLimit(_)) => {
+            Some(hive_multi_agent_api::response_event::stream_finished::Reason::MaxTokenLimit(_)) => {
                 let error_message = "Input exceeded context window limit.";
                 history_model.update(ctx, |history_model, ctx| {
                     history_model.mark_response_stream_completed_with_error(
@@ -4727,14 +4727,14 @@ fn input_for_query(
         .and_then(|c| c.get_task(task_id))
         .and_then(|task| {
             if task.is_root_task() {
-                Some(warp_multi_agent_api::AgentType::Primary)
+                Some(hive_multi_agent_api::AgentType::Primary)
             } else if task.is_cli_subagent() {
-                Some(warp_multi_agent_api::AgentType::Cli)
+                Some(hive_multi_agent_api::AgentType::Cli)
             } else {
                 None
             }
         });
-    // A base (the query warp-server injected with a shared-session prompt) is authoritative for
+    // A base (the query hive-server injected with a shared-session prompt) is authoritative for
     // the fields it set; the client's text, mode, and task-derived agent fill in the rest.
     let (query, user_query_mode, intended_agent) = match base.as_ref() {
         Some(base) => base.seed_input_fields(client_query, client_mode, task_intended_agent),

@@ -1,14 +1,14 @@
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Hoverable, Icon,
     MouseState, MouseStateHandle, ParentElement, Shrinkable,
 };
-use warpui::fonts::Weight;
-use warpui::platform::Cursor;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     Action, AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, WindowId,
 };
@@ -29,7 +29,7 @@ use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChange
 pub enum FeatureSection {
     WhatsNew,
     GettingStarted,
-    MaximizeWarp,
+    MaximizeHive,
     AdvancedSetup,
 }
 
@@ -38,7 +38,7 @@ impl FeatureSection {
         match self {
             FeatureSection::WhatsNew => "What's New?",
             FeatureSection::GettingStarted => "Getting Started",
-            FeatureSection::MaximizeWarp => "Maximize Hive",
+            FeatureSection::MaximizeHive => "Maximize Hive",
             FeatureSection::AdvancedSetup => "Advanced Setup",
         }
     }

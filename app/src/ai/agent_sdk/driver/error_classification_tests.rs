@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use warp_graphql::platform_error::{PlatformErrorInfo, PlatformErrorMessageFormat};
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hive_graphql::platform_error::{PlatformErrorInfo, PlatformErrorMessageFormat};
 
 use super::{classify_driver_error, markdown_code_span};
 use crate::ai::agent::{RenderableAIError, TransientNetworkErrorKind};
@@ -235,16 +235,16 @@ fn not_logged_in_is_error_with_auth_required() {
         Some(PlatformErrorCode::AuthenticationRequired)
     );
     assert!(
-        update.message.contains("WARP_API_KEY"),
-        "message should mention WARP_API_KEY: {:?}",
+        update.message.contains("HIVE_API_KEY"),
+        "message should mention HIVE_API_KEY: {:?}",
         update.message
     );
 }
 
 #[test]
-fn warp_drive_sync_failed_is_error() {
+fn hive_drive_sync_failed_is_error() {
     assert_state_and_code(
-        AgentDriverError::WarpDriveSyncFailed,
+        AgentDriverError::HiveDriveSyncFailed,
         AgentTaskState::Error,
         Some(PlatformErrorCode::InternalError),
     );

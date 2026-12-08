@@ -2,12 +2,12 @@ use std::time::Duration;
 
 use ai::LLMId;
 use instant::Instant;
-use warp_core::send_telemetry_from_ctx;
-use warp_features::FeatureFlag;
-use warpui_core::assets::asset_cache::AssetSource;
-use warpui_core::image_cache::ImageType;
-use warpui_core::windowing::WindowManager;
-use warpui_core::windowing::state::{ApplicationStage, StateEvent};
+use hive_core::send_telemetry_from_ctx;
+use hive_features::FeatureFlag;
+use hiveui_core::assets::asset_cache::AssetSource;
+use hiveui_core::image_cache::ImageType;
+use hiveui_core::windowing::WindowManager;
+use hiveui_core::windowing::state::{ApplicationStage, StateEvent};
 
 use crate::components::feature_optout_dialog::{FeatureOptOutDialog, render_feature_optout_dialog};
 use crate::model::{
@@ -28,20 +28,20 @@ const PLAN_ACTIVATED_TOAST_DURATION: Duration = Duration::from_secs(5);
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use ui_components::{Component as _, Options as _, button};
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::{Fill, WarpTheme};
-use warpui_core::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::{Fill, HiveTheme};
+use hiveui_core::elements::{
     Align, CacheOption, ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Dismiss, Empty,
     Flex, Image, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
     ParentAnchor, ParentElement, ParentOffsetBounds, Rect, Shrinkable, Stack,
 };
-use warpui_core::fonts::Weight;
-use warpui_core::keymap::macros::*;
-use warpui_core::keymap::{FixedBinding, Keystroke};
-use warpui_core::presenter::ChildView;
-use warpui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
-use warpui_core::{
+use hiveui_core::fonts::Weight;
+use hiveui_core::keymap::macros::*;
+use hiveui_core::keymap::{FixedBinding, Keystroke};
+use hiveui_core::presenter::ChildView;
+use hiveui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
+use hiveui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -142,7 +142,7 @@ impl AgentOnboardingView {
     /// Creates a new AgentOnboardingView.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
-        theme_picker_themes: [WarpTheme; 4],
+        theme_picker_themes: [HiveTheme; 4],
         skippable: bool,
         models: Vec<OnboardingModelInfo>,
         default_model_id: LLMId,
@@ -431,7 +431,7 @@ impl AgentOnboardingView {
     /// Eagerly loads all onboarding slide images into the asset cache
     /// so they display instantly when the user navigates between slides.
     fn preload_onboarding_images(ctx: &mut ViewContext<Self>) {
-        let asset_cache = warpui_core::assets::asset_cache::AssetCache::as_ref(ctx);
+        let asset_cache = hiveui_core::assets::asset_cache::AssetCache::as_ref(ctx);
         // Preload the shared background image used on all right panels.
         asset_cache.load_asset::<ImageType>(AssetSource::Bundled {
             path: crate::slides::layout::ONBOARDING_BG_PATH,
@@ -563,7 +563,7 @@ impl AgentOnboardingView {
 
         self.show_plan_activated_toast = true;
         let _ = ctx.spawn(
-            warpui_core::r#async::Timer::after(PLAN_ACTIVATED_TOAST_DURATION),
+            hiveui_core::r#async::Timer::after(PLAN_ACTIVATED_TOAST_DURATION),
             |me: &mut Self, _, ctx| {
                 if me.show_plan_activated_toast {
                     me.show_plan_activated_toast = false;
@@ -587,7 +587,7 @@ impl AgentOnboardingView {
         let ui_builder = appearance.ui_builder();
 
         let check_icon = ConstrainedBox::new(Box::new(
-            Icon::CheckSkinny.to_warpui_icon(Fill::Solid(text_color)),
+            Icon::CheckSkinny.to_hiveui_icon(Fill::Solid(text_color)),
         ))
         .with_width(ICON_SIZE)
         .with_height(ICON_SIZE)

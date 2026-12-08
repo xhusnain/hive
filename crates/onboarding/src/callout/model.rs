@@ -1,6 +1,6 @@
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warpui_core::{Entity, ModelContext};
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hiveui_core::{Entity, ModelContext};
 
 use crate::OnboardingIntention;
 use crate::telemetry::OnboardingEvent;

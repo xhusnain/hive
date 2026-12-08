@@ -5,8 +5,8 @@ use cloud_object_models::{CloudPreference, CloudPreferenceModel, JsonSerializer,
 use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::ClientId;
 use settings::{RespectUserSyncSetting, SyncToCloud};
-use warpui::r#async::Timer;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::r#async::Timer;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::server::cloud_objects::update_manager::{

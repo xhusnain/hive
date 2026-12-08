@@ -1,11 +1,11 @@
-use warpui::integration::TestStep;
-use warpui::{SingletonEntity, async_assert};
+use hiveui::integration::TestStep;
+use hiveui::{SingletonEntity, async_assert};
 
 use crate::integration_testing::view_getters::workspace_view;
 use crate::undo_close::UndoCloseStack;
 use crate::workspace::Workspace;
 
-/// Mock pressing a button on the Warp-native quit modal. Note that this modal is currently only
+/// Mock pressing a button on the Hive-native quit modal. Note that this modal is currently only
 /// used on Linux, not macOS.
 pub fn press_native_modal_button(button_index: usize) -> TestStep {
     TestStep::new("Press a native modal button")

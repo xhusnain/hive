@@ -1,17 +1,17 @@
 use std::borrow::Cow;
 use std::cell::RefCell;
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::builder::UiBuilder;
-use warp_core::ui::theme::WarpTheme;
-use warp_core::ui::theme::color::internal_colors;
-use warp_terminal::event::ExitReason;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::*;
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::UiComponent as _;
-use warpui::{Entity, SingletonEntity as _, TypedActionView, View, ViewContext};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::builder::UiBuilder;
+use hive_core::ui::theme::HiveTheme;
+use hive_core::ui::theme::color::internal_colors;
+use hive_terminal::event::ExitReason;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::*;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::UiComponent as _;
+use hiveui::{Entity, SingletonEntity as _, TypedActionView, View, ViewContext};
 const FILE_ISSUE_TEXT: &str = "File issue";
 const MORE_INFO_TEXT: &str = "More info";
 
@@ -140,16 +140,16 @@ impl TerminationType {
         const ICON_SIZE: f32 = 16.;
 
         let icon_type = match self {
-            TerminationType::Normal => warp_core::ui::icons::Icon::Info,
+            TerminationType::Normal => hive_core::ui::icons::Icon::Info,
             TerminationType::Premature { .. } | TerminationType::PtySpawnFailure { .. } => {
-                warp_core::ui::icons::Icon::Warning
+                hive_core::ui::icons::Icon::Warning
             }
         };
 
         Container::new(
             ConstrainedBox::new(
                 icon_type
-                    .to_warpui_icon(appearance.theme().background())
+                    .to_hiveui_icon(appearance.theme().background())
                     .finish(),
             )
             .with_width(ICON_SIZE)
@@ -273,7 +273,7 @@ impl TerminationType {
 
 fn inverted_color_ui_builder(appearance: &Appearance) -> UiBuilder {
     let theme = appearance.theme();
-    let theme = WarpTheme::new(
+    let theme = HiveTheme::new(
         theme.foreground(),
         theme.background().into_solid(),
         theme.background(),

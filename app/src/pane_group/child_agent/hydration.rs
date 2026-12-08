@@ -1,8 +1,8 @@
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use session_sharing_protocol::common::SessionId;
 use uuid::Uuid;
-use warp_errors::report_error;
-use warpui::{SingletonEntity, ViewContext};
+use hive_errors::report_error;
+use hiveui::{SingletonEntity, ViewContext};
 
 use super::materialization::{ChildPaneMaterialization, decide_child_pane_materialization};
 use crate::ai::agent::api::ServerConversationToken;
@@ -295,7 +295,7 @@ impl PaneGroup {
 
             let merged = match conversation {
                 Some(CloudConversationData::Oz(cloud)) => {
-                    let tasks: Vec<warp_multi_agent_api::Task> = cloud
+                    let tasks: Vec<hive_multi_agent_api::Task> = cloud
                         .all_tasks()
                         .filter_map(|task| task.source().cloned())
                         .collect();

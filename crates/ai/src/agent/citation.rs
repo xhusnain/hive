@@ -1,15 +1,15 @@
 use std::fmt::Display;
 
-use warp_errors::{ReportErrorLogMode, report_error};
-use warp_multi_agent_api as api;
+use hive_errors::{ReportErrorLogMode, report_error};
+use hive_multi_agent_api as api;
 
 /// A citation listed in an AI response.
 #[derive(Debug, Clone, Hash, Eq, PartialEq)]
 pub enum AIAgentCitation {
-    WarpDriveObject {
+    HiveDriveObject {
         uid: String,
     },
-    WarpDocumentation {
+    HiveDocumentation {
         path: String,
     },
     WebPage {
@@ -27,10 +27,10 @@ pub enum AIAgentCitation {
 impl Display for AIAgentCitation {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            AIAgentCitation::WarpDriveObject { uid } => {
+            AIAgentCitation::HiveDriveObject { uid } => {
                 write!(f, "Drive Object: {uid}")
             }
-            AIAgentCitation::WarpDocumentation { path } => {
+            AIAgentCitation::HiveDocumentation { path } => {
                 write!(f, "Hive Documentation: {path}")
             }
             AIAgentCitation::WebPage { url } => {
@@ -60,13 +60,13 @@ impl TryFrom<api::Citation> for AIAgentCitation {
             .unwrap_or(api::DocumentType::Unknown);
 
         match doc_type {
-            api::DocumentType::WarpDriveWorkflow
-            | api::DocumentType::WarpDriveNotebook
-            | api::DocumentType::WarpDriveEnvVar
-            | api::DocumentType::Rule => Ok(AIAgentCitation::WarpDriveObject {
+            api::DocumentType::HiveDriveWorkflow
+            | api::DocumentType::HiveDriveNotebook
+            | api::DocumentType::HiveDriveEnvVar
+            | api::DocumentType::Rule => Ok(AIAgentCitation::HiveDriveObject {
                 uid: citation.document_id,
             }),
-            api::DocumentType::WarpDocumentation => Ok(AIAgentCitation::WarpDocumentation {
+            api::DocumentType::HiveDocumentation => Ok(AIAgentCitation::HiveDocumentation {
                 path: citation.document_id,
             }),
             api::DocumentType::WebPage => Ok(AIAgentCitation::WebPage {

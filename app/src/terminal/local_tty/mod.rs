@@ -13,16 +13,16 @@ pub(crate) use terminal_view_adaptor::{
 };
 
 #[cfg(unix)]
-pub fn run_terminal_server(args: &warp_cli::TerminalServerArgs) {
-    warp_terminal::local_tty::server::run_terminal_server(
+pub fn run_terminal_server(args: &hive_cli::TerminalServerArgs) {
+    hive_terminal::local_tty::server::run_terminal_server(
         args,
         crate::features::init_feature_flags,
         crate::terminal::platform::init,
     );
 }
 
-impl warp_terminal::local_tty::event_loop::ActiveTerminal for crate::terminal::TerminalModel {
-    fn exit(&mut self, reason: warp_terminal::event::ExitReason) {
+impl hive_terminal::local_tty::event_loop::ActiveTerminal for crate::terminal::TerminalModel {
+    fn exit(&mut self, reason: hive_terminal::event::ExitReason) {
         crate::terminal::TerminalModel::exit(self, reason);
     }
 }

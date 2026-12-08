@@ -2,16 +2,16 @@ use std::collections::HashMap;
 
 use cloud_object_models::Workflow;
 use itertools::Itertools;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, SingletonEntity};
 
 use super::{WorkflowIdentity, WorkflowSearchItem};
 use crate::completer::SessionContext;
 use crate::search::command_search::searcher::CommandSearchItemAction;
 use crate::search::command_search::settings::CommandSearchSettings;
 use crate::search::workflows::fuzzy_match::FuzzyMatchWorkflowResult;
-use crate::user_config::WarpConfig;
+use crate::user_config::HiveConfig;
 use crate::workflows::local_workflows::LocalWorkflows;
 #[cfg(feature = "local_fs")]
 use crate::workflows::local_workflows::UseCache;
@@ -34,7 +34,7 @@ impl WorkflowsDataSource {
 
         workflows_by_source.insert(WorkflowSource::Global, global_workflows);
 
-        let user_workflows = WarpConfig::as_ref(app).local_user_workflows().clone();
+        let user_workflows = HiveConfig::as_ref(app).local_user_workflows().clone();
         workflows_by_source.insert(WorkflowSource::Local, user_workflows);
 
         #[cfg(feature = "local_fs")]

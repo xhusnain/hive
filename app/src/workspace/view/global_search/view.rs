@@ -9,21 +9,21 @@ use async_channel::Sender;
 use instant::Instant;
 use pathfinder_geometry::vector::vec2f;
 use string_offset::{ByteOffset, CharCounter};
-use warp_core::r#async::debounce;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon as UiIcon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill};
-use warp_editor::editor::NavigationKey;
-use warp_ripgrep::search::Submatch;
-use warp_search_core::result_renderer::ItemHighlightState as SearchHighlightState;
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::remote_path::RemotePath;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::elements::{
+use hive_core::r#async::debounce;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon as UiIcon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill};
+use hive_editor::editor::NavigationKey;
+use hive_ripgrep::search::Submatch;
+use hive_search_core::result_renderer::ItemHighlightState as SearchHighlightState;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::remote_path::RemotePath;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DispatchEventResult, Empty, EventHandler, Fill, Flex, FormattedTextElement,
     Highlight, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
@@ -31,13 +31,13 @@ use warpui::elements::{
     Scrollable, ScrollableElement, ScrollbarWidth, Shrinkable, Stack, Text, UniformList,
     UniformListState,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::FixedBinding;
-use warpui::platform::Cursor;
-use warpui::text_layout::{TextAlignment, TextStyle};
-use warpui::ui_components::components::{UiComponent as _, UiComponentStyles};
-use warpui::ui_components::text::Span;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::FixedBinding;
+use hiveui::platform::Cursor;
+use hiveui::text_layout::{TextAlignment, TextStyle};
+use hiveui::ui_components::components::{UiComponent as _, UiComponentStyles};
+use hiveui::ui_components::text::Span;
+use hiveui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
@@ -601,7 +601,7 @@ impl GlobalSearchView {
     }
 
     pub fn init(app: &mut AppContext) {
-        use warpui::keymap::macros::*;
+        use hiveui::keymap::macros::*;
 
         app.register_fixed_bindings([
             FixedBinding::new(
@@ -1025,7 +1025,7 @@ impl GlobalSearchView {
             .iter()
             .filter_map(|root| root.to_local_path().map(Path::to_path_buf))
             .collect();
-        let deduped_local = warp_util::path::group_roots_by_common_ancestor(&local_roots).roots;
+        let deduped_local = hive_util::path::group_roots_by_common_ancestor(&local_roots).roots;
 
         let mut remote_roots_by_host: Vec<(HostId, Vec<StandardizedPath>)> = Vec::new();
         for root in &roots {
@@ -1045,7 +1045,7 @@ impl GlobalSearchView {
         let deduped_remote = remote_roots_by_host
             .into_iter()
             .flat_map(|(host_id, paths)| {
-                warp_util::path::group_roots_by_common_ancestor(&paths)
+                hive_util::path::group_roots_by_common_ancestor(&paths)
                     .roots
                     .into_iter()
                     .map(move |path| {
@@ -1147,7 +1147,7 @@ impl GlobalSearchView {
         directory_path: &LocalOrRemotePath,
         matched_path: &MatchedPath,
         appearance: &Appearance,
-        theme: &warp_core::ui::theme::WarpTheme,
+        theme: &hive_core::ui::theme::HiveTheme,
         app: &AppContext,
     ) -> Box<dyn Element> {
         let is_selected = self.is_row_at_index_selected(index);
@@ -1178,7 +1178,7 @@ impl GlobalSearchView {
             let icon_size = 16.0;
             let chevron_color = item_highlight_state.text_and_icon_color(appearance);
             let chevron_icon = chevron_icon_enum
-                .to_warpui_icon(ThemeFill::from(chevron_color))
+                .to_hiveui_icon(ThemeFill::from(chevron_color))
                 .finish();
             let chevron_icon = ConstrainedBox::new(chevron_icon)
                 .with_width(icon_size)
@@ -1230,7 +1230,7 @@ impl GlobalSearchView {
             let icon_color = list_highlight_state.text_and_icon_color(appearance);
             let file_icon = match icon_from_file_path {
                 ImageOrIcon::Icon(icon) => {
-                    icon.to_warpui_icon(ThemeFill::from(icon_color)).finish()
+                    icon.to_hiveui_icon(ThemeFill::from(icon_color)).finish()
                 }
                 ImageOrIcon::Image(image) => image,
             };
@@ -1322,7 +1322,7 @@ impl GlobalSearchView {
         matched: &Match,
         match_index: usize,
         appearance: &Appearance,
-        theme: &warp_core::ui::theme::WarpTheme,
+        theme: &hive_core::ui::theme::HiveTheme,
     ) -> Box<dyn Element> {
         let is_selected = self.is_row_at_index_selected(index);
         let line_number = matched.line_number;
@@ -1923,7 +1923,7 @@ impl GlobalSearchView {
         index: usize,
         dir_entry: &DirectoryEntry,
         appearance: &Appearance,
-        theme: &warp_core::ui::theme::WarpTheme,
+        theme: &hive_core::ui::theme::HiveTheme,
         app: &AppContext,
     ) -> Box<dyn Element> {
         let is_selected = self.is_row_at_index_selected(index);
@@ -1952,7 +1952,7 @@ impl GlobalSearchView {
             let icon_size = 16.0;
             let chevron_color = list_highlight_state.text_and_icon_color(appearance);
             let chevron_icon = chevron_icon_enum
-                .to_warpui_icon(ThemeFill::from(chevron_color))
+                .to_hiveui_icon(ThemeFill::from(chevron_color))
                 .finish();
             let chevron_icon = ConstrainedBox::new(chevron_icon)
                 .with_width(icon_size)
@@ -1963,7 +1963,7 @@ impl GlobalSearchView {
             // Folder icon
             let icon_color = list_highlight_state.text_and_icon_color(appearance);
             let folder_icon = Icon::Folder
-                .to_warpui_icon(ThemeFill::from(icon_color))
+                .to_hiveui_icon(ThemeFill::from(icon_color))
                 .finish();
             let folder_icon_element = Container::new(
                 ConstrainedBox::new(folder_icon)
@@ -2186,7 +2186,7 @@ impl View for GlobalSearchView {
         if self.capped_matches {
             let alert_icon = ConstrainedBox::new(
                 Icon::AlertTriangle
-                    .to_warpui_icon(ThemeFill::Solid(
+                    .to_hiveui_icon(ThemeFill::Solid(
                         theme.terminal_colors().normal.yellow.into(),
                     ))
                     .finish(),
@@ -2262,7 +2262,7 @@ impl GlobalSearchView {
             .with_child(
                 Container::new(
                     ConstrainedBox::new(
-                        icon.to_warpui_icon(ThemeFill::Solid(internal_colors::neutral_6(theme)))
+                        icon.to_hiveui_icon(ThemeFill::Solid(internal_colors::neutral_6(theme)))
                             .finish(),
                     )
                     .with_width(24.)

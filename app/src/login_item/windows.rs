@@ -9,9 +9,9 @@
 use std::path::{Path, PathBuf};
 
 use ::settings::Setting;
-use warp_core::channel::ChannelState;
-use warp_errors::report_if_error;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_errors::report_if_error;
+use hiveui::{AppContext, SingletonEntity};
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
 
@@ -84,7 +84,7 @@ fn current_exe_path() -> Option<PathBuf> {
 /// Returns the per-channel registry value name used under the `Run` subkey.
 ///
 /// Using the channel's application name keeps Dogfood / Preview / Stable installs
-/// isolated (`Warp`, `WarpPreview`, `WarpDev`, etc.) so installing multiple
+/// isolated (`Hive`, `HivePreview`, `HiveDev`, etc.) so installing multiple
 /// channels doesn't cause one to overwrite another's startup entry.
 fn login_item_value_name() -> String {
     ChannelState::app_id().application_name().to_owned()
@@ -93,7 +93,7 @@ fn login_item_value_name() -> String {
 /// Writes the startup registry value pointing at `exe` under `value_name`.
 ///
 /// The path is wrapped in quotes so paths containing spaces (e.g.
-/// `C:\Program Files\Warp\warp.exe`) are parsed as a single executable path.
+/// `C:\Program Files\Hive\hive.exe`) are parsed as a single executable path.
 fn register(value_name: &str, exe: &Path) -> std::io::Result<()> {
     register_in(HKEY_CURRENT_USER, RUN_SUBKEY, value_name, exe)
 }

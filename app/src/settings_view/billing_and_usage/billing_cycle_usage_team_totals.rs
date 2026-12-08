@@ -1,15 +1,15 @@
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_graphql::billing::{AiCreditsUsageBucket, AiCreditsUsageSource};
-use warpui::Element;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_graphql::billing::{AiCreditsUsageBucket, AiCreditsUsageSource};
+use hiveui::Element;
+use hiveui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Expanded, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Shrinkable, Stack,
     Text,
 };
-use warpui::fonts::{Properties, Weight};
+use hiveui::fonts::{Properties, Weight};
 
 use crate::settings_view::billing_and_usage::billing_cycle_usage_common::{
     BarSegment, BillingUsageMouseStates, ROW_BORDER_RADIUS, ROW_BORDER_WIDTH, TOOLTIP_GAP,

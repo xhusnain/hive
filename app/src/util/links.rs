@@ -1,4 +1,4 @@
-use warp_core::channel::ChannelState;
+use hive_core::channel::ChannelState;
 
 pub const USER_DOCS_URL: &str = "https://github.com/xhusnain/hive#readme";
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -10,7 +10,7 @@ pub fn feedback_form_url() -> String {
     let mut url = url::Url::parse("https://github.com/xhusnain/hive/issues/new")
         .expect("Should not fail to parse");
     if let Some(version) = ChannelState::app_version() {
-        url.query_pairs_mut().append_pair("warp-version", version);
+        url.query_pairs_mut().append_pair("hive-version", version);
     }
     url.query_pairs_mut()
         .append_pair("os-version", &os_info::get().version().to_string());

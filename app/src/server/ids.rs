@@ -2,7 +2,7 @@
 /// ServerId. It implements different To/From and Display, and HashableId traits.
 /// Takes type and desired prefix for HashableId.
 ///
-/// Note: This macro uses `cloud_objects::ids::*` paths, so it only works within the warp crate.
+/// Note: This macro uses `cloud_objects::ids::*` paths, so it only works within the hive crate.
 /// For types defined in cloud_objects, use `cloud_objects::server_id_traits!` instead.
 #[macro_export]
 macro_rules! server_id_traits {

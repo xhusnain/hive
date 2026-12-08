@@ -15,21 +15,21 @@ use pathfinder_geometry::vector::vec2f;
 use secret_redaction::find_secrets_in_text;
 use settings::Setting as _;
 use uuid::Uuid;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::content::buffer::InitialBufferState;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_errors::report_error;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::content::buffer::InitialBufferState;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_errors::report_error;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, Container, CornerRadius, CrossAxisAlignment, Flex,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Shrinkable, Stack, Text,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
@@ -170,8 +170,8 @@ impl MCPServersEditPageView {
                 ctx,
             )
             .with_horizontal_scrollbar_appearance(
-                warpui::elements::new_scrollable::ScrollableAppearance::new(
-                    warpui::elements::ScrollbarWidth::Auto,
+                hiveui::elements::new_scrollable::ScrollableAppearance::new(
+                    hiveui::elements::ScrollbarWidth::Auto,
                     true,
                 ),
             );

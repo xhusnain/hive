@@ -1,13 +1,13 @@
 use std::borrow::Cow;
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::color::ColorU;
-use warpui::elements::{CornerRadius, Radius};
-use warpui::fonts::Weight;
-use warpui::ui_components::components::{UiComponent as _, UiComponentStyles};
-use warpui::ui_components::text::Span;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::color::ColorU;
+use hiveui::elements::{CornerRadius, Radius};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::components::{UiComponent as _, UiComponentStyles};
+use hiveui::ui_components::text::Span;
 
 /// The padding around ACL items in the sharing dialog.
 pub const ACL_ITEM_PADDING: f32 = 16.;

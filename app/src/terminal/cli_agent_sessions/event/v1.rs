@@ -1,4 +1,4 @@
-use warp_core::cli_agent_protocol::CLIAgentNotification;
+use hive_core::cli_agent_protocol::CLIAgentNotification;
 
 use super::{CLIAgentEvent, CLIAgentEventPayload, CLIAgentEventSource, CLIAgentEventType};
 use crate::terminal::CLIAgent;

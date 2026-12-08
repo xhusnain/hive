@@ -12,15 +12,15 @@ use ::remote_server::manager::RemoteServerManager;
 use indexmap::IndexSet;
 #[cfg(feature = "local_fs")]
 use repo_metadata::repositories::DetectedRepositories;
-use warp_core::SessionId;
+use hive_core::SessionId;
 #[cfg(feature = "local_fs")]
-use warp_errors::report_error;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_errors::report_error;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 #[cfg(feature = "local_fs")]
-use warp_util::remote_path::RemotePath;
+use hive_util::remote_path::RemotePath;
 #[cfg(feature = "local_fs")]
-use warpui::{AppContext, SingletonEntity as _};
-use warpui::{Entity, EntityId, ModelContext, ModelHandle, ViewHandle};
+use hiveui::{AppContext, SingletonEntity as _};
+use hiveui::{Entity, EntityId, ModelContext, ModelHandle, ViewHandle};
 
 #[cfg(feature = "local_fs")]
 use crate::code::file_tree::FileTreeView;

@@ -3,18 +3,18 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use session_sharing_protocol::common::{ParticipantId, ParticipantInfo, Role};
 use session_sharing_protocol::sharer::RoleUpdateReason;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warpui::accessibility::AccessibilityContent;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hiveui::accessibility::AccessibilityContent;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Fill, Flex, Hoverable, MainAxisAlignment, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Stack,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -209,7 +209,7 @@ impl ParticipantAvatarView {
         Container::new(
             ConstrainedBox::new(
                 Icon::Edit
-                    .to_warpui_icon(appearance.theme().foreground())
+                    .to_hiveui_icon(appearance.theme().foreground())
                     .finish(),
             )
             .with_height(8.)
@@ -219,7 +219,7 @@ impl ParticipantAvatarView {
         .with_uniform_padding(2.)
         .with_background(background)
         .with_corner_radius(CornerRadius::with_all(
-            warpui::elements::Radius::Percentage(50.),
+            hiveui::elements::Radius::Percentage(50.),
         ))
         .finish()
     }
@@ -490,10 +490,10 @@ pub fn render_revoke_all_button(
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let edit = Icon::Edit
-        .to_warpui_icon(appearance.theme().foreground())
+        .to_hiveui_icon(appearance.theme().foreground())
         .finish();
     let slash = Icon::Slash
-        .to_warpui_icon(appearance.theme().terminal_colors().normal.red.into())
+        .to_hiveui_icon(appearance.theme().terminal_colors().normal.red.into())
         .finish();
     let mut stack = Stack::new().with_constrain_absolute_children();
 

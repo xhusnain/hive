@@ -3,16 +3,16 @@
 use ai::document::{AIDocumentId, AIDocumentVersion};
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warp_search_core::item::SearchItem;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{ConstrainedBox, Container, Highlight, ParentElement, Shrinkable, Text};
-use warpui::fonts::{Properties, Weight};
-use warpui::prelude::{Align, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize};
-use warpui::text_layout::ClipConfig;
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hive_search_core::item::SearchItem;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{ConstrainedBox, Container, Highlight, ParentElement, Shrinkable, Text};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::prelude::{Align, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize};
+use hiveui::text_layout::ClipConfig;
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::ai::document::ai_document_model::AIDocument;
 use crate::terminal::input::inline_menu::styles as inline_styles;
@@ -69,7 +69,7 @@ impl SearchItem for PlanSearchItem {
             .sub_text_color(appearance.theme().background());
 
         let icon = Container::new(
-            ConstrainedBox::new(Icon::Compass.to_warpui_icon(icon_color).finish())
+            ConstrainedBox::new(Icon::Compass.to_hiveui_icon(icon_color).finish())
                 .with_width(ICON_SIZE)
                 .with_height(ICON_SIZE)
                 .finish(),

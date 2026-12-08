@@ -5,12 +5,12 @@ use std::sync::Arc;
 use ai::skills::{ParsedSkill, SkillProvider, SkillScope};
 use itertools::Itertools;
 use ui_components::lightbox::{LightboxImage, LightboxImageSource};
-use warp_features::FeatureFlag;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_features::FeatureFlag;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 #[cfg(feature = "local_fs")]
-use warpui::assets::asset_cache::AssetSource;
-use warpui::elements::{Empty, MouseStateHandle};
-use warpui::{App, Element};
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::elements::{Empty, MouseStateHandle};
+use hiveui::{App, Element};
 
 use super::{
     CollapsibleElementState, CollapsibleExpansionState, LOAD_OUTPUT_MESSAGE,
@@ -19,7 +19,7 @@ use super::{
     compute_visual_section_width, image_tooltip_handles_for_group, inline_image_source_label,
     is_supported_blocklist_image_source, lightbox_trigger_for_section, query_prefix_highlight_len,
     render_scrollable_collapsible_content, status_message_naming_model, text_sections_with_indices,
-    warping_footer_height,
+    hiveing_footer_height,
 };
 #[cfg(feature = "local_fs")]
 use super::{ResolvedBlocklistImageSources, blocklist_image_asset_source};
@@ -166,15 +166,15 @@ fn render_scrollable_collapsible_content_returns_none_when_collapsed() {
 }
 
 #[test]
-fn warping_footer_height_reserves_a_line_for_the_secondary_element() {
-    // Regression: the warping indicator's footer is a fixed-height, clipped
+fn hiveing_footer_height_reserves_a_line_for_the_secondary_element() {
+    // Regression: the hiveing indicator's footer is a fixed-height, clipped
     // container. When an agent tip (or fallback-model explanation) is present it
     // renders on a second line, so the footer must be taller than the
     // single-line case — otherwise the clip (added to keep action chips from
     // overflowing narrow panes) hides the tip entirely.
     let font_size = 13.;
-    let without_tip = warping_footer_height(font_size, false);
-    let with_tip = warping_footer_height(font_size, true);
+    let without_tip = hiveing_footer_height(font_size, false);
+    let with_tip = hiveing_footer_height(font_size, true);
 
     assert!(
         with_tip > without_tip,
@@ -334,7 +334,7 @@ fn blocklist_image_asset_source_uses_cached_resolution_when_available() {
 }
 
 /// `is_supported_blocklist_image_source` should accept the same image extensions
-/// that `warp_util::file_type::is_binary_file` recognises (plus `svg`, which is
+/// that `hive_util::file_type::is_binary_file` recognises (plus `svg`, which is
 /// text/XML and not in `is_binary_file`). Until #9395 / this fix landed the
 /// blocklist list was only `jpg | jpeg | png | gif | webp | svg`, so inline
 /// references to local `.bmp` / `.tiff` / `.tif` / `.ico` images failed the

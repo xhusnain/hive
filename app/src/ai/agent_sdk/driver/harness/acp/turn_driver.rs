@@ -28,10 +28,10 @@ use futures::stream::{FuturesOrdered, FuturesUnordered};
 use futures::{FutureExt, StreamExt, future, pin_mut, select, select_biased};
 use parking_lot::Mutex;
 use session_sharing_protocol::common::ParticipantId;
-use warp_cli::agent::Harness;
-use warp_multi_agent_api::ClientAction;
-use warp_multi_agent_api::response_event::{StreamFinished, stream_finished};
-use warpui::r#async::Timer;
+use hive_cli::agent::Harness;
+use hive_multi_agent_api::ClientAction;
+use hive_multi_agent_api::response_event::{StreamFinished, stream_finished};
+use hiveui::r#async::Timer;
 
 use super::super::SavePoint;
 use super::attachments::AttachmentResolver;

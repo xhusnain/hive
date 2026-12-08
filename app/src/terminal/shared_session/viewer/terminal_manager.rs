@@ -14,13 +14,13 @@ use session_sharing_protocol::common::{
 use session_sharing_protocol::sharer::SessionSourceType;
 use session_sharing_protocol::viewer::SessionEndedReason;
 use settings::Setting as _;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::secrets::ObfuscateSecrets;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::secrets::ObfuscateSecrets;
 #[cfg(target_family = "wasm")]
-use warp_web_event_bus::{WarpEvent, emit_event};
-use warpui::{
+use hive_web_event_bus::{HiveEvent, emit_event};
+use hiveui::{
     AppContext, ModelContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle,
     WeakViewHandle, WindowId,
 };
@@ -47,7 +47,7 @@ use crate::context_chips::prompt_type::PromptType;
 use crate::network::{NetworkStatus, NetworkStatusEvent, NetworkStatusKind};
 use crate::pane_group::TerminalViewResources;
 use crate::pane_group::pane::DetachType;
-use crate::settings::{InputModeSettings, WarpPromptSeparator};
+use crate::settings::{InputModeSettings, HivePromptSeparator};
 use crate::terminal::cli_agent_sessions::{
     CLIAgentInputState, CLIAgentSessionsModel, CLIAgentSessionsModelEvent,
 };
@@ -319,7 +319,7 @@ impl TerminalManager {
             ctx.add_model(|ctx| ModelEventDispatcher::new(events_rx, sessions.clone(), ctx));
         // The prompt is initially empty until we receive the update from the server.
         let prompt_type =
-            ctx.add_model(|_| PromptType::new_static(vec![], false, WarpPromptSeparator::None));
+            ctx.add_model(|_| PromptType::new_static(vec![], false, HivePromptSeparator::None));
 
         let view = ctx.add_typed_action_view(window_id, |ctx| {
             let size_info = cloned_model.lock().block_list().size().to_owned();
@@ -959,7 +959,7 @@ impl TerminalManager {
                 });
 
                 #[cfg(target_family = "wasm")]
-                emit_event(WarpEvent::SessionJoined);
+                emit_event(HiveEvent::SessionJoined);
             }
             NetworkEvent::SessionEnded { reason } => {
                 let Some(view) = weak_view_handle.upgrade(ctx) else {
@@ -1448,7 +1448,7 @@ impl TerminalManager {
                     };
                     view.update(ctx, |terminal_view, ctx| {
                         let reason_string = match reason {
-                            session_sharing_protocol::common::FailedToAddGuestsReason::NotWarpUsers => {
+                            session_sharing_protocol::common::FailedToAddGuestsReason::NotHiveUsers => {
                                 "One or more of the emails are not Hive users.".to_owned()
                             }
                             session_sharing_protocol::common::FailedToAddGuestsReason::GuestAlreadyAdded => {
@@ -1500,7 +1500,7 @@ impl TerminalManager {
     ) {
         let mut model = model.lock();
         match active_prompt {
-            ActivePrompt::WarpPrompt(serialized_prompt_snapshot) => {
+            ActivePrompt::HivePrompt(serialized_prompt_snapshot) => {
                 match serde_json::from_str::<PromptSnapshot>(serialized_prompt_snapshot) {
                     Ok(prompt_snapshot) => {
                         model.block_list_mut().set_honor_ps1(false);
@@ -1510,7 +1510,7 @@ impl TerminalManager {
                                 *snapshot = prompt_snapshot;
                                 ctx.notify();
                             } else {
-                                log::warn!("Received ActivePrompt::WarpPrompt updated but prompt type is not Static");
+                                log::warn!("Received ActivePrompt::HivePrompt updated but prompt type is not Static");
                             }
                         });
                     }

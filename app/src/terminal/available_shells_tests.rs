@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use virtual_fs::{Stub, VirtualFS};
-use warp_features::FeatureFlag;
-use warp_terminal::shell::ShellType;
+use hive_features::FeatureFlag;
+use hive_terminal::shell::ShellType;
 
 use super::*;
 

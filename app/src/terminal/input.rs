@@ -64,43 +64,43 @@ use settings::{Setting as _, ToggleableSetting};
 use string_offset::{ByteOffset, CharOffset};
 use vec1::Vec1;
 use vim::vim::{VimHandler, VimMode};
-use warp_cli::agent::Harness;
-use warp_completer::completer::{
+use hive_cli::agent::Harness;
+use hive_completer::completer::{
     self, CompleterOptions, CompletionContext, CompletionsFallbackStrategy, Description,
     ExplicitTabCompletion, MatchStrategy, MatchType, PathSeparators, PreparedSuggestion,
     SuggestionResults,
 };
-use warp_completer::meta::{HasSpan, Span, Spanned};
-use warp_completer::parsers::LiteCommand;
-use warp_completer::parsers::simple::command_at_cursor_position;
-use warp_completer::signatures::CommandRegistry;
-use warp_completer::util::parse_current_commands_and_tokens;
-use warp_core::SessionId;
-use warp_core::r#async::debounce;
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::context_flag::ContextFlag;
+use hive_completer::meta::{HasSpan, Span, Spanned};
+use hive_completer::parsers::LiteCommand;
+use hive_completer::parsers::simple::command_at_cursor_position;
+use hive_completer::signatures::CommandRegistry;
+use hive_completer::util::parse_current_commands_and_tokens;
+use hive_core::SessionId;
+use hive_core::r#async::debounce;
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::context_flag::ContextFlag;
 #[allow(unused_imports)]
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::{Appearance, AppearanceEvent};
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::editor::NavigationKey;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::QueryFilter;
-use warp_terminal::model::BlockId;
-use warp_terminal::model::completions::ShellCompletion;
-use warp_terminal::shell::{ShellType, shell_quote_arg};
-use warp_util::path::ShellFamily;
-use warpui::accessibility::{AccessibilityContent, ActionAccessibilityContent, WarpA11yRole};
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::{Appearance, AppearanceEvent};
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::editor::NavigationKey;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::QueryFilter;
+use hive_terminal::model::BlockId;
+use hive_terminal::model::completions::ShellCompletion;
+use hive_terminal::shell::{ShellType, shell_quote_arg};
+use hive_util::path::ShellFamily;
+use hiveui::accessibility::{AccessibilityContent, ActionAccessibilityContent, HiveA11yRole};
 #[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
-use warpui::r#async::FutureExt as _;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::clipboard::{ClipboardContent, ImageData};
-use warpui::clipboard_utils::CLIPBOARD_IMAGE_MIME_TYPES;
-use warpui::color::ColorU;
-use warpui::elements::{
+use hiveui::r#async::FutureExt as _;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::clipboard::{ClipboardContent, ImageData};
+use hiveui::clipboard_utils::CLIPBOARD_IMAGE_MIME_TYPES;
+use hiveui::color::ColorU;
+use hiveui::elements::{
     Align, AnchorPair, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DispatchEventResult, DropTargetData, Element, EventHandler, Flex,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, OffsetType, ParentAnchor,
@@ -108,16 +108,16 @@ use warpui::elements::{
     SavePosition, SelectionHandle, Stack, Text, Wrap, XAxisAnchor, YAxisAnchor,
     resizable_state_handle,
 };
-use warpui::geometry::vector::{Vector2F, vec2f};
-use warpui::keymap::{BindingDescription, EditableBinding, FixedBinding, Keystroke};
-use warpui::platform::OperatingSystem;
-use warpui::presenter::ChildView;
-use warpui::text::point::Point as BufferPoint;
-use warpui::text_layout::TextStyle;
-use warpui::ui_components::chip::Chip;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::units::IntoPixels;
-use warpui::{
+use hiveui::geometry::vector::{Vector2F, vec2f};
+use hiveui::keymap::{BindingDescription, EditableBinding, FixedBinding, Keystroke};
+use hiveui::platform::OperatingSystem;
+use hiveui::presenter::ChildView;
+use hiveui::text::point::Point as BufferPoint;
+use hiveui::text_layout::TextStyle;
+use hiveui::ui_components::chip::Chip;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::units::IntoPixels;
+use hiveui::{
     AppContext, Entity, EntityId, FocusContext, ModelAsRef, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, ViewHandle, ViewUpdateError, WeakViewHandle, end_trace,
     start_trace,
@@ -157,7 +157,7 @@ use super::view::queued_prompts_panel::{QueuedPromptsPanelEvent, QueuedPromptsPa
 use super::view::{
     ExecuteCommandEvent, PADDING_LEFT as TERMINAL_VIEW_PADDING_LEFT, SyncInputType, TerminalAction,
 };
-use super::warpify::SubshellSource;
+use super::hiveify::SubshellSource;
 use super::{
     History, HistoryEntry, SizeInfo, TerminalModel, UpArrowHistoryConfig, prompt,
     should_right_click_paste,
@@ -332,7 +332,7 @@ use crate::terminal::view::{
     AIQueryRouting, CodeDiffAction, file_attach_allowed_for_shared_session,
     resolve_ai_query_routing, resolve_ambient_agent_task_id,
 };
-use crate::user_config::WarpConfig;
+use crate::user_config::HiveConfig;
 use crate::util::bindings::{self, CustomAction, keybinding_name_to_normalized_string};
 #[cfg(feature = "local_fs")]
 use crate::util::file::external_editor;
@@ -414,7 +414,7 @@ pub fn get_input_box_top_border_width() -> f32 {
     }
 }
 
-/// The host the cloud-mode selector defaults to: the `WARP_CLOUD_MODE_DEFAULT_HOST` override when
+/// The host the cloud-mode selector defaults to: the `HIVE_CLOUD_MODE_DEFAULT_HOST` override when
 /// set, otherwise the window's team default.
 ///
 /// Takes the selector's handle, not `Input`'s: this runs inside `Input::new` before `Input` is in
@@ -424,7 +424,7 @@ fn effective_default_host(
     host_selector: &WeakViewHandle<HostSelector>,
     app: &AppContext,
 ) -> Option<String> {
-    if let Some(slug) = std::env::var("WARP_CLOUD_MODE_DEFAULT_HOST")
+    if let Some(slug) = std::env::var("HIVE_CLOUD_MODE_DEFAULT_HOST")
         .ok()
         .filter(|slug| !slug.is_empty())
     {
@@ -898,7 +898,7 @@ struct ViewerCommandExecutionRequest {
 /// Where a command execution request originates from.
 #[derive(Clone)]
 pub enum CommandExecutionSource {
-    /// A non-shared command execution request from Warp AI++.
+    /// A non-shared command execution request from Hive AI++.
     /// Shared commands use the SharedSession variant instead.
     AI {
         /// Metadata associated with the execution.
@@ -1088,7 +1088,7 @@ pub enum Event {
     },
     OpenSettings(SettingsSection),
     #[cfg(feature = "local_fs")]
-    OpenCodeInWarp {
+    OpenCodeInHive {
         source: CodeSource,
         layout: external_editor::settings::EditorLayout,
     },
@@ -1571,17 +1571,17 @@ fn strip_control_characters(text: &str) -> Cow<'_, str> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum CompletionSources {
     None,
-    WarpOnly,
+    HiveOnly,
     NativeOnly,
     /// Bundled specs first, asking the shell only if they come back empty.
-    WarpThenNative,
+    HiveThenNative,
 }
 
 impl CompletionSources {
-    fn resolve(warp_completions_enabled: bool, native_shell_completions_eligible: bool) -> Self {
-        match (warp_completions_enabled, native_shell_completions_eligible) {
-            (true, true) => Self::WarpThenNative,
-            (true, false) => Self::WarpOnly,
+    fn resolve(hive_completions_enabled: bool, native_shell_completions_eligible: bool) -> Self {
+        match (hive_completions_enabled, native_shell_completions_eligible) {
+            (true, true) => Self::HiveThenNative,
+            (true, false) => Self::HiveOnly,
             (false, true) => Self::NativeOnly,
             (false, false) => Self::None,
         }
@@ -1589,7 +1589,7 @@ impl CompletionSources {
 
     /// Whether the shell's native completions are consulted for this request.
     fn uses_native(self) -> bool {
-        matches!(self, Self::NativeOnly | Self::WarpThenNative)
+        matches!(self, Self::NativeOnly | Self::HiveThenNative)
     }
 }
 
@@ -1601,17 +1601,17 @@ fn resolve_completion_sources(
     is_ai_input: bool,
     buffer_text_is_multiline: bool,
     completions_trigger: CompletionsTrigger,
-    warp_completions_enabled: bool,
+    hive_completions_enabled: bool,
     native_shell_completions_enabled: bool,
 ) -> CompletionSources {
-    let (warp_completions_enabled, native_shell_completions_enabled) = if feature_flag_enabled {
-        (warp_completions_enabled, native_shell_completions_enabled)
+    let (hive_completions_enabled, native_shell_completions_enabled) = if feature_flag_enabled {
+        (hive_completions_enabled, native_shell_completions_enabled)
     } else {
         (true, false)
     };
 
     if is_ai_input {
-        return CompletionSources::WarpOnly;
+        return CompletionSources::HiveOnly;
     }
 
     let native_shell_completions_eligible = completions_trigger != CompletionsTrigger::AsYouType
@@ -1619,7 +1619,7 @@ fn resolve_completion_sources(
         && !buffer_text_is_multiline // For now, don't use native shell completions for multi-line commands.
         && !is_ai_input;
 
-    CompletionSources::resolve(warp_completions_enabled, native_shell_completions_eligible)
+    CompletionSources::resolve(hive_completions_enabled, native_shell_completions_eligible)
 }
 
 /// Builds [`SuggestionResults`] from a shell's native-completions reply.
@@ -1717,7 +1717,7 @@ pub struct Input {
     voltron_view: ViewHandle<Voltron>,
     is_voltron_open: bool,
     command_x_ray_description: Option<Arc<Description>>,
-    last_parsed_tokens: Option<warp_completer::ParsedTokensSnapshot>,
+    last_parsed_tokens: Option<hive_completer::ParsedTokensSnapshot>,
     debounce_input_background_tx: Sender<InputBackgroundJobOptions>,
     debounce_ai_query_prediction_tx: Sender<()>,
     pending_command: Option<PendingCommand>,
@@ -2104,7 +2104,7 @@ async fn upload_pending_attachments_to_task(
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     if cfg!(feature = "integration_tests") {
         app.register_fixed_bindings([
@@ -2286,7 +2286,7 @@ pub fn init(app: &mut AppContext) {
             },
         )
         .with_enabled(|| !FeatureFlag::AgentView.is_enabled())
-        .with_group(bindings::BindingGroup::WarpAi.as_str())
+        .with_group(bindings::BindingGroup::HiveAi.as_str())
         .with_context_predicate(
             id!("Input") & id!(flags::IS_ANY_AI_ENABLED) & id!("TerminalView_NonEmptyBlockList"),
         )
@@ -2298,7 +2298,7 @@ pub fn init(app: &mut AppContext) {
             InputAction::EnableAutoDetection,
         )
         .with_enabled(|| FeatureFlag::AgentMode.is_enabled())
-        .with_group(bindings::BindingGroup::WarpAi.as_str())
+        .with_group(bindings::BindingGroup::HiveAi.as_str())
         .with_context_predicate(
             id!("Input")
                 & id!("UniversalDeveloperInput")
@@ -3457,7 +3457,7 @@ impl Input {
             .app_workflows()
             .cloned()
             .collect_vec();
-        let local_user_workflows = WarpConfig::as_ref(ctx).local_user_workflows().clone();
+        let local_user_workflows = HiveConfig::as_ref(ctx).local_user_workflows().clone();
 
         let workflows_search_view = ctx.add_typed_action_view(|ctx| {
             workflows::CategoriesView::new(local_user_workflows, app_workflows, ctx)
@@ -4322,7 +4322,7 @@ impl Input {
             // (e.g. after reordering) -- passing `query_id` through dispatches that exact row
             // instead of whatever currently happens to be at the head.
             self.ai_controller.update(ctx, |controller, ctx| {
-                controller.dispatch_queued_warp_agent_prompt(conversation_id, Some(query_id), ctx);
+                controller.dispatch_queued_hive_agent_prompt(conversation_id, Some(query_id), ctx);
             });
             return;
         }
@@ -4931,7 +4931,7 @@ impl Input {
     }
 
     /// Cloud handoff is Oz-only. When this pane's active Agent Mode model can't
-    /// run in a Warp cloud (Oz) agent (e.g. a custom-endpoint/BYOK model or
+    /// run in a Hive cloud (Oz) agent (e.g. a custom-endpoint/BYOK model or
     /// local custom router), shows an explanatory error toast and returns true
     /// so the `&`, footer-chip, and `/handoff` entry points can bail out up
     /// front instead of failing at spawn time.
@@ -5570,7 +5570,7 @@ impl Input {
 
         self.show_workflows_info_box_on_workflow_selection(
             WorkflowType::Cloud(Box::new(workflow)),
-            WorkflowSource::WarpAI,
+            WorkflowSource::HiveAI,
             WorkflowSelectionSource::SlashMenu,
             None,
             ctx,
@@ -6708,7 +6708,7 @@ impl Input {
                 range_end: None,
             };
             // Emit an event to create a new code pane
-            ctx.emit(Event::OpenCodeInWarp {
+            ctx.emit(Event::OpenCodeInHive {
                 source: code_source,
                 layout: *external_editor::EditorSettings::as_ref(ctx)
                     .open_file_layout
@@ -7285,7 +7285,7 @@ impl Input {
         });
     }
 
-    /// Predicts the next action using an AI model and past context on blocks within Warp.
+    /// Predicts the next action using an AI model and past context on blocks within Hive.
     /// Populates the autosuggestion with the predicted action, if any. Otherwise, falls back to
     /// existing autosuggestion logic.
     #[cfg_attr(target_family = "wasm", allow(unused_variables))]
@@ -8677,7 +8677,7 @@ impl Input {
         ctx.emit_a11y_content(AccessibilityContent::new(
             accessibility_text,
             "Press shift-tab to select the next workflow argument",
-            WarpA11yRole::UserAction,
+            HiveA11yRole::UserAction,
         ));
 
         // Only highlight an argument and show enum suggestions if history suggestions are not active
@@ -8702,7 +8702,7 @@ impl Input {
             .string_model;
 
         if shell_type == ShellType::Fish {
-            // Warp currently doesn't support newlines in Fish, just prepend the vars
+            // Hive currently doesn't support newlines in Fish, just prepend the vars
             let mut command = env_vars.export_variables_for_shell(ShellType::Fish);
             command.push(' ');
             Some(command)
@@ -8822,7 +8822,7 @@ impl Input {
     /// This is a short-term fix and should be addressed in a more comprehensive way that does
     /// not rely on the styling of the input.
     ///
-    /// See [CLD-997](https://linear.app/warpdotdev/issue/CLD-997)
+    /// See [CLD-997](https://linear.app/xhusnain/issue/CLD-997)
     fn build_text_run_ranges_for_workflows(
         &self,
         text_style_runs: &[TextRun],
@@ -9029,7 +9029,7 @@ impl Input {
 
                 ctx.emit_a11y_content(AccessibilityContent::new_without_help(
                     format!("Executed: {command}"),
-                    WarpA11yRole::UserAction,
+                    HiveA11yRole::UserAction,
                 ));
             }
             InputSuggestionsEvent::CloseSuggestion {
@@ -11018,7 +11018,7 @@ impl Input {
                             // the completions finish quickly, since that causes a jittery UX.
                             let _ = ctx.spawn(
                                 async move {
-                                    warpui::r#async::Timer::after(Duration::from_millis(750)).await;
+                                    hiveui::r#async::Timer::after(Duration::from_millis(750)).await;
                                     old_buffer_text_original
                                 },
                                 move |input, old_buffer_text_original, ctx| {
@@ -11616,7 +11616,7 @@ impl Input {
                                     .and_then(|pwd| {
                                         // Find git repo and construct absolute path
                                         use repo_metadata::repositories::DetectedRepositories;
-                                        use warp_util::local_or_remote_path::LocalOrRemotePath;
+                                        use hive_util::local_or_remote_path::LocalOrRemotePath;
                                         let git_repo_path = DetectedRepositories::as_ref(ctx)
                                             .get_root_for_path(&LocalOrRemotePath::Local(
                                                 Path::new(pwd).to_path_buf(),
@@ -11630,7 +11630,7 @@ impl Input {
                                             .map(|session| session.is_wsl())
                                             .unwrap_or(false);
 
-                                        let relative_path = warp_util::path::to_relative_path(
+                                        let relative_path = hive_util::path::to_relative_path(
                                             is_wsl,
                                             &absolute_path,
                                             Path::new(pwd),
@@ -11707,7 +11707,7 @@ impl Input {
                         None => image_filepaths.clone(),
                     };
                     let paths_str =
-                        warpui::clipboard_utils::escaped_paths_str(&transformed, shell_family);
+                        hiveui::clipboard_utils::escaped_paths_str(&transformed, shell_family);
 
                     self.editor.update(ctx, |editor, ctx| {
                         editor.user_insert(&paths_str, ctx);
@@ -11757,7 +11757,7 @@ impl Input {
 
         // Check if we should insert clipboard text in advance
         let mut already_inserted_text = false;
-        if warpui::clipboard::should_insert_text_on_paste(&content) {
+        if hiveui::clipboard::should_insert_text_on_paste(&content) {
             self.insert_clipboard_text_content(ctx, content.clone());
             already_inserted_text = true;
         }
@@ -11769,7 +11769,7 @@ impl Input {
             self.handle_pasted_image_data(content.clone(), ctx) == 0
         } else if content.num_paths() > 0 {
             // Else, we check the pasted file paths for any images.
-            let image_filepaths = warpui::clipboard_utils::get_image_filepaths_from_paths(
+            let image_filepaths = hiveui::clipboard_utils::get_image_filepaths_from_paths(
                 content.paths.as_deref().unwrap_or(&[]),
             );
             let num_images_expected = image_filepaths.len();
@@ -12525,13 +12525,13 @@ impl Input {
 
         // CLI agent rich input in shell mode (! prefix) should allow completions
         // even though the active block is a long-running command.
-        // However, completions are disabled on warpified remote hosts because
+        // However, completions are disabled on hiveified remote hosts because
         // in-band generators don't work in this context (with CLI agent).
         let is_cli_agent_shell_mode = self.is_locked_in_shell_mode(ctx)
             && CLIAgentSessionsModel::as_ref(ctx).is_input_open(self.terminal_view_id)
             && !self
                 .active_session(ctx)
-                .is_some_and(|s| matches!(s.session_type(), SessionType::WarpifiedRemote { .. }));
+                .is_some_and(|s| matches!(s.session_type(), SessionType::HiveifiedRemote { .. }));
 
         // If the cursor is in a valid completion position, go into CompletionSuggestions mode
         if (is_command_grid_active || is_cli_agent_shell_mode) && self.can_query_history(ctx) {
@@ -12577,7 +12577,7 @@ impl Input {
                 input_type.is_ai(),
                 buffer_text.contains('\n'),
                 completions_trigger,
-                *input_settings.warp_completions_enabled,
+                *input_settings.hive_completions_enabled,
                 *input_settings.native_shell_completions_enabled,
             )
         };
@@ -12625,7 +12625,7 @@ impl Input {
             return;
         }
 
-        if comp_sources == CompletionSources::WarpThenNative {
+        if comp_sources == CompletionSources::HiveThenNative {
             let completion_session = completion_context.session.clone();
             let abort_handle = ctx
                 .spawn_abortable(
@@ -13377,7 +13377,7 @@ impl Input {
             if let Some(a11y_text) = self.selected_workflow_a11y_text(ctx) {
                 ctx.emit_a11y_content(AccessibilityContent::new_without_help(
                     a11y_text,
-                    WarpA11yRole::UserAction,
+                    HiveA11yRole::UserAction,
                 ));
             }
         } else {
@@ -13459,7 +13459,7 @@ impl Input {
             if trigger == CommandXRayTrigger::Keystroke {
                 ctx.emit_a11y_content(AccessibilityContent::new_without_help(
                     description.a11y_text(),
-                    WarpA11yRole::UserAction,
+                    HiveA11yRole::UserAction,
                 ));
             }
             ctx.notify();
@@ -14414,7 +14414,7 @@ impl Input {
     /// without touching the input buffer or triggering NLD / autosuggestion side-effects.
     ///
     /// Cancels the in-flight stream first so slash/skill paths don't trip the in-flight assertion.
-    /// `is_for_same_conversation: true` keeps the conversation status `InProgress` so the warping
+    /// `is_for_same_conversation: true` keeps the conversation status `InProgress` so the hiveing
     /// indicator stays visible.
     pub(crate) fn submit_queued_prompt(
         &mut self,
@@ -15036,7 +15036,7 @@ impl Input {
             && let WorkflowType::Cloud(workflow) = &workflow_state.workflow_type
         {
             send_telemetry_from_ctx!(
-                TelemetryEvent::ExecutedWarpDrivePrompt {
+                TelemetryEvent::ExecutedHiveDrivePrompt {
                     id: workflow.id.into_server().map(Into::into),
                     selection_source: workflow_state.workflow_selection_source,
                 },
@@ -15989,7 +15989,7 @@ impl Input {
                                 .cloned(),
                             workflow_selection_source: selected_workflow_state
                                 .workflow_selection_source,
-                            // This is only `Some()` for WarpDrive workflows; we don't track
+                            // This is only `Some()` for HiveDrive workflows; we don't track
                             // ID for execution of local workflows because they have no such
                             // unique ID.
                             workflow_id: selected_workflow_state.workflow_type.server_id(),
@@ -16371,7 +16371,7 @@ impl Input {
                 ..Default::default()
             },
         )
-        .with_icon(icon.to_warpui_icon(
+        .with_icon(icon.to_hiveui_icon(
             internal_colors::text_main(appearance.theme(), appearance.theme().background()).into(),
         ))
         .with_close_button(close_button)
@@ -16608,7 +16608,7 @@ impl TypedActionView for Input {
                     INPUT_A11Y_LABEL,
                     // TODO (a11y) use bindings from user settings
                     INPUT_A11Y_HELPER,
-                    WarpA11yRole::TextareaRole,
+                    HiveA11yRole::TextareaRole,
                 ))
             }
             _ => ActionAccessibilityContent::Empty,
@@ -16829,7 +16829,7 @@ impl View for Input {
             INPUT_A11Y_LABEL,
             // TODO (a11y) use bindings from user settings
             INPUT_A11Y_HELPER,
-            WarpA11yRole::TextareaRole,
+            HiveA11yRole::TextareaRole,
         ))
     }
 
@@ -16852,7 +16852,7 @@ impl View for Input {
         }
     }
 
-    fn keymap_context(&self, app: &AppContext) -> warpui::keymap::Context {
+    fn keymap_context(&self, app: &AppContext) -> hiveui::keymap::Context {
         let mut ctx = Self::default_keymap_context();
         let ai_settings = AISettings::as_ref(app);
 

@@ -1,7 +1,7 @@
 import { writeFileSync } from "fs";
 /**
- * Send a Warp notification via OSC 777 escape sequence.
- * Only emits when Warp declares cli-agent protocol support,
+ * Send a Hive notification via OSC 777 escape sequence.
+ * Only emits when Hive declares cli-agent protocol support,
  * avoiding garbled output in other terminals (and working over SSH).
  *
  * On Unix we write to /dev/tty so the sequence bypasses any
@@ -10,8 +10,8 @@ import { writeFileSync } from "fs";
  * process.stdout which works because OpenCode plugins run
  * in-process (sharing the same ConPTY-connected stdout).
  */
-function warpNotify(title, body) {
-    if (!process.env.WARP_CLI_AGENT_PROTOCOL_VERSION)
+function hiveNotify(title, body) {
+    if (!process.env.HIVE_CLI_AGENT_PROTOCOL_VERSION)
         return;
     const sequence = `\x1b]777;notify;${title};${body}\x07`;
     try {
@@ -27,4 +27,4 @@ function warpNotify(title, body) {
         }
     }
 }
-export { warpNotify };
+export { hiveNotify };

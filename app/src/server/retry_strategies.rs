@@ -3,10 +3,10 @@ use std::future::Future;
 use std::time::Duration;
 
 use anyhow::Result;
-use warp_graphql::client::GraphQLError;
-use warp_server_client::HttpStatusError;
-use warpui::r#async::Timer;
-use warpui::{RetryOption, duration_with_jitter};
+use hive_graphql::client::GraphQLError;
+use hive_server_client::HttpStatusError;
+use hiveui::r#async::Timer;
+use hiveui::{RetryOption, duration_with_jitter};
 
 /// Common duration for a periodic poll. In our app, we generally have the following to update the same data:
 /// - RTC messages

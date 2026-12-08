@@ -2,19 +2,19 @@ use ai_types::AIConversationId;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
 use settings::Setting;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Empty, Expanded, Flex, Hoverable, MainAxisSize,
     MouseStateHandle, ParentElement, SavePosition, Shrinkable, Text,
 };
-use warpui::fonts::Weight::Bold;
-use warpui::fonts::{Properties, Style};
-use warpui::platform::Cursor;
-use warpui::prelude::{Border, CornerRadius, Radius};
-use warpui::text_layout::ClipConfig;
-use warpui::{
+use hiveui::fonts::Weight::Bold;
+use hiveui::fonts::{Properties, Style};
+use hiveui::platform::Cursor;
+use hiveui::prelude::{Border, CornerRadius, Radius};
+use hiveui::text_layout::ClipConfig;
+use hiveui::{
     AppContext, Element, Entity, EntityId, EventContext, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext,
 };
@@ -180,7 +180,7 @@ where
 {
     Hoverable::new(mouse_state, move |state| {
         let container = Container::new(
-            ConstrainedBox::new(icon.to_warpui_icon(icon_color.into()).finish())
+            ConstrainedBox::new(icon.to_hiveui_icon(icon_color.into()).finish())
                 .with_height(20.)
                 .with_width(20.)
                 .finish(),
@@ -244,7 +244,7 @@ impl View for AgentViewEntryBlock {
         "EnterAgentBlock"
     }
 
-    fn render(&self, app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         if self.agent_view_controller.as_ref(app).is_fullscreen() {
             return Empty::new().finish();
         }

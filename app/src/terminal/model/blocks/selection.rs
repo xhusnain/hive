@@ -5,14 +5,14 @@ use std::ops::RangeInclusive;
 
 use sum_tree::SeekBias;
 use vec1::{Vec1, vec1};
-use warp_core::semantic_selection::SemanticSelection;
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::grid::CellType;
-use warp_terminal::model::index::{Direction, Point, Side};
-use warp_terminal::model::selection::{ExpandedSelectionRange, Selection, SelectionDirection};
-use warpui::text::{IsRect, SelectionType};
-use warpui::units::{IntoLines as _, Lines};
-use warpui::{AppContext, EntityId, ViewAsRef as _};
+use hive_core::semantic_selection::SemanticSelection;
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::grid::CellType;
+use hive_terminal::model::index::{Direction, Point, Side};
+use hive_terminal::model::selection::{ExpandedSelectionRange, Selection, SelectionDirection};
+use hiveui::text::{IsRect, SelectionType};
+use hiveui::units::{IntoLines as _, Lines};
+use hiveui::{AppContext, EntityId, ViewAsRef as _};
 
 use super::{
     BlockHeight, BlockHeightItem, BlockHeightSummary, BlockList, BlockListPoint, RichContentItem,
@@ -24,7 +24,7 @@ use crate::terminal::GridType;
 use crate::terminal::event::Event as TerminalEvent;
 use crate::terminal::model::block::BlockSection;
 use crate::terminal::model::terminal_model::WithinBlock;
-use crate::terminal::warpify::success_block::WarpifySuccessBlock;
+use crate::terminal::hiveify::success_block::HiveifySuccessBlock;
 
 /// A selection that can span multiple blocks (and thus grids). Here row is the number of lines from
 /// the top of all blocks.
@@ -992,10 +992,10 @@ impl BlockList {
 
                             if let Some(active_window_id) = app.windows().active_window()
                                 && let Some(ssh_block) = app
-                                    .view_with_id::<WarpifySuccessBlock>(active_window_id, *view_id)
+                                    .view_with_id::<HiveifySuccessBlock>(active_window_id, *view_id)
                             {
-                                let warpify_success_block = app.view(&ssh_block);
-                                if let Some(selected_text) = warpify_success_block.selected_text() {
+                                let hiveify_success_block = app.view(&ssh_block);
+                                if let Some(selected_text) = hiveify_success_block.selected_text() {
                                     selected_texts.push(selected_text);
                                 }
                             }
@@ -1113,10 +1113,10 @@ impl BlockList {
                         }
 
                         if let Some(ssh_block) =
-                            app.view_with_id::<WarpifySuccessBlock>(active_window_id, view_id)
+                            app.view_with_id::<HiveifySuccessBlock>(active_window_id, view_id)
                         {
-                            let warpify_success_block = app.view(&ssh_block);
-                            if let Some(selected_text) = warpify_success_block.selected_text() {
+                            let hiveify_success_block = app.view(&ssh_block);
+                            if let Some(selected_text) = hiveify_success_block.selected_text() {
                                 selected_texts.push(selected_text);
                             }
                         }

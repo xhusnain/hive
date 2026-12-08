@@ -2,11 +2,11 @@ use cloud_object_models::{ActionPermission, WriteToPtyPermission};
 use onboarding::slides::{AgentAutonomy, AgentDevelopmentSettings};
 use onboarding::{SelectedSettings, SessionDefault, UICustomizationSettings};
 use settings::Setting as _;
-use warp_errors::report_if_error;
-use warpui::{AppContext, SingletonEntity as _};
+use hive_errors::report_if_error;
+use hiveui::{AppContext, SingletonEntity as _};
 
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
-use crate::drive::settings::WarpDriveSettings;
+use crate::drive::settings::HiveDriveSettings;
 use crate::settings::ai::DefaultSessionMode;
 use crate::settings::{AISettings, CodeSettings, UsageDisplayUnit};
 use crate::workspace::tab_settings::TabSettings;
@@ -20,8 +20,8 @@ pub(crate) fn apply_account_first_onboarding_settings(
     team_context: TeamContextForOperation,
     app: &mut AppContext,
 ) {
-    // Every authenticated account-first user gets the Warp Agent surface,
-    // including standard-free accounts with no included Warp credits. Skipping
+    // Every authenticated account-first user gets the Hive Agent surface,
+    // including standard-free accounts with no included Hive credits. Skipping
     // account creation is the only outcome that leaves Agent disabled.
     let is_ai_enabled = match account_class {
         None => false,
@@ -82,8 +82,8 @@ pub(crate) fn apply_account_first_onboarding_settings(
 
 /// Applies onboarding settings based on the user's selected mode.
 ///
-/// `has_account` indicates whether the user has (or is creating) a real Warp
-/// account. Warp's AI features run on a Warp account, so agent intent only
+/// `has_account` indicates whether the user has (or is creating) a real Hive
+/// account. Hive's AI features run on a Hive account, so agent intent only
 /// enables AI when `has_account` is true; skipping login leaves AI off.
 pub(crate) fn apply_onboarding_settings(
     selected_settings: &SelectedSettings,
@@ -101,8 +101,8 @@ pub(crate) fn apply_onboarding_settings(
             if let Some(ui) = ui_customization {
                 apply_ui_customization_settings(ui, true, app);
             }
-            // Agent intent means the user wants AI, but Warp's AI features run
-            // on a Warp account, so AI is only enabled once they have one.
+            // Agent intent means the user wants AI, but Hive's AI features run
+            // on a Hive account, so AI is only enabled once they have one.
             // Skipping login leaves AI off even for agent intent (including the
             // bring-your-own-agents `disable_oz` path).
             has_account
@@ -156,11 +156,11 @@ fn apply_ui_customization_settings(
         );
     });
 
-    WarpDriveSettings::handle(app).update(app, |settings, ctx| {
+    HiveDriveSettings::handle(app).update(app, |settings, ctx| {
         report_if_error!(
             settings
-                .enable_warp_drive
-                .set_value(ui.show_warp_drive, ctx)
+                .enable_hive_drive
+                .set_value(ui.show_hive_drive, ctx)
         );
     });
 

@@ -6,21 +6,21 @@ use std::time::SystemTime;
 use prost_types::FieldMask;
 use serde_json::Value;
 use uuid::Uuid;
-use warp_multi_agent_api::client_action::{
+use hive_multi_agent_api::client_action::{
     AddMessagesToTask, AppendToMessageContent, CreateTask, UpdateTaskMessage,
 };
-use warp_multi_agent_api::message::tool_call::apply_file_diffs::{FileDiff, NewFile};
-use warp_multi_agent_api::message::tool_call::read_files::File as ReadFilesFile;
-use warp_multi_agent_api::message::tool_call::{
+use hive_multi_agent_api::message::tool_call::apply_file_diffs::{FileDiff, NewFile};
+use hive_multi_agent_api::message::tool_call::read_files::File as ReadFilesFile;
+use hive_multi_agent_api::message::tool_call::{
     ApplyFileDiffs, CallMcpTool, ReadFiles, RunShellCommand, Tool,
 };
-use warp_multi_agent_api::message::tool_call_result::Result as ToolResult;
-use warp_multi_agent_api::message::update_todos::Operation as TodoOperation;
-use warp_multi_agent_api::message::{
+use hive_multi_agent_api::message::tool_call_result::Result as ToolResult;
+use hive_multi_agent_api::message::update_todos::Operation as TodoOperation;
+use hive_multi_agent_api::message::{
     AgentOutput, AgentReasoning, Message as MessageKind, ToolCall, ToolCallResult, UpdateTodos,
     UserQuery,
 };
-use warp_multi_agent_api::{
+use hive_multi_agent_api::{
     ApplyFileDiffsResult, CallMcpToolResult, ClientAction, CreateTodoList, FileContent,
     FileContentLineRange, MarkTodosCompleted, McpServerIdentity, Message, ReadFilesResult,
     RunShellCommandResult, ShellCommandFinished, Task, TodoItem, apply_file_diffs_result,

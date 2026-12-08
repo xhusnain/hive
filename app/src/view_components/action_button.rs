@@ -3,24 +3,24 @@ use std::sync::Arc;
 
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_core::ui::color::{ContrastingColor, coloru_with_opacity};
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{AnsiColorIdentifier, Fill};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_core::ui::color::{ContrastingColor, coloru_with_opacity};
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{AnsiColorIdentifier, Fill};
+use hiveui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DEFAULT_UI_LINE_HEIGHT_RATIO, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, OffsetPositioning, Padding, ParentAnchor, ParentElement as _,
     ParentOffsetBounds, Radius, Stack, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::Keystroke;
-use warpui::platform::Cursor;
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::Keystroke;
+use hiveui::platform::Cursor;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, BlurContext, Element, Entity, EventContext, FocusContext, Gradient,
     SingletonEntity as _, TypedActionView, View, ViewContext,
 };
@@ -777,7 +777,7 @@ impl View for ActionButton {
                     })
                     .unwrap_or(Fill::Solid(text_color));
                 row.add_child(
-                    ConstrainedBox::new(icon.to_warpui_icon(icon_fill).finish())
+                    ConstrainedBox::new(icon.to_hiveui_icon(icon_fill).finish())
                         .with_width(icon_size)
                         .with_height(icon_size)
                         .finish(),
@@ -845,7 +845,7 @@ impl View for ActionButton {
                 row.add_child(
                     Container::new(
                         ConstrainedBox::new(
-                            Icon::ChevronDown.to_warpui_icon(text_color.into()).finish(),
+                            Icon::ChevronDown.to_hiveui_icon(text_color.into()).finish(),
                         )
                         .with_width(icon_size)
                         .with_height(icon_size)

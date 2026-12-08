@@ -1,7 +1,7 @@
 //! Generic next-prompt conversation-selection behavior.
 
 use ai_types::AIConversationId;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::agent_view::{AgentViewEntryOrigin, EnterAgentViewError};
 use super::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};

@@ -5,13 +5,13 @@
 
 use std::sync::Arc;
 
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
-use warpui::elements::{Border, Container, Element, Empty, Flex, MouseStateHandle, ParentElement};
-use warpui::fonts::Weight;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hiveui::elements::{Border, Container, Element, Empty, Flex, MouseStateHandle, ParentElement};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::SettingsSection;
 use super::settings_page::{
@@ -81,7 +81,7 @@ impl SettingsWidget for ProfileWidget {
         let name = view
             .auth_state
             .display_name()
-            .unwrap_or_else(warp_server_auth::local_user::system_display_name);
+            .unwrap_or_else(hive_server_auth::local_user::system_display_name);
         let ui_builder = appearance.ui_builder();
         Flex::column()
             .with_child(

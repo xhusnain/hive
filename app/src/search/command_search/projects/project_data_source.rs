@@ -1,8 +1,8 @@
 use fuzzy_match::match_indices_case_insensitive;
 use itertools::Itertools;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::ProjectSearchItem;
 use crate::projects::ProjectManagementModel;

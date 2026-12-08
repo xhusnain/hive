@@ -1,7 +1,7 @@
 use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
 use serde::Serialize;
-use warpui::{AppContext, SingletonEntity};
+use hiveui::{AppContext, SingletonEntity};
 
 use super::{AIAgentCitation, AIAgentExchangeId, ServerOutputId};
 use crate::CloudModel;
@@ -18,16 +18,16 @@ impl ForTelemetry for AIAgentCitation {
 
     fn for_telemetry(&self, ctx: &AppContext) -> Option<Self::Output> {
         match self {
-            Self::WarpDriveObject { uid } => {
+            Self::HiveDriveObject { uid } => {
                 CloudModel::as_ref(ctx).get_by_uid(uid).map(|object| {
-                    CitationForTelemetry::WarpDriveObject {
+                    CitationForTelemetry::HiveDriveObject {
                         object_type: object.object_type(),
                         uid: object.uid(),
                     }
                 })
             }
-            Self::WarpDocumentation { path } => {
-                Some(CitationForTelemetry::WarpDocs { page: path.clone() })
+            Self::HiveDocumentation { path } => {
+                Some(CitationForTelemetry::HiveDocs { page: path.clone() })
             }
             Self::WebPage { url } => Some(CitationForTelemetry::WebPage { url: url.clone() }),
             Self::AgentMemory {

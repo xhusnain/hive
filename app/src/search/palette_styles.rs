@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::result_renderer::QueryResultRendererStyles;
-use warpui::elements::{Border, CornerRadius, DropShadow, Radius, ScrollbarWidth};
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::result_renderer::QueryResultRendererStyles;
+use hiveui::elements::{Border, CornerRadius, DropShadow, Radius, ScrollbarWidth};
 
 pub const SCROLLBAR_WIDTH: ScrollbarWidth = ScrollbarWidth::Auto;
 
@@ -16,7 +16,7 @@ pub const MULTILINE_RESULT_EXTRA_VERTICAL_PADDING: f32 = 2.;
 ///
 /// Figma reference: "Palette Menu Item" (node-id=6241:68275) is 28px tall with 4px vertical
 /// padding, leaving 20px for inner content.
-/// https://www.figma.com/design/YjhPAtwuMsy6QnldxfL1DH/Open-files-in-Warp?node-id=6241-68275&m=dev
+/// https://www.figma.com/design/YjhPAtwuMsy6QnldxfL1DH/Open-files-in-Hive?node-id=6241-68275&m=dev
 const COMMAND_PALETTE_BASE_ROW_HEIGHT: f32 = 28.;
 
 pub const PALETTE_HEIGHT: f32 = 464.;

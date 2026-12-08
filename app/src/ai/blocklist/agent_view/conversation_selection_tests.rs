@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use ai_types::AIConversationId;
 use parking_lot::FairMutex;
-use warp_terminal::event_listener::ChannelEventListener;
-use warpui::r#async::executor::Background;
-use warpui::{App, EntityId};
+use hive_terminal::event_listener::ChannelEventListener;
+use hiveui::r#async::executor::Background;
+use hiveui::{App, EntityId};
 
 use super::{AgentViewConversationSelection, classify_gui_list_entry};
 use crate::ai::agent_conversations_model::{

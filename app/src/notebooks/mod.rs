@@ -22,12 +22,12 @@ use cloud_objects::cloud_object::{
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
 use serde::{Deserialize, Serialize};
-use warp_core::ui::appearance::Appearance;
-use warpui::AppContext;
+use hive_core::ui::appearance::Appearance;
+use hiveui::AppContext;
 
 use crate::cloud_object::CloudModelType;
-use crate::drive::items::WarpDriveItem;
-use crate::drive::items::notebook::WarpDriveNotebook;
+use crate::drive::items::HiveDriveItem;
+use crate::drive::items::notebook::HiveDriveNotebook;
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
 use crate::server::sync_queue::QueueItem;
@@ -150,7 +150,7 @@ impl CloudModelType for CloudNotebookModel {
             .await
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         true
     }
 
@@ -158,13 +158,13 @@ impl CloudModelType for CloudNotebookModel {
         true
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         id: SyncId,
         _appearance: &Appearance,
         notebook: &CloudNotebook,
-    ) -> Option<Box<dyn WarpDriveItem>> {
-        Some(Box::new(WarpDriveNotebook::new(
+    ) -> Option<Box<dyn HiveDriveItem>> {
+        Some(Box::new(HiveDriveNotebook::new(
             self.cloud_object_type_and_id(id),
             notebook.clone(),
             notebook.model().ai_document_id.is_some(),
@@ -209,8 +209,8 @@ pub fn init(app: &mut AppContext) {
 /// * Includes extra context for embedded objects.
 #[cfg_attr(not(feature = "local_fs"), allow(dead_code))]
 pub fn export_notebook(data: &str, ctx: &AppContext) -> anyhow::Result<String> {
-    use warp_editor::content::buffer::Buffer;
-    use warp_editor::content::markdown::MarkdownStyle;
+    use hive_editor::content::buffer::Buffer;
+    use hive_editor::content::markdown::MarkdownStyle;
 
     // Parse the Markdown directly rather than using [`Buffer::from_markdown`] so that we can
     // report errors to the exporter.

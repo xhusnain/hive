@@ -2,7 +2,7 @@
 use crate::discovery::{InstanceId, InstanceRecord};
 use crate::protocol::{ControlError, ErrorCode};
 
-/// CLI-level selector for choosing one discovered Warp instance.
+/// CLI-level selector for choosing one discovered Hive instance.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InstanceSelector {
     Active,

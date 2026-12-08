@@ -12,11 +12,11 @@ use helper::{MessageExt, SubagentExt, ToolCallExt};
 use itertools::Itertools;
 use prost_types::FieldMask;
 use uuid::Uuid;
-use warp_errors::report_error;
-use warp_multi_agent_api::message::Message;
-use warp_multi_agent_api::message::tool_call::subagent::Metadata;
-use warp_multi_agent_api::{self as api};
-use warp_terminal::model::BlockId;
+use hive_errors::report_error;
+use hive_multi_agent_api::message::Message;
+use hive_multi_agent_api::message::tool_call::subagent::Metadata;
+use hive_multi_agent_api::{self as api};
+use hive_terminal::model::BlockId;
 
 use super::api::convert_conversation::convert_tool_call_result_to_input;
 use super::api::{
@@ -90,7 +90,7 @@ struct ServerTask {
 }
 
 mod optimistic {
-    use warp_terminal::model::BlockId;
+    use hive_terminal::model::BlockId;
 
     #[derive(Debug, Clone)]
     pub(super) struct CLIAgentSubtask {
@@ -384,7 +384,7 @@ impl Task {
                     Some(Metadata::ComputerUse(_)) => None,
                     Some(Metadata::Summarization(_)) => None,
                     Some(Metadata::ConversationSearch(_)) => None,
-                    Some(Metadata::WarpDocumentationSearch(_)) => None,
+                    Some(Metadata::HiveDocumentationSearch(_)) => None,
                     None => None,
                 }),
             TaskImpl::Optimistic(optimistic::Task::CLIAgent(subtask)) => {
@@ -493,12 +493,12 @@ impl Task {
         }
     }
 
-    pub fn is_warp_documentation_search_subagent(&self) -> bool {
+    pub fn is_hive_documentation_search_subagent(&self) -> bool {
         match &self.data {
             TaskImpl::Server(server_data) => server_data
                 .subagent_params
                 .as_ref()
-                .is_some_and(|params| params.call.is_warp_documentation_search()),
+                .is_some_and(|params| params.call.is_hive_documentation_search()),
             TaskImpl::Optimistic(_) => false,
         }
     }

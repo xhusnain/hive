@@ -1,7 +1,7 @@
 [package]
-authors = ["Warp Team <dev@warp.dev>"]
+authors = ["Hive contributors"]
 edition = "2024"
-name = "warp_graphql"
+name = "hive_graphql"
 version = "0.1.0"
 publish.workspace = true
 license.workspace = true
@@ -21,9 +21,9 @@ persistence.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 thiserror.workspace = true
-warp_core.workspace = true
-warp_errors = { workspace = true, features = ["reqwest-errors"] }
-warp_graphql_schema.workspace = true
+hive_core.workspace = true
+hive_errors = { workspace = true, features = ["reqwest-errors"] }
+hive_graphql_schema.workspace = true
 websocket = {path = "../websocket"}
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]

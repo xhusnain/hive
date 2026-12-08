@@ -9,11 +9,11 @@ use ai_types::{AIConversationId, AmbientAgentTaskId};
 use session_sharing_protocol::sharer::SessionSourceType;
 use url::Url;
 #[cfg(not(target_family = "wasm"))]
-use warp_cli::agent::Harness;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_errors::report_error;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{
+use hive_cli::agent::Harness;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_errors::report_error;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{
     AppContext, EntityId, ModelHandle, SingletonEntity, ViewContext, ViewHandle, WeakViewHandle,
     WindowId,
 };
@@ -1131,21 +1131,21 @@ fn handle_terminal_view_event(
             Event::OpenCLIAgentToolbarEditor => {
                 ctx.emit(pane_group::Event::OpenCLIAgentToolbarEditor);
             }
-            Event::OpenFileInWarp { path, session } => {
-                ctx.emit(pane_group::Event::OpenFileInWarp {
+            Event::OpenFileInHive { path, session } => {
+                ctx.emit(pane_group::Event::OpenFileInHive {
                     path: LocalOrRemotePath::Local(path.clone()),
                     session: session.clone(),
                 });
             }
             #[cfg(feature = "local_fs")]
-            Event::PreviewCodeInWarp { source } => {
-                ctx.emit(pane_group::Event::PreviewCodeInWarp {
+            Event::PreviewCodeInHive { source } => {
+                ctx.emit(pane_group::Event::PreviewCodeInHive {
                     source: source.clone(),
                 });
             }
             #[cfg(feature = "local_fs")]
-            Event::OpenCodeInWarp { source, layout } => {
-                ctx.emit(pane_group::Event::OpenCodeInWarp {
+            Event::OpenCodeInHive { source, layout } => {
+                ctx.emit(pane_group::Event::OpenCodeInHive {
                     source: source.clone(),
                     layout: *layout,
                     line_col: if let CodeSource::Link { range_start, .. } = source {
@@ -1236,8 +1236,8 @@ fn handle_terminal_view_event(
             Event::RoleRequestCancelled(role_request_id) => {
                 group.remove_shared_session_role_request(role_request_id.clone(), ctx);
             }
-            Event::OpenWarpDriveObjectInPane(uid) => {
-                ctx.emit(pane_group::Event::OpenWarpDriveObjectInPane(uid.clone()));
+            Event::OpenHiveDriveObjectInPane(uid) => {
+                ctx.emit(pane_group::Event::OpenHiveDriveObjectInPane(uid.clone()));
             }
             Event::OpenSuggestedAgentModeWorkflowModal { workflow_and_id } => {
                 ctx.emit(pane_group::Event::OpenSuggestedAgentModeWorkflowModal {

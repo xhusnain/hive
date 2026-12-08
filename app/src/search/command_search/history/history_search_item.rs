@@ -1,18 +1,18 @@
 use std::sync::Arc;
 
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::builder;
-use warp_core::ui::icons::Icon as UiIcon;
-use warp_search_core::item::SearchItem;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::builder;
+use hive_core::ui::icons::Icon as UiIcon;
+use hive_search_core::item::SearchItem;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, Highlight, Icon, MainAxisAlignment,
     MainAxisSize, ParentElement, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::search::command_search::searcher::{AcceptedHistoryItem, CommandSearchItemAction};
 use crate::terminal::HistoryEntry;

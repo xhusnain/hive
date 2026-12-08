@@ -1,20 +1,20 @@
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::ids::ClientId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warpui::elements::MouseStateHandle;
-use warpui::{AppContext, Element};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::MouseStateHandle;
+use hiveui::{AppContext, Element};
 
-use super::{WarpDriveItem, WarpDriveItemId};
+use super::{HiveDriveItem, HiveDriveItemId};
 use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
 
 #[derive(Clone)]
-pub struct WarpDriveMCPServerCollection {
+pub struct HiveDriveMCPServerCollection {
     id: ClientId,
 }
 
-impl WarpDriveMCPServerCollection {
+impl HiveDriveMCPServerCollection {
     pub fn new(id: ClientId) -> Self {
         Self { id }
     }
@@ -24,7 +24,7 @@ impl WarpDriveMCPServerCollection {
     }
 }
 
-impl WarpDriveItem for WarpDriveMCPServerCollection {
+impl HiveDriveItem for HiveDriveMCPServerCollection {
     fn display_name(&self) -> Option<String> {
         Some("MCP Servers".to_string())
     }
@@ -49,8 +49,8 @@ impl WarpDriveItem for WarpDriveMCPServerCollection {
         None
     }
 
-    fn warp_drive_id(&self) -> WarpDriveItemId {
-        WarpDriveItemId::MCPServerCollection
+    fn hive_drive_id(&self) -> HiveDriveItemId {
+        HiveDriveItemId::MCPServerCollection
     }
 
     fn sync_status_icon(
@@ -66,7 +66,7 @@ impl WarpDriveItem for WarpDriveMCPServerCollection {
         None
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem> {
+    fn clone_box(&self) -> Box<dyn HiveDriveItem> {
         Box::new(self.clone())
     }
 }

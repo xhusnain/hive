@@ -1,5 +1,5 @@
 //! The pieces of a tool action a Cursor script sees. Cursor's `Read`, `Write`, and `Delete` work
-//! on one file at a time, so a Warp read or edit that covers several files is presented as one
+//! on one file at a time, so a Hive read or edit that covers several files is presented as one
 //! part per file, each with Cursor's single-file shape; every other action is one part. The
 //! matcher tests each part, and the adapter encodes one stdin payload per matching part.
 

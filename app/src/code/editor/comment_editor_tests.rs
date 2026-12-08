@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::platform::WindowStyle;
-use warpui::presenter::ChildView;
-use warpui::{App, Element, Entity, TypedActionView, View, ViewHandle, WindowId};
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::platform::WindowStyle;
+use hiveui::presenter::ChildView;
+use hiveui::{App, Element, Entity, TypedActionView, View, ViewHandle, WindowId};
 
 use super::{create_editable_comment_markdown_editor, create_readonly_comment_markdown_editor};
 use crate::cloud_object::model::persistence::CloudModel;
@@ -40,7 +40,7 @@ impl View for TestView {
         "CommentEditorTestView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         ChildView::new(&self.editor).finish()
     }
 }

@@ -7,17 +7,17 @@ use instant::Instant;
 use markdown_parser::FormattedTextFragment;
 use parking_lot::FairMutex;
 use pathfinder_color::ColorU;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_core::ui::Icon as CoreIcon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warp_features::FeatureFlag;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::elements::shimmering_text::ShimmeringTextStateHandle;
-use warpui::elements::{Border, Container, Empty, Flex, MouseStateHandle, ParentElement, Text};
-use warpui::keymap::Keystroke;
-use warpui::presenter::ChildView;
-use warpui::{
+use hive_core::send_telemetry_from_app_ctx;
+use hive_core::ui::Icon as CoreIcon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hive_features::FeatureFlag;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::elements::shimmering_text::ShimmeringTextStateHandle;
+use hiveui::elements::{Border, Container, Empty, Flex, MouseStateHandle, ParentElement, Text};
+use hiveui::keymap::Keystroke;
+use hiveui::presenter::ChildView;
+use hiveui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -27,8 +27,8 @@ use super::model::{AIBlockModel, AIBlockModelImpl, AIBlockOutputStatus};
 use super::view_impl::common::{
     AutoExecuteButtonProps, ButtonProps, ForceRefreshButtonProps, LOAD_OUTPUT_MESSAGE,
     MaybeShimmeringText, STATUS_MESSAGE_ELLIPSIS, WAITING_FOR_USER_INPUT_MESSAGE,
-    WarpingIndicatorProps, WarpingProps, render_switch_control_to_user_button,
-    render_warping_indicator, render_warping_indicator_base, status_message_naming_model,
+    HiveingIndicatorProps, HiveingProps, render_switch_control_to_user_button,
+    render_hiveing_indicator, render_hiveing_indicator_base, status_message_naming_model,
 };
 use crate::BlocklistAIHistoryModel;
 use crate::ai::AgentTip;
@@ -64,7 +64,7 @@ use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::view::ambient_agent::{
     AmbientAgentViewModel, AmbientAgentViewModelEvent, is_cloud_agent_pre_first_exchange,
 };
-use crate::terminal::warpify::render::LEFT_STRIPE_WIDTH;
+use crate::terminal::hiveify::render::LEFT_STRIPE_WIDTH;
 use crate::terminal::{
     CANCEL_COMMAND_KEYBINDING, TOGGLE_AUTOEXECUTE_MODE_KEYBINDING,
     TOGGLE_HIDE_CLI_RESPONSES_KEYBINDING, TOGGLE_QUEUE_NEXT_PROMPT_KEYBINDING, TerminalModel,
@@ -114,12 +114,12 @@ pub struct BlocklistAIStatusBar {
     summarization_timer_handle: Option<SpawnedFutureHandle>,
     summarization_start_time: Option<Instant>,
     /// Handle for the 1-second periodic timer that refreshes the "Last read …" suffix in
-    /// the warping indicator while the active block has a recorded LRC snapshot.
+    /// the hiveing indicator while the active block has a recorded LRC snapshot.
     last_read_refresh_handle: Option<SpawnedFutureHandle>,
 
     latest_response_stream_id: Option<ResponseStreamId>,
 
-    /// Agent tip to display below the warping indicator.
+    /// Agent tip to display below the hiveing indicator.
     current_tip: Option<AgentTip>,
 
     ephemeral_message_model: ModelHandle<EphemeralMessageModel>,
@@ -782,7 +782,7 @@ impl BlocklistAIStatusBar {
         }
     }
 
-    fn render_warping_indicator_for_latest_exchange(
+    fn render_hiveing_indicator_for_latest_exchange(
         &self,
         app: &AppContext,
     ) -> Option<Box<dyn Element>> {
@@ -797,12 +797,12 @@ impl BlocklistAIStatusBar {
                 .is_some_and(|metadata| {
                     !metadata.should_hide_block() && metadata.long_running_control_state().is_none()
                 });
-        let should_render_warping = !model.request_type(app).is_passive()
+        let should_render_hiveing = !model.request_type(app).is_passive()
             && !has_expanded_requested_command_with_no_subagent
             && (conversation.status().is_in_progress()
                 || (active_block.is_agent_in_control() && !active_block.is_agent_blocked()));
 
-        if !should_render_warping {
+        if !should_render_hiveing {
             return None;
         }
 
@@ -833,24 +833,24 @@ impl BlocklistAIStatusBar {
             output.model_info.as_ref().map(ModelInUse::from)
         });
 
-        let model_warping_message =
-            resolve_warping_model_message(current_model_in_use, model.as_ref(), app);
-        let default_warping_text = model_warping_message.as_ref().map_or_else(
+        let model_hiveing_message =
+            resolve_hiveing_model_message(current_model_in_use, model.as_ref(), app);
+        let default_hiveing_text = model_hiveing_message.as_ref().map_or_else(
             || LOAD_OUTPUT_MESSAGE.to_owned(),
             |message| message.text.clone(),
         );
-        let model_in_use_name = model_warping_message
+        let model_in_use_name = model_hiveing_message
             .as_ref()
             .and_then(|message| message.model_display_name.clone());
-        let secondary_element = match &model_warping_message {
+        let secondary_element = match &model_hiveing_message {
             Some(message) if message.show_fallback_explanation => {
                 Some(render_fallback_explanation(model.as_ref(), app))
             }
             _ => self.render_tip(app),
         };
 
-        Some(render_warping_indicator(
-            WarpingProps {
+        Some(render_hiveing_indicator(
+            HiveingProps {
                 model: model.as_ref(),
                 terminal_model: &terminal_model,
                 action_model: self.action_model.as_ref(app),
@@ -898,7 +898,7 @@ impl BlocklistAIStatusBar {
                     should_hide_responses,
                 )),
                 force_refresh_button,
-                default_warping_text,
+                default_hiveing_text,
                 secondary_element,
                 last_snapshot_at,
             },
@@ -926,10 +926,10 @@ impl BlocklistAIStatusBar {
 
         let progress = ambient_agent_model.agent_progress()?;
         let progress_text = progress.setup_status_text();
-        Some(render_warping_indicator_base(
-            WarpingIndicatorProps {
+        Some(render_hiveing_indicator_base(
+            HiveingIndicatorProps {
                 icon: None,
-                warping_indicator_text: MaybeShimmeringText::Shimmering {
+                hiveing_indicator_text: MaybeShimmeringText::Shimmering {
                     text: progress_text.into(),
                     shimmering_text_handle: self.shimmering_text_handle.clone(),
                 },
@@ -1040,7 +1040,7 @@ fn latest_model_used_before_exchange<V: View>(
 
 fn render_agent_tip(tip: &AgentTip, app: &AppContext) -> Box<dyn Element> {
     use markdown_parser::{FormattedTextFragment, FormattedTextLine};
-    use warpui::text_layout::ClipConfig;
+    use hiveui::text_layout::ClipConfig;
 
     use crate::ai::agent_tips::AITip;
 
@@ -1067,7 +1067,7 @@ fn render_agent_tip(tip: &AgentTip, app: &AppContext) -> Box<dyn Element> {
 
     let formatted_text =
         markdown_parser::FormattedText::new(vec![FormattedTextLine::Line(fragments)]);
-    warpui::elements::FormattedTextElement::new(
+    hiveui::elements::FormattedTextElement::new(
         formatted_text,
         appearance.monospace_font_size() - 3.,
         appearance.ui_font_family(),
@@ -1079,7 +1079,7 @@ fn render_agent_tip(tip: &AgentTip, app: &AppContext) -> Box<dyn Element> {
     .set_selectable(true)
     .with_clip(ClipConfig::ellipsis())
     .register_default_click_handlers_with_action_support(move |link, evt, app| {
-        use warpui::elements::HyperlinkLens;
+        use hiveui::elements::HyperlinkLens;
         match link {
             HyperlinkLens::Url(url) => {
                 send_telemetry_from_app_ctx!(
@@ -1138,11 +1138,11 @@ fn render_fallback_explanation<V: View>(
     .finish()
 }
 
-/// Warping text naming the model in use, the name itself so the row's other
+/// Hiveing text naming the model in use, the name itself so the row's other
 /// status messages can name it too, and whether the row should carry the
 /// fallback explanation line beneath it.
 #[derive(Debug, PartialEq)]
-struct WarpingModelMessage {
+struct HiveingModelMessage {
     text: String,
     /// `None` for a fallback whose model arrived without a display name: the text
     /// can still say something useful, but there is no name to put in a message.
@@ -1150,8 +1150,8 @@ struct WarpingModelMessage {
     show_fallback_explanation: bool,
 }
 
-/// What the warping row knows about the model when it renders.
-struct WarpingModelInputs {
+/// What the hiveing row knows about the model when it renders.
+struct HiveingModelInputs {
     /// The model reported for the exchange being rendered.
     current: Option<ModelInUse>,
     /// The model reported for the exchange before it.
@@ -1160,7 +1160,7 @@ struct WarpingModelInputs {
     is_new_user_query: bool,
 }
 
-const UNNAMED_FALLBACK_MODEL_WARPING_TEXT: &str = "Working with another model.";
+const UNNAMED_FALLBACK_MODEL_HIVEING_TEXT: &str = "Working with another model.";
 
 /// The fallback message's copy. It shipped before model naming existed and keeps
 /// its full stop, where everything named since ends in the row's ellipsis. The
@@ -1169,29 +1169,29 @@ const UNNAMED_FALLBACK_MODEL_WARPING_TEXT: &str = "Working with another model.";
 /// When `FallbackModelLoadOutputMessaging` is eventually removed, keep this branch
 /// live. Cleaning the flag up in the "treat as false" direction would silently
 /// flip every fallback message to the ellipsis copy and drop its explanation line.
-fn fallback_warping_text(display_name: &str) -> String {
+fn fallback_hiveing_text(display_name: &str) -> String {
     let stem = LOAD_OUTPUT_MESSAGE
         .strip_suffix(STATUS_MESSAGE_ELLIPSIS)
         .unwrap_or(LOAD_OUTPUT_MESSAGE);
     format!("{stem} with {display_name}.")
 }
 
-/// Warping text for the model a response is running on, e.g. "Warping with Claude
+/// Hiveing text for the model a response is running on, e.g. "Hiveing with Claude
 /// Sonnet 4.5...". `None` keeps the row on its generic copy, which is what `auto`
 /// and custom routers get until routing picks a model and the server reports it.
 ///
-/// Naming the model is `WarpingModelName`'s. `FallbackModelLoadOutputMessaging`
+/// Naming the model is `HiveingModelName`'s. `FallbackModelLoadOutputMessaging`
 /// owns the two things specific to a fallback attempt: the explanation line, and
 /// naming the previous exchange's model when this one has not reported yet. That
-/// lookback avoids a flicker from "Warping..." on agent-initiated follow-ups,
+/// lookback avoids a flicker from "Hiveing..." on agent-initiated follow-ups,
 /// since a conversation that fell back once is likely to again, and is skipped
 /// after a new user query because the primary model may have recovered by then.
 /// Nothing else borrows another exchange's model: naming one the response may not
 /// be using is worse than naming none.
 ///
 /// The fallback message shipped before model naming did, so it still names its
-/// model on its own flag alone; every other naming needs `WarpingModelName`.
-fn warping_model_message(inputs: WarpingModelInputs) -> Option<WarpingModelMessage> {
+/// model on its own flag alone; every other naming needs `HiveingModelName`.
+fn hiveing_model_message(inputs: HiveingModelInputs) -> Option<HiveingModelMessage> {
     let fallback_messaging_enabled = FeatureFlag::FallbackModelLoadOutputMessaging.is_enabled();
     let (model_in_use, is_current_exchange) = match inputs.current {
         Some(current) => (current, true),
@@ -1208,15 +1208,15 @@ fn warping_model_message(inputs: WarpingModelInputs) -> Option<WarpingModelMessa
     };
 
     let is_fallback_message = model_in_use.is_fallback && fallback_messaging_enabled;
-    let naming_enabled = FeatureFlag::WarpingModelName.is_enabled();
+    let naming_enabled = FeatureFlag::HiveingModelName.is_enabled();
     if !naming_enabled && !is_fallback_message {
         return None;
     }
 
     let text = match (model_in_use.display_name.as_deref(), is_fallback_message) {
-        (Some(display_name), true) => fallback_warping_text(display_name),
+        (Some(display_name), true) => fallback_hiveing_text(display_name),
         // An unnamed fallback still has something to say.
-        (None, true) => UNNAMED_FALLBACK_MODEL_WARPING_TEXT.to_owned(),
+        (None, true) => UNNAMED_FALLBACK_MODEL_HIVEING_TEXT.to_owned(),
         (Some(display_name), false) => {
             status_message_naming_model(LOAD_OUTPUT_MESSAGE, display_name)
         }
@@ -1224,7 +1224,7 @@ fn warping_model_message(inputs: WarpingModelInputs) -> Option<WarpingModelMessa
         (None, false) => return None,
     };
 
-    Some(WarpingModelMessage {
+    Some(HiveingModelMessage {
         text,
         // The row's other messages get a name only under the naming flag, and only
         // for this exchange's own model. The fallback message's flag must not
@@ -1238,12 +1238,12 @@ fn warping_model_message(inputs: WarpingModelInputs) -> Option<WarpingModelMessa
     })
 }
 
-/// Collects the exchange state [`warping_model_message`] decides on.
-fn resolve_warping_model_message<V: View>(
+/// Collects the exchange state [`hiveing_model_message`] decides on.
+fn resolve_hiveing_model_message<V: View>(
     current: Option<ModelInUse>,
     model: &dyn AIBlockModel<View = V>,
     app: &AppContext,
-) -> Option<WarpingModelMessage> {
+) -> Option<HiveingModelMessage> {
     // Both only feed the fallback lookback, which cannot apply once the exchange
     // being rendered has reported a model of its own.
     let (previous, is_new_user_query) = if current.is_none() {
@@ -1261,7 +1261,7 @@ fn resolve_warping_model_message<V: View>(
         (None, false)
     };
 
-    warping_model_message(WarpingModelInputs {
+    hiveing_model_message(HiveingModelInputs {
         current,
         previous,
         is_new_user_query,
@@ -1273,7 +1273,7 @@ impl View for BlocklistAIStatusBar {
         "BlocklistAIStatusBar"
     }
 
-    fn render(&self, app: &AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &AppContext) -> Box<dyn hiveui::Element> {
         let appearance = Appearance::as_ref(app);
         let agent_view_controller = self.agent_view_controller.as_ref(app);
         if let Some(cloud_mode_setup_terminal_message) =
@@ -1297,10 +1297,10 @@ impl View for BlocklistAIStatusBar {
                         },
                     )
                 {
-                    render_warping_indicator_base(
-                        WarpingIndicatorProps {
+                    render_hiveing_indicator_base(
+                        HiveingIndicatorProps {
                             icon: None,
-                            warping_indicator_text: MaybeShimmeringText::Shimmering {
+                            hiveing_indicator_text: MaybeShimmeringText::Shimmering {
                                 text: "Setting up environment".into(),
                                 shimmering_text_handle: self.shimmering_text_handle.clone(),
                             },
@@ -1324,10 +1324,10 @@ impl View for BlocklistAIStatusBar {
                         .current_message()
                         .is_none()
                 {
-                    render_warping_indicator_base(
-                        WarpingIndicatorProps {
+                    render_hiveing_indicator_base(
+                        HiveingIndicatorProps {
                             icon: Some(icons::gray_clock_icon(appearance).finish()),
-                            warping_indicator_text: MaybeShimmeringText::Static(
+                            hiveing_indicator_text: MaybeShimmeringText::Static(
                                 WAITING_FOR_USER_INPUT_MESSAGE.into(),
                             ),
                             non_shimmering_text: None,
@@ -1349,13 +1349,13 @@ impl View for BlocklistAIStatusBar {
                     )
                 } else {
                     match (
-                        self.render_warping_indicator_for_latest_exchange(app),
+                        self.render_hiveing_indicator_for_latest_exchange(app),
                         self.ephemeral_message_model
                             .as_ref(app)
                             .current_message()
                             .is_none(),
                     ) {
-                        (Some(warping_indicator), true) => warping_indicator,
+                        (Some(hiveing_indicator), true) => hiveing_indicator,
                         _ => {
                             if self.ambient_agent_view_model.as_ref().is_some_and(
                                 |ambient_agent_view_model| {
@@ -1364,7 +1364,7 @@ impl View for BlocklistAIStatusBar {
                                         .is_waiting_for_session()
                                 },
                             ) {
-                                // Don't render warping indicator - the loading screen is shown in the main view
+                                // Don't render hiveing indicator - the loading screen is shown in the main view
                                 return Empty::new().finish();
                             } else if agent_view_controller.is_active() {
                                 // The orchestration pill bar in the agent view header
@@ -1460,9 +1460,9 @@ pub enum BlocklistAIStatusBarAction {
     Stop,
     /// Force the agent's pending poll for a long-running command to resolve
     /// immediately with a fresh snapshot, bypassing its agent-set timer. Dispatched
-    /// by the inline `Check now` affordance in the warping indicator.
+    /// by the inline `Check now` affordance in the hiveing indicator.
     ForceRefreshAgentView {
-        block_id: warp_terminal::model::BlockId,
+        block_id: hive_terminal::model::BlockId,
     },
 }
 

@@ -5,19 +5,19 @@ use cloud_objects::cloud_object::Revision;
 use cloud_objects::ids::{ClientId, SyncId};
 use strum::IntoEnumIterator;
 use strum_macros::{EnumIter, IntoStaticStr};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_editor::editor::NavigationKey;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_editor::editor::NavigationKey;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Empty, Fill, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, ScrollbarWidth, Shrinkable,
 };
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::toggle_menu::{ToggleMenuItem, ToggleMenuStateHandle};
-use warpui::{
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::toggle_menu::{ToggleMenuItem, ToggleMenuStateHandle};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -597,7 +597,7 @@ impl EnumCreationDialog {
             .with_centered_text_label(label_text.to_owned())
             .with_style(UiComponentStyles {
                 font_size: Some(BUTTON_FONT_SIZE),
-                font_weight: Some(warpui::fonts::Weight::Normal),
+                font_weight: Some(hiveui::fonts::Weight::Normal),
                 ..Default::default()
             });
 
@@ -608,7 +608,7 @@ impl EnumCreationDialog {
         button
             .build()
             .on_click(move |ctx, _, _| ctx.dispatch_typed_action(action.clone()))
-            .with_cursor(warpui::platform::Cursor::PointingHand)
+            .with_cursor(hiveui::platform::Cursor::PointingHand)
             .finish()
     }
 

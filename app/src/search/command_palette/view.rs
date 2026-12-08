@@ -6,22 +6,22 @@ use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
 use itertools::Itertools;
 use lazy_static::lazy_static;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::WarpTheme;
-use warp_core::{send_telemetry_from_app_ctx, send_telemetry_from_ctx};
-use warp_search_core::data_source::{QueryFilter, QueryResult};
-use warp_search_core::result_renderer::QueryResultRenderer;
-use warp_util::path::LineAndColumnArg;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::HiveTheme;
+use hive_core::{send_telemetry_from_app_ctx, send_telemetry_from_ctx};
+use hive_search_core::data_source::{QueryFilter, QueryResult};
+use hive_search_core::result_renderer::QueryResultRenderer;
+use hive_util::path::LineAndColumnArg;
+use hiveui::elements::{
     Align, Border, ChildView, Clipped, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
     Container, CornerRadius, Dismiss, DispatchEventResult, Empty, EventHandler, Fill, Flex,
     ParentElement, Radius, SavePosition, Shrinkable,
 };
-use warpui::event::KeyState;
-use warpui::keymap::BindingId;
-use warpui::platform::keyboard::KeyCode;
-use warpui::units::{IntoPixels, Pixels};
-use warpui::{
+use hiveui::event::KeyState;
+use hiveui::keymap::BindingId;
+use hiveui::platform::keyboard::KeyCode;
+use hiveui::units::{IntoPixels, Pixels};
+use hiveui::{
     AppContext, Element, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity,
     TypedActionView, ViewContext, ViewHandle, WindowId,
 };
@@ -92,8 +92,8 @@ pub enum Event {
     InvokeEnvironmentVariables { id: SyncId },
     /// Open a notebook identified by `id`.
     OpenNotebook { id: SyncId },
-    /// View the relevant object in the Warp Drive sidebar.
-    ViewInWarpDrive { id: CloudObjectTypeAndId },
+    /// View the relevant object in the Hive Drive sidebar.
+    ViewInHiveDrive { id: CloudObjectTypeAndId },
     /// Open a file at the given path.
     OpenFile {
         path: String,
@@ -161,7 +161,7 @@ impl TypedActionView for View {
     }
 }
 
-impl warpui::View for View {
+impl hiveui::View for View {
     fn ui_name() -> &'static str {
         "CommandPaletteView"
     }
@@ -393,7 +393,7 @@ impl View {
                 | (PaletteMode::LaunchConfig, QueryFilter::LaunchConfigurations)
                 | (PaletteMode::Files, QueryFilter::Files)
                 | (PaletteMode::Conversations, QueryFilter::Conversations)
-                | (PaletteMode::WarpDrive, QueryFilter::Drive)
+                | (PaletteMode::HiveDrive, QueryFilter::Drive)
         )
     }
 
@@ -686,7 +686,7 @@ impl View {
         })
     }
 
-    fn render_palette_list(&self, theme: &WarpTheme, app: &AppContext) -> Box<dyn Element> {
+    fn render_palette_list(&self, theme: &HiveTheme, app: &AppContext) -> Box<dyn Element> {
         match self.search_bar_state.as_ref(app).query_result_renderers() {
             None => Empty::new().finish(),
             Some(renderers) if renderers.is_empty() => {
@@ -899,8 +899,8 @@ impl View {
                 ctx.emit(Event::InvokeEnvironmentVariables { id })
             }
             CommandPaletteItemAction::OpenNotebook { id } => ctx.emit(Event::OpenNotebook { id }),
-            CommandPaletteItemAction::ViewInWarpDrive { id } => {
-                ctx.emit(Event::ViewInWarpDrive { id })
+            CommandPaletteItemAction::ViewInHiveDrive { id } => {
+                ctx.emit(Event::ViewInHiveDrive { id })
             }
             CommandPaletteItemAction::NewSession { source } => {
                 self.dispatch_typed_action_on_view(source.action().deref(), ctx);
@@ -1013,11 +1013,11 @@ impl View {
         self.close(ctx, Some(result_action.result_type()));
     }
 
-    /// Dispatches `action` to the correct window and [`warpui::View`] by using the current state of
+    /// Dispatches `action` to the correct window and [`hiveui::View`] by using the current state of
     /// the [`BindingSource`] model.
     fn dispatch_typed_action_on_view(
         &self,
-        action: &dyn warpui::Action,
+        action: &dyn hiveui::Action,
         ctx: &mut ViewContext<Self>,
     ) {
         send_telemetry_from_ctx!(

@@ -3,13 +3,13 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use ai::agent::action_result::{AnyFileContent, FileContext};
-use ai_types::{WarpAiExecutionContext, WarpAiOsContext};
+use ai_types::{HiveAiExecutionContext, HiveAiOsContext};
 use anyhow::anyhow;
 use chrono::{Local, TimeZone, Utc};
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use warp_editor::render::model::LineCount;
-use warp_multi_agent_api::{FileContent, FileContentLineRange};
-use warp_terminal::shell::ShellType;
+use hive_editor::render::model::LineCount;
+use hive_multi_agent_api::{FileContent, FileContentLineRange};
+use hive_terminal::shell::ShellType;
 
 use crate::ai::agent::{
     AIAgentAttachment, AIAgentContext, AIAgentOutput, AIAgentOutputMessage,
@@ -133,10 +133,10 @@ fn transient_network_error_reports_pending_resume() {
 
 #[test]
 fn chatgpt_subscription_error_maps_known_actions_and_drops_unknown_kinds() {
-    use warp_multi_agent_api::response_event::stream_finished::ChatGptSubscriptionError;
-    use warp_multi_agent_api::response_event::stream_finished::chat_gpt_subscription_error::{
+    use hive_multi_agent_api::response_event::stream_finished::ChatGptSubscriptionError;
+    use hive_multi_agent_api::response_event::stream_finished::chat_gpt_subscription_error::{
         Action,
-        action::{ContinueWithWarpCredits, Kind, Retry},
+        action::{ContinueWithHiveCredits, Kind, Retry},
     };
 
     let error = RenderableAIError::from_chatgpt_subscription_error(ChatGptSubscriptionError {
@@ -155,7 +155,7 @@ fn chatgpt_subscription_error_maps_known_actions_and_drops_unknown_kinds() {
             },
             Action {
                 label: "Continue with Hive credits".to_string(),
-                kind: Some(Kind::ContinueWithWarpCredits(ContinueWithWarpCredits {})),
+                kind: Some(Kind::ContinueWithHiveCredits(ContinueWithHiveCredits {})),
             },
         ],
     });
@@ -180,7 +180,7 @@ fn chatgpt_subscription_error_maps_known_actions_and_drops_unknown_kinds() {
                 label: "Try again".to_string(),
             },
             ChatGPTSubscriptionErrorAction {
-                kind: ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits,
+                kind: ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits,
                 label: "Continue with Hive credits".to_string(),
             },
         ]
@@ -194,8 +194,8 @@ fn chatgpt_subscription_error_maps_known_actions_and_drops_unknown_kinds() {
 
 #[test]
 fn chatgpt_subscription_error_preserves_copy_text_in_action_and_plain_text() {
-    use warp_multi_agent_api::response_event::stream_finished::ChatGptSubscriptionError;
-    use warp_multi_agent_api::response_event::stream_finished::chat_gpt_subscription_error::{
+    use hive_multi_agent_api::response_event::stream_finished::ChatGptSubscriptionError;
+    use hive_multi_agent_api::response_event::stream_finished::chat_gpt_subscription_error::{
         Action,
         action::{CopyText, Kind},
     };
@@ -235,10 +235,10 @@ fn chatgpt_subscription_error_preserves_copy_text_in_action_and_plain_text() {
 
 #[test]
 fn chatgpt_subscription_error_maps_open_url_action_and_includes_link_in_text() {
-    use warp_multi_agent_api::response_event::stream_finished::ChatGptSubscriptionError;
-    use warp_multi_agent_api::response_event::stream_finished::chat_gpt_subscription_error::{
+    use hive_multi_agent_api::response_event::stream_finished::ChatGptSubscriptionError;
+    use hive_multi_agent_api::response_event::stream_finished::chat_gpt_subscription_error::{
         Action,
-        action::{ContinueWithWarpCredits, Kind, OpenUrl},
+        action::{ContinueWithHiveCredits, Kind, OpenUrl},
     };
 
     let error = RenderableAIError::from_chatgpt_subscription_error(ChatGptSubscriptionError {
@@ -254,7 +254,7 @@ fn chatgpt_subscription_error_maps_open_url_action_and_includes_link_in_text() {
             },
             Action {
                 label: "Continue with Hive credits".to_string(),
-                kind: Some(Kind::ContinueWithWarpCredits(ContinueWithWarpCredits {})),
+                kind: Some(Kind::ContinueWithHiveCredits(ContinueWithHiveCredits {})),
             },
         ],
     });
@@ -272,7 +272,7 @@ fn chatgpt_subscription_error_maps_open_url_action_and_includes_link_in_text() {
                 label: "Manage ChatGPT usage".to_string(),
             },
             ChatGPTSubscriptionErrorAction {
-                kind: ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits,
+                kind: ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits,
                 label: "Continue with Hive credits".to_string(),
             },
         ]
@@ -540,8 +540,8 @@ fn ai_agent_context_round_trips_tagged_variants() {
             are_file_symbols_indexed: true,
         },
         AIAgentContext::SelectedText("selected text".to_string()),
-        AIAgentContext::ExecutionEnvironment(WarpAiExecutionContext {
-            os: WarpAiOsContext {
+        AIAgentContext::ExecutionEnvironment(HiveAiExecutionContext {
+            os: HiveAiOsContext {
                 category: Some("MacOS".to_string()),
                 distribution: None,
             },
@@ -567,12 +567,12 @@ fn ai_agent_context_round_trips_tagged_variants() {
         AIAgentContext::ProjectRules {
             root_path: "/tmp/project".to_string(),
             active_rules: vec![FileContext::new(
-                "WARP.md".to_string(),
+                "HIVE.md".to_string(),
                 AnyFileContent::StringContent("Be nice.".to_string()),
                 None,
                 None,
             )],
-            additional_rule_paths: vec!["sub/WARP.md".to_string()],
+            additional_rule_paths: vec!["sub/HIVE.md".to_string()],
         },
         AIAgentContext::File(FileContext::new(
             "a.txt".to_string(),
@@ -585,8 +585,8 @@ fn ai_agent_context_round_trips_tagged_variants() {
             branch: Some("main".to_string()),
         },
         AIAgentContext::Repository {
-            name: "warp".to_string(),
-            owner: Some("warpdotdev".to_string()),
+            name: "hive".to_string(),
+            owner: Some("xhusnain".to_string()),
             host: Some("github.com".to_string()),
         },
         AIAgentContext::PullRequest {
@@ -594,7 +594,7 @@ fn ai_agent_context_round_trips_tagged_variants() {
             state: "OPEN".to_string(),
             draft: true,
             base_branch: "main".to_string(),
-            url: "https://github.com/warpdotdev/warp/pull/42".to_string(),
+            url: "https://github.com/xhusnain/hive/pull/42".to_string(),
         },
         AIAgentContext::Skills { skills: vec![] },
     ];

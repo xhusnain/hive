@@ -1,5 +1,5 @@
-use warp_core::SessionId;
-use warpui::{AppContext, EntityId, SingletonEntity};
+use hive_core::SessionId;
+use hiveui::{AppContext, EntityId, SingletonEntity};
 
 use crate::input_suggestions::HistoryInputSuggestion;
 use crate::terminal::history::{History, LinkedWorkflowData, UpArrowHistoryConfig};

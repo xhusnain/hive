@@ -5,9 +5,9 @@ use ai::api_keys::{ApiKeyManager, ChatGPTConnectFailure, ChatGPTConnectionStatus
 use settings::Setting as _;
 use url::Url;
 use uuid::Uuid;
-use warp_core::channel::ChannelState;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::server::server_api::ai::AIClient;
 use crate::settings::AISettings;
@@ -18,7 +18,7 @@ const CHATGPT_LINK_STATE_PARAM: &str = "state";
 const CHATGPT_LINKED_PARAM: &str = "chatgpt_linked";
 const CHATGPT_ERROR_PARAM: &str = "chatgpt_error";
 
-/// Keeps [`ApiKeyManager`]'s ChatGPT connection state in sync with warp-server,
+/// Keeps [`ApiKeyManager`]'s ChatGPT connection state in sync with hive-server,
 /// which owns the account link and any delegated credentials.
 pub struct ChatGPTSubscriptionModel {
     ai_client: Arc<dyn AIClient>,

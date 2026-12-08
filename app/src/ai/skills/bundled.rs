@@ -3,16 +3,16 @@ use std::path::{Path, PathBuf};
 
 use ai::skills::{ParsedSkill, SkillPathOrigin, SkillReference, parse_bundled_skill};
 use futures::TryStreamExt;
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::safe_warn;
-use warp_core::ui::icons::Icon;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::remote_path::RemotePath;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::safe_warn;
+use hive_core::ui::icons::Icon;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::remote_path::RemotePath;
+use hiveui::{AppContext, SingletonEntity};
 
 use super::SkillDescriptor;
 use crate::ai::mcp::{McpIntegration, TemplatableMCPServerManager};
@@ -26,7 +26,7 @@ pub enum BundledSkillActivation {
     Always,
     /// Active only in the TUI frontend.
     TuiOnly,
-    /// Active only when a specific Warp feature is enabled.
+    /// Active only when a specific Hive feature is enabled.
     RequiresFeature(FeatureFlag),
     /// Active only when a specific MCP server is running.
     RequiresMcp(McpIntegration),
@@ -37,7 +37,7 @@ pub enum BundledSkillActivation {
 pub(crate) const FACTORY_DEFERRED_REPOSITORIES_SKILL: &str = "factory-deferred-repositories";
 
 pub(crate) fn factory_deferred_repositories_skill_path() -> Option<PathBuf> {
-    warp_core::paths::bundled_resources_dir().map(|root| {
+    hive_core::paths::bundled_resources_dir().map(|root| {
         root.join("bundled")
             .join("skills")
             .join(FACTORY_DEFERRED_REPOSITORIES_SKILL)
@@ -185,16 +185,16 @@ struct BundledSkillDefinition {
     icon: Icon,
 }
 
-/// Skills bundled with Warp for a single host.
+/// Skills bundled with Hive for a single host.
 #[derive(Debug, Default)]
 pub struct BundledSkill {
     definitions: HashMap<String, BundledSkillDefinition>,
 }
 
 impl BundledSkill {
-    /// Detect all skill definitions bundled with Warp for the local host.
+    /// Detect all skill definitions bundled with Hive for the local host.
     pub async fn detect() -> Self {
-        let Some(resources_dir) = warp_core::paths::bundled_resources_dir() else {
+        let Some(resources_dir) = hive_core::paths::bundled_resources_dir() else {
             return Self::default();
         };
         Self::detect_in_resources_dir(resources_dir).await
@@ -205,7 +205,7 @@ impl BundledSkill {
     ///
     /// Called directly by the remote-server daemon, whose resources live at
     /// the global install location rather than inside an app bundle (which
-    /// is what [`warp_core::paths::bundled_resources_dir`] resolves).
+    /// is what [`hive_core::paths::bundled_resources_dir`] resolves).
     pub(crate) async fn detect_in_resources_dir(resources_dir: PathBuf) -> Self {
         let (mut definitions, figma_definitions) = futures::join!(
             load_bundled_skill_definitions(&resources_dir),
@@ -352,7 +352,7 @@ impl BundledSkill {
     }
 }
 
-/// Load skill definitions bundled with Warp.
+/// Load skill definitions bundled with Hive.
 async fn load_bundled_skill_definitions(
     resources_dir: &Path,
 ) -> HashMap<String, BundledSkillDefinition> {
@@ -460,11 +460,11 @@ fn display_optional_path(path: Option<PathBuf>) -> String {
 /// Builds the context map for bundled skill variable substitution.
 ///
 /// Supported variables:
-/// - `{{warp_server_url}}` - The server root URL (e.g., `https://api.warp.dev`)
-/// - `{{warp_cli_binary_name}}` - The CLI binary name (e.g., `warp` or `warp-cli`)
-/// - `{{warpctrl_binary_name}}` - The channel-specific Warp Control command name
-/// - `{{warpctrl_wrapper_path}}` - Path to the bundled Warp Control wrapper
-/// - `{{warp_url_scheme}}` - The URL scheme (e.g., `warp`, `warpdev`, `warppreview`)
+/// - `{{hive_server_url}}` - The server root URL (e.g., `https://api.hive.dev`)
+/// - `{{hive_cli_binary_name}}` - The CLI binary name (e.g., `hive` or `hive-cli`)
+/// - `{{hivectrl_binary_name}}` - The channel-specific Hive Control command name
+/// - `{{hivectrl_wrapper_path}}` - Path to the bundled Hive Control wrapper
+/// - `{{hive_url_scheme}}` - The URL scheme (e.g., `hive`, `hivedev`, `hivepreview`)
 /// - `{{settings_schema_path}}` - Path to the bundled JSON settings schema
 /// - `{{skill_dir}}` - Path to the bundled skill's directory
 /// - `{{settings_file_path}}` - Path to the user's settings TOML file
@@ -479,27 +479,27 @@ pub(crate) fn build_bundled_skill_context(
 ) -> HashMap<String, String> {
     [
         (
-            "warp_server_url".to_owned(),
+            "hive_server_url".to_owned(),
             ChannelState::server_root_url().into_owned(),
         ),
         (
-            "warp_cli_binary_name".to_owned(),
+            "hive_cli_binary_name".to_owned(),
             ChannelState::channel().cli_command_name().to_owned(),
         ),
         (
-            "warpctrl_binary_name".to_owned(),
-            ChannelState::channel().warpctrl_command_name().to_owned(),
+            "hivectrl_binary_name".to_owned(),
+            ChannelState::channel().hivectrl_command_name().to_owned(),
         ),
         (
-            "warpctrl_wrapper_path".to_owned(),
+            "hivectrl_wrapper_path".to_owned(),
             resources_dir
                 .join("bin")
-                .join(ChannelState::channel().warpctrl_command_name())
+                .join(ChannelState::channel().hivectrl_command_name())
                 .display()
                 .to_string(),
         ),
         (
-            "warp_url_scheme".to_owned(),
+            "hive_url_scheme".to_owned(),
             ChannelState::url_scheme().to_owned(),
         ),
         (
@@ -513,24 +513,24 @@ pub(crate) fn build_bundled_skill_context(
         (
             "gui_settings_file_path".to_owned(),
             display_optional_path(
-                warp_core::paths::gui_config_local_dir()
+                hive_core::paths::gui_config_local_dir()
                     .map(|config_dir| config_dir.join("settings.toml")),
             ),
         ),
         (
             "tui_settings_file_path".to_owned(),
-            warp_core::paths::tui_config_local_dir()
+            hive_core::paths::tui_config_local_dir()
                 .join("settings.toml")
                 .display()
                 .to_string(),
         ),
         (
             "gui_mcp_config_file_path".to_owned(),
-            display_optional_path(warp_core::paths::gui_mcp_config_file_path()),
+            display_optional_path(hive_core::paths::gui_mcp_config_file_path()),
         ),
         (
             "tui_mcp_config_file_path".to_owned(),
-            warp_core::paths::tui_mcp_config_file_path()
+            hive_core::paths::tui_mcp_config_file_path()
                 .display()
                 .to_string(),
         ),
@@ -549,11 +549,11 @@ pub(crate) fn build_bundled_skill_context(
 
 /// Returns the icon for a bundled skill, given its directory-based ID.
 /// Skills with a known brand (e.g. `pr-comments` → GitHub) get a
-/// branded icon; everything else falls back to the Warp logo.
+/// branded icon; everything else falls back to the Hive logo.
 pub(crate) fn icon_for_bundled_skill(skill_id: &str) -> Icon {
     match skill_id {
         "pr-comments" => Icon::Github,
-        _ => Icon::WarpLogoLight,
+        _ => Icon::HiveLogoLight,
     }
 }
 
@@ -570,7 +570,7 @@ pub(crate) fn activation_for_bundled_skill(
             BundledSkillActivation::RequiresFile(resources_dir.join("settings_schema.json"))
         }
         "tui-migrate-setup" => BundledSkillActivation::TuiOnly,
-        "hivectl" => BundledSkillActivation::RequiresFeature(FeatureFlag::WarpControlCli),
+        "hivectl" => BundledSkillActivation::RequiresFeature(FeatureFlag::HiveControlCli),
         // Gate the Factory MCP skill on the same flag that attaches the
         // Factory MCP server, so the skill and the server it documents roll
         // out together.

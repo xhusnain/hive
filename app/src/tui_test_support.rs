@@ -1,4 +1,4 @@
-//! Test-only app initialization used by the external `warp_tui` crate.
+//! Test-only app initialization used by the external `hive_tui` crate.
 use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::sync::Arc;
@@ -10,13 +10,13 @@ use ai_types::AIConversationId;
 use chrono::{Duration, Local};
 use cloud_objects::ids::ServerId;
 use settings::manager::SettingsManager;
-use warp_cli::agent::Harness;
-use warp_core::SessionId;
-use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_terminal::shell::{Shell, ShellType};
-use warpui::{AppContext, ModelContext, ModelHandle, SingletonEntity as _};
+use hive_cli::agent::Harness;
+use hive_core::SessionId;
+use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_terminal::shell::{Shell, ShellType};
+use hiveui::{AppContext, ModelContext, ModelHandle, SingletonEntity as _};
 
 use crate::LaunchMode;
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
@@ -66,7 +66,7 @@ use crate::terminal::safe_mode_settings::SafeModeSettings;
 use crate::terminal::session_settings::SessionSettings;
 use crate::terminal::{History, HistoryEntry, HistoryEvent};
 use crate::tui_onboarding_markers::TuiOnboardingMarkers;
-use crate::user_config::WarpConfig;
+use crate::user_config::HiveConfig;
 #[cfg(feature = "voice_input")]
 use crate::voice::transcriber::VoiceTranscriber;
 use crate::workspaces::team::{MembershipRole, Team, TeamMember};
@@ -103,14 +103,14 @@ pub fn forkable_tui_conversation_for_test(query: &str) -> AIConversation {
     let task_id = "tui-fork-test-root";
     let request_id = "tui-fork-test-request";
     let messages = vec![
-        warp_multi_agent_api::Message {
+        hive_multi_agent_api::Message {
             fetched_memories: Vec::new(),
             id: "tui-fork-test-user".to_owned(),
             task_id: task_id.to_owned(),
             server_message_data: String::new(),
             citations: Vec::new(),
-            message: Some(warp_multi_agent_api::message::Message::UserQuery(
-                warp_multi_agent_api::message::UserQuery {
+            message: Some(hive_multi_agent_api::message::Message::UserQuery(
+                hive_multi_agent_api::message::UserQuery {
                     query: query.to_owned(),
                     context: None,
                     referenced_attachments: HashMap::new(),
@@ -122,14 +122,14 @@ pub fn forkable_tui_conversation_for_test(query: &str) -> AIConversation {
             request_id: request_id.to_owned(),
             timestamp: None,
         },
-        warp_multi_agent_api::Message {
+        hive_multi_agent_api::Message {
             fetched_memories: Vec::new(),
             id: "tui-fork-test-agent".to_owned(),
             task_id: task_id.to_owned(),
             server_message_data: String::new(),
             citations: Vec::new(),
-            message: Some(warp_multi_agent_api::message::Message::AgentOutput(
-                warp_multi_agent_api::message::AgentOutput {
+            message: Some(hive_multi_agent_api::message::Message::AgentOutput(
+                hive_multi_agent_api::message::AgentOutput {
                     text: "Original response".to_owned(),
                 },
             )),
@@ -139,7 +139,7 @@ pub fn forkable_tui_conversation_for_test(query: &str) -> AIConversation {
     ];
     AIConversation::new_restored(
         AIConversationId::new(),
-        vec![warp_multi_agent_api::Task {
+        vec![hive_multi_agent_api::Task {
             id: task_id.to_owned(),
             messages,
             dependencies: None,
@@ -257,8 +257,8 @@ pub fn register_tui_input_mode_test_settings(ctx: &mut AppContext) {
     }
     init_and_register_user_preferences(ctx);
     ctx.add_singleton_model(|_| SettingsManager::default());
-    ctx.add_singleton_model(WarpConfig::mock);
-    warpui_extras::secure_storage::register_noop("test", ctx);
+    ctx.add_singleton_model(HiveConfig::mock);
+    hiveui_extras::secure_storage::register_noop("test", ctx);
     ctx.add_singleton_model(|_| ServerApiProvider::new_for_test());
     ctx.add_singleton_model(|_| AuthStateProvider::new_for_test());
     AISettings::register_and_subscribe_to_events(ctx);
@@ -344,14 +344,14 @@ pub fn queue_tui_permission_action(
 /// Registers the app models required to construct full TUI session views in tests.
 ///
 /// Registration order mirrors model subscription dependencies.
-pub fn register_tui_session_view_test_singletons(app: &mut warpui::App) {
+pub fn register_tui_session_view_test_singletons(app: &mut hiveui::App) {
     app.add_singleton_model(|ctx| AppExecutionMode::new(ExecutionMode::App, false, ctx));
-    app.update(warp_core::telemetry::testing::MockTelemetryContextProvider::register);
+    app.update(hive_core::telemetry::testing::MockTelemetryContextProvider::register);
     app.update(init_and_register_user_preferences);
     app.add_singleton_model(|_| SettingsManager::default());
-    app.add_singleton_model(WarpConfig::mock);
+    app.add_singleton_model(HiveConfig::mock);
     app.update(|ctx| {
-        warpui_extras::secure_storage::register_noop("test", ctx);
+        hiveui_extras::secure_storage::register_noop("test", ctx);
     });
     app.update(AISettings::register_and_subscribe_to_events);
     app.update(TuiVoiceSettings::register);
@@ -446,7 +446,7 @@ pub fn register_tui_session_view_test_singletons(app: &mut warpui::App) {
     #[cfg(feature = "local_fs")]
     app.add_singleton_model(repo_metadata::RepoMetadataModel::new);
     app.add_singleton_model(
-        crate::warp_managed_paths_watcher::WarpManagedPathsWatcher::new_for_testing,
+        crate::hive_managed_paths_watcher::HiveManagedPathsWatcher::new_for_testing,
     );
     app.add_singleton_model(crate::workflows::local_workflows::LocalWorkflows::new);
     app.add_singleton_model(crate::ai::skills::SkillManager::new);

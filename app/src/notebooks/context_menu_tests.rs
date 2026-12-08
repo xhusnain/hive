@@ -1,10 +1,10 @@
 use pathfinder_geometry::vector::vec2f;
 use string_offset::ByteOffset;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::model::CoreEditorModel;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::App;
-use warpui::platform::WindowStyle;
+use hive_core::ui::appearance::Appearance;
+use hive_editor::model::CoreEditorModel;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::App;
+use hiveui::platform::WindowStyle;
 
 use super::MenuSource;
 use crate::cloud_object::model::persistence::CloudModel;

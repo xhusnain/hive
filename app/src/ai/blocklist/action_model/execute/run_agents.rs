@@ -22,12 +22,12 @@ use ai_types::{AIAgentActionId, AIConversationId};
 use futures::FutureExt;
 use futures::future::BoxFuture;
 use uuid::Uuid;
-use warp_cli::agent::Harness;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::telemetry::TelemetryEvent as _;
-use warp_core::{send_telemetry_from_app_ctx, send_telemetry_from_ctx};
-use warp_features::FeatureFlag;
-use warpui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::telemetry::TelemetryEvent as _;
+use hive_core::{send_telemetry_from_app_ctx, send_telemetry_from_ctx};
+use hive_features::FeatureFlag;
+use hiveui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::start_agent::{StartAgentExecutor, StartAgentOutcome};
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
@@ -413,7 +413,7 @@ impl RunAgentsExecutor {
                     let kind = match slot {
                         ChildSlot::Failed(error) => RunAgentsAgentOutcomeKind::Failed { error },
                         ChildSlot::Pending(recv) => {
-                            let timeout = warpui::r#async::Timer::after(SPAWN_TIMEOUT);
+                            let timeout = hiveui::r#async::Timer::after(SPAWN_TIMEOUT);
                             match futures::future::select(Box::pin(recv.recv()), Box::pin(timeout))
                                 .await
                             {

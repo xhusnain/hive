@@ -18,11 +18,11 @@ use lazy_static::lazy_static;
 use mockall::Sequence;
 use rand::Rng;
 use settings::{RespectUserSyncSetting, SyncToCloud};
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user::TEST_USER_UID;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, ModelHandle};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user::TEST_USER_UID;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, ModelHandle};
 
 use super::*;
 use crate::auth::auth_manager::AuthManager;
@@ -247,7 +247,7 @@ fn mock_cloud_folder(id: SyncId, name: String, folder_id: Option<SyncId>) -> Clo
         CloudFolderModel {
             name,
             is_open: true,
-            is_warp_pack: false,
+            is_hive_pack: false,
         },
         CloudObjectMetadata {
             pending_changes_statuses: CloudObjectStatuses {
@@ -737,7 +737,7 @@ fn test_load_cloud_objects_on_initial_load_with_empty_cache() {
         initialize_app(&mut app, Vec::new(), Arc::new(cloud_object_server_api_mock));
 
         // Spend time waiting for the initial load to finish etc.
-        warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
         // TODO: @ianhodge - update tests once cloud model APIs are added
         // Now CloudModel should include all objects that were fetched via initial load
@@ -846,7 +846,7 @@ fn test_loading_all_cloud_objects_after_switching_from_offline() {
         check_cloud_folders(&mut app, 0);
 
         // Spend time waiting for the initial load to finish etc.
-        warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
         // Now CloudModel should include all objects that were fetched via initial load (in this
         // case: personal only)
@@ -865,7 +865,7 @@ fn test_loading_all_cloud_objects_after_switching_from_offline() {
         });
 
         // Spend time waiting for the load to finish etc.
-        warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
         // Now CloudModel should include all objects that were fetched via initial load
         check_cloud_workflows(&mut app, personal_workflows_len + team_workflows_len);
@@ -914,7 +914,7 @@ fn test_force_refresh_only_happens_once() {
         initialize_app(&mut app, Vec::new(), Arc::new(cloud_object_server_api_mock));
 
         // Spend time waiting for the initial load to finish etc.
-        warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
         // Check that pending refresh is now false on CloudModel
         CloudModel::handle(&app).read(&app, |model, _ctx| {
@@ -964,7 +964,7 @@ fn test_force_refresh_correctly_resets_timestamp() {
         initialize_app(&mut app, Vec::new(), Arc::new(cloud_object_server_api_mock));
 
         // Spend time waiting for the initial load to finish etc.
-        warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
         // Check that pending refresh is within the acceptable hour range. The lower bound is
         // measured from `start`: the refresh is scheduled relative to the clock at the moment it
@@ -1189,7 +1189,7 @@ fn test_object_editor_timeout() {
                 .expect("notebook should exist");
 
             // Set the editor to be somebody else.
-            notebook.metadata.current_editor_uid = Some("ian@warp.dev".to_string());
+            notebook.metadata.current_editor_uid = Some("ian@hive.dev".to_string());
         });
 
         let current_editor = CloudViewModel::handle(&app).read(&app, |view_model, ctx| {
@@ -1273,7 +1273,7 @@ fn assert_sorting_timestamp(id: ServerId, expected_ts: impl Into<ServerTimestamp
 }
 
 /// Test that, if an object is updated, we recalculate its ancestors' sorting timestamps too. This
-/// way, the folders containing the updated object move to the top of the Warp Drive index if it's
+/// way, the folders containing the updated object move to the top of the Hive Drive index if it's
 /// sorted by last updated.
 #[test]
 fn test_update_folder_timestamp_from_child_update() {

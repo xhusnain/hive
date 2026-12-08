@@ -1,6 +1,6 @@
-//! The headless `warp-tui` front-end's app-side entry point.
+//! The headless `hive-tui` front-end's app-side entry point.
 //!
-//! `warp_tui` boots the real headless Warp app via [`crate::run_tui`]. Once
+//! `hive_tui` boots the real headless Hive app via [`crate::run_tui`]. Once
 //! shared initialization is done, [`init`] registers the [`TuiLoginModel`] that
 //! the TUI observes, mounts the TUI immediately (so it renders right away), and
 //! leaves device authorization behind an explicit welcome-screen action. The
@@ -20,9 +20,9 @@ use telemetry::{
 };
 use url::Url;
 pub use user_info::{TuiUserInfoManager, TuiUserInfoManagerEvent, TuiUserInfoSnapshot};
-use warp_core::telemetry::TelemetryEvent as _;
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
-use warpui::{AppContext, Entity, SingletonEntity};
+use hive_core::telemetry::TelemetryEvent as _;
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hiveui::{AppContext, Entity, SingletonEntity};
 
 use crate::TuiMountFn;
 use crate::ai::mcp::FileBasedMCPManager;
@@ -30,7 +30,7 @@ use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::{self};
 use crate::tui_onboarding_markers::TuiOnboardingMarkers;
 
-/// Login state of the headless TUI, observed by the `warp_tui` root view to
+/// Login state of the headless TUI, observed by the `hive_tui` root view to
 /// decide whether to show the login placeholder or the input UI.
 pub enum TuiLoginPhase {
     /// No validated user identity is available, so the login welcome remains visible.
@@ -65,7 +65,7 @@ enum TuiAuthBrowserFlow {
 }
 
 /// Singleton holding the TUI's [`TuiLoginPhase`]. Updated by [`init`]'s auth
-/// flow and read by the `warp_tui` root view.
+/// flow and read by the `hive_tui` root view.
 pub struct TuiLoginModel {
     phase: TuiLoginPhase,
     browser_flow: TuiAuthBrowserFlow,
@@ -345,14 +345,14 @@ fn tui_verification_url(verification_url: &str, user_code: &str) -> String {
     if !has_user_code {
         query.append_pair("user_code", user_code);
     }
-    query.append_pair("source", "warp-agent-cli");
+    query.append_pair("source", "hive-agent-cli");
     drop(query);
     verification_url.into()
 }
 
 fn activate_global_mcp_servers(ctx: &mut AppContext) {
     FileBasedMCPManager::handle(ctx).update(ctx, |manager, ctx| {
-        manager.activate_global_warp_servers(ctx);
+        manager.activate_global_hive_servers(ctx);
     });
 }
 
@@ -386,7 +386,7 @@ fn start_tui_device_login_with_entrypoint(
         authorize_device(ctx);
     }
 }
-/// Logs out the current TUI user and sends them to Warp web's logged-out flow.
+/// Logs out the current TUI user and sends them to Hive web's logged-out flow.
 pub fn log_out_tui(ctx: &mut AppContext) {
     auth::log_out(ctx);
     TuiOnboardingMarkers::handle(ctx).update(ctx, |markers, ctx| {
@@ -429,7 +429,7 @@ fn set_login_phase(ctx: &mut AppContext, phase: TuiLoginPhase) {
 
 fn send_tui_onboarding_event(event: Option<TuiOnboardingTelemetryEvent>, ctx: &mut AppContext) {
     if let Some(event) = event {
-        warp_core::send_telemetry_from_app_ctx!(event, ctx);
+        hive_core::send_telemetry_from_app_ctx!(event, ctx);
     }
 }
 

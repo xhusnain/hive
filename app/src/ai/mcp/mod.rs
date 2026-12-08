@@ -19,14 +19,14 @@ use strum_macros::EnumIter;
 #[cfg(not(target_family = "wasm"))]
 pub use templatable_manager::McpIntegration;
 pub use templatable_manager::TemplatableMCPServerManager;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
 
 use crate::cloud_object::CloudObjectUuid;
 use crate::cloud_object::model::generic_string_model::StringModel;
 use crate::cloud_object::model::json_model::JsonModel;
-use crate::drive::items::WarpDriveItem;
-use crate::drive::items::mcp_server::WarpDriveMCPServer;
+use crate::drive::items::HiveDriveItem;
+use crate::drive::items::mcp_server::HiveDriveMCPServer;
 use crate::server::sync_queue::QueueItem;
 
 cfg_if::cfg_if! {
@@ -68,7 +68,7 @@ pub mod parsing;
 #[cfg(not(target_family = "wasm"))]
 pub use parsing::ParsedTemplatableMCPServerResult;
 #[cfg(not(target_family = "wasm"))]
-use warp_errors::report_error;
+use hive_errors::report_error;
 #[cfg(not(target_family = "wasm"))]
 pub mod reconnecting_peer;
 
@@ -121,17 +121,17 @@ impl StringModel for MCPServer {
         None
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         false
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         id: SyncId,
         _appearance: &Appearance,
         mcp_server: &CloudMCPServer,
-    ) -> Option<Box<dyn WarpDriveItem>> {
-        Some(Box::new(WarpDriveMCPServer::new(
+    ) -> Option<Box<dyn HiveDriveItem>> {
+        Some(Box::new(HiveDriveMCPServer::new(
             CloudObjectTypeAndId::GenericStringObject {
                 object_type: GenericStringObjectFormat::Json(JsonObjectType::MCPServer),
                 id,
@@ -493,7 +493,7 @@ pub enum MCPServerUpdate {
     },
 }
 
-/// The home directory that global (non-Warp) provider configs are resolved against. Tests
+/// The home directory that global (non-Hive) provider configs are resolved against. Tests
 /// redirect it through `HOME`; `dirs::home_dir()` ignores that variable on Windows.
 pub(crate) fn home_dir() -> Option<PathBuf> {
     #[cfg(test)]
@@ -507,14 +507,14 @@ pub(crate) fn home_dir() -> Option<PathBuf> {
 
 pub(crate) fn home_config_file_path(provider: MCPProvider) -> Option<PathBuf> {
     match provider {
-        MCPProvider::Warp => warp_core::paths::warp_home_mcp_config_file_path(),
+        MCPProvider::Hive => hive_core::paths::hive_home_mcp_config_file_path(),
         _ => home_dir().map(|home_dir| home_dir.join(provider.home_config_path())),
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter)]
 pub enum MCPProvider {
-    Warp,
+    Hive,
     Claude,
     Codex,
     Agents,
@@ -523,7 +523,7 @@ pub enum MCPProvider {
 impl MCPProvider {
     pub fn display_name(&self) -> &str {
         match self {
-            MCPProvider::Warp => "Hive",
+            MCPProvider::Hive => "Hive",
             MCPProvider::Claude => "Claude",
             MCPProvider::Codex => "Codex",
             MCPProvider::Agents => "Other Agents",
@@ -532,13 +532,13 @@ impl MCPProvider {
 
     pub fn icon(&self) -> Icon {
         match self {
-            // Warp's own agent MCP config — use the Warp agent brand mark.
-            MCPProvider::Warp => Icon::Agent,
+            // Hive's own agent MCP config — use the Hive agent brand mark.
+            MCPProvider::Hive => Icon::Agent,
             MCPProvider::Claude => Icon::ClaudeLogo,
             MCPProvider::Codex => Icon::OpenAILogo,
             // "Other Agents" is the cross-tool .agents/.mcp.json convention for
-            // third-party agent tooling (not Warp-branded). Use a neutral AI
-            // icon so this row never carries the Warp agent mark, and the two
+            // third-party agent tooling (not Hive-branded). Use a neutral AI
+            // icon so this row never carries the Hive agent mark, and the two
             // rows remain visually distinct once Icon::Agent gets its own asset.
             MCPProvider::Agents => Icon::AiAssistant,
         }
@@ -547,7 +547,7 @@ impl MCPProvider {
     /// Returns the path of the provider's config file relative to the home directory.
     pub fn home_config_path(&self) -> &'static Path {
         match self {
-            MCPProvider::Warp => Path::new(".warp/.mcp.json"),
+            MCPProvider::Hive => Path::new(".hive/.mcp.json"),
             MCPProvider::Claude => Path::new(".claude.json"),
             MCPProvider::Codex => Path::new(".codex/config.toml"),
             MCPProvider::Agents => Path::new(".agents/.mcp.json"),
@@ -557,7 +557,7 @@ impl MCPProvider {
     /// Returns the path of the provider's config file relative to a project root.
     pub fn project_config_path(&self) -> &'static Path {
         match self {
-            MCPProvider::Warp => Path::new(".warp/.mcp.json"),
+            MCPProvider::Hive => Path::new(".hive/.mcp.json"),
             MCPProvider::Claude => Path::new(".mcp.json"),
             MCPProvider::Codex => Path::new(".codex/config.toml"),
             MCPProvider::Agents => Path::new(".agents/.mcp.json"),
@@ -581,7 +581,7 @@ pub fn mcp_provider_from_file_path(file_path: &Path) -> Option<MCPProvider> {
     }
     // Fall back to project-config suffix match, preferring the longest
     // (most-specific) suffix.
-    // This avoids `.mcp.json` shadowing `.warp/.mcp.json`, for example.
+    // This avoids `.mcp.json` shadowing `.hive/.mcp.json`, for example.
     let mut best: Option<(MCPProvider, usize)> = None;
     for provider in MCPProvider::iter() {
         let cfg = provider.project_config_path();

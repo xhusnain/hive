@@ -1,8 +1,8 @@
 use session_sharing_protocol::common::{ParticipantId, ParticipantList, SessionId};
 use session_sharing_protocol::sharer::SessionSourceType;
-use warp_server_auth::user_uid::UserUid;
-use warpui::platform::WindowStyle;
-use warpui::{App, SingletonEntity, ViewHandle};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, SingletonEntity, ViewHandle};
 
 use crate::GlobalResourceHandles;
 use crate::editor::ReplicaId;

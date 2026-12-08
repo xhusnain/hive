@@ -33,19 +33,19 @@ use instant::Instant;
 use opentelemetry_http::{Bytes, HttpClient, HttpError, Request, Response};
 use opentelemetry_sdk::trace::SdkTracerProvider;
 use serde::{Deserialize, Serialize};
-use warp_managed_secrets::client::{IdentityTokenOptions, TaskIdentityToken};
-use warpui::r#async::{FutureExt as _, Timer};
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_managed_secrets::client::{IdentityTokenOptions, TaskIdentityToken};
+use hiveui::r#async::{FutureExt as _, Timer};
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::server::server_api::managed_secrets::AppManagedSecretsClient;
 
 /// The environment variables form the immutable dispatch-time authentication bootstrap.
-pub(super) const CLOUD_AGENT_OTLP_TOKEN: &str = "WARP_CLOUD_AGENT_OTLP_TOKEN";
-pub(super) const CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT: &str = "WARP_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT";
+pub(super) const CLOUD_AGENT_OTLP_TOKEN: &str = "HIVE_CLOUD_AGENT_OTLP_TOKEN";
+pub(super) const CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT: &str = "HIVE_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT";
 const OZ_RUN_ID: &str = "OZ_RUN_ID";
-const PREWARMED_SANDBOX_ID: &str = "WARP_PREWARMED_SANDBOX_ID";
+const PREWARMED_SANDBOX_ID: &str = "HIVE_PREWARMED_SANDBOX_ID";
 /// The collector audience and requested lifetime are fixed by the cloud-agent trace contract.
-const COLLECTOR_AUDIENCE: &str = "warp-cloud-agent-otel";
+const COLLECTOR_AUDIENCE: &str = "hive-cloud-agent-otel";
 const REFRESHED_TOKEN_DURATION: Duration = Duration::from_secs(60 * 60);
 /// Proactive refresh starts roughly twenty minutes before expiry, with jitter to spread load.
 const PROACTIVE_REFRESH_BUFFER: Duration = Duration::from_secs(20 * 60);

@@ -7,10 +7,10 @@ use parking_lot::Mutex;
 use settings::Setting as _;
 use tempfile::tempdir;
 use url::Url;
-use warp_terminal::shell::ShellType;
-use warp_util::file_type::is_markdown_file;
-use warp_util::path::LineAndColumnArg;
-use warpui::{App, ModelHandle, SingletonEntity, WindowId};
+use hive_terminal::shell::ShellType;
+use hive_util::file_type::is_markdown_file;
+use hive_util::path::LineAndColumnArg;
+use hiveui::{App, ModelHandle, SingletonEntity, WindowId};
 
 use super::{LinkTarget, NotebookLinks, ResolveError, SessionSource};
 use crate::notebooks::link::LinkEvent;
@@ -54,7 +54,7 @@ fn local_file_location(path: impl Into<PathBuf>, line: usize, column: Option<usi
 lazy_static! {
     // ActiveSession holds a weak reference to the session, so we need this strong one to keep it
     // alive.
-    static ref TEST_SESSION: Arc<Session> = Arc::new(Session::test().with_shell_launch_data(warp_terminal::shell::ShellLaunchData::Executable { executable_path: PathBuf::from("/bin/bash"), shell_type: ShellType::Bash }));
+    static ref TEST_SESSION: Arc<Session> = Arc::new(Session::test().with_shell_launch_data(hive_terminal::shell::ShellLaunchData::Executable { executable_path: PathBuf::from("/bin/bash"), shell_type: ShellType::Bash }));
 }
 
 /// Initialize the app and link resolver. For test purposes, we only care about the base
@@ -142,8 +142,8 @@ fn test_resolve_bare_url() {
             url("http://google.com")
         );
         assert_eq!(
-            resolve(&app, &links, "warp.dev").await,
-            url("http://warp.dev")
+            resolve(&app, &links, "hive.dev").await,
+            url("http://hive.dev")
         );
         assert_eq!(
             resolve(&app, &links, "bbc.co.uk").await,
@@ -212,7 +212,7 @@ fn test_open_local_image_uses_system_generic_target() {
 #[test]
 fn test_open_extensionless_non_text_file_does_not_emit_open_event() {
     // Regression test: an extensionless file (e.g. a disguised executable) is classified as
-    // binary by `is_file_openable_in_warp`, which previously routed it to `SystemGeneric` and
+    // binary by `is_file_openable_in_hive`, which previously routed it to `SystemGeneric` and
     // ultimately `NSWorkspace.openURL` — allowing arbitrary code execution. After the fix,
     // such files are revealed in Finder / Explorer instead of opened, so no `OpenFileWithTarget`
     // event should be emitted.
@@ -252,12 +252,12 @@ fn test_resolve_valid_url() {
         let links = init_link_model(&mut app, None);
 
         assert_eq!(
-            resolve(&app, &links, "https://warp.dev").await,
-            url("https://warp.dev")
+            resolve(&app, &links, "https://hive.dev").await,
+            url("https://hive.dev")
         );
         assert_eq!(
-            resolve(&app, &links, "mailto:test@warp.dev").await,
-            url("mailto:test@warp.dev")
+            resolve(&app, &links, "mailto:test@hive.dev").await,
+            url("mailto:test@hive.dev")
         );
     });
 }

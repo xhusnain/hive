@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use instant::Instant;
-use warp_terminal::model::BlockId;
+use hive_terminal::model::BlockId;
 
 use super::sampler::aggregate_state;
 use super::{BlockActivity, LrcActivityMonitor, LrcProcessState, PidSample, ProcessSample};

@@ -5,7 +5,7 @@ use std::pin::Pin;
 
 use anyhow::Error;
 use cloud_object_models::ProvidersConfig;
-use warpui::ModelSpawner;
+use hiveui::ModelSpawner;
 
 use super::terminal::TerminalDriver;
 

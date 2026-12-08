@@ -1,9 +1,9 @@
 //! Generic model for tracking the selected item in an inline menu.
 use std::collections::HashSet;
 
-use warp_search_core::data_source::QueryFilter;
-use warpui::elements::MouseStateHandle;
-use warpui::{Entity, ModelContext};
+use hive_search_core::data_source::QueryFilter;
+use hiveui::elements::MouseStateHandle;
+use hiveui::{Entity, ModelContext};
 
 use crate::terminal::input::inline_menu::view::InlineMenuAction;
 

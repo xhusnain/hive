@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use warp_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use warp_features::FeatureFlag;
+use hive_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use hive_features::FeatureFlag;
 
 pub const ACCOUNT_FIRST_FLOW_VERSION: &str = "account_first_v1";
 
@@ -44,7 +44,7 @@ pub enum OnboardingEvent {
         autonomy: Option<String>,
         has_project_path: bool,
         /// How the user is accessing AI when intention is agent_driven:
-        /// "warp_agent" or "third_party". None when intention is not agent_driven.
+        /// "hive_agent" or "third_party". None when intention is not agent_driven.
         ai_access: Option<String>,
     },
     /// The user clicked the "Get Started" button.
@@ -283,7 +283,7 @@ impl TelemetryEvent for OnboardingEvent {
     }
 
     fn event_descs() -> impl Iterator<Item = Box<dyn TelemetryEventDesc>> {
-        warp_core::telemetry::enum_events::<Self>()
+        hive_core::telemetry::enum_events::<Self>()
     }
 }
 
@@ -385,7 +385,7 @@ impl TelemetryEventDesc for OnboardingEventDiscriminant {
     }
 }
 
-warp_core::register_telemetry_event!(OnboardingEvent);
+hive_core::register_telemetry_event!(OnboardingEvent);
 
 #[cfg(test)]
 #[path = "telemetry_tests.rs"]

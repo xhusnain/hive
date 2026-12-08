@@ -13,20 +13,20 @@ use persistence::model::{
     ChargedUsageTotals, FULL_TERMINAL_USE_CATEGORY, ModelTokenUsage, PRIMARY_AGENT_CATEGORY,
 };
 use thousands::Separable;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_multi_agent_api as api;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_multi_agent_api as api;
+use hiveui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss,
     DispatchEventResult, DropShadow, Empty, EventHandler, Expanded, Flex, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentElement,
     PositionedElementAnchor, PositionedElementOffsetBounds, Radius, SavePosition, Shrinkable,
     Stack, Text,
 };
-use warpui::platform::Cursor;
-use warpui::text_layout::ClipConfig;
-use warpui::{
+use hiveui::platform::Cursor;
+use hiveui::text_layout::ClipConfig;
+use hiveui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
 };
 
@@ -334,7 +334,7 @@ impl UsagePopoverView {
                 .with_color(label_color)
                 .finish();
             let icon_element =
-                ConstrainedBox::new(icon.to_warpui_icon(label_color.into()).finish())
+                ConstrainedBox::new(icon.to_hiveui_icon(label_color.into()).finish())
                     .with_width(overline_font_size)
                     .with_height(overline_font_size)
                     .finish();
@@ -441,7 +441,7 @@ impl UsagePopoverView {
         Some(column.finish())
     }
 
-    /// Renders the non-collapsible "PLATFORM USAGE" section: Warp's platform
+    /// Renders the non-collapsible "PLATFORM USAGE" section: Hive's platform
     /// fee, which unlike inference cost isn't attributable to any single
     /// model. Omitted when the conversation incurred no platform fee.
     fn render_platform_usage_section(
@@ -622,7 +622,7 @@ impl UsagePopoverView {
             exact_token_count_tooltip(row.tokens),
         );
         let chevron =
-            ConstrainedBox::new(chevron_icon.to_warpui_icon(chevron_color.into()).finish())
+            ConstrainedBox::new(chevron_icon.to_hiveui_icon(chevron_color.into()).finish())
                 .with_width(10.)
                 .with_height(10.)
                 .finish();
@@ -1240,7 +1240,7 @@ impl ModelChargedUsage {
 /// and merging them would double-count the charges on both rows.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum ModelChargeKey {
-    /// Warp API-key and BYOK usage, keyed by the server-known model id.
+    /// Hive API-key and BYOK usage, keyed by the server-known model id.
     Standard(String),
     /// Custom-endpoint usage, keyed by the upstream `config_key`.
     CustomEndpoint(String),
@@ -1365,15 +1365,15 @@ fn charged_usage_for_custom_label(
 
 /// Merges the three token buckets and their per-category breakdowns.
 fn merge_model_token_usage(target: &mut ModelTokenUsage, source: &ModelTokenUsage) {
-    target.warp_tokens = target.warp_tokens.saturating_add(source.warp_tokens);
+    target.hive_tokens = target.hive_tokens.saturating_add(source.hive_tokens);
     target.byok_tokens = target.byok_tokens.saturating_add(source.byok_tokens);
     target.custom_endpoint_tokens = target
         .custom_endpoint_tokens
         .saturating_add(source.custom_endpoint_tokens);
     let category_maps = [
         (
-            &mut target.warp_token_usage_by_category,
-            &source.warp_token_usage_by_category,
+            &mut target.hive_token_usage_by_category,
+            &source.hive_token_usage_by_category,
         ),
         (
             &mut target.byok_token_usage_by_category,
@@ -1419,7 +1419,7 @@ fn model_usage_rows(
             continue;
         }
 
-        let reported_tokens = model.warp_tokens as u64 + model.byok_tokens as u64;
+        let reported_tokens = model.hive_tokens as u64 + model.byok_tokens as u64;
         let charged_usage = charged_usage_for_standard_row(
             &model.model_id,
             charged_usage_by_key,
@@ -1511,7 +1511,7 @@ fn model_usage_rows(
 /// non-zero tokens in.
 fn role_for_model(model: &ModelTokenUsage) -> Option<ModelRole> {
     let categories = [
-        &model.warp_token_usage_by_category,
+        &model.hive_token_usage_by_category,
         &model.byok_token_usage_by_category,
         &model.custom_endpoint_token_usage_by_category,
     ];

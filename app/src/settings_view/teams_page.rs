@@ -13,31 +13,31 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
-use warp_server_auth::user_uid::UserUid;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     Align, Border, ChildAnchor, Clipped, ClippedScrollStateHandle, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Element, Flex, FormattedTextElement, HighlightedHyperlink,
     Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, SavePosition, ScrollTarget, ScrollToPositionMode,
     Shrinkable, Stack, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::presenter::ChildView;
-use warpui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::ui_components::text_input::TextInput;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::ui_components::text_input::TextInput;
+use hiveui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
@@ -162,7 +162,7 @@ lazy_static! {
     static ref DELINQUENCY_BADGE_TEXT_COLOR: ColorU = ColorU::new(0, 0, 0, 190);
 }
 
-fn owner_state_chip_text_color(theme: &warp_core::ui::theme::WarpTheme) -> ColorU {
+fn owner_state_chip_text_color(theme: &hive_core::ui::theme::HiveTheme) -> ColorU {
     let chip_background = theme
         .background()
         .blend(&theme.accent().with_opacity(OWNER_STATE_CHIP_ACCENT_OPACITY));
@@ -173,7 +173,7 @@ fn dim_color(color: ColorU) -> ColorU {
     ColorU::new(color.r, color.g, color.b, color.a / 2)
 }
 
-fn item_row_text_color(appearance: &Appearance, is_disabled: bool) -> warp_core::ui::theme::Fill {
+fn item_row_text_color(appearance: &Appearance, is_disabled: bool) -> hive_core::ui::theme::Fill {
     if is_disabled {
         appearance.theme().disabled_ui_text_color()
     } else {
@@ -225,7 +225,7 @@ pub enum TeamsPageAction {
     SendEmailInvites {
         team_uid: ServerId,
     },
-    OpenWarpDrive,
+    OpenHiveDrive,
     GenerateUpgradeLink {
         team_uid: ServerId,
     },
@@ -355,7 +355,7 @@ impl TryFrom<&TeamsPageAction> for TelemetryEvent {
 #[derive(Clone)]
 pub enum TeamsPageViewEvent {
     TeamsChanged,
-    OpenWarpDrive,
+    OpenHiveDrive,
     ShowToast {
         message: String,
         flavor: ToastFlavor,
@@ -769,7 +769,7 @@ impl TypedActionView for TeamsPageView {
                 self.join_workspace_from_discovery(*workspace_uid, *team_uid, ctx);
                 ctx.notify();
             }
-            TeamsPageAction::OpenWarpDrive => ctx.emit(TeamsPageViewEvent::OpenWarpDrive),
+            TeamsPageAction::OpenHiveDrive => ctx.emit(TeamsPageViewEvent::OpenHiveDrive),
             TeamsPageAction::ShowLeaveTeamConfirmationDialog => {
                 let variant = self.leave_team_confirmation_variant(ctx);
                 self.show_team_action_confirmation(
@@ -1277,7 +1277,7 @@ impl TeamsPageView {
                 ctx.open_url(upgrade_link);
             }
             UserWorkspacesEvent::GenerateUpgradeLinkRejected(err) => self.show_error(
-                "Failed to generate upgrade link. Please contact us at feedback@warp.dev",
+                "Failed to generate upgrade link. Please contact us at feedback@hive.dev",
                 Some(err),
                 ctx,
             ),
@@ -1285,7 +1285,7 @@ impl TeamsPageView {
                 ctx.open_url(billing_session_link);
             }
             UserWorkspacesEvent::GenerateStripeBillingPortalLinkRejected(err) => self.show_error(
-                "Failed to generate billing link. Please contact us at feedback@warp.dev",
+                "Failed to generate billing link. Please contact us at feedback@hive.dev",
                 Some(err),
                 ctx,
             ),
@@ -1299,7 +1299,7 @@ impl TeamsPageView {
             UserWorkspacesEvent::JoinTeamWithTeamDiscoverySuccess => {
                 self.discovery_join_target = None;
                 self.workspace_discovery_screen.show_options();
-                // Force refresh of Warp Drive objects after joining a team
+                // Force refresh of Hive Drive objects after joining a team
                 UpdateManager::handle(ctx).update(ctx, move |update_manager, ctx| {
                     update_manager.refresh_updated_objects(ctx);
                 });
@@ -2054,7 +2054,7 @@ impl TeamsPageView {
                 ctx,
             );
         });
-        ctx.dispatch_typed_action(&WorkspaceAction::OpenWarpDrive);
+        ctx.dispatch_typed_action(&WorkspaceAction::OpenHiveDrive);
     }
 
     fn set_team_member_role(
@@ -2660,7 +2660,7 @@ impl TeamsWidget {
         let alert_icon = Container::new(
             ConstrainedBox::new(
                 Icon::AlertCircle
-                    .to_warpui_icon(active_text.with_opacity(90))
+                    .to_hiveui_icon(active_text.with_opacity(90))
                     .finish(),
             )
             .with_max_height(20.)
@@ -2785,11 +2785,11 @@ impl TeamsWidget {
                 .with_centered_text_label(cta_label.to_owned())
                 .with_hovered_styles(UiComponentStyles {
                     background: Some(
-                        warp_core::ui::theme::Fill::from(error_color)
+                        hive_core::ui::theme::Fill::from(error_color)
                             .with_opacity(20)
                             .into(),
                     ),
-                    border_color: Some(warp_core::ui::theme::Fill::from(error_color).into()),
+                    border_color: Some(hive_core::ui::theme::Fill::from(error_color).into()),
                     ..Default::default()
                 })
                 .build()
@@ -2801,8 +2801,8 @@ impl TeamsWidget {
         }
 
         let error_color = theme.ui_error_color();
-        let background_fill = warp_core::ui::theme::Fill::from(error_color).with_opacity(10);
-        let border_fill = warp_core::ui::theme::Fill::from(error_color);
+        let background_fill = hive_core::ui::theme::Fill::from(error_color).with_opacity(10);
+        let border_fill = hive_core::ui::theme::Fill::from(error_color);
         Container::new(content_row.finish())
             .with_vertical_padding(12.)
             .with_horizontal_padding(horizontal_padding)
@@ -2856,7 +2856,7 @@ impl TeamsWidget {
         let horizontal_padding = 16.;
         let theme = appearance.theme();
         let currency_icon = Container::new(
-            ConstrainedBox::new(Icon::CoinsStacked.to_warpui_icon(theme.accent()).finish())
+            ConstrainedBox::new(Icon::CoinsStacked.to_hiveui_icon(theme.accent()).finish())
                 .with_max_height(20.)
                 .with_max_width(20.)
                 .finish(),
@@ -3042,7 +3042,7 @@ impl TeamsWidget {
                 TextAndIcon::new(
                     TextAndIconAlignment::IconFirst,
                     BROWSE_TEAMS_BUTTON_LABEL,
-                    Icon::Search.to_warpui_icon(appearance.theme().accent()),
+                    Icon::Search.to_hiveui_icon(appearance.theme().accent()),
                     MainAxisSize::Min,
                     MainAxisAlignment::Center,
                     vec2f(14., 14.),
@@ -3072,7 +3072,7 @@ impl TeamsWidget {
                 TextAndIcon::new(
                     TextAndIconAlignment::IconFirst,
                     SWITCH_TEAM_BUTTON_LABEL,
-                    Icon::SwitchHorizontal01.to_warpui_icon(appearance.theme().accent()),
+                    Icon::SwitchHorizontal01.to_hiveui_icon(appearance.theme().accent()),
                     MainAxisSize::Min,
                     MainAxisAlignment::Center,
                     vec2f(14., 14.),
@@ -3173,7 +3173,7 @@ impl TeamsWidget {
                     Container::new(self.render_delinquency_badge(
                         appearance,
                         "PAST DUE".into(),
-                        warp_core::ui::theme::Fill::from(*PAST_DUE_BADGE_COLOR).into(),
+                        hive_core::ui::theme::Fill::from(*PAST_DUE_BADGE_COLOR).into(),
                     ))
                     .with_margin_left(8.)
                     .finish(),
@@ -3184,7 +3184,7 @@ impl TeamsWidget {
                     Container::new(self.render_delinquency_badge(
                         appearance,
                         "UNPAID".into(),
-                        warp_core::ui::theme::Fill::from(*UNPAID_BADGE_COLOR).into(),
+                        hive_core::ui::theme::Fill::from(*UNPAID_BADGE_COLOR).into(),
                     ))
                     .with_margin_left(8.)
                     .finish(),
@@ -3249,7 +3249,7 @@ impl TeamsWidget {
                 TextAndIcon::new(
                     TextAndIconAlignment::IconFirst,
                     "Contact support",
-                    Icon::Phone.to_warpui_icon(appearance.theme().accent()),
+                    Icon::Phone.to_hiveui_icon(appearance.theme().accent()),
                     MainAxisSize::Min,
                     MainAxisAlignment::Center,
                     vec2f(14., 14.),
@@ -3278,7 +3278,7 @@ impl TeamsWidget {
                 TextAndIcon::new(
                     TextAndIconAlignment::IconFirst,
                     "Manage billing",
-                    Icon::CoinsStacked.to_warpui_icon(appearance.theme().accent()),
+                    Icon::CoinsStacked.to_hiveui_icon(appearance.theme().accent()),
                     MainAxisSize::Min,
                     MainAxisAlignment::Center,
                     vec2f(14., 14.),
@@ -3310,7 +3310,7 @@ impl TeamsWidget {
                 TextAndIcon::new(
                     TextAndIconAlignment::IconFirst,
                     "Open admin panel",
-                    Icon::Users.to_warpui_icon(appearance.theme().accent()),
+                    Icon::Users.to_hiveui_icon(appearance.theme().accent()),
                     MainAxisSize::Min,
                     MainAxisAlignment::Center,
                     vec2f(14., 14.),
@@ -3869,7 +3869,7 @@ impl TeamsWidget {
             format!("Your plan ({plan_display}) has a maximum capacity of {cap} members.");
 
         let info_icon = Container::new(
-            ConstrainedBox::new(Icon::Info.to_warpui_icon(muted_color).finish())
+            ConstrainedBox::new(Icon::Info.to_hiveui_icon(muted_color).finish())
                 .with_max_height(14.)
                 .with_max_width(14.)
                 .finish(),
@@ -4362,7 +4362,7 @@ impl TeamsWidget {
                                 appearance,
                                 "EXPIRED".into(),
                                 appearance.theme().ui_error_color(),
-                                warp_core::ui::theme::Fill::from(
+                                hive_core::ui::theme::Fill::from(
                                     appearance.theme().ui_error_color(),
                                 )
                                 .with_opacity(30)
@@ -4379,7 +4379,7 @@ impl TeamsWidget {
                                 appearance,
                                 "PENDING".into(),
                                 *EMAIL_INVITE_PENDING_COLOR,
-                                warp_core::ui::theme::Fill::from(*EMAIL_INVITE_PENDING_COLOR)
+                                hive_core::ui::theme::Fill::from(*EMAIL_INVITE_PENDING_COLOR)
                                     .with_opacity(30)
                                     .into(),
                                 appearance.ui_font_size() - 1.,
@@ -4481,7 +4481,7 @@ impl TeamsWidget {
                                 Hoverable::new(handles.action.clone(), move |_mouse_state| {
                                     Container::new(
                                         ConstrainedBox::new(
-                                            icon.to_warpui_icon(
+                                            icon.to_hiveui_icon(
                                                 appearance
                                                     .theme()
                                                     .active_ui_text_color()
@@ -4514,7 +4514,7 @@ impl TeamsWidget {
                             Container::new(
                                 ConstrainedBox::new(
                                     Icon::DotsVertical
-                                        .to_warpui_icon(
+                                        .to_hiveui_icon(
                                             appearance
                                                 .theme()
                                                 .active_ui_text_color()
@@ -5449,7 +5449,7 @@ impl TeamsWidget {
                 TextAndIcon::new(
                     TextAndIconAlignment::IconFirst,
                     text.to_string(),
-                    Icon::CoinsStacked.to_warpui_icon(icon_color),
+                    Icon::CoinsStacked.to_hiveui_icon(icon_color),
                     MainAxisSize::Min,
                     MainAxisAlignment::Center,
                     vec2f(14., 14.),
@@ -5650,25 +5650,25 @@ impl SettingsWidget for TeamsWidget {
 #[cfg(test)]
 #[test]
 pub fn test_valid_domains() {
-    assert!(!TeamsPageView::is_valid_domain("@warp.dev"));
-    assert!(!TeamsPageView::is_valid_domain("warp,"));
-    assert!(!TeamsPageView::is_valid_domain("warpdev"));
+    assert!(!TeamsPageView::is_valid_domain("@hive.dev"));
+    assert!(!TeamsPageView::is_valid_domain("hive,"));
+    assert!(!TeamsPageView::is_valid_domain("hivedev"));
     assert!(!TeamsPageView::is_valid_domain(".dev"));
-    assert!(!TeamsPageView::is_valid_domain("warp..dev"));
+    assert!(!TeamsPageView::is_valid_domain("hive..dev"));
     assert!(!TeamsPageView::is_valid_domain(" "));
-    assert!(!TeamsPageView::is_valid_domain("warp!.dev"));
-    assert!(!TeamsPageView::is_valid_domain("warp.dev>"));
-    assert!(!TeamsPageView::is_valid_domain("warp.dev."));
-    assert!(TeamsPageView::is_valid_domain("app.warp.dev"));
-    assert!(TeamsPageView::is_valid_domain("warp0.dev0"));
-    assert!(TeamsPageView::is_valid_domain("warp.dev"));
+    assert!(!TeamsPageView::is_valid_domain("hive!.dev"));
+    assert!(!TeamsPageView::is_valid_domain("hive.dev>"));
+    assert!(!TeamsPageView::is_valid_domain("hive.dev."));
+    assert!(TeamsPageView::is_valid_domain("app.hive.dev"));
+    assert!(TeamsPageView::is_valid_domain("hive0.dev0"));
+    assert!(TeamsPageView::is_valid_domain("hive.dev"));
     assert!(TeamsPageView::is_valid_domain("miniclip.com"));
 }
 
 #[cfg(test)]
 #[test]
 pub fn test_owner_state_chip_text_contrasts_with_accent_overlay() {
-    let theme_config = crate::themes::theme::WarpThemeConfig::new();
+    let theme_config = crate::themes::theme::HiveThemeConfig::new();
 
     for theme_kind in [
         crate::themes::theme::ThemeKind::CyberWave,
@@ -5682,10 +5682,10 @@ pub fn test_owner_state_chip_text_contrasts_with_accent_overlay() {
         let text_color = owner_state_chip_text_color(&theme);
 
         assert!(
-            warp_core::ui::color::contrast::high_enough_contrast(
+            hive_core::ui::color::contrast::high_enough_contrast(
                 text_color,
                 chip_background.into_solid(),
-                warp_core::ui::color::contrast::MinimumAllowedContrast::Text,
+                hive_core::ui::color::contrast::MinimumAllowedContrast::Text,
             ),
             "{theme_kind} owner chip text should contrast with its accent overlay"
         );

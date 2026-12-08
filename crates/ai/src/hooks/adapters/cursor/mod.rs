@@ -1,7 +1,7 @@
 //! The adapter for Cursor's `hooks.json` format. It reads every option and all 21 event names,
 //! declares a binding with capabilities and failure semantics for each definition, matches, encodes
-//! the stdin payload Cursor documents for the events Warp fires, and decodes output under Cursor's
-//! exit-code and schema rules. Events Warp does not fire are parsed, reported, and never matched.
+//! the stdin payload Cursor documents for the events Hive fires, and decodes output under Cursor's
+//! exit-code and schema rules. Events Hive does not fire are parsed, reported, and never matched.
 
 mod config;
 mod decode;

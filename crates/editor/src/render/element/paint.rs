@@ -4,12 +4,12 @@ use std::ops::Range;
 
 use string_offset::CharOffset;
 use vim::vim::VimMode;
-use warp_core::ui::appearance::DEFAULT_UI_FONT_SIZE;
-use warpui_core::PaintContext;
-use warpui_core::elements::{CornerRadius, Point, Radius};
-use warpui_core::geometry::rect::RectF;
-use warpui_core::geometry::vector::{Vector2F, vec2f};
-use warpui_core::text_layout::{Line, PaintStyleOverride, TextFrame};
+use hive_core::ui::appearance::DEFAULT_UI_FONT_SIZE;
+use hiveui_core::PaintContext;
+use hiveui_core::elements::{CornerRadius, Point, Radius};
+use hiveui_core::geometry::rect::RectF;
+use hiveui_core::geometry::vector::{Vector2F, vec2f};
+use hiveui_core::text_layout::{Line, PaintStyleOverride, TextFrame};
 
 use crate::editor::TextDecoration;
 use crate::render::layout::line_height;

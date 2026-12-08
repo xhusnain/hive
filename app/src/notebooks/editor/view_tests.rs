@@ -5,25 +5,25 @@ use async_channel::TryRecvError;
 use parking_lot::Mutex;
 use string_offset::CharOffset;
 use tempfile::tempdir;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::content::mermaid_diagram::mermaid_asset_source;
-use warp_editor::render::element::RichTextAction;
-use warp_editor::render::model::{
+use hive_core::ui::appearance::Appearance;
+use hive_editor::content::mermaid_diagram::mermaid_asset_source;
+use hive_editor::render::element::RichTextAction;
+use hive_editor::render::model::{
     BlockItem, BlockSpacing, HitTestBlockType, ImageBlockConfig, Location, RenderEvent,
 };
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_terminal::shell::{ShellLaunchData, ShellType};
-use warp_util::user_input::UserInput;
-use warpui::assets::asset_cache::{AssetCache, AssetState};
-use warpui::r#async::block_on;
-use warpui::event::ModifiersState;
-use warpui::image_cache::ImageType;
-use warpui::platform::WindowStyle;
-use warpui::presenter::ChildView;
-use warpui::units::Pixels;
-use warpui::windowing::WindowManager;
-use warpui::{App, Element, Entity, SingletonEntity, TypedActionView, View, ViewHandle, WindowId};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_terminal::shell::{ShellLaunchData, ShellType};
+use hive_util::user_input::UserInput;
+use hiveui::assets::asset_cache::{AssetCache, AssetState};
+use hiveui::r#async::block_on;
+use hiveui::event::ModifiersState;
+use hiveui::image_cache::ImageType;
+use hiveui::platform::WindowStyle;
+use hiveui::presenter::ChildView;
+use hiveui::units::Pixels;
+use hiveui::windowing::WindowManager;
+use hiveui::{App, Element, Entity, SingletonEntity, TypedActionView, View, ViewHandle, WindowId};
 
 use super::{EditorViewAction, LayoutAffectingAssetLoad, RichTextEditorConfig, RichTextEditorView};
 use crate::cloud_object::model::persistence::CloudModel;
@@ -60,7 +60,7 @@ impl View for TestView {
         "TestView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         ChildView::new(&self.editor).finish()
     }
 }
@@ -145,7 +145,7 @@ async fn reset_editor_with_markdown(
 fn link_offset(
     editor: &RichTextEditorView,
     link_url: &str,
-    ctx: &warpui::AppContext,
+    ctx: &hiveui::AppContext,
 ) -> CharOffset {
     let max_offset = editor.markdown(ctx).chars().count();
     (0..=max_offset)
@@ -163,7 +163,7 @@ fn link_offset(
 
 fn rendered_mermaid_block_range(
     editor: &RichTextEditorView,
-    ctx: &warpui::AppContext,
+    ctx: &hiveui::AppContext,
 ) -> Option<std::ops::Range<CharOffset>> {
     let render_state = editor.model.as_ref(ctx).render_state().clone();
     let render_state = render_state.as_ref(ctx);
@@ -174,7 +174,7 @@ fn rendered_mermaid_block_range(
         let block_end = block_start + block.content_length();
         if matches!(
             block,
-            warp_editor::render::model::BlockItem::MermaidDiagram { .. }
+            hive_editor::render::model::BlockItem::MermaidDiagram { .. }
         ) {
             return Some(block_start..block_end);
         }
@@ -336,7 +336,7 @@ fn test_appearance_changes() {
 
         // Simulate an appearance change.
         Appearance::handle(&app).update(&mut app, |appearance, ctx| {
-            appearance.set_monospace_font_family(warpui::fonts::FamilyId(123), ctx);
+            appearance.set_monospace_font_family(hiveui::fonts::FamilyId(123), ctx);
             ctx.notify()
         });
 
@@ -347,7 +347,7 @@ fn test_appearance_changes() {
             // The render model's style should be updated.
             assert_eq!(
                 model.styles().code_text.font_family,
-                warpui::fonts::FamilyId(123)
+                hiveui::fonts::FamilyId(123)
             );
         });
 
@@ -610,7 +610,7 @@ fn test_link_editing() {
                 .url_editor()
                 .clone()
                 .update(ctx, |url_editor, ctx| {
-                    url_editor.user_insert("https://warp.dev", ctx);
+                    url_editor.user_insert("https://hive.dev", ctx);
                 });
 
             editor.link_editor.update(ctx, |link_editor, ctx| {
@@ -622,7 +622,7 @@ fn test_link_editing() {
         editor_view.read(&app, |editor, ctx| {
             assert_eq!(
                 editor.model.as_ref(ctx).debug_buffer(ctx),
-                "<text>Some <a_https://warp.dev>text<a>"
+                "<text>Some <a_https://hive.dev>text<a>"
             );
         });
 
@@ -653,7 +653,7 @@ fn test_link_editing() {
         editor_view.read(&app, |editor, ctx| {
             assert_eq!(
                 editor.model.as_ref(ctx).debug_buffer(ctx),
-                "<text>Some <a_https://warp.dev>text<a><a_https://example.com>new link<a>"
+                "<text>Some <a_https://hive.dev>text<a><a_https://example.com>new link<a>"
             );
         });
     });
@@ -889,7 +889,7 @@ fn test_link_editing_disabled_for_multiselect() {
                 .url_editor()
                 .clone()
                 .update(ctx, |url_editor, ctx| {
-                    url_editor.user_insert("https://warp.dev", ctx);
+                    url_editor.user_insert("https://hive.dev", ctx);
                 });
 
             editor.link_editor.update(ctx, |link_editor, ctx| {

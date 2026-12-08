@@ -1,11 +1,11 @@
 use ai::api_keys::{ApiKeyManager, GeapCredentialsState};
-use warp_core::ui::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     ChildView, ConstrainedBox, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
     ParentElement, Shrinkable, SizeConstraintCondition, SizeConstraintSwitch, Text,
 };
-use warpui::{
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -147,10 +147,10 @@ impl View for GeminiEnterpriseCredentialsErrorView {
                 .with_cross_axis_alignment(CrossAxisAlignment::Center)
                 .with_child(
                     ConstrainedBox::new(if self.refresh_succeeded {
-                        Icon::Check.to_warpui_icon(header_color.into()).finish()
+                        Icon::Check.to_hiveui_icon(header_color.into()).finish()
                     } else {
                         Icon::AlertTriangle
-                            .to_warpui_icon(header_color.into())
+                            .to_hiveui_icon(header_color.into())
                             .finish()
                     })
                     .with_width(icon_size(app))

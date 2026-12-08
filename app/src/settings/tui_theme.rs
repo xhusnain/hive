@@ -2,14 +2,14 @@ use std::str::FromStr;
 
 use settings::macros::define_settings_group;
 use settings::{Setting as _, SupportedPlatforms, SyncToCloud};
-use warp_core::ui::theme::{ColorScheme, WarpTheme};
+use hive_core::ui::theme::{ColorScheme, HiveTheme};
 #[cfg(feature = "tui")]
-use warpui_core::runtime::BackgroundLuminance;
+use hiveui_core::runtime::BackgroundLuminance;
 
 #[cfg(feature = "tui")]
 use crate::themes::default_themes::{dark_theme, light_theme};
 
-/// The color theme selection used by Warp Agent CLI.
+/// The color theme selection used by Hive Agent CLI.
 #[derive(
     Clone,
     Copy,
@@ -43,7 +43,7 @@ impl TuiTheme {
     }
 
     #[cfg(feature = "tui")]
-    pub fn resolve_for_background(self, background_luminance: BackgroundLuminance) -> WarpTheme {
+    pub fn resolve_for_background(self, background_luminance: BackgroundLuminance) -> HiveTheme {
         match self {
             Self::Auto => match background_luminance {
                 BackgroundLuminance::Light => light_theme(),
@@ -71,8 +71,8 @@ impl FromStr for TuiTheme {
     }
 }
 
-impl From<&WarpTheme> for TuiTheme {
-    fn from(theme: &WarpTheme) -> Self {
+impl From<&HiveTheme> for TuiTheme {
+    fn from(theme: &HiveTheme) -> Self {
         match theme.inferred_color_scheme() {
             ColorScheme::DarkOnLight => Self::Light,
             ColorScheme::LightOnDark => Self::Dark,

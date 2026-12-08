@@ -1,6 +1,6 @@
 use serde_yaml::{Mapping, Value};
-use warp_editor::content::markdown::MarkdownStyle;
-use warpui::{EntityId, WindowId};
+use hive_editor::content::markdown::MarkdownStyle;
+use hiveui::{EntityId, WindowId};
 
 use super::{
     COMMENT_ID_MAPPING_KEY, ENTITY_ID_MAPPING_KEY, EmbeddedCommentSpace, EmbeddedItem as _,

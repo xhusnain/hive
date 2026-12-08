@@ -4,7 +4,7 @@ use std::os::windows::process::CommandExt as _;
 use std::sync::Once;
 
 use anyhow::{Context, Result};
-use warp_errors::report_error;
+use hive_errors::report_error;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, IsProcessInJob, JOB_OBJECT_LIMIT,

@@ -3,26 +3,26 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use ai_types::AIConversationId;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::{Icon, icons};
-use warp_errors::report_error;
-use warp_server_auth::auth_state::AuthStateProvider;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::{Icon, icons};
+use hive_errors::report_error;
+use hive_server_auth::auth_state::AuthStateProvider;
 #[cfg(feature = "local_fs")]
-use warp_util::file_type::is_markdown_file;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::path::LineAndColumnArg;
-use warpui::elements::{
+use hive_util::file_type::is_markdown_file;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::path::LineAndColumnArg;
+use hiveui::elements::{
     Align, ChildView, ConstrainedBox, Container, CrossAxisAlignment, DragBarSide, Element, Empty,
     Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Resizable,
     ResizableStateHandle, Shrinkable, resizable_state_handle,
 };
-use warpui::fonts::Weight;
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
@@ -36,7 +36,7 @@ use crate::coding_panel_enablement_state::CodingPanelEnablementState;
 use crate::drive::panel::{
     DrivePanel, DrivePanelEvent, MAX_SIDEBAR_WIDTH_RATIO, MIN_SIDEBAR_WIDTH,
 };
-use crate::drive::settings::WarpDriveSettings;
+use crate::drive::settings::HiveDriveSettings;
 use crate::pane_group::pane::view::header::PANE_HEADER_HEIGHT;
 use crate::pane_group::pane::view::header::components::HEADER_EDGE_PADDING;
 use crate::pane_group::working_directories::WorkingDirectory;
@@ -45,7 +45,7 @@ use crate::pane_group::{
 };
 #[cfg(feature = "local_fs")]
 use crate::server::telemetry::CodePanelsFileOpenEntrypoint;
-use crate::server::telemetry::{FileTreeSource, WarpDriveSource};
+use crate::server::telemetry::{FileTreeSource, HiveDriveSource};
 use crate::settings::AISettings;
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
 use crate::terminal::resizable_data::{ModalType, ResizableData};
@@ -65,9 +65,9 @@ use crate::workspace::view::global_search::view::{
 };
 use crate::workspace::view::{
     LEFT_PANEL_AGENT_CONVERSATIONS_BINDING_NAME, LEFT_PANEL_GLOBAL_SEARCH_BINDING_NAME,
-    LEFT_PANEL_PROJECT_EXPLORER_BINDING_NAME, LEFT_PANEL_WARP_DRIVE_BINDING_NAME,
+    LEFT_PANEL_PROJECT_EXPLORER_BINDING_NAME, LEFT_PANEL_HIVE_DRIVE_BINDING_NAME,
     OPEN_GLOBAL_SEARCH_BINDING_NAME, TOGGLE_CONVERSATION_LIST_VIEW_BINDING_NAME,
-    TOGGLE_PROJECT_EXPLORER_BINDING_NAME, TOGGLE_WARP_DRIVE_BINDING_NAME,
+    TOGGLE_PROJECT_EXPLORER_BINDING_NAME, TOGGLE_HIVE_DRIVE_BINDING_NAME,
 };
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
@@ -76,7 +76,7 @@ struct MouseStateHandles {
     project_explorer_button: MouseStateHandle,
     conversation_list_view_button: MouseStateHandle,
     global_search_button: MouseStateHandle,
-    warp_drive_button: MouseStateHandle,
+    hive_drive_button: MouseStateHandle,
     sign_in_button: MouseStateHandle,
 }
 
@@ -85,7 +85,7 @@ pub enum LeftPanelAction {
     Agents,
     ProjectExplorer,
     GlobalSearch { entry_focus: GlobalSearchEntryFocus },
-    WarpDrive,
+    HiveDrive,
     ConversationListView,
     SignIn,
 }
@@ -103,8 +103,8 @@ impl ToolPanelView {
             ToolPanelView::Agents
             | ToolPanelView::ProjectExplorer
             | ToolPanelView::GlobalSearch { .. } => ToolPanelAvailability::Available,
-            ToolPanelView::WarpDrive => {
-                if WarpDriveSettings::is_warp_drive_available(app) {
+            ToolPanelView::HiveDrive => {
+                if HiveDriveSettings::is_hive_drive_available(app) {
                     ToolPanelAvailability::Available
                 } else {
                     ToolPanelAvailability::RequiresAccount
@@ -130,7 +130,7 @@ impl ToolPanelView {
 pub enum LeftPanelEvent {
     #[cfg_attr(not(feature = "local_fs"), allow(dead_code))]
     FileTree(pane_group::Event),
-    WarpDrive(DrivePanelEvent),
+    HiveDrive(DrivePanelEvent),
     #[cfg_attr(not(feature = "local_fs"), allow(dead_code))]
     OpenFileWithTarget {
         location: LocalOrRemotePath,
@@ -141,16 +141,16 @@ pub enum LeftPanelEvent {
     ShowDeleteConfirmationDialog {
         conversation_id: AIConversationId,
         conversation_title: String,
-        terminal_view_id: Option<warpui::EntityId>,
+        terminal_view_id: Option<hiveui::EntityId>,
     },
     SignInRequested,
     /// A row in the Agents panel was clicked.
     NavigateToTerminal {
-        terminal_view_id: warpui::EntityId,
+        terminal_view_id: hiveui::EntityId,
     },
     /// The Agents panel answered an agent: type these bytes into its terminal.
     SendInputToTerminal {
-        terminal_view_id: warpui::EntityId,
+        terminal_view_id: hiveui::EntityId,
         bytes: Vec<u8>,
     },
 }
@@ -163,14 +163,14 @@ pub enum ToolPanelView {
     GlobalSearch {
         entry_focus: GlobalSearchEntryFocus,
     },
-    WarpDrive,
+    HiveDrive,
     ConversationListView,
 }
 
 /// Encapsulates the active view state to enforce that all mutations go through
 /// `active_view_state::set`, which handles necessary side effects.
 mod active_view_state {
-    use warpui::ViewContext;
+    use hiveui::ViewContext;
 
     use super::ToolPanelView;
 
@@ -209,9 +209,9 @@ mod active_view_state {
 }
 
 pub struct ToolbeltButtonConfig {
-    pub icon: warp_core::ui::Icon,
+    pub icon: hive_core::ui::Icon,
     /// Optional icon to use when the given toolbelt option is in an active state.
-    pub active_icon: Option<warp_core::ui::Icon>,
+    pub active_icon: Option<hive_core::ui::Icon>,
     pub tooltip_text: String,
     pub action: LeftPanelAction,
     /// Whether the button should be rendered with an "active" state.
@@ -230,7 +230,7 @@ pub struct LeftPanelView {
     resizable_state_handle: ResizableStateHandle,
     mouse_state_handles: MouseStateHandles,
     close_button_mouse_state: MouseStateHandle,
-    warp_drive_view: ViewHandle<DrivePanel>,
+    hive_drive_view: ViewHandle<DrivePanel>,
     conversation_list_view: ViewHandle<ConversationListView>,
     agents_panel_view: ViewHandle<AgentsPanelView>,
     active_view: active_view_state::ActiveViewState,
@@ -270,7 +270,7 @@ impl LeftPanelView {
         availability: ToolPanelAvailability,
     ) -> Box<dyn Element> {
         let (title, description) = match (view, availability) {
-            (ToolPanelView::WarpDrive, ToolPanelAvailability::RequiresAccount) => (
+            (ToolPanelView::HiveDrive, ToolPanelAvailability::RequiresAccount) => (
                 "Sign in to access Drive",
                 "Create an account to save and share workflows, notebooks, prompts, and more.",
             ),
@@ -286,7 +286,7 @@ impl LeftPanelView {
                 ToolPanelView::Agents
                 | ToolPanelView::ProjectExplorer
                 | ToolPanelView::GlobalSearch { .. }
-                | ToolPanelView::WarpDrive,
+                | ToolPanelView::HiveDrive,
                 ToolPanelAvailability::RequiresAi,
             )
             | (
@@ -369,7 +369,7 @@ impl LeftPanelView {
                 resizable_state_handle(600.0)
             }
         };
-        let warp_drive_view = ctx.add_typed_action_view(DrivePanel::new);
+        let hive_drive_view = ctx.add_typed_action_view(DrivePanel::new);
         let conversation_list_view = ctx.add_typed_action_view(ConversationListView::new);
         let agents_panel_view = ctx.add_typed_action_view(AgentsPanelView::new);
         ctx.subscribe_to_view(&agents_panel_view, |_me, _, event, ctx| match event {
@@ -389,8 +389,8 @@ impl LeftPanelView {
             }
         });
 
-        ctx.subscribe_to_view(&warp_drive_view, |_me, _, event, ctx| {
-            ctx.emit(LeftPanelEvent::WarpDrive(event.clone()));
+        ctx.subscribe_to_view(&hive_drive_view, |_me, _, event, ctx| {
+            ctx.emit(LeftPanelEvent::HiveDrive(event.clone()));
         });
 
         ctx.subscribe_to_view(&conversation_list_view, |_me, _, event, ctx| match event {
@@ -410,7 +410,7 @@ impl LeftPanelView {
             }
         });
 
-        let active_view = views.first().copied().unwrap_or(ToolPanelView::WarpDrive);
+        let active_view = views.first().copied().unwrap_or(ToolPanelView::HiveDrive);
         let toolbelt_buttons = views
             .iter()
             .map(|view| Self::create_toolbelt_button_config(view, ctx))
@@ -501,7 +501,7 @@ impl LeftPanelView {
             resizable_state_handle,
             mouse_state_handles: Default::default(),
             close_button_mouse_state: Default::default(),
-            warp_drive_view,
+            hive_drive_view,
             conversation_list_view,
             agents_panel_view,
             active_view: active_view_state::new(active_view),
@@ -623,17 +623,17 @@ impl LeftPanelView {
                     tooltip_keybinding_names,
                 }
             }
-            ToolPanelView::WarpDrive => {
+            ToolPanelView::HiveDrive => {
                 let tooltip_keybinding_names = vec![
-                    LEFT_PANEL_WARP_DRIVE_BINDING_NAME,
-                    TOGGLE_WARP_DRIVE_BINDING_NAME,
+                    LEFT_PANEL_HIVE_DRIVE_BINDING_NAME,
+                    TOGGLE_HIVE_DRIVE_BINDING_NAME,
                 ];
 
                 ToolbeltButtonConfig {
-                    icon: Icon::WarpDrive,
+                    icon: Icon::HiveDrive,
                     active_icon: None,
                     tooltip_text: "Drive".to_string(),
-                    action: LeftPanelAction::WarpDrive,
+                    action: LeftPanelAction::HiveDrive,
                     render_with_active_state: false,
                     tooltip_keybinding: toolbelt_tooltip_keybinding(&tooltip_keybinding_names, ctx),
                     tooltip_keybinding_names,
@@ -660,7 +660,7 @@ impl LeftPanelView {
 
     fn get_or_create_global_search_view_for_pane_group(
         &mut self,
-        pane_group_id: warpui::EntityId,
+        pane_group_id: hiveui::EntityId,
         ctx: &mut ViewContext<Self>,
     ) -> ViewHandle<GlobalSearchView> {
         if let Some(view) = self
@@ -686,7 +686,7 @@ impl LeftPanelView {
 
     fn get_or_create_file_tree_view_for_pane_group(
         &mut self,
-        pane_group_id: warpui::EntityId,
+        pane_group_id: hiveui::EntityId,
         ctx: &mut ViewContext<Self>,
     ) -> ViewHandle<FileTreeView> {
         if let Some(view) = self
@@ -740,16 +740,16 @@ impl LeftPanelView {
         self.active_view.get()
     }
 
-    pub fn is_warp_drive_active(&self) -> bool {
-        self.active_view.get() == ToolPanelView::WarpDrive
+    pub fn is_hive_drive_active(&self) -> bool {
+        self.active_view.get() == ToolPanelView::HiveDrive
     }
 
     pub fn is_file_tree_active(&self) -> bool {
         self.active_view.get() == ToolPanelView::ProjectExplorer
     }
 
-    pub fn warp_drive_view(&self) -> &ViewHandle<DrivePanel> {
-        &self.warp_drive_view
+    pub fn hive_drive_view(&self) -> &ViewHandle<DrivePanel> {
+        &self.hive_drive_view
     }
 
     pub(crate) fn auto_expand_active_file_tree_to_most_recent_directory(
@@ -908,10 +908,10 @@ impl LeftPanelView {
                     ctx,
                 );
             }
-            ToolPanelView::WarpDrive => {
-                ctx.focus(&self.warp_drive_view);
-                self.warp_drive_view.update(ctx, |view, ctx| {
-                    view.reset_focused_index_in_warp_drive(true, ctx);
+            ToolPanelView::HiveDrive => {
+                ctx.focus(&self.hive_drive_view);
+                self.hive_drive_view.update(ctx, |view, ctx| {
+                    view.reset_focused_index_in_hive_drive(true, ctx);
                 });
             }
             ToolPanelView::ConversationListView => {
@@ -1083,7 +1083,7 @@ impl LeftPanelView {
                 LeftPanelAction::GlobalSearch { .. } => {
                     matches!(self.active_view.get(), ToolPanelView::GlobalSearch { .. })
                 }
-                LeftPanelAction::WarpDrive => self.active_view.get() == ToolPanelView::WarpDrive,
+                LeftPanelAction::HiveDrive => self.active_view.get() == ToolPanelView::HiveDrive,
                 LeftPanelAction::ConversationListView => {
                     self.active_view.get() == ToolPanelView::ConversationListView
                 }
@@ -1205,21 +1205,21 @@ impl LeftPanelView {
                     send_telemetry_from_ctx!(TelemetryEvent::GlobalSearchOpened, ctx);
                 }
             }
-            LeftPanelAction::WarpDrive => {
-                active_view_state::set(self, ToolPanelView::WarpDrive, ctx);
+            LeftPanelAction::HiveDrive => {
+                active_view_state::set(self, ToolPanelView::HiveDrive, ctx);
                 if self.active_view_availability(ctx) == ToolPanelAvailability::Available {
                     if force_open {
                         send_telemetry_from_ctx!(
-                            TelemetryEvent::WarpDriveOpened {
-                                source: WarpDriveSource::ForceOpened,
+                            TelemetryEvent::HiveDriveOpened {
+                                source: HiveDriveSource::ForceOpened,
                                 is_code_mode_v2: true
                             },
                             ctx
                         );
                     } else {
                         send_telemetry_from_ctx!(
-                            TelemetryEvent::WarpDriveOpened {
-                                source: WarpDriveSource::LeftPanelToolbelt,
+                            TelemetryEvent::HiveDriveOpened {
+                                source: HiveDriveSource::LeftPanelToolbelt,
                                 is_code_mode_v2: true
                             },
                             ctx
@@ -1252,7 +1252,7 @@ impl LeftPanelView {
 
     fn deactivate_file_tree_view_for_pane_group(
         &self,
-        pane_group_id: warpui::EntityId,
+        pane_group_id: hiveui::EntityId,
         ctx: &mut ViewContext<Self>,
     ) {
         if let Some(view) = self
@@ -1342,7 +1342,7 @@ impl View for LeftPanelView {
                         ctx.focus(&view);
                     }
                 }
-                ToolPanelView::WarpDrive => ctx.focus(&self.warp_drive_view),
+                ToolPanelView::HiveDrive => ctx.focus(&self.hive_drive_view),
                 ToolPanelView::ConversationListView => ctx.focus(&self.conversation_list_view),
                 ToolPanelView::Agents => ctx.focus(&self.agents_panel_view),
             }
@@ -1358,7 +1358,7 @@ impl View for LeftPanelView {
                 .conversation_list_view_button
                 .clone(),
             self.mouse_state_handles.global_search_button.clone(),
-            self.mouse_state_handles.warp_drive_button.clone(),
+            self.mouse_state_handles.hive_drive_button.clone(),
         ];
 
         // If there is only one button in the toolbelt row,
@@ -1411,9 +1411,9 @@ impl View for LeftPanelView {
                     _ => Shrinkable::new(1.0, Container::new(Empty::new().finish()).finish())
                         .finish(),
                 },
-                ToolPanelView::WarpDrive => Shrinkable::new(
+                ToolPanelView::HiveDrive => Shrinkable::new(
                     1.0,
-                    Container::new(ChildView::new(&self.warp_drive_view).finish())
+                    Container::new(ChildView::new(&self.hive_drive_view).finish())
                         .with_padding_left(2.)
                         .with_padding_right(2.)
                         .finish(),
@@ -1463,7 +1463,7 @@ impl View for LeftPanelView {
         })
         .finish();
 
-        if warpui::platform::is_mobile_device() {
+        if hiveui::platform::is_mobile_device() {
             return panel_content;
         }
 

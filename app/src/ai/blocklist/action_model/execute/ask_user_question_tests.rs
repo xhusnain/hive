@@ -4,8 +4,8 @@ use ai::agent::action_result::{
 };
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use cloud_object_models::AskUserQuestionPermission;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{App, EntityId, ModelHandle};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{App, EntityId, ModelHandle};
 
 use super::*;
 use crate::LaunchMode;

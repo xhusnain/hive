@@ -6,9 +6,9 @@ use ai::agent::action_result::{RecordingStopped, StopRecordingResult};
 use ai_types::AIConversationId;
 use computer_use::RecordingFinalizeReason as FinalizeReason;
 use futures::channel::oneshot;
-use warp_features::FeatureFlag;
-use warpui::r#async::Timer;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::r#async::Timer;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use super::recording_controller::{
     ActiveRecording, FinalizationClaim, FinalizedRecording, RecordingController,

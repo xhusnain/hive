@@ -1,7 +1,7 @@
 use ai::skills::SkillReference;
 use cloud_objects::ids::SyncId;
-use warpui::elements::ChildView;
-use warpui::{AppContext, Element, Entity, ModelHandle, View, ViewContext, ViewHandle};
+use hiveui::elements::ChildView;
+use hiveui::{AppContext, Element, Entity, ModelHandle, View, ViewContext, ViewHandle};
 
 use crate::ai::blocklist::agent_view::AgentViewController;
 use crate::search::slash_command_menu::SlashCommandId;
@@ -231,7 +231,7 @@ impl View for InlineSlashCommandView {
         "InlineSlashCommandView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
         ChildView::new(&self.menu_view).finish()
     }
 }

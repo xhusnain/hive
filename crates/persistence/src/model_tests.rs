@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::{
     AgentConversation, AgentConversationData, AgentConversationSummary, ChargedUsageTotals,
@@ -503,19 +503,19 @@ fn agent_conversation_data_skips_serializing_none_last_event_sequence() {
 }
 
 #[test]
-fn agent_conversation_data_roundtrips_use_warp_credits_instead_of_chatgpt() {
+fn agent_conversation_data_roundtrips_use_hive_credits_instead_of_chatgpt() {
     let data = AgentConversationData {
-        use_warp_credits_instead_of_chatgpt: true,
+        use_hive_credits_instead_of_chatgpt: true,
         ..Default::default()
     };
     let json = serde_json::to_string(&data).expect("serialize");
     let roundtripped: AgentConversationData = serde_json::from_str(&json).expect("deserialize");
-    assert!(roundtripped.use_warp_credits_instead_of_chatgpt);
+    assert!(roundtripped.use_hive_credits_instead_of_chatgpt);
 
     let legacy_json = r#"{"server_conversation_token":null}"#;
     let legacy: AgentConversationData =
         serde_json::from_str(legacy_json).expect("legacy rows must deserialize");
-    assert!(!legacy.use_warp_credits_instead_of_chatgpt);
+    assert!(!legacy.use_hive_credits_instead_of_chatgpt);
 }
 
 #[test]
@@ -570,12 +570,12 @@ fn model_token_usage_replays_custom_endpoint_usage_by_model_id() {
 #[allow(deprecated)]
 #[test]
 fn model_token_usage_replay_skips_non_custom_endpoint_entries() {
-    let warp_only = ModelTokenUsage {
-        model_id: "warp-model".to_string(),
-        warp_tokens: 4,
+    let hive_only = ModelTokenUsage {
+        model_id: "hive-model".to_string(),
+        hive_tokens: 4,
         ..Default::default()
     };
-    assert!(warp_only.to_proto_custom_endpoint_usage().is_none());
+    assert!(hive_only.to_proto_custom_endpoint_usage().is_none());
 }
 
 #[test]

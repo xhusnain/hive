@@ -5,7 +5,7 @@
 //! Gemini CLI, Codex), it displays a specialized footer with additional functionality.
 
 use base64::Engine;
-use warpui::clipboard::{ClipboardContent, ImageData};
+use hiveui::clipboard::{ClipboardContent, ImageData};
 
 use crate::ai::agent::ImageContext;
 use crate::ai::blocklist::agent_view::agent_input_footer::{
@@ -16,7 +16,7 @@ use crate::terminal::shared_session::{
     SharedSessionActionSource, SharedSessionScrollbackType, SharedSessionSource,
 };
 use crate::util::image::{MAX_IMAGE_SIZE_BYTES_FOR_CLI_AGENT, MIME_SNIFF_BYTES, infer_mime_type};
-mod warpify_footer;
+mod hiveify_footer;
 
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
@@ -25,24 +25,24 @@ use std::time::Duration;
 use ::settings::Setting;
 use parking_lot::FairMutex;
 use pathfinder_color::ColorU;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::contrast::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::contrast::{
     MinimumAllowedContrast, high_enough_contrast, pick_best_foreground_color,
 };
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill as ThemeFill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START};
-use warpify_footer::{WarpifyFooterView, WarpifyFooterViewEvent};
-use warpui::r#async::Timer;
-use warpui::elements::{
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill as ThemeFill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START};
+use hiveify_footer::{HiveifyFooterView, HiveifyFooterViewEvent};
+use hiveui::r#async::Timer;
+use hiveui::elements::{
     ChildView, Container, CrossAxisAlignment, Empty, Expanded, Flex, MainAxisSize, ParentElement,
 };
-use warpui::keymap::Keystroke;
-use warpui::{
+use hiveui::keymap::Keystroke;
+use hiveui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -140,7 +140,7 @@ fn rich_input_submit_strategy(agent: CLIAgent) -> RichInputSubmitStrategy {
         | CLIAgent::Kiro
         | CLIAgent::Goose
         | CLIAgent::Vibe
-        | CLIAgent::WarpTui
+        | CLIAgent::HiveTui
         | CLIAgent::Unknown => RichInputSubmitStrategy::Inline,
     }
 }
@@ -278,11 +278,11 @@ impl TerminalView {
             UseAgentToolbarEvent::HideRichInput => {
                 self.close_cli_agent_rich_input_and_disable_auto_toggle(ctx);
             }
-            UseAgentToolbarEvent::Warpify => {
+            UseAgentToolbarEvent::Hiveify => {
                 self.hide_use_agent_footer_in_blocklist(ctx);
                 self.handle_action(&TerminalAction::TriggerSubshellBootstrap, ctx);
                 send_telemetry_from_ctx!(
-                    TelemetryEvent::WarpifyFooterAcceptedWarpify { is_ssh: false },
+                    TelemetryEvent::HiveifyFooterAcceptedHiveify { is_ssh: false },
                     ctx
                 );
             }
@@ -306,8 +306,8 @@ impl TerminalView {
     ) -> bool {
         let ai_settings = AISettings::as_ref(app);
 
-        // If the warpify footer is active, a subshell was detected and we should show the footer.
-        if self.use_agent_footer.as_ref(app).is_warpify_active(app) {
+        // If the hiveify footer is active, a subshell was detected and we should show the footer.
+        if self.use_agent_footer.as_ref(app).is_hiveify_active(app) {
             return true;
         }
 
@@ -323,7 +323,7 @@ impl TerminalView {
             }
             // For CLI agent commands, only check the CLI agent footer setting.
             // This is independent of the global AI toggle so that users who
-            // disable Warp AI still get the footer for third-party coding agents.
+            // disable Hive AI still get the footer for third-party coding agents.
             if !*ai_settings.should_render_cli_agent_footer {
                 return false;
             }
@@ -403,8 +403,8 @@ impl TerminalView {
     }
 
     /// Returns whether the active long-running command in this terminal is
-    /// Warp's own headless TUI (`warp_tui`).
-    pub(super) fn is_running_warp_tui(&self, model: &TerminalModel, ctx: &AppContext) -> bool {
+    /// Hive's own headless TUI (`hive_tui`).
+    pub(super) fn is_running_hive_tui(&self, model: &TerminalModel, ctx: &AppContext) -> bool {
         let active_block = model.block_list().active_block();
         if !active_block.is_active_and_long_running() {
             return false;
@@ -418,7 +418,7 @@ impl TerminalView {
                     .map(|session| session.shell_family().escape_char())
             })
         });
-        CLIAgent::WarpTui.matches_command(&command, escape_char)
+        CLIAgent::HiveTui.matches_command(&command, escape_char)
     }
 
     /// Updates the UI during a long running command to agent "tagged-in state".
@@ -454,7 +454,7 @@ impl TerminalView {
 
         if !self.model.lock().is_alt_screen_active() {
             self.use_agent_footer.update(ctx, |footer, ctx| {
-                footer.clear_warpify(ctx);
+                footer.clear_hiveify(ctx);
             });
             self.hide_use_agent_footer_in_blocklist(ctx);
         }
@@ -1134,8 +1134,8 @@ pub struct UseAgentToolbar {
     // Shared agent input footer (renders CLI agent mode when a CLI session is active).
     agent_input_footer: ViewHandle<AgentInputFooter>,
 
-    // Warpify footer UI (shown when a subshell/SSH command is detected).
-    warpify_footer_view: ViewHandle<WarpifyFooterView>,
+    // Hiveify footer UI (shown when a subshell/SSH command is detected).
+    hiveify_footer_view: ViewHandle<HiveifyFooterView>,
 
     // `true` if the user has dismissed the footer.
     //
@@ -1208,11 +1208,11 @@ impl UseAgentToolbar {
             me.handle_agent_input_footer_event(event, ctx);
         });
 
-        let warpify_footer_view =
-            ctx.add_typed_action_view(|ctx| WarpifyFooterView::new(terminal_model.clone(), ctx));
+        let hiveify_footer_view =
+            ctx.add_typed_action_view(|ctx| HiveifyFooterView::new(terminal_model.clone(), ctx));
 
-        ctx.subscribe_to_view(&warpify_footer_view, |me, _, event, ctx| {
-            me.handle_warpify_footer_event(event, ctx);
+        ctx.subscribe_to_view(&hiveify_footer_view, |me, _, event, ctx| {
+            me.handle_hiveify_footer_event(event, ctx);
         });
 
         ctx.subscribe_to_model(model_event_dispatcher, |me, _, event, ctx| {
@@ -1238,7 +1238,7 @@ impl UseAgentToolbar {
             dismiss_button,
             dont_show_again_button,
             agent_input_footer,
-            warpify_footer_view,
+            hiveify_footer_view,
             terminal_model,
             did_user_dismiss: false,
         }
@@ -1288,19 +1288,19 @@ impl UseAgentToolbar {
         }
     }
 
-    fn handle_warpify_footer_event(
+    fn handle_hiveify_footer_event(
         &mut self,
-        event: &WarpifyFooterViewEvent,
+        event: &HiveifyFooterViewEvent,
         ctx: &mut ViewContext<Self>,
     ) {
         match event {
-            WarpifyFooterViewEvent::Warpify => {
-                ctx.emit(UseAgentToolbarEvent::Warpify);
+            HiveifyFooterViewEvent::Hiveify => {
+                ctx.emit(UseAgentToolbarEvent::Hiveify);
             }
-            WarpifyFooterViewEvent::UseAgent => {
+            HiveifyFooterViewEvent::UseAgent => {
                 ctx.emit(UseAgentToolbarEvent::UseAgent);
             }
-            WarpifyFooterViewEvent::Dismiss => {
+            HiveifyFooterViewEvent::Dismiss => {
                 ctx.emit(UseAgentToolbarEvent::Dismiss);
             }
         }
@@ -1309,7 +1309,7 @@ impl UseAgentToolbar {
     pub(in crate::terminal) fn notify_and_notify_children(&mut self, ctx: &mut ViewContext<Self>) {
         ctx.notify();
         self.agent_input_footer.update(ctx, |_, ctx| ctx.notify());
-        self.warpify_footer_view.update(ctx, |_, ctx| ctx.notify());
+        self.hiveify_footer_view.update(ctx, |_, ctx| ctx.notify());
         self.button.update(ctx, |_, ctx| ctx.notify());
         self.give_control_back_button
             .update(ctx, |_, ctx| ctx.notify());
@@ -1329,26 +1329,26 @@ impl UseAgentToolbar {
             .map(|session| session.agent)
     }
 
-    /// Activates the warpify footer. When active, the footer shows the
-    /// warpify view instead of the CLI agent or regular "Use agent" views.
-    pub(in crate::terminal) fn show_warpify(&mut self, ctx: &mut ViewContext<Self>) {
-        self.warpify_footer_view.update(ctx, |view, ctx| {
+    /// Activates the hiveify footer. When active, the footer shows the
+    /// hiveify view instead of the CLI agent or regular "Use agent" views.
+    pub(in crate::terminal) fn show_hiveify(&mut self, ctx: &mut ViewContext<Self>) {
+        self.hiveify_footer_view.update(ctx, |view, ctx| {
             view.show(ctx);
         });
         ctx.notify();
     }
 
-    /// Deactivates the warpify footer so it reverts to its default behavior.
-    pub(in crate::terminal) fn clear_warpify(&mut self, ctx: &mut ViewContext<Self>) {
-        self.warpify_footer_view.update(ctx, |view, ctx| {
+    /// Deactivates the hiveify footer so it reverts to its default behavior.
+    pub(in crate::terminal) fn clear_hiveify(&mut self, ctx: &mut ViewContext<Self>) {
+        self.hiveify_footer_view.update(ctx, |view, ctx| {
             view.clear(ctx);
         });
         ctx.notify();
     }
 
-    /// Returns whether the warpify footer is currently active.
-    pub(in crate::terminal) fn is_warpify_active(&self, app: &AppContext) -> bool {
-        self.warpify_footer_view.as_ref(app).is_active()
+    /// Returns whether the hiveify footer is currently active.
+    pub(in crate::terminal) fn is_hiveify_active(&self, app: &AppContext) -> bool {
+        self.hiveify_footer_view.as_ref(app).is_active()
     }
 
     /// Returns whether there's a current CLI agent (like Claude Code).
@@ -1383,8 +1383,8 @@ pub enum UseAgentToolbarEvent {
     OpenRichInput,
     /// Hide the rich input editor (same as Escape).
     HideRichInput,
-    /// User chose to warpify the subshell.
-    Warpify,
+    /// User chose to hiveify the subshell.
+    Hiveify,
     /// User chose to use the agent.
     UseAgent,
 }
@@ -1399,9 +1399,9 @@ impl View for UseAgentToolbar {
     }
 
     fn render(&self, app: &AppContext) -> Box<dyn Element> {
-        // If the warpify footer is active, delegate rendering to the warpify footer view.
-        if self.warpify_footer_view.as_ref(app).is_active() {
-            return ChildView::new(&self.warpify_footer_view).finish();
+        // If the hiveify footer is active, delegate rendering to the hiveify footer view.
+        if self.hiveify_footer_view.as_ref(app).is_active() {
+            return ChildView::new(&self.hiveify_footer_view).finish();
         }
 
         // Hide the toolbar entirely when CLI rich input is open,

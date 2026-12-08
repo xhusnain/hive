@@ -479,7 +479,7 @@ struct ExecutionProfileFile {
     )]
     context_window_limit: Option<u32>,
     #[schemars(description = "Whether plans are automatically synced to Drive.")]
-    autosync_plans_to_warp_drive: bool,
+    autosync_plans_to_hive_drive: bool,
     #[schemars(description = "Whether the web-search tool is available.")]
     web_search_enabled: bool,
 }
@@ -528,7 +528,7 @@ impl From<&AIExecutionProfile> for ExecutionProfileFile {
             cli_agent_model: profile.cli_agent_model.clone().map(Into::into),
             computer_use_model: profile.computer_use_model.clone().map(Into::into),
             context_window_limit: profile.context_window_limit,
-            autosync_plans_to_warp_drive: profile.autosync_plans_to_warp_drive,
+            autosync_plans_to_hive_drive: profile.autosync_plans_to_hive_drive,
             web_search_enabled: profile.web_search_enabled,
         }
     }
@@ -579,7 +579,7 @@ impl TryFrom<ExecutionProfileFile> for AIExecutionProfile {
             cli_agent_model: file.cli_agent_model.map(LLMId::from),
             computer_use_model: file.computer_use_model.map(LLMId::from),
             context_window_limit: file.context_window_limit,
-            autosync_plans_to_warp_drive: file.autosync_plans_to_warp_drive,
+            autosync_plans_to_hive_drive: file.autosync_plans_to_hive_drive,
             web_search_enabled: file.web_search_enabled,
         })
     }

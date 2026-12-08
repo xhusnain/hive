@@ -1,7 +1,7 @@
 use ::remote_server::manager::{RemoteServerManager, RemoteServerManagerEvent};
 use ::remote_server::proto;
-use warp_util::remote_path::RemotePath;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_util::remote_path::RemotePath;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::{GitRepoStatusEvent, GitStatusMetadata};
 
@@ -72,7 +72,7 @@ impl RemoteGitRepoStatusModel {
                 ctx.emit(GitRepoStatusEvent::MetadataChanged);
             }
             Err(error) => {
-                warp_core::safe_error!(
+                hive_core::safe_error!(
                     safe: ("RemoteGitRepoStatusModel: failed to decode git status push"),
                     full: ("RemoteGitRepoStatusModel: failed to decode git status push: {error}")
                 );

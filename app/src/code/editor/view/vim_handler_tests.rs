@@ -6,19 +6,19 @@ use ::settings::Setting;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use unindent::Unindent;
 use vim::vim::{MotionType, VimMode};
-use warp_core::ui::appearance::Appearance;
-use warp_editor::content::buffer::{InitialBufferState, ToBufferCharOffset, ToBufferPoint};
-use warp_editor::model::CoreEditorModel;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_editor::render::model::viewport::SizeInfo;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_util::user_input::UserInput;
-use warpui::keymap::Keystroke;
-use warpui::platform::WindowStyle;
-use warpui::text::point::Point;
-use warpui::units::IntoPixels;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_editor::content::buffer::{InitialBufferState, ToBufferCharOffset, ToBufferPoint};
+use hive_editor::model::CoreEditorModel;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_editor::render::model::viewport::SizeInfo;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_util::user_input::UserInput;
+use hiveui::keymap::Keystroke;
+use hiveui::platform::WindowStyle;
+use hiveui::text::point::Point;
+use hiveui::units::IntoPixels;
+use hiveui::{
     App, EntityId, EntityIdSet, Event, Presenter, SingletonEntity, TypedActionView, UpdateModel,
     ViewHandle, WindowId, WindowInvalidation,
 };
@@ -1292,11 +1292,11 @@ fn test_vim_delete_word_dge() {
 
     App::test((), |mut app| async move {
         initialize_code_editor_app(&mut app);
-        let editor = add_code_editor("echo hello-hi warp-dev", &mut app);
+        let editor = add_code_editor("echo hello-hi hive-dev", &mut app);
 
         set_cursor_position(&editor, 1, 20, &mut app);
         vim_user_insert(&editor, "dge", &mut app);
-        assert_eq!(buffer_text(&editor, &app), "echo hello-hi warpev");
+        assert_eq!(buffer_text(&editor, &app), "echo hello-hi hiveev");
         assert_eq!(cursor_position(&editor, &app), (1, 18));
 
         vim_user_insert(&editor, "dge", &mut app);

@@ -1,5 +1,5 @@
 //! This module contains all auxiliary code for hitting the GenerateAMQuerySuggestions endpoint in
-//! warp-server that serves Agent Predict.
+//! hive-server that serves Agent Predict.
 
 mod api;
 

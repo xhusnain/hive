@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use super::error::UserFacingError;
 use super::object::ObjectMetadata;

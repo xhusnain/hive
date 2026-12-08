@@ -310,11 +310,11 @@ pub trait Actor: Send + Sync + 'static {
 ///
 /// Real recorders are available on Linux (X11), macOS (avfoundation), and
 /// Windows (gdigrab). Other platforms and any `test-util` build get a no-op
-/// recorder. On macOS, setting `WARP_MOCK_RECORDER` opts into a mock recorder
+/// recorder. On macOS, setting `HIVE_MOCK_RECORDER` opts into a mock recorder
 /// for UI testing (see `mock`).
 pub fn create_recorder() -> Box<dyn Recorder> {
     #[cfg(macos)]
-    if std::env::var_os("WARP_MOCK_RECORDER").is_some() {
+    if std::env::var_os("HIVE_MOCK_RECORDER").is_some() {
         return Box::new(mock::Recorder::new());
     }
     if cfg!(feature = "test-util") {
@@ -863,7 +863,7 @@ impl PointerSession {
 
     /// Records a press or coordinate-carrying pointer sample resolved at
     /// `point`. A press (`Down`) sets the active button and last point; a move
-    /// or scroll sample updates the last point (the pointer physically warped
+    /// or scroll sample updates the last point (the pointer physically hiveed
     /// there before the wheel turned) without touching the active button. A
     /// new press while a button is already active replaces it (the prior
     /// incomplete press is closed as a held drag by the classifier).

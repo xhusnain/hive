@@ -21,7 +21,7 @@ fn geometry(
     ScreenGeometry::from_screenshot(&screenshot, constraints)
 }
 
-/// warp-server's `GetScaleFactor`, which the mapping must agree with.
+/// hive-server's `GetScaleFactor`, which the mapping must agree with.
 fn server_scale_factor(width: u32, height: u32, constraints: ImageConstraints) -> f64 {
     let long_edge_scale = constraints.max_long_edge_px as f64 / width.max(height) as f64;
     let total_scale = (constraints.max_total_px as f64 / (width as f64 * height as f64)).sqrt();

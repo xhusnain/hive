@@ -11,8 +11,8 @@ use ai::agent::action_result::{AIAgentActionResultType, WaitForEventsResult};
 use ai_types::AIConversationId;
 use futures::FutureExt;
 use futures::future::BoxFuture;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::{Entity, EntityId, ModelContext, SingletonEntity};
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::{Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::agent::conversation::ConversationStatus;
@@ -127,7 +127,7 @@ impl WaitForEventsExecutor {
         let watchdog_tool_call_id = tool_call_id.clone();
         let watchdog_handle = ctx.spawn(
             async move {
-                warpui::r#async::Timer::after(timeout).await;
+                hiveui::r#async::Timer::after(timeout).await;
             },
             move |me, (), ctx| {
                 me.fire_watchdog_if_current(

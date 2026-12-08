@@ -4,8 +4,8 @@ use ai::skills::SkillDescriptor;
 use ai_types::TaskId;
 use hashbrown::HashMap;
 use indexmap::IndexMap;
-use warp_multi_agent_api as api;
-use warp_util::hashed::Hashed;
+use hive_multi_agent_api as api;
+use hive_util::hashed::Hashed;
 
 use super::task::Task;
 use super::task::helper::{MessageExt, ToolCallExt};

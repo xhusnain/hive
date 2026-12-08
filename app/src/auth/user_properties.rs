@@ -1,6 +1,6 @@
-use warp_graphql::queries::get_user::UserOutput as GqlUserOutput;
-use warp_server_auth::user::User;
-use warp_server_auth::user_uid::UserUid;
+use hive_graphql::queries::get_user::UserOutput as GqlUserOutput;
+use hive_server_auth::user::User;
+use hive_server_auth::user_uid::UserUid;
 
 use crate::convert_to_server_experiment;
 use crate::server::experiments::ServerExperiment;

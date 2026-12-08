@@ -3,29 +3,29 @@
 //! In list mode it shows a dropdown styled to match the other orchestration
 //! pickers; in custom mode it swaps the top bar for an inline editor that
 //! accepts a self-hosted worker slug. The layout mirrors the Oz webapp's
-//! host selector: workspace default first (badged "Default"), then warp,
+//! host selector: workspace default first (badged "Default"), then hive,
 //! then connected worker hosts, then the user's most recent custom slug
 //! marked as disconnected if it is not currently connected, then a
 //! "Custom host…" entry.
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Expanded, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement,
     PositionedElementAnchor, Radius,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
 use crate::ai::blocklist::inline_action::orchestration_controls::{
     self as oc, ORCHESTRATION_PICKER_BORDER_WIDTH, ORCHESTRATION_PICKER_FONT_SIZE,
-    ORCHESTRATION_PICKER_HEIGHT, ORCHESTRATION_PICKER_RADIUS, ORCHESTRATION_WARP_WORKER_HOST,
+    ORCHESTRATION_PICKER_HEIGHT, ORCHESTRATION_PICKER_RADIUS, ORCHESTRATION_HIVE_WORKER_HOST,
 };
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
@@ -62,7 +62,7 @@ const EDITOR_PLACEHOLDER: &str = "my-worker-host";
 /// Dispatched by the inner dropdown items and the inline cancel button.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InternalAction {
-    /// Pick a known host (warp, workspace default, or a recent slug).
+    /// Pick a known host (hive, workspace default, or a recent slug).
     SelectKnown(String),
     /// Switch to custom-mode text input.
     EnterCustomMode,
@@ -77,7 +77,7 @@ pub struct HostPicker {
     current_slug: String,
     /// Admin-configured workspace default, when set.
     default_host: Option<String>,
-    /// User's most-recent custom host, deduped against warp / default.
+    /// User's most-recent custom host, deduped against hive / default.
     recent_host: Option<String>,
     /// Currently connected self-hosted worker slugs.
     connected_hosts: Vec<String>,
@@ -148,7 +148,7 @@ impl HostPicker {
         });
 
         let mut me = Self {
-            current_slug: ORCHESTRATION_WARP_WORKER_HOST.to_string(),
+            current_slug: ORCHESTRATION_HIVE_WORKER_HOST.to_string(),
             default_host: None,
             recent_host: None,
             connected_hosts: Vec::new(),
@@ -208,7 +208,7 @@ impl HostPicker {
     }
 
     /// Sets the displayed slug. Unknown slugs switch the picker into custom
-    /// mode pre-filled with the slug. Empty input falls back to `"warp"`.
+    /// mode pre-filled with the slug. Empty input falls back to `"hive"`.
     pub fn set_selected(&mut self, slug: &str, ctx: &mut ViewContext<Self>) {
         let effective = normalize_slug(slug);
         let is_known = self.is_known_option(&effective);
@@ -225,7 +225,7 @@ impl HostPicker {
     // ── Internals ───────────────────────────────────────────────────
 
     fn is_known_option(&self, slug: &str) -> bool {
-        if slug.eq_ignore_ascii_case(ORCHESTRATION_WARP_WORKER_HOST) {
+        if slug.eq_ignore_ascii_case(ORCHESTRATION_HIVE_WORKER_HOST) {
             return true;
         }
         if self.default_host.as_deref() == Some(slug) {
@@ -261,7 +261,7 @@ impl HostPicker {
     fn enter_custom_mode_with_slug(&mut self, slug: &str, ctx: &mut ViewContext<Self>) {
         self.is_custom_mode = true;
         self.slug_before_edit = Some(self.current_slug.clone());
-        let initial = if slug.eq_ignore_ascii_case(ORCHESTRATION_WARP_WORKER_HOST) {
+        let initial = if slug.eq_ignore_ascii_case(ORCHESTRATION_HIVE_WORKER_HOST) {
             String::new()
         } else {
             slug.to_string()
@@ -275,16 +275,16 @@ impl HostPicker {
     /// Commits the editor contents. Empty input reverts to the previous slug.
     fn commit_custom(&mut self, ctx: &mut ViewContext<Self>) {
         // Trim manually here — we must distinguish empty input (revert) from
-        // a literal "warp" entry (commit). `normalize_slug` collapses both
-        // into `"warp"`, so it's not safe to use on the commit path.
+        // a literal "hive" entry (commit). `normalize_slug` collapses both
+        // into `"hive"`, so it's not safe to use on the commit path.
         let raw = self.editor.as_ref(ctx).buffer_text(ctx).trim().to_string();
         if raw.is_empty() {
             self.cancel_custom(ctx);
             return;
         }
-        if raw.eq_ignore_ascii_case(ORCHESTRATION_WARP_WORKER_HOST) {
-            // Treat "warp" typed in custom mode as a normal warp selection.
-            self.current_slug = ORCHESTRATION_WARP_WORKER_HOST.to_string();
+        if raw.eq_ignore_ascii_case(ORCHESTRATION_HIVE_WORKER_HOST) {
+            // Treat "hive" typed in custom mode as a normal hive selection.
+            self.current_slug = ORCHESTRATION_HIVE_WORKER_HOST.to_string();
             self.is_custom_mode = false;
             self.slug_before_edit = None;
             self.sync_dropdown_selection(ctx);
@@ -389,7 +389,7 @@ impl HostPicker {
         let mouse_state = self.clear_mouse_state.clone();
         Hoverable::new(mouse_state, move |_| {
             ConstrainedBox::new(
-                Container::new(Icon::X.to_warpui_icon(icon_fill).finish())
+                Container::new(Icon::X.to_hiveui_icon(icon_fill).finish())
                     .with_uniform_padding(2.)
                     .finish(),
             )
@@ -407,18 +407,18 @@ impl HostPicker {
 
 // ── Pure helpers (also exercised by unit tests) ─────────────────────
 
-/// Trims `slug` and falls back to `"warp"` when empty.
+/// Trims `slug` and falls back to `"hive"` when empty.
 fn normalize_slug(slug: &str) -> String {
     let trimmed = slug.trim();
     if trimmed.is_empty() {
-        ORCHESTRATION_WARP_WORKER_HOST.to_string()
+        ORCHESTRATION_HIVE_WORKER_HOST.to_string()
     } else {
         trimmed.to_string()
     }
 }
 
 /// Builds the menu items shown in list mode, in the order: workspace default
-/// (badged "Default" if set), warp, connected worker hosts (badged
+/// (badged "Default" if set), hive, connected worker hosts (badged
 /// "Connected"), recent custom slug (badged "Disconnected" when it is not
 /// currently connected), then a "Custom host…" entry.
 pub(crate) fn build_menu_items(
@@ -438,11 +438,11 @@ pub(crate) fn build_menu_items(
         known_slugs.push(slug.to_string());
     }
     items.push(menu_item_for_known(
-        ORCHESTRATION_WARP_WORKER_HOST,
+        ORCHESTRATION_HIVE_WORKER_HOST,
         None,
-        InternalAction::SelectKnown(ORCHESTRATION_WARP_WORKER_HOST.to_string()),
+        InternalAction::SelectKnown(ORCHESTRATION_HIVE_WORKER_HOST.to_string()),
     ));
-    known_slugs.push(ORCHESTRATION_WARP_WORKER_HOST.to_string());
+    known_slugs.push(ORCHESTRATION_HIVE_WORKER_HOST.to_string());
 
     for slug in connected_hosts {
         if slug.trim().is_empty()

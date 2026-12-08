@@ -2,20 +2,20 @@ use std::collections::HashMap;
 
 use cloud_object_models::{TemplatableMCPServer, TemplateVariable};
 use markdown_parser::parse_markdown;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::external_product_icon::ExternalProductIcon;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::external_product_icon::ExternalProductIcon;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Align, Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Flex, FormattedTextElement, HighlightedHyperlink, Hoverable, MainAxisAlignment,
     MouseStateHandle, Padding, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::Keystroke;
-use warpui::platform::Cursor;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::Keystroke;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -274,7 +274,7 @@ impl InstallationModalBody {
                     let mut icon = Container::new(
                         ConstrainedBox::new(
                             Icon::X
-                                .to_warpui_icon(theme.active_ui_text_color())
+                                .to_hiveui_icon(theme.active_ui_text_color())
                                 .finish(),
                         )
                         .with_width(16.)
@@ -416,7 +416,7 @@ impl InstallationModalBody {
     fn render_source_indicator(is_shared: bool, appearance: &Appearance) -> Box<dyn Element> {
         let info_icon = ConstrainedBox::new(
             Icon::Info
-                .to_warpui_icon(appearance.theme().disabled_ui_text_color())
+                .to_hiveui_icon(appearance.theme().disabled_ui_text_color())
                 .finish(),
         )
         .with_width(16.)

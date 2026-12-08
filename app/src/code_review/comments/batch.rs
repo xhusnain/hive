@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use warp_editor::render::model::LineCount;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{Entity, ModelContext};
+use hive_editor::render::model::LineCount;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{Entity, ModelContext};
 
 use super::{
     AttachedReviewComment, AttachedReviewCommentTarget, CommentId, PendingImportedReviewComment,

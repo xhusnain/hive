@@ -1,10 +1,10 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{Container, Element, MouseStateHandle, Text};
-use warpui::fonts::{Properties, Style, Weight};
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{Container, Element, MouseStateHandle, Text};
+use hiveui::fonts::{Properties, Style, Weight};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::ui_components::buttons::close_button;
 use crate::ui_components::dialog::{Dialog, dialog_styles};

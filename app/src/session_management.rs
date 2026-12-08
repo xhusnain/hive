@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use chrono::NaiveDateTime;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_terminal::model::blockgrid::BlockGrid;
-use warpui::{AppContext, Entity, EntityId, WindowId};
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_terminal::model::blockgrid::BlockGrid;
+use hiveui::{AppContext, Entity, EntityId, WindowId};
 
 use crate::context_chips::prompt_snapshot::PromptSnapshot;
 use crate::pane_group::{PaneGroup, PaneId};

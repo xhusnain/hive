@@ -7,8 +7,8 @@ use crate::{RepoIdentity, RepositoryCacheSource};
 
 fn source(root: &Path) -> RepositoryCacheSource {
     RepositoryCacheSource {
-        name: "warp/example".to_owned(),
-        identity: RepoIdentity::new("github.com", "warp", "example"),
+        name: "hive/example".to_owned(),
+        identity: RepoIdentity::new("github.com", "hive", "example"),
         cwd: root.to_path_buf(),
     }
 }

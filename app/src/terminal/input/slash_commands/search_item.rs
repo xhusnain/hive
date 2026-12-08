@@ -1,12 +1,12 @@
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warp_search_core::item::{SearchItem, SearchItemDetail};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{Expanded, Highlight, Icon, ParentElement, Shrinkable};
-use warpui::fonts::{Properties, Weight};
-use warpui::prelude::{ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex, Text};
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hive_search_core::item::{SearchItem, SearchItemDetail};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{Expanded, Highlight, Icon, ParentElement, Shrinkable};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::prelude::{ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex, Text};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use super::{AcceptSlashCommandOrSavedPrompt, InlineItem};
 use crate::ai::blocklist::agent_view::shortcuts::render_keystroke_with_color_overrides;

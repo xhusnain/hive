@@ -1,6 +1,6 @@
 use settings::{PrivatePreferences, Setting, SettingsManager, SyncToCloud};
-use warpui::SingletonEntity;
-use warpui_extras::user_preferences::in_memory::InMemoryPreferences;
+use hiveui::SingletonEntity;
+use hiveui_extras::user_preferences::in_memory::InMemoryPreferences;
 
 use super::*;
 
@@ -9,7 +9,7 @@ fn routing_is_default_off_device_local_and_persisted() {
     assert!(!*IapRoutingEnabled::new(None));
     assert!(IapRoutingEnabled::is_private());
     assert_eq!(IapRoutingEnabled::sync_to_cloud(), SyncToCloud::Never);
-    warpui::App::test((), |mut app| async move {
+    hiveui::App::test((), |mut app| async move {
         app.update(|ctx| {
             ctx.add_singleton_model(|_| {
                 PrivatePreferences::new(Box::<InMemoryPreferences>::default())

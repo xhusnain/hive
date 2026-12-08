@@ -9,7 +9,7 @@ use ai_types::AIConversationId;
 use diesel::SqliteConnection;
 #[cfg(test)]
 use persistence::model::AgentConversation;
-use warpui::{Entity, SingletonEntity};
+use hiveui::{Entity, SingletonEntity};
 
 use crate::ai::agent::conversation::AIConversation;
 #[cfg_attr(not(any(feature = "local_fs", test)), allow(unused_imports))]

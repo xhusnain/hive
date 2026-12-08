@@ -8,10 +8,10 @@ use regex::Regex;
 use secret_redaction::set_user_and_enterprise_secret_regexes;
 use serial_test::serial;
 use session_sharing_protocol::sharer::SessionRetentionReason;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockId;
-use warp_terminal::model::ansi::{Handler, PreexecValue};
-use warpui::{App, SingletonEntity as _};
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockId;
+use hive_terminal::model::ansi::{Handler, PreexecValue};
+use hiveui::{App, SingletonEntity as _};
 
 use super::{ShareSessionError, TerminalDriver, WaitingCommand};
 use crate::ai::agent_sdk::driver::AgentDriverError;

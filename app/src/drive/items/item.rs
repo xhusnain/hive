@@ -2,24 +2,24 @@ use cloud_objects::cloud_object::Owner;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::{ICON_DIMENSIONS, Icon};
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::{ICON_DIMENSIONS, Icon};
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     AcceptedByDropTarget, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Draggable, DraggableState, DropShadow, Empty, Flex, Hoverable,
     MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
     ParentOffsetBounds, Radius, SavePosition, Shrinkable, SizeConstraintCondition,
     SizeConstraintSwitch, Stack,
 };
-use warpui::fonts::Weight;
-use warpui::platform::Cursor;
-use warpui::presenter::PositionCache;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::text::Span;
-use warpui::{AppContext, Element, SingletonEntity, ViewHandle};
+use hiveui::fonts::Weight;
+use hiveui::platform::Cursor;
+use hiveui::presenter::PositionCache;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::text::Span;
+use hiveui::{AppContext, Element, SingletonEntity, ViewHandle};
 
-use super::WarpDriveItemId;
+use super::HiveDriveItemId;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::model::view::CloudViewModel;
 use crate::cloud_object::{CloudObject, CloudObjectLocation, CloudObjectMetadataExt, Space};
@@ -28,8 +28,8 @@ use crate::drive::index::{
     DriveIndexAction, FOLDER_DEPTH_INDENT, INDEX_CONTENT_MARGIN_LEFT, ITEM_FONT_SIZE,
     ITEM_MARGIN_BOTTOM, ITEM_PADDING_HORIZONTAL, ITEM_PADDING_VERTICAL,
 };
-use crate::drive::items::WarpDriveItem;
-use crate::drive::panel::WARP_DRIVE_POSITION_ID;
+use crate::drive::items::HiveDriveItem;
+use crate::drive::panel::HIVE_DRIVE_POSITION_ID;
 use crate::menu::Menu;
 use crate::ui_components::menu_button::{
     MenuDirection, highlight_icon_button_with_context_menu_drive,
@@ -63,10 +63,10 @@ pub struct ItemStates {
     pub item_sync_icon_hover_state: MouseStateHandle,
 }
 
-struct WarpDriveItemStyles {
+struct HiveDriveItemStyles {
     // Height of each item
     item_height: f32,
-    /// Default styles of the WarpDriveItem
+    /// Default styles of the HiveDriveItem
     default: UiComponentStyles,
     /// On top of the default styles, active contains extra styling for when the item is being dragged
     dragged: UiComponentStyles,
@@ -74,7 +74,7 @@ struct WarpDriveItemStyles {
     hovered: UiComponentStyles,
 }
 
-impl WarpDriveItemStyles {
+impl HiveDriveItemStyles {
     fn merge(self, style: UiComponentStyles) -> Self {
         Self {
             default: self.default.merge(style),
@@ -82,11 +82,11 @@ impl WarpDriveItemStyles {
         }
     }
 
-    fn default(appearance: &Appearance) -> WarpDriveItemStyles {
+    fn default(appearance: &Appearance) -> HiveDriveItemStyles {
         let theme = appearance.theme();
         let item_height = ITEM_FONT_SIZE * 2.0 - ITEM_MARGIN_BOTTOM;
         let background = theme.background();
-        WarpDriveItemStyles {
+        HiveDriveItemStyles {
             item_height,
             default: UiComponentStyles::default()
                 .set_font_color(internal_colors::text_sub(theme, background))
@@ -97,7 +97,7 @@ impl WarpDriveItemStyles {
                 .set_font_size(ITEM_FONT_SIZE)
                 .set_font_color(theme.foreground().into())
                 .set_background(
-                    warp_core::ui::theme::color::internal_colors::fg_overlay_4(theme).into(),
+                    hive_core::ui::theme::color::internal_colors::fg_overlay_4(theme).into(),
                 )
                 .set_border_color(theme.accent().into()),
             hovered: UiComponentStyles::default()
@@ -105,19 +105,19 @@ impl WarpDriveItemStyles {
                 .set_font_size(ITEM_FONT_SIZE)
                 .set_font_color(internal_colors::text_main(theme, background))
                 .set_background(
-                    warp_core::ui::theme::color::internal_colors::fg_overlay_2(theme).into(),
+                    hive_core::ui::theme::color::internal_colors::fg_overlay_2(theme).into(),
                 ),
         }
     }
 }
 
-/// A UI wrapper around a row in warp drive that holds important UI state for the row and implements
-/// a unified look for all rows in warp drive, like padding and hover states.
+/// A UI wrapper around a row in hive drive that holds important UI state for the row and implements
+/// a unified look for all rows in hive drive, like padding and hover states.
 ///
 /// The item-specific information like icon, name, click_action, and preview modal are abstracted as much as
-/// possible into the WarpDriveType enum.
-pub struct WarpDriveRow<'a> {
-    item: Box<dyn WarpDriveItem>,
+/// possible into the HiveDriveType enum.
+pub struct HiveDriveRow<'a> {
+    item: Box<dyn HiveDriveItem>,
     space: Space,
     item_states: ItemStates,
     overflow_button: Box<dyn Element>,
@@ -126,7 +126,7 @@ pub struct WarpDriveRow<'a> {
     folder_depth: usize,
     sync_icon: Option<Box<dyn Element>>,
     can_move: bool,
-    styles: WarpDriveItemStyles,
+    styles: HiveDriveItemStyles,
     menu_open: bool,
     share_dialog_open: bool,
     is_selected: bool,
@@ -135,10 +135,10 @@ pub struct WarpDriveRow<'a> {
     appearance: &'a Appearance,
 }
 
-impl<'a> WarpDriveRow<'a> {
+impl<'a> HiveDriveRow<'a> {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
-        item: Box<dyn WarpDriveItem>,
+        item: Box<dyn HiveDriveItem>,
         item_states: ItemStates,
         space: Space,
         folder_depth: usize,
@@ -153,7 +153,7 @@ impl<'a> WarpDriveRow<'a> {
         menu_direction: MenuDirection,
         appearance: &'a Appearance,
     ) -> Option<Self> {
-        let warp_drive_item_id = item.warp_drive_id();
+        let hive_drive_item_id = item.hive_drive_id();
         let overflow_button = match has_menu_items {
             true => {
                 if is_focused || item_states.draggable_state.is_dragging() {
@@ -164,7 +164,7 @@ impl<'a> WarpDriveRow<'a> {
                                 ctx.dispatch_typed_action(
                                     DriveIndexAction::ToggleItemOverflowMenu {
                                         space,
-                                        warp_drive_item_id,
+                                        hive_drive_item_id,
                                     },
                                 );
                             },
@@ -187,7 +187,7 @@ impl<'a> WarpDriveRow<'a> {
                                 ctx.dispatch_typed_action(
                                     DriveIndexAction::ToggleItemOverflowMenu {
                                         space,
-                                        warp_drive_item_id,
+                                        hive_drive_item_id,
                                     },
                                 );
                             },
@@ -222,7 +222,7 @@ impl<'a> WarpDriveRow<'a> {
             folder_depth,
             sync_icon,
             can_move,
-            styles: WarpDriveItemStyles::default(appearance),
+            styles: HiveDriveItemStyles::default(appearance),
             menu_open,
             share_dialog_open,
             is_selected,
@@ -249,7 +249,7 @@ impl<'a> WarpDriveRow<'a> {
         menu_direction: MenuDirection,
         appearance: &'a Appearance,
     ) -> Option<Self> {
-        let item = object.to_warp_drive_item(appearance)?;
+        let item = object.to_hive_drive_item(appearance)?;
         Self::new(
             item,
             item_states,
@@ -417,7 +417,7 @@ impl<'a> WarpDriveRow<'a> {
         appearance: &Appearance,
         app: &AppContext,
     ) -> Option<Box<dyn Element>> {
-        let WarpDriveItemId::Object(object_id) = self.item.warp_drive_id() else {
+        let HiveDriveItemId::Object(object_id) = self.item.hive_drive_id() else {
             return None;
         };
 
@@ -449,7 +449,7 @@ impl<'a> WarpDriveRow<'a> {
         let text_color = appearance.theme().sub_text_color(background);
 
         let icon = Container::new(
-            ConstrainedBox::new(Icon::Users.to_warpui_icon(text_color).finish())
+            ConstrainedBox::new(Icon::Users.to_hiveui_icon(text_color).finish())
                 .with_height(15.)
                 .with_width(15.)
                 .finish(),
@@ -497,7 +497,7 @@ impl<'a> WarpDriveRow<'a> {
                             Container::new(
                                 ConstrainedBox::new(
                                     Icon::Clock
-                                        .to_warpui_icon(
+                                        .to_hiveui_icon(
                                             appearance
                                                 .theme()
                                                 .sub_text_color(appearance.theme().surface_2()),
@@ -575,7 +575,7 @@ impl<'a> WarpDriveRow<'a> {
             });
 
             Container::new(
-                ConstrainedBox::new(chevron_icon.to_warpui_icon(icon_color.into()).finish())
+                ConstrainedBox::new(chevron_icon.to_hiveui_icon(icon_color.into()).finish())
                     .with_width(16.)
                     .with_height(16.)
                     .finish(),
@@ -595,9 +595,9 @@ impl<'a> WarpDriveRow<'a> {
     }
 
     fn render_icon(&self, style: UiComponentStyles) -> Box<dyn Element> {
-        let icon_to_render = match self.item.warp_drive_id() {
+        let icon_to_render = match self.item.hive_drive_id() {
             // This sets the icon color of folders correctly in color contrast cases, e.g. being dragged or focused
-            WarpDriveItemId::Object(CloudObjectTypeAndId::Folder(_))
+            HiveDriveItemId::Object(CloudObjectTypeAndId::Folder(_))
                 if style == self.styles.dragged =>
             {
                 self.item
@@ -621,8 +621,8 @@ impl<'a> WarpDriveRow<'a> {
     }
 
     fn render_secondary_icon(&self, style: UiComponentStyles) -> Box<dyn Element> {
-        let icon_to_render = match self.item.warp_drive_id() {
-            WarpDriveItemId::Object(CloudObjectTypeAndId::Folder(_)) => self
+        let icon_to_render = match self.item.hive_drive_id() {
+            HiveDriveItemId::Object(CloudObjectTypeAndId::Folder(_)) => self
                 .item
                 .secondary_icon(Some(style.font_color.unwrap().into())),
             _ => self.item.secondary_icon(None),
@@ -667,11 +667,11 @@ impl<'a> WarpDriveRow<'a> {
 
         let action = self.item.click_action();
         let space = self.space;
-        let warp_drive_item_id = self.item.warp_drive_id();
-        match warp_drive_item_id {
-            WarpDriveItemId::Object(_)
-            | WarpDriveItemId::AIFactCollection
-            | WarpDriveItemId::MCPServerCollection => {
+        let hive_drive_item_id = self.item.hive_drive_id();
+        match hive_drive_item_id {
+            HiveDriveItemId::Object(_)
+            | HiveDriveItemId::AIFactCollection
+            | HiveDriveItemId::MCPServerCollection => {
                 Hoverable::new(self.item_states.item_mouse_state.clone(), move |_| {
                     Container::new(
                         Flex::row()
@@ -693,7 +693,7 @@ impl<'a> WarpDriveRow<'a> {
                 .on_right_click(move |ctx, _, _| {
                     ctx.dispatch_typed_action(DriveIndexAction::ToggleItemOverflowMenu {
                         space,
-                        warp_drive_item_id,
+                        hive_drive_item_id,
                     });
                 })
                 .finish()
@@ -703,10 +703,10 @@ impl<'a> WarpDriveRow<'a> {
     }
 }
 
-/// Generate a callback for calculating the Drag bounds within Warp Drive
+/// Generate a callback for calculating the Drag bounds within Hive Drive
 fn drag_bounds_callback() -> impl Fn(&PositionCache, Vector2F) -> Option<RectF> {
     move |position_cache, window: Vector2F| {
-        let drive_index = position_cache.get_position(WARP_DRIVE_POSITION_ID)?;
+        let drive_index = position_cache.get_position(HIVE_DRIVE_POSITION_ID)?;
 
         let top_left = drive_index.origin();
 
@@ -714,7 +714,7 @@ fn drag_bounds_callback() -> impl Fn(&PositionCache, Vector2F) -> Option<RectF> 
     }
 }
 
-impl UiComponent for WarpDriveRow<'_> {
+impl UiComponent for HiveDriveRow<'_> {
     type ElementType = SavePosition;
 
     fn build(self) -> Self::ElementType {
@@ -815,8 +815,8 @@ impl UiComponent for WarpDriveRow<'_> {
         .with_cursor(Cursor::PointingHand)
         .finish();
 
-        match self.item.warp_drive_id() {
-            WarpDriveItemId::Object(item) => {
+        match self.item.hive_drive_id() {
+            HiveDriveItemId::Object(item) => {
                 let save_position_child = match self.can_move {
                     true => {
                         Draggable::new(self.item_states.draggable_state, hoverable_item)
@@ -910,13 +910,13 @@ impl UiComponent for WarpDriveRow<'_> {
                 };
                 SavePosition::new(
                     save_position_child,
-                    &self.item.warp_drive_id().drive_row_position_id(),
+                    &self.item.hive_drive_id().drive_row_position_id(),
                 )
             }
-            WarpDriveItemId::AIFactCollection | WarpDriveItemId::MCPServerCollection => {
+            HiveDriveItemId::AIFactCollection | HiveDriveItemId::MCPServerCollection => {
                 SavePosition::new(
                     hoverable_item,
-                    &self.item.warp_drive_id().drive_row_position_id(),
+                    &self.item.hive_drive_id().drive_row_position_id(),
                 )
             }
             _ => unreachable!(),

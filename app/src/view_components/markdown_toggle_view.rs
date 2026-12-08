@@ -1,11 +1,11 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{CornerRadius, Fill as UiFill, Radius};
-use warpui::presenter::ChildView;
-use warpui::ui_components::components::UiComponentStyles;
-use warpui::ui_components::segmented_control::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{CornerRadius, Fill as UiFill, Radius};
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::components::UiComponentStyles;
+use hiveui::ui_components::segmented_control::{
     LabelConfig, RenderableOptionConfig, SegmentedControl, SegmentedControlEvent,
 };
-use warpui::{
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -114,8 +114,8 @@ fn markdown_toggle_styles(app: &AppContext) -> UiComponentStyles {
         border_color: Some(UiFill::Solid(theme.surface_3().into())),
         background: Some(UiFill::Solid(theme.background().into())),
         height: Some(20.0),
-        padding: Some(warpui::ui_components::components::Coords::uniform(0.0)),
-        margin: Some(warpui::ui_components::components::Coords {
+        padding: Some(hiveui::ui_components::components::Coords::uniform(0.0)),
+        margin: Some(hiveui::ui_components::components::Coords {
             top: 0.0,
             bottom: 0.0,
             left: 0.0,

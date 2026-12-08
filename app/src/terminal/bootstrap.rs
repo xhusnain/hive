@@ -1,16 +1,16 @@
 use cloud_object_models::EnvVar;
 use itertools::Itertools;
-use warp_core::session_id::SessionId;
-use warp_terminal::bootstrap::{SESSION_ID_PLACEHOLDER, load_and_escape_script};
+use hive_core::session_id::SessionId;
+use hive_terminal::bootstrap::{SESSION_ID_PLACEHOLDER, load_and_escape_script};
 #[cfg(feature = "local_fs")]
-use warp_terminal::shell::ShellLaunchData;
-use warp_terminal::shell::ShellType;
-use warpui::{AppContext, AssetProvider, SingletonEntity};
+use hive_terminal::shell::ShellLaunchData;
+use hive_terminal::shell::ShellType;
+use hiveui::{AppContext, AssetProvider, SingletonEntity};
 
 #[cfg(feature = "local_fs")]
 use super::model::session::{BootstrapSessionType, SessionInfo};
 #[cfg(feature = "local_fs")]
-use super::warpify::settings::{PIPENV_SUBSHELL_COMMAND_REGEX, POETRY_SUBSHELL_COMMAND_REGEX};
+use super::hiveify::settings::{PIPENV_SUBSHELL_COMMAND_REGEX, POETRY_SUBSHELL_COMMAND_REGEX};
 use crate::env_vars::EnvVarExt;
 use crate::terminal::session_settings::SessionSettings;
 
@@ -26,7 +26,7 @@ pub fn is_container_subshell(session_info: &SessionInfo) -> bool {
     })
 }
 
-/// Returns `true` if Warp should use an RC-file based bootstrap (e.g. dump the bootstrap script to
+/// Returns `true` if Hive should use an RC-file based bootstrap (e.g. dump the bootstrap script to
 /// a temp file and `source` it) for a newly spawned session with the given `shell_type`, and
 /// associated `session_type` and `subshell_initialization_info`.
 ///
@@ -84,7 +84,7 @@ pub fn should_use_rc_file_bootstrap_method(
                     && shell_type == ShellType::Zsh)
                 || is_msys2
         }
-        BootstrapSessionType::WarpifiedRemote => false,
+        BootstrapSessionType::HiveifiedRemote => false,
     }
 }
 
@@ -103,7 +103,7 @@ pub fn init_subshell_command(
         Some(shell_type) => {
             let subshell_script =
                 init_subshell_script_for_shell(shell_type, &crate::ASSETS, vars, session_id, ctx);
-            format!(r#" [ -z $WARP_BOOTSTRAPPED ] && eval '{subshell_script}'"#)
+            format!(r#" [ -z $HIVE_BOOTSTRAPPED ] && eval '{subshell_script}'"#)
         }
         None => init_subshell_script_for_unknown_shell(&crate::ASSETS, session_id),
     }
@@ -126,7 +126,7 @@ fn init_subshell_script_for_shell(
 
     // Prepend environment variable settings to the script
     let env_setup_script = format!(
-        "export WARP_HONOR_PS1={}; {}",
+        "export HIVE_HONOR_PS1={}; {}",
         honor_ps1_env_var_value,
         env_vars
             .iter()

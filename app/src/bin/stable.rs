@@ -3,14 +3,14 @@
 #![cfg_attr(feature = "release_bundle", windows_subsystem = "windows")]
 
 use anyhow::Result;
-use warp_core::channel::{Channel, ChannelState};
+use hive_core::channel::{Channel, ChannelState};
 
-// Simple wrapper around warp::run() for stable channel builds.
+// Simple wrapper around hive::run() for stable channel builds.
 fn main() -> Result<()> {
     ChannelState::set(ChannelState::new(
         Channel::Stable,
-        warp_channel_config::load_config!("stable"),
+        hive_channel_config::load_config!("stable"),
     ));
 
-    warp::run()
+    hive::run()
 }

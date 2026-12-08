@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 use cloud_objects::ids::ServerId;
 use serde::{Deserialize, Serialize};
-use warp_server_auth::user_uid::UserUid;
+use hive_server_auth::user_uid::UserUid;
 
 use super::workspace::{
     BillingMetadata, EmailInvite, InviteLinkDomainRestriction, TeamSettings, WorkspaceUid,

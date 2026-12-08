@@ -2,15 +2,15 @@ use std::marker::PhantomData;
 use std::ops::Range;
 
 use itertools::Itertools;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::data_source::QueryFilter;
-use warp_search_core::mixer::SearchMixer;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::data_source::QueryFilter;
+use hive_search_core::mixer::SearchMixer;
+use hiveui::elements::{
     ConstrainedBox, Container, Empty, Flex, ParentElement, SavePosition, ScrollStateHandle,
     Scrollable, ScrollableElement, ScrollbarWidth, Text, UniformList, UniformListState,
 };
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
@@ -177,7 +177,7 @@ impl<T: Action + Clone> SearchResultsMenuView<T> {
                 ScrollbarWidth::Auto,
                 theme.nonactive_ui_detail().into(),
                 theme.active_ui_detail().into(),
-                warpui::elements::Fill::None,
+                hiveui::elements::Fill::None,
             )
             .with_overlayed_scrollbar()
             .finish(),

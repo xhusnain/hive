@@ -25,11 +25,11 @@
 # Once the stapling is done, the app can be shared.
 #
 # Three passwords are read from GCP Secret Manager (or from env if --read-passwords-from-env is set) if you are codesigning.
-# 1) WARP_NOTARIZATION_PASSWORD:  This is an "app-specific password" that
-#    is tied to the zach@warp.dev account.  See https://support.apple.com/en-us/HT204397
-# 2) WARP_DEVELOPER_ID_CERT_PASSWORD: This is a password tied to the private key
+# 1) HIVE_NOTARIZATION_PASSWORD:  This is an "app-specific password" that
+#    is tied to the zach@hive.dev account.  See https://support.apple.com/en-us/HT204397
+# 2) HIVE_DEVELOPER_ID_CERT_PASSWORD: This is a password tied to the private key
 #    of our cert - it is needed to use the cert to sign our binary.
-# 3) WARP_CODESIGN_KEYCHAIN_PASSWORD: This is an arbitrary password only used
+# 3) HIVE_CODESIGN_KEYCHAIN_PASSWORD: This is an arbitrary password only used
 #    in the lifetime of this app for creating the keychain used to sign.  Can
 #    be anything.
 #
@@ -70,7 +70,7 @@ cleanup_dmg_files() {
         find "$target_dir" -name "rw.*.dmg" -type f -delete
     fi
     # Also check if any volumes are mounted and unmount them
-    hdiutil info | grep -E "/Volumes/(Warp|Hive).*" | awk '{print $1}' | while read -r disk; do
+    hdiutil info | grep -E "/Volumes/(Hive|Hive).*" | awk '{print $1}' | while read -r disk; do
         echo "Unmounting disk image: $disk"
         hdiutil detach "$disk" -force || true
     done
@@ -124,8 +124,8 @@ function codesign_with_retry() {
 function notarize_artifact() {
   local artifact="$1"
   local auth_args=(
-    --apple-id "$WARP_NOTARIZATION_APPLE_ID"
-    --password "$WARP_NOTARIZATION_PASSWORD"
+    --apple-id "$HIVE_NOTARIZATION_APPLE_ID"
+    --password "$HIVE_NOTARIZATION_PASSWORD"
     --team-id "$APPLE_TEAM_ID"
   )
 
@@ -256,7 +256,7 @@ while (( "$#" )); do
       SELFSIGN=false
       shift
       ;;
-    # Sign with a local Apple Development cert instead of the official Warp cert.
+    # Sign with a local Apple Development cert instead of the official Hive cert.
     # Useful for local debug builds when you don't have access to the company signing key.
     # Falls back to ad-hoc signing if no Apple Development cert is found.
     --selfsign)
@@ -343,8 +343,8 @@ while (( "$#" )); do
       ;;
     --artifact)
       if [ -n "$2" ] && [ "${2:0:1}" != "-" ]; then
-        if [[ "$2" != "app" && "$2" != "cli" && "$2" != "warpctrl" && "$2" != "tui" ]]; then
-          echo "Error: --artifact must be 'app', 'cli', 'warpctrl', or 'tui', got '$2'" >&2
+        if [[ "$2" != "app" && "$2" != "cli" && "$2" != "hivectrl" && "$2" != "tui" ]]; then
+          echo "Error: --artifact must be 'app', 'cli', 'hivectrl', or 'tui', got '$2'" >&2
           exit 1
         fi
         ARTIFACT="$2"
@@ -372,7 +372,7 @@ elif [[ $RELEASE_CHANNEL = "local" || $RELEASE_CHANNEL = "dev" ]]; then
   # a normal release build (e.g. in stable).
   if [[ "$ARTIFACT" == "tui" ]]; then
     CARGO_PROFILE="release-tui-debug-assertions"
-  elif [[ "$ARTIFACT" == "cli" || "$ARTIFACT" == "warpctrl" ]]; then
+  elif [[ "$ARTIFACT" == "cli" || "$ARTIFACT" == "hivectrl" ]]; then
     CARGO_PROFILE="release-cli-debug_assertions"
   else
     CARGO_PROFILE="release-lto-debug_assertions"
@@ -380,7 +380,7 @@ elif [[ $RELEASE_CHANNEL = "local" || $RELEASE_CHANNEL = "dev" ]]; then
 else
   if [[ "$ARTIFACT" == "tui" ]]; then
     CARGO_PROFILE="release-tui"
-  elif [[ "$ARTIFACT" == "cli" || "$ARTIFACT" == "warpctrl" ]]; then
+  elif [[ "$ARTIFACT" == "cli" || "$ARTIFACT" == "hivectrl" ]]; then
     CARGO_PROFILE="release-cli"
   else
     CARGO_PROFILE="release-lto"
@@ -393,53 +393,53 @@ if [[ "$CARGO_PROFILE" == "dev" ]]; then
 fi
 
 if [[ $RELEASE_CHANNEL = "local" ]]; then
-    WARP_BIN="warp"
-    BUNDLE_ID="dev.warp.Warp-Local"
-    WARP_APP_NAME="WarpLocal"
-    WARP_SCHEME_NAME="warplocal"
+    HIVE_BIN="hive"
+    BUNDLE_ID="dev.hive.Hive-Local"
+    HIVE_APP_NAME="HiveLocal"
+    HIVE_SCHEME_NAME="hivelocal"
     FEATURES="$FEATURES,agent_mode_debug"
     # For local builds, use different versions of our bundled frameworks (e.g.:
     # Sentry).  This needs to be exported so it can be referenced by
     # app/build.rs later, while running `cargo bundle`.
     export FRAMEWORK_OVERRIDE="dev"
 elif [[ $RELEASE_CHANNEL = "dev" ]]; then
-    WARP_BIN="dev"
-    BUNDLE_ID="dev.warp.Warp-Dev"
-    WARP_APP_NAME="WarpDev"
-    WARP_SCHEME_NAME="warpdev"
+    HIVE_BIN="dev"
+    BUNDLE_ID="dev.hive.Hive-Dev"
+    HIVE_APP_NAME="HiveDev"
+    HIVE_SCHEME_NAME="hivedev"
     FEATURES="$FEATURES,agent_mode_debug"
     # Enable heap usage tracking & profiling using jemalloc through pprof.
     FEATURES="$FEATURES,jemalloc_pprof,heap_usage_tracking"
-    # Enable the Warp Control CLI wrapper for local scripting/automation.
-    FEATURES="$FEATURES,warp_control_cli"
+    # Enable the Hive Control CLI wrapper for local scripting/automation.
+    FEATURES="$FEATURES,hive_control_cli"
     # For dev builds, use different versions of our bundled frameworks (e.g.:
     # Sentry).  This needs to be exported so it can be referenced by
     # app/build.rs later, while running `cargo bundle`.
     export FRAMEWORK_OVERRIDE="dev"
     export HANDLE_MARKDOWN=1
 elif [[ $RELEASE_CHANNEL = "preview" ]]; then
-    WARP_BIN="preview"
-    BUNDLE_ID="dev.warp.Warp-Preview"
-    WARP_APP_NAME="WarpPreview"
-    WARP_SCHEME_NAME="warppreview"
+    HIVE_BIN="preview"
+    BUNDLE_ID="dev.hive.Hive-Preview"
+    HIVE_APP_NAME="HivePreview"
+    HIVE_SCHEME_NAME="hivepreview"
     FEATURES="$FEATURES,preview_channel"
     # Enable heap usage tracking & profiling using jemalloc through pprof.
     FEATURES="$FEATURES,jemalloc_pprof,heap_usage_tracking"
 elif [[ $RELEASE_CHANNEL = "stable" ]]; then
-    WARP_BIN="stable"
-    BUNDLE_ID="dev.warp.Warp-Stable"
-    WARP_APP_NAME="Warp"
-    WARP_SCHEME_NAME="warp"
+    HIVE_BIN="stable"
+    BUNDLE_ID="dev.hive.Hive-Stable"
+    HIVE_APP_NAME="Hive"
+    HIVE_SCHEME_NAME="hive"
     # Enable heap usage tracking & profiling using jemalloc through pprof.
     FEATURES="$FEATURES,jemalloc_pprof,heap_usage_tracking"
 elif [[ $RELEASE_CHANNEL = "oss" ]]; then
-    WARP_BIN="hive"
+    HIVE_BIN="hive"
     BUNDLE_ID="dev.hive.Hive"
-    WARP_APP_NAME="Hive"
-    WARP_SCHEME_NAME="hive"
+    HIVE_APP_NAME="Hive"
+    HIVE_SCHEME_NAME="hive"
     # The OSS channel does not ship Sentry, so drop the cocoa_sentry feature
     # (which would otherwise pull in the Sentry framework dependency).
-    FEATURES="release_bundle,extern_plist,warp_control_cli"
+    FEATURES="release_bundle,extern_plist,hive_control_cli"
     DMG_BACKGROUND="app/assets/resources/mac/hive_install_image.png"
 fi
 
@@ -498,28 +498,13 @@ else
 fi
 
 # Set artifact-specific configuration.
-if [[ "$ARTIFACT" == cli || "$ARTIFACT" == warpctrl ]]; then
+if [[ "$ARTIFACT" == cli || "$ARTIFACT" == hivectrl ]]; then
   UNIVERSAL_BINARY=false
   OPEN_AFTER_BUNDLE=false
   FEATURES="$FEATURES,standalone"
 elif [[ "$ARTIFACT" == tui ]]; then
-  # The TUI is a separate console crate (`warp_tui`) with its own per-channel
-  # bins and a minimal feature set, so it does NOT reuse the app's accumulated
-  # FEATURES. It is inherently headless (via `warp`'s `tui` feature). It needs
-  # `release_bundle` to embed the channel config, plus `standalone` so
-  # `bundled_resources_dir()` resolves the sibling `resources/` dir next to the
-  # binary (the TUI is not shipped inside a `.app` bundle).
-  UNIVERSAL_BINARY=false
-  OPEN_AFTER_BUNDLE=false
-  case "$RELEASE_CHANNEL" in
-    local) WARP_BIN="warp-tui" ;;
-    oss) WARP_BIN="warp-tui-oss" ;;
-    *) WARP_BIN="warp-tui-$RELEASE_CHANNEL" ;;
-  esac
-  WARP_TUI_FEATURES="release_bundle,standalone,voice_input"
-  if [[ "$RELEASE_CHANNEL" != "oss" ]]; then
-    WARP_TUI_FEATURES="$WARP_TUI_FEATURES,crash_reporting"
-  fi
+  echo "Hive has no separate TUI build." >&2
+  exit 1
 elif [[ "$ARTIFACT" == app ]]; then
   # All channels ship the v3 classifier and v2 heuristic.
   if [[ "$RELEASE_CHANNEL" = "oss" ]]; then
@@ -533,7 +518,7 @@ fi
 # A universal binary always has a native slice, so it is unaffected by the
 # host/target mismatch below. This must run after the artifact-specific
 # configuration above, since that's what gives UNIVERSAL_BINARY its final
-# value (e.g. cli/warpctrl/tui always force it to false).
+# value (e.g. cli/hivectrl/tui always force it to false).
 CAN_EXECUTE_DEFAULT_TARGET=true
 if [[ "$UNIVERSAL_BINARY" != true && "$HOST_ARCH" == "x86_64" && "$DEFAULT_TARGET" == "$ARM_TARGET" ]]; then
   CAN_EXECUTE_DEFAULT_TARGET=false
@@ -549,27 +534,27 @@ fi
 # using the same feature flags and profile that we would be using in production.
 if [[ "$CHECK_ONLY" == "true" ]]; then
   if [[ "$ARTIFACT" == "tui" ]]; then
-    cargo check -p warp_tui --profile "$CARGO_PROFILE" --bin "$WARP_BIN" --target "$DEFAULT_TARGET" --features "$WARP_TUI_FEATURES"
+    cargo check -p hive_tui --profile "$CARGO_PROFILE" --bin "$HIVE_BIN" --target "$DEFAULT_TARGET" --features "$HIVE_TUI_FEATURES"
   else
-    cargo check --profile "$CARGO_PROFILE" --bin "$WARP_BIN" --target "$DEFAULT_TARGET" --features "$FEATURES"
-    if [[ $UNIVERSAL_BINARY = true && "$ARTIFACT" != "cli" && "$ARTIFACT" != "warpctrl" ]]; then
-      cargo check --profile "$CARGO_PROFILE" --bin "$WARP_BIN" --target "$ADDITIONAL_TARGET" --features "$FEATURES"
+    cargo check --profile "$CARGO_PROFILE" --bin "$HIVE_BIN" --target "$DEFAULT_TARGET" --features "$FEATURES"
+    if [[ $UNIVERSAL_BINARY = true && "$ARTIFACT" != "cli" && "$ARTIFACT" != "hivectrl" ]]; then
+      cargo check --profile "$CARGO_PROFILE" --bin "$HIVE_BIN" --target "$ADDITIONAL_TARGET" --features "$FEATURES"
     fi
   fi
   exit 0
 fi
 
-DMG_DIR="$BUNDLE_DIR/dmg/$WARP_BIN"
-DMG_NAME="$WARP_APP_NAME.dmg"
+DMG_DIR="$BUNDLE_DIR/dmg/$HIVE_BIN"
+DMG_NAME="$HIVE_APP_NAME.dmg"
 if [[ -z "$FINAL_DMG_NAME" && -n "$DMG_NAME_SUFFIX" ]]; then
-  FINAL_DMG_NAME="$WARP_APP_NAME-$DMG_NAME_SUFFIX.dmg"
+  FINAL_DMG_NAME="$HIVE_APP_NAME-$DMG_NAME_SUFFIX.dmg"
 else
-  FINAL_DMG_NAME="$WARP_APP_NAME.dmg"
+  FINAL_DMG_NAME="$HIVE_APP_NAME.dmg"
 fi
 
 # First clean up and prep the outdir
 mkdir -p "$OUT_DIR"
-rm -R "$OUT_DIR/$WARP_APP_NAME.app" || echo "No old app to remove"
+rm -R "$OUT_DIR/$HIVE_APP_NAME.app" || echo "No old app to remove"
 rm -R "$OUT_DIR/$FINAL_DMG_NAME" || echo "No old dmg to remove"
 
 ###########################
@@ -584,13 +569,13 @@ if [[ "$ARTIFACT" == "app" ]]; then
 
   pushd app > /dev/null
   echo "Building and bundling $DEFAULT_TARGET for channel $RELEASE_CHANNEL and bundle id $BUNDLE_ID with profile $CARGO_PROFILE"
-  cargo bundle --profile "$CARGO_PROFILE" --bin "$WARP_BIN" --target "$DEFAULT_TARGET" --features "$FEATURES"
+  cargo bundle --profile "$CARGO_PROFILE" --bin "$HIVE_BIN" --target "$DEFAULT_TARGET" --features "$FEATURES"
   popd > /dev/null
 
-  "$WORKSPACE_ROOT_DIR/script/macos/add_framework_rpath" "$BUNDLE_DIR/$WARP_APP_NAME.app/Contents/MacOS/$WARP_BIN"
+  "$WORKSPACE_ROOT_DIR/script/macos/add_framework_rpath" "$BUNDLE_DIR/$HIVE_APP_NAME.app/Contents/MacOS/$HIVE_BIN"
 
-  export WARP_SCHEME_NAME
-  export WARP_PLIST_PATH="$BUNDLE_DIR/$WARP_APP_NAME.app/Contents/Info.plist"
+  export HIVE_SCHEME_NAME
+  export HIVE_PLIST_PATH="$BUNDLE_DIR/$HIVE_APP_NAME.app/Contents/Info.plist"
   ./script/update_plist
 
   if [[ $REGISTER_SERVICES = true ]]; then
@@ -600,7 +585,7 @@ if [[ "$ARTIFACT" == "app" ]]; then
         <key>NSMenuItem</key>
         <dict>
           <key>default</key>
-          <string>New $WARP_APP_NAME Tab Here</string>
+          <string>New $HIVE_APP_NAME Tab Here</string>
         </dict>
         <key>NSMessage</key>
         <string>openTab</string>
@@ -619,7 +604,7 @@ if [[ "$ARTIFACT" == "app" ]]; then
         <key>NSMenuItem</key>
         <dict>
           <key>default</key>
-          <string>New $WARP_APP_NAME Window Here</string>
+          <string>New $HIVE_APP_NAME Window Here</string>
         </dict>
         <key>NSMessage</key>
         <string>openWindow</string>
@@ -634,25 +619,25 @@ if [[ "$ARTIFACT" == "app" ]]; then
           <string>public.plain-text</string>
         </array>
       </dict>
-    </array>" "$BUNDLE_DIR"/$WARP_APP_NAME.app/Contents/Info.plist
+    </array>" "$BUNDLE_DIR"/$HIVE_APP_NAME.app/Contents/Info.plist
   fi
 
-  # Temporary key that ChatGPT Desktop can use to determine if the latest version of Warp supports the ChatGPT integration.
+  # Temporary key that ChatGPT Desktop can use to determine if the latest version of Hive supports the ChatGPT integration.
   # Once support has been rolled out for a sufficient amount of time we (and ChatGPT) can remove this.
-  plutil -insert SUPPORTS_CHAT_GPT_WORK_WITH_APPS -bool true "$BUNDLE_DIR"/$WARP_APP_NAME.app/Contents/Info.plist
+  plutil -insert SUPPORTS_CHAT_GPT_WORK_WITH_APPS -bool true "$BUNDLE_DIR"/$HIVE_APP_NAME.app/Contents/Info.plist
 
   # Add LSBackgroundOnly key and set it to false since we need a UI app
-  plutil -insert LSBackgroundOnly -bool false "$BUNDLE_DIR"/$WARP_APP_NAME.app/Contents/Info.plist
+  plutil -insert LSBackgroundOnly -bool false "$BUNDLE_DIR"/$HIVE_APP_NAME.app/Contents/Info.plist
 
   # Add SMAuthorizedClients for macOS 13+ (Ventura) to support login item functionality
-  plutil -insert SMAuthorizedClients -xml "<array><string>$BUNDLE_ID</string></array>" "$BUNDLE_DIR"/$WARP_APP_NAME.app/Contents/Info.plist
+  plutil -insert SMAuthorizedClients -xml "<array><string>$BUNDLE_ID</string></array>" "$BUNDLE_DIR"/$HIVE_APP_NAME.app/Contents/Info.plist
 
   if [[ $UNIVERSAL_BINARY = true ]]; then
       if [[ $BUILD_BINARY = true ]]; then
           echo "Building $ADDITIONAL_TARGET to include in universal binary"
 
           pushd app > /dev/null
-          cargo build --profile "$CARGO_PROFILE" --bin "$WARP_BIN" --target "$ADDITIONAL_TARGET" --features "$FEATURES"
+          cargo build --profile "$CARGO_PROFILE" --bin "$HIVE_BIN" --target "$ADDITIONAL_TARGET" --features "$FEATURES"
           popd > /dev/null
       else
           echo "Skipping build of $ADDITIONAL_TARGET due to --skip-build flag"
@@ -662,13 +647,13 @@ if [[ "$ARTIFACT" == "app" ]]; then
 
       echo "Adding rpath to both binaries for universal executable"
       "$WORKSPACE_ROOT_DIR/script/macos/add_framework_rpath" \
-        "target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN" \
-        "target/$ARM_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN"
+        "target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN" \
+        "target/$ARM_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN"
 
       echo "Building universal binary using lipo."
-      lipo -create -output "$tmp_bundle_dir/$WARP_BIN" \
-          "target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN" \
-          "target/$ARM_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN"
+      lipo -create -output "$tmp_bundle_dir/$HIVE_BIN" \
+          "target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN" \
+          "target/$ARM_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN"
 
       # Compute the real absolute path to the dSYM file, factoring in symlinks.
       # Starting in Rust 1.56, the generated dSYMs are symlinks to files within the target/dep directory. For example,
@@ -676,29 +661,29 @@ if [[ "$ARTIFACT" == "app" ]]; then
       # would be located at dev.dSYM/Contents/Resources/DWARF/dev-080cf7e291fb066d.dSYM where dev.dSYM is symlink to
       # deps/dev-080cf7e291fb066d.dSYM. To fix this, parse out the actual name of the directory that the dSYM is
       # symlinked to, since this is also the name of file that contains the debug symbols within the dSYM.
-      INTEL_DSYM_NAME=$(basename "$(realpath target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM)" .dSYM)
-      INTEL_DSYM_PATH="target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM/Contents/Resources/DWARF/$INTEL_DSYM_NAME"
-      ARM_DSYM_NAME=$(basename "$(realpath target/$ARM_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM)" .dSYM)
-      ARM_DSYM_PATH="target/$ARM_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM/Contents/Resources/DWARF/$ARM_DSYM_NAME"
+      INTEL_DSYM_NAME=$(basename "$(realpath target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM)" .dSYM)
+      INTEL_DSYM_PATH="target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM/Contents/Resources/DWARF/$INTEL_DSYM_NAME"
+      ARM_DSYM_NAME=$(basename "$(realpath target/$ARM_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM)" .dSYM)
+      ARM_DSYM_PATH="target/$ARM_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM/Contents/Resources/DWARF/$ARM_DSYM_NAME"
       if [[ -e "$INTEL_DSYM_PATH" && -e "$ARM_DSYM_PATH" ]]; then
-        echo "Building universal binary .dSYM using lipo and storing in $OUT_DIR/$WARP_BIN.dSYM"
+        echo "Building universal binary .dSYM using lipo and storing in $OUT_DIR/$HIVE_BIN.dSYM"
 
         # Use lipo to merge the .dSYM files into a single universal .dSYM file.
         # It expects the base name for the file (with the .dSYM suffix removed).
-        lipo -create -output "$OUT_DIR/$WARP_BIN.dSYM" "${INTEL_DSYM_PATH}" "${ARM_DSYM_PATH}"
+        lipo -create -output "$OUT_DIR/$HIVE_BIN.dSYM" "${INTEL_DSYM_PATH}" "${ARM_DSYM_PATH}"
       fi
 
       echo "Storing result in $BUNDLE_DIR, replacing $DEFAULT_TARGET binary with fat binary."
-      mv "$tmp_bundle_dir/$WARP_BIN" "$BUNDLE_DIR/$WARP_APP_NAME.app/Contents/MacOS"
-  elif [[ -n "$TARGET_ARCH" && -e "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM" ]]; then
-    echo "Copying .dSYM into $OUT_DIR/$WARP_BIN.dSYM"
-    cp -HR "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM" "$OUT_DIR/"
+      mv "$tmp_bundle_dir/$HIVE_BIN" "$BUNDLE_DIR/$HIVE_APP_NAME.app/Contents/MacOS"
+  elif [[ -n "$TARGET_ARCH" && -e "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM" ]]; then
+    echo "Copying .dSYM into $OUT_DIR/$HIVE_BIN.dSYM"
+    cp -HR "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM" "$OUT_DIR/"
   fi
 
-  # Hive ships a single app icon, so there is no dock tile plugin (Warp used one to
+  # Hive ships a single app icon, so there is no dock tile plugin (Hive used one to
   # switch between its alternate icons).
 
-  BUNDLED_RESOURCES_DIR="$BUNDLE_DIR/$WARP_APP_NAME.app/Contents/Resources"
+  BUNDLED_RESOURCES_DIR="$BUNDLE_DIR/$HIVE_APP_NAME.app/Contents/Resources"
   echo "Preparing bundled resources..."
   if [[ "${SKIP_SETTINGS_SCHEMA:-}" != "1" && -z "${SETTINGS_SCHEMA_EXECUTABLE:-}" && -z "${SETTINGS_SCHEMA_SOURCE:-}" ]]; then
     if [[ $BUILD_BINARY != true ]]; then
@@ -708,14 +693,14 @@ if [[ "$ARTIFACT" == "app" ]]; then
       echo "Error: Cannot execute the just-built $DEFAULT_TARGET binary on this $HOST_ARCH host to generate a settings schema; pass SETTINGS_SCHEMA_SOURCE or SETTINGS_SCHEMA_EXECUTABLE." >&2
       exit 1
     else
-      export SETTINGS_SCHEMA_EXECUTABLE="$BUNDLE_DIR/$WARP_APP_NAME.app/Contents/MacOS/$WARP_BIN"
+      export SETTINGS_SCHEMA_EXECUTABLE="$BUNDLE_DIR/$HIVE_APP_NAME.app/Contents/MacOS/$HIVE_BIN"
     fi
   fi
   "$WORKSPACE_ROOT_DIR/script/prepare_bundled_resources" "$BUNDLED_RESOURCES_DIR" "$RELEASE_CHANNEL"
 
-  "$WORKSPACE_ROOT_DIR/script/compile_icon" "$RELEASE_CHANNEL" "$BUNDLE_DIR/$WARP_APP_NAME.app"
+  "$WORKSPACE_ROOT_DIR/script/compile_icon" "$RELEASE_CHANNEL" "$BUNDLE_DIR/$HIVE_APP_NAME.app"
 
-  HELPERS_DIR="$BUNDLE_DIR/$WARP_APP_NAME.app/Contents/Helpers"
+  HELPERS_DIR="$BUNDLE_DIR/$HIVE_APP_NAME.app/Contents/Helpers"
   if [[ ",$FEATURES," =~ ",heap_usage_tracking," ]]; then
     echo "Bundling pprof..."
     "$WORKSPACE_ROOT_DIR/script/prepare_bundled_pprof" "$HELPERS_DIR"
@@ -737,76 +722,76 @@ if [[ "$ARTIFACT" == "app" ]]; then
   cat > "$CLI_SCRIPT_PATH" << 'EOF'
 #!/bin/bash
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec -a "$0" "$script_dir/../../MacOS/WARP_BIN_PLACEHOLDER" "$@"
+exec -a "$0" "$script_dir/../../MacOS/HIVE_BIN_PLACEHOLDER" "$@"
 EOF
   
   # Replace the placeholder with the actual binary name
-  sed -i '' "s/WARP_BIN_PLACEHOLDER/$WARP_BIN/" "$CLI_SCRIPT_PATH"
+  sed -i '' "s/HIVE_BIN_PLACEHOLDER/$HIVE_BIN/" "$CLI_SCRIPT_PATH"
   
   # Make the script executable
   chmod +x "$CLI_SCRIPT_PATH"
 
-  if [[ ",$FEATURES," =~ ",warp_control_cli," ]]; then
-    # Each value must match `Channel::warpctrl_command_name` in the Rust source.
+  if [[ ",$FEATURES," =~ ",hive_control_cli," ]]; then
+    # Each value must match `Channel::hivectrl_command_name` in the Rust source.
     if [[ $RELEASE_CHANNEL = "stable" ]]; then
-      WARPCTRL_COMMAND_NAME="warpctrl"
+      HIVECTRL_COMMAND_NAME="hivectrl"
     elif [[ $RELEASE_CHANNEL = "oss" ]]; then
-      WARPCTRL_COMMAND_NAME="hivectl"
+      HIVECTRL_COMMAND_NAME="hivectl"
     else
-      WARPCTRL_COMMAND_NAME="warpctrl-$RELEASE_CHANNEL"
+      HIVECTRL_COMMAND_NAME="hivectrl-$RELEASE_CHANNEL"
     fi
-    WARPCTRL_SCRIPT_PATH="$BUNDLED_RESOURCES_DIR/bin/$WARPCTRL_COMMAND_NAME"
-    echo "Creating warpctrl wrapper script at $WARPCTRL_SCRIPT_PATH..."
-    "$WORKSPACE_ROOT_DIR/script/macos/create_warpctrl_wrapper" \
-      "$WARPCTRL_SCRIPT_PATH" \
-      "../../MacOS/$WARP_BIN"
+    HIVECTRL_SCRIPT_PATH="$BUNDLED_RESOURCES_DIR/bin/$HIVECTRL_COMMAND_NAME"
+    echo "Creating hivectrl wrapper script at $HIVECTRL_SCRIPT_PATH..."
+    "$WORKSPACE_ROOT_DIR/script/macos/create_hivectrl_wrapper" \
+      "$HIVECTRL_SCRIPT_PATH" \
+      "../../MacOS/$HIVE_BIN"
   fi
 
   # Store the built artifact locations for GitHub Actions outputs.
-  BINARY_PATH="target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN"
+  BINARY_PATH="target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN"
   DMG_PATH="$OUT_DIR/$FINAL_DMG_NAME"
-elif [[ "$ARTIFACT" == "cli" || "$ARTIFACT" == "warpctrl" ]]; then
+elif [[ "$ARTIFACT" == "cli" || "$ARTIFACT" == "hivectrl" ]]; then
   if [[ $BUILD_BINARY == true ]]; then
     # Create Info.plist before building the app, since it's embedded at build time.
     # Apple's codesigning tools will detect Info.plist files in the same directory as an executable.
     # This breaks the code signature, so we must use a different location for the file.
     mkdir -p "$BUNDLE_DIR"
-    export WARP_PLIST_PATH="$BUNDLE_DIR/cli-info.plist"
-    cp app/assets/resources/mac/CLI-Info.plist "$WARP_PLIST_PATH"
+    export HIVE_PLIST_PATH="$BUNDLE_DIR/cli-info.plist"
+    cp app/assets/resources/mac/CLI-Info.plist "$HIVE_PLIST_PATH"
 
-    export WARP_PLIST_NO_FILE_TYPES=true
+    export HIVE_PLIST_NO_FILE_TYPES=true
     ./script/update_plist
-    plutil -insert CFBundleIdentifier -string "$BUNDLE_ID" "$WARP_PLIST_PATH"
-    plutil -insert CFBundleName -string "$WARP_BIN" "$WARP_PLIST_PATH"
-    plutil -insert CFBundleExecutable -string "$WARP_BIN" "$WARP_PLIST_PATH"
+    plutil -insert CFBundleIdentifier -string "$BUNDLE_ID" "$HIVE_PLIST_PATH"
+    plutil -insert CFBundleName -string "$HIVE_BIN" "$HIVE_PLIST_PATH"
+    plutil -insert CFBundleExecutable -string "$HIVE_BIN" "$HIVE_PLIST_PATH"
 
-    export "INFO_PLIST_PATH=$(realpath "$WARP_PLIST_PATH")"
+    export "INFO_PLIST_PATH=$(realpath "$HIVE_PLIST_PATH")"
     pushd app > /dev/null
     echo "Building $DEFAULT_TARGET for channel $RELEASE_CHANNEL with profile $CARGO_PROFILE"
-    cargo build --profile "$CARGO_PROFILE" --bin "$WARP_BIN" --target "$DEFAULT_TARGET" --features "$FEATURES"
+    cargo build --profile "$CARGO_PROFILE" --bin "$HIVE_BIN" --target "$DEFAULT_TARGET" --features "$FEATURES"
     popd > /dev/null
   else
     echo "Skipping binary build due to --skip-build flag"
   fi
 
-  echo "Copying binary into $OUT_DIR/$WARP_BIN"
-  cp "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN" "$OUT_DIR/$WARP_BIN"
+  echo "Copying binary into $OUT_DIR/$HIVE_BIN"
+  cp "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN" "$OUT_DIR/$HIVE_BIN"
 
-  if [[ "$ARTIFACT" == "warpctrl" ]]; then
-    if [[ ! ",$FEATURES," =~ ",warp_control_cli," ]]; then
-      echo "warpctrl artifact requires the warp_control_cli feature" >&2
+  if [[ "$ARTIFACT" == "hivectrl" ]]; then
+    if [[ ! ",$FEATURES," =~ ",hive_control_cli," ]]; then
+      echo "hivectrl artifact requires the hive_control_cli feature" >&2
       exit 1
     fi
-    WARPCTRL_SCRIPT_PATH="$OUT_DIR/warpctrl"
-    echo "Creating warpctrl wrapper script at $WARPCTRL_SCRIPT_PATH"
-    "$WORKSPACE_ROOT_DIR/script/macos/create_warpctrl_wrapper" \
-      "$WARPCTRL_SCRIPT_PATH" \
-      "$WARP_BIN"
+    HIVECTRL_SCRIPT_PATH="$OUT_DIR/hivectrl"
+    echo "Creating hivectrl wrapper script at $HIVECTRL_SCRIPT_PATH"
+    "$WORKSPACE_ROOT_DIR/script/macos/create_hivectrl_wrapper" \
+      "$HIVECTRL_SCRIPT_PATH" \
+      "$HIVE_BIN"
   fi
 
-  if [[ -n "$TARGET_ARCH" && -e "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM" ]]; then
-    echo "Copying .dSYM into $OUT_DIR/$WARP_BIN.dSYM"
-    cp -HR "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM" "$OUT_DIR/"
+  if [[ -n "$TARGET_ARCH" && -e "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM" ]]; then
+    echo "Copying .dSYM into $OUT_DIR/$HIVE_BIN.dSYM"
+    cp -HR "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM" "$OUT_DIR/"
   fi
 
   echo "Preparing CLI resources directory"
@@ -819,32 +804,32 @@ elif [[ "$ARTIFACT" == "cli" || "$ARTIFACT" == "warpctrl" ]]; then
       echo "Error: Cannot execute the just-built $DEFAULT_TARGET binary on this $HOST_ARCH host to generate a settings schema; pass SETTINGS_SCHEMA_SOURCE or SETTINGS_SCHEMA_EXECUTABLE." >&2
       exit 1
     else
-      export SETTINGS_SCHEMA_EXECUTABLE="$OUT_DIR/$WARP_BIN"
+      export SETTINGS_SCHEMA_EXECUTABLE="$OUT_DIR/$HIVE_BIN"
     fi
   fi
   "$WORKSPACE_ROOT_DIR/script/prepare_bundled_resources" "$BUNDLED_RESOURCES_DIR" "$RELEASE_CHANNEL"
 
 
   # Set the primary binary path to output.
-  if [[ "$ARTIFACT" == "warpctrl" ]]; then
-    BINARY_PATH="$OUT_DIR/warpctrl"
+  if [[ "$ARTIFACT" == "hivectrl" ]]; then
+    BINARY_PATH="$OUT_DIR/hivectrl"
   else
-    BINARY_PATH="$OUT_DIR/$WARP_BIN"
+    BINARY_PATH="$OUT_DIR/$HIVE_BIN"
   fi
 elif [[ "$ARTIFACT" == "tui" ]]; then
   if [[ $BUILD_BINARY == true ]]; then
-    echo "Building $WARP_BIN ($DEFAULT_TARGET) for channel $RELEASE_CHANNEL with profile $CARGO_PROFILE"
-    cargo build -p warp_tui --profile "$CARGO_PROFILE" --bin "$WARP_BIN" --target "$DEFAULT_TARGET" --features "$WARP_TUI_FEATURES"
+    echo "Building $HIVE_BIN ($DEFAULT_TARGET) for channel $RELEASE_CHANNEL with profile $CARGO_PROFILE"
+    cargo build -p hive_tui --profile "$CARGO_PROFILE" --bin "$HIVE_BIN" --target "$DEFAULT_TARGET" --features "$HIVE_TUI_FEATURES"
   else
     echo "Skipping binary build due to --skip-build flag"
   fi
 
-  echo "Copying binary into $OUT_DIR/$WARP_BIN"
-  cp "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN" "$OUT_DIR/$WARP_BIN"
+  echo "Copying binary into $OUT_DIR/$HIVE_BIN"
+  cp "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN" "$OUT_DIR/$HIVE_BIN"
 
-  if [[ -n "$TARGET_ARCH" && -e "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM" ]]; then
-    echo "Copying .dSYM into $OUT_DIR/$WARP_BIN.dSYM"
-    cp -HR "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$WARP_BIN.dSYM" "$OUT_DIR/"
+  if [[ -n "$TARGET_ARCH" && -e "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM" ]]; then
+    echo "Copying .dSYM into $OUT_DIR/$HIVE_BIN.dSYM"
+    cp -HR "target/$DEFAULT_TARGET/$TARGET_PROFILE_DIR/$HIVE_BIN.dSYM" "$OUT_DIR/"
   fi
 
   # Ship bundled skills + settings schema next to the binary. The standalone TUI
@@ -858,7 +843,7 @@ elif [[ "$ARTIFACT" == "tui" ]]; then
   fi
   "$WORKSPACE_ROOT_DIR/script/prepare_bundled_resources" "$BUNDLED_RESOURCES_DIR" "$RELEASE_CHANNEL"
 
-  BINARY_PATH="$OUT_DIR/$WARP_BIN"
+  BINARY_PATH="$OUT_DIR/$HIVE_BIN"
 else
   echo "Unsupported artifact: $ARTIFACT" >&2
   exit 1
@@ -874,30 +859,30 @@ if [[ $READ_PASSWORDS_FROM_ENV != true ]]; then
 fi
 
 if [[ $CODESIGN = true ]]; then
-  # TODO - does this need to change per user?  Seems like it's tied to the WARP_NOTARIZATION_PASSWORD password.
-  # Hive's release workflow passes its own team ID; Warp's is the fallback.
+  # TODO - does this need to change per user?  Seems like it's tied to the HIVE_NOTARIZATION_PASSWORD password.
+  # Hive's release workflow passes its own team ID; Hive's is the fallback.
   APPLE_TEAM_ID="${APPLE_TEAM_ID:-2BBY89MBSN}"
   if [[ $RELEASE_CHANNEL = "oss" && "$APPLE_TEAM_ID" = "2BBY89MBSN" ]]; then
     echo "APPLE_TEAM_ID must be set to your own team ID to sign Hive" >&2
     exit 1
   fi
-  CODESIGN_KEYCHAIN_NAME="${CODESIGN_KEYCHAIN_NAME:-warp-codesign-keychain}"
+  CODESIGN_KEYCHAIN_NAME="${CODESIGN_KEYCHAIN_NAME:-hive-codesign-keychain}"
 
   echo "Starting codesigning..."
 
   if [[ $READ_PASSWORDS_FROM_ENV = true ]]; then
-    if [ -z "$WARP_NOTARIZATION_PASSWORD" ] ; then
-      echo "WARP_NOTARIZATION_PASSWORD must be set for code signing"
+    if [ -z "$HIVE_NOTARIZATION_PASSWORD" ] ; then
+      echo "HIVE_NOTARIZATION_PASSWORD must be set for code signing"
       exit 1
     fi
 
-    if [ -z "$WARP_DEVELOPER_ID_CERT_PASSWORD" ] ; then
-      echo "WARP_DEVELOPER_ID_CERT_PASSWORD must be set for code signing"
+    if [ -z "$HIVE_DEVELOPER_ID_CERT_PASSWORD" ] ; then
+      echo "HIVE_DEVELOPER_ID_CERT_PASSWORD must be set for code signing"
       exit 1
     fi
 
-    if [ -z "$WARP_CODESIGN_KEYCHAIN_PASSWORD" ] ; then
-      echo "WARP_CODESIGN_KEYCHAIN_PASSWORD must be set for code signing"
+    if [ -z "$HIVE_CODESIGN_KEYCHAIN_PASSWORD" ] ; then
+      echo "HIVE_CODESIGN_KEYCHAIN_PASSWORD must be set for code signing"
       exit 1
     fi
   fi
@@ -905,14 +890,14 @@ if [[ $CODESIGN = true ]]; then
   security delete-keychain $CODESIGN_KEYCHAIN_NAME || echo "No existing keychain to clean up".
 
   echo "Creating $CODESIGN_KEYCHAIN_NAME keychain."
-  security create-keychain -p "$WARP_CODESIGN_KEYCHAIN_PASSWORD" $CODESIGN_KEYCHAIN_NAME
+  security create-keychain -p "$HIVE_CODESIGN_KEYCHAIN_PASSWORD" $CODESIGN_KEYCHAIN_NAME
   security list-keychains -s $CODESIGN_KEYCHAIN_NAME
   security set-keychain-settings -t 3600 -u $CODESIGN_KEYCHAIN_NAME
 
   echo "Unlocking keychain and setting cert."
-  security unlock-keychain -p "$WARP_CODESIGN_KEYCHAIN_PASSWORD" $CODESIGN_KEYCHAIN_NAME
-  security import <(echo "$WARP_DEVELOPER_ID_CERT" | base64 -d) -f pkcs12 -P "$WARP_DEVELOPER_ID_CERT_PASSWORD" -k $CODESIGN_KEYCHAIN_NAME -T /usr/bin/codesign
-  security set-key-partition-list -S "apple-tool:,apple:" -s -k "$WARP_CODESIGN_KEYCHAIN_PASSWORD" $CODESIGN_KEYCHAIN_NAME
+  security unlock-keychain -p "$HIVE_CODESIGN_KEYCHAIN_PASSWORD" $CODESIGN_KEYCHAIN_NAME
+  security import <(echo "$HIVE_DEVELOPER_ID_CERT" | base64 -d) -f pkcs12 -P "$HIVE_DEVELOPER_ID_CERT_PASSWORD" -k $CODESIGN_KEYCHAIN_NAME -T /usr/bin/codesign
+  security set-key-partition-list -S "apple-tool:,apple:" -s -k "$HIVE_CODESIGN_KEYCHAIN_PASSWORD" $CODESIGN_KEYCHAIN_NAME
 fi
 
 ##############################
@@ -928,31 +913,31 @@ if [[ $SELFSIGN = true ]]; then
     echo "Found Apple Development certificate"
   fi
   if [[ "$ARTIFACT" == app ]]; then
-    echo "Self-signing $BUNDLE_DIR/$WARP_APP_NAME.app with ${SIGNING_CERT}..."
-    codesign --force --deep --options runtime --sign "$SIGNING_CERT" "$BUNDLE_DIR/$WARP_APP_NAME.app" --entitlements script/Debug-Entitlements.plist
-  elif [[ "$ARTIFACT" == cli || "$ARTIFACT" == warpctrl || "$ARTIFACT" == tui ]]; then
-    echo "Self-signing $OUT_DIR/$WARP_BIN with ${SIGNING_CERT}..."
-    codesign --force --options runtime --sign "$SIGNING_CERT" "$OUT_DIR/$WARP_BIN" --entitlements script/Debug-Entitlements.plist
+    echo "Self-signing $BUNDLE_DIR/$HIVE_APP_NAME.app with ${SIGNING_CERT}..."
+    codesign --force --deep --options runtime --sign "$SIGNING_CERT" "$BUNDLE_DIR/$HIVE_APP_NAME.app" --entitlements script/Debug-Entitlements.plist
+  elif [[ "$ARTIFACT" == cli || "$ARTIFACT" == hivectrl || "$ARTIFACT" == tui ]]; then
+    echo "Self-signing $OUT_DIR/$HIVE_BIN with ${SIGNING_CERT}..."
+    codesign --force --options runtime --sign "$SIGNING_CERT" "$OUT_DIR/$HIVE_BIN" --entitlements script/Debug-Entitlements.plist
   fi
 elif [[ $CODESIGN = true ]]; then
   if [[ "$ARTIFACT" == app ]]; then
-    echo "Codesigning $BUNDLE_DIR/$WARP_APP_NAME.app..."
+    echo "Codesigning $BUNDLE_DIR/$HIVE_APP_NAME.app..."
     # Use --deep so we sign bundled frameworks as well
-    codesign_with_retry --deep -f -o runtime --timestamp -s "$APPLE_TEAM_ID" "$BUNDLE_DIR/$WARP_APP_NAME.app" --entitlements script/Entitlements.plist
-  elif [[ "$ARTIFACT" == cli || "$ARTIFACT" == warpctrl || "$ARTIFACT" == tui ]]; then
-    echo "Codesigning $OUT_DIR/$WARP_BIN..."
-    codesign_with_retry -f -o runtime --timestamp -s "$APPLE_TEAM_ID" "$OUT_DIR/$WARP_BIN" --entitlements script/Entitlements.plist
+    codesign_with_retry --deep -f -o runtime --timestamp -s "$APPLE_TEAM_ID" "$BUNDLE_DIR/$HIVE_APP_NAME.app" --entitlements script/Entitlements.plist
+  elif [[ "$ARTIFACT" == cli || "$ARTIFACT" == hivectrl || "$ARTIFACT" == tui ]]; then
+    echo "Codesigning $OUT_DIR/$HIVE_BIN..."
+    codesign_with_retry -f -o runtime --timestamp -s "$APPLE_TEAM_ID" "$OUT_DIR/$HIVE_BIN" --entitlements script/Entitlements.plist
 
     # Create the .zip for notarization in a separate location - otherwise, Apple's codesigning
     # tools decide that it's a sealed resource that belongs to the binary and needs to also be signed.
-    NOTARIZATION_ARTIFACT="$BUNDLE_DIR/${WARP_BIN}_notarize.zip"
+    NOTARIZATION_ARTIFACT="$BUNDLE_DIR/${HIVE_BIN}_notarize.zip"
     if [[ -e "$NOTARIZATION_ARTIFACT" ]]; then
       echo "Removing old notarization artifact..."
       rm "$NOTARIZATION_ARTIFACT"
     fi
 
     # Create a .zip archive to notarize.
-    ditto -c -k "$OUT_DIR/$WARP_BIN" "$NOTARIZATION_ARTIFACT"
+    ditto -c -k "$OUT_DIR/$HIVE_BIN" "$NOTARIZATION_ARTIFACT"
     
     # It's not possible to staple notarization tickets to standalone binaries:
     # https://developer.apple.com/documentation/security/customizing-the-notarization-workflow?language=objc#Staple-the-ticket-to-your-distribution
@@ -965,13 +950,13 @@ fi
 ########################
 
 if [[ "$ARTIFACT" = app && "${SKIP_DMG:-false}" != true ]]; then
-  function create_warp_dmg() {
+  function create_hive_dmg() {
     echo "Creating $DMG_DIR/$DMG_NAME..."
     rm "$DMG_DIR/$DMG_NAME" || true
     local source_folder="$1"
 
     local args=(
-      --volname "$WARP_APP_NAME"
+      --volname "$HIVE_APP_NAME"
       # For --no-internet-enable, see https://github.com/create-dmg/create-dmg/issues/179
       --no-internet-enable
       --background "${DMG_BACKGROUND:-app/assets/resources/mac/hive_install_image.png}"
@@ -979,7 +964,7 @@ if [[ "$ARTIFACT" = app && "${SKIP_DMG:-false}" != true ]]; then
       --window-size 700 500
       --format UDZO
       --app-drop-link 550 250
-      --icon "$WARP_APP_NAME.app" 150 250
+      --icon "$HIVE_APP_NAME.app" 150 250
       # macOS 26.4 Beta has issues with mounting HFS+ DMGs, so we're using APFS instead.
       # APFS has been supported as a DMG filesystem since macOS 10.13, and we target 10.14
       # as our minimum version.
@@ -1008,9 +993,9 @@ if [[ "$ARTIFACT" = app && "${SKIP_DMG:-false}" != true ]]; then
     fi
     echo "Creating $DMG_DIR"
     mkdir -p "$DMG_DIR"
-    cp -R "$BUNDLE_DIR/$WARP_APP_NAME.app" "$DMG_DIR"
+    cp -R "$BUNDLE_DIR/$HIVE_APP_NAME.app" "$DMG_DIR"
 
-    create_warp_dmg "$DMG_DIR"
+    create_hive_dmg "$DMG_DIR"
 
     echo "Codesigning $DMG_DIR/$DMG_NAME..."
     codesign_with_retry -f -s "$APPLE_TEAM_ID" --timestamp "$DMG_DIR/$DMG_NAME"
@@ -1028,8 +1013,8 @@ if [[ "$ARTIFACT" = app && "${SKIP_DMG:-false}" != true ]]; then
     # would otherwise end up inside the disk image.
     DMG_STAGE_DIR="$(dirname "$BUNDLE_DIR")/dmg-stage"
     rm -rf "$DMG_STAGE_DIR" && mkdir -p "$DMG_STAGE_DIR"
-    cp -R "$BUNDLE_DIR/$WARP_APP_NAME.app" "$DMG_STAGE_DIR/"
-    create_warp_dmg "$DMG_STAGE_DIR"
+    cp -R "$BUNDLE_DIR/$HIVE_APP_NAME.app" "$DMG_STAGE_DIR/"
+    create_hive_dmg "$DMG_STAGE_DIR"
     rm -rf "$DMG_STAGE_DIR"
   fi
 fi
@@ -1051,8 +1036,8 @@ if [[ $CODESIGN = true ]]; then
   echo "Verifying notarization ticket..."
   if [[ "$ARTIFACT" = app ]]; then
     xcrun stapler validate "$DMG_DIR/$DMG_NAME"
-  elif [[ "$ARTIFACT" = cli || "$ARTIFACT" = warpctrl || "$ARTIFACT" = tui ]]; then
-    spctl -a -t open --context context:primary-signature -vv "$OUT_DIR/$WARP_BIN"
+  elif [[ "$ARTIFACT" = cli || "$ARTIFACT" = hivectrl || "$ARTIFACT" = tui ]]; then
+    spctl -a -t open --context context:primary-signature -vv "$OUT_DIR/$HIVE_BIN"
   fi
 fi
 
@@ -1063,8 +1048,8 @@ fi
 
 if [[ "$ARTIFACT" = app ]]; then
   echo "Copying app to $OUT_DIR"
-  rm -rf "$OUT_DIR/$WARP_APP_NAME.app"
-  cp -R "$BUNDLE_DIR/$WARP_APP_NAME.app" "$OUT_DIR"
+  rm -rf "$OUT_DIR/$HIVE_APP_NAME.app"
+  cp -R "$BUNDLE_DIR/$HIVE_APP_NAME.app" "$OUT_DIR"
   if [[ "${SKIP_DMG:-false}" != true ]]; then
     cp "$DMG_DIR/$DMG_NAME" "$OUT_DIR/$FINAL_DMG_NAME"
   fi

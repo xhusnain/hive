@@ -6,8 +6,8 @@ use anyhow::{Result, anyhow};
 use chrono::{DateTime, Local, TimeDelta};
 use history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use session_sharing_protocol::common::ParticipantId;
-use warp_errors::report_error;
-use warpui::{AppContext, Entity, SingletonEntity, ViewContext};
+use hive_errors::report_error;
+use hiveui::{AppContext, Entity, SingletonEntity, ViewContext};
 
 use super::{AIBlockModel, AIBlockOutputStatus, OutputStatusUpdateCallback};
 use crate::ai::agent::{

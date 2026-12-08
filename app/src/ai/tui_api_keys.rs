@@ -1,14 +1,14 @@
 use ai::api_keys::ApiKeyManager;
 use anyhow::Context as _;
 use uuid::Uuid;
-use warpui::{ModelContext, SingletonEntity as _};
+use hiveui::{ModelContext, SingletonEntity as _};
 
-use crate::warp_managed_paths_watcher::{
-    WarpManagedPathsWatcher, WarpManagedPathsWatcherEvent, repository_update_touches_path,
+use crate::hive_managed_paths_watcher::{
+    HiveManagedPathsWatcher, HiveManagedPathsWatcherEvent, repository_update_touches_path,
 };
 
 fn revision_file_path() -> std::path::PathBuf {
-    warp_core::paths::tui_config_local_dir().join("api_keys.revision")
+    hive_core::paths::tui_config_local_dir().join("api_keys.revision")
 }
 
 /// Signals running TUI processes to reload their API keys from secure storage.
@@ -34,9 +34,9 @@ pub(crate) trait TuiApiKeyRefresher {
 impl TuiApiKeyRefresher for ApiKeyManager {
     fn subscribe_to_tui_api_key_changes(&mut self, ctx: &mut ModelContext<Self>) {
         ctx.subscribe_to_model(
-            &WarpManagedPathsWatcher::handle(ctx),
+            &HiveManagedPathsWatcher::handle(ctx),
             |manager, _, event, ctx| {
-                let WarpManagedPathsWatcherEvent::FilesChanged(update) = event;
+                let HiveManagedPathsWatcherEvent::FilesChanged(update) = event;
                 if repository_update_touches_path(update, &revision_file_path()) {
                     manager.reload_keys_from_secure_storage(ctx);
                 }

@@ -15,9 +15,9 @@ use repo_metadata::{
     CanonicalizedPath, DirectoryWatcher, Repository, RepositoryUpdate, RepositoryWatchMode,
 };
 use settings::Setting as _;
-use warp_core::{safe_info, safe_warn, send_telemetry_from_ctx};
-use warp_errors::report_error;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::{safe_info, safe_warn, send_telemetry_from_ctx};
+use hive_errors::report_error;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::OutlineStatus;
 use crate::TelemetryEvent;

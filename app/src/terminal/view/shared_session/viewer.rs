@@ -1,7 +1,7 @@
 use session_sharing_protocol::common::{Role, WindowSize};
-use warp_core::ui::icons::Icon;
-use warpui::elements::MouseStateHandle;
-use warpui::{ViewContext, ViewHandle};
+use hive_core::ui::icons::Icon;
+use hiveui::elements::MouseStateHandle;
+use hiveui::{ViewContext, ViewHandle};
 
 use super::adapter::Participant;
 use crate::menu::{Menu, MenuItem, MenuItemFields};

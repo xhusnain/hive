@@ -2,7 +2,7 @@
 use std::ops::RangeInclusive;
 
 use regex_dfas::{FindConfig, RegexDFAs};
-use warp_terminal::model::index::Point;
+use hive_terminal::model::index::Point;
 
 use super::FindOptions;
 use crate::terminal::model::alt_screen::AltScreen;

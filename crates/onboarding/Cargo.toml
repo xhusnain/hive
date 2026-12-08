@@ -12,7 +12,7 @@ path = "src/bin/main.rs"
 required-features = ["bin"]
 
 [features]
-bin = ["dep:warpui", "dep:warp_logging", "warpui_core/log_named_telemetry_events"]
+bin = ["dep:hiveui", "dep:hive_logging", "hiveui_core/log_named_telemetry_events"]
 
 [dependencies]
 ai.workspace = true
@@ -29,14 +29,14 @@ serde_json.workspace = true
 strum.workspace = true
 strum_macros.workspace = true
 uuid.workspace = true
-warp_features.workspace = true
-warp_core = { workspace = true }
-warp_errors.workspace = true
-warpui = { workspace = true, optional = true }
-warpui_core.workspace = true
-warp_logging = { workspace = true, optional = true }
+hive_features.workspace = true
+hive_core = { workspace = true }
+hive_errors.workspace = true
+hiveui = { workspace = true, optional = true }
+hiveui_core.workspace = true
+hive_logging = { workspace = true, optional = true }
 
 [dev-dependencies]
-warp_core = { workspace = true, features = ["test-util"] }
-warp_logging.workspace = true
-warpui.workspace = true
+hive_core = { workspace = true, features = ["test-util"] }
+hive_logging.workspace = true
+hiveui.workspace = true

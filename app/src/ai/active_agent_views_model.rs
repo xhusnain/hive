@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use chrono::{DateTime, Utc};
-use warpui::{
+use hiveui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle,
     WindowId,
 };

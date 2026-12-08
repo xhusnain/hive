@@ -19,28 +19,28 @@ use parking_lot::FairMutex;
 use pathfinder_geometry::vector::Vector2F;
 use settings::Setting as _;
 use uuid::Uuid;
-use warp_core::SessionId;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
-use warp_terminal::SizeInfo;
-use warp_terminal::event::ExitReason;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::local_tty::event_loop::EventLoop;
-use warp_terminal::local_tty::shell::{ShellStarter, ShellStarterSource};
-use warp_terminal::local_tty::spawner::{PtySpawnHooks, PtySpawnMode};
+use hive_core::SessionId;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hive_terminal::SizeInfo;
+use hive_terminal::event::ExitReason;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::local_tty::event_loop::EventLoop;
+use hive_terminal::local_tty::shell::{ShellStarter, ShellStarterSource};
+use hive_terminal::local_tty::spawner::{PtySpawnHooks, PtySpawnMode};
 #[cfg(unix)]
-use warp_terminal::local_tty::terminal_attributes::Event as TerminalAttributesPollerEvent;
+use hive_terminal::local_tty::terminal_attributes::Event as TerminalAttributesPollerEvent;
 #[cfg(unix)]
-use warp_terminal::local_tty::terminal_attributes::TerminalAttributesPoller;
-use warp_terminal::local_tty::{Pty, PtyOptions, mio_channel, recorder};
+use hive_terminal::local_tty::terminal_attributes::TerminalAttributesPoller;
+use hive_terminal::local_tty::{Pty, PtyOptions, mio_channel, recorder};
 #[cfg(unix)]
-use warp_terminal::model::BlockIndex;
-use warp_terminal::shell::ShellName;
-use warp_terminal::writeable_pty::Message;
-use warpui::r#async::Timer;
-use warpui::r#async::executor::Background;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, ViewHandle};
+use hive_terminal::model::BlockIndex;
+use hive_terminal::shell::ShellName;
+use hive_terminal::writeable_pty::Message;
+use hiveui::r#async::Timer;
+use hiveui::r#async::executor::Background;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, ViewHandle};
 
 use crate::ai::aws_credentials::AwsCredentialRefresher as _;
 use crate::ai::blocklist::SerializedBlockListItem;
@@ -65,7 +65,7 @@ use crate::terminal::shared_session::sharer::network::Network;
 use crate::terminal::shared_session::{IsSharedSessionCreator, SharedSessionStatus};
 use crate::terminal::shell_recovery::{CloudShellRecoveryRequest, ShellReplacementRequest};
 use crate::terminal::terminal_manager::BlockSpacing;
-use crate::terminal::warpify::settings::WarpifySettings;
+use crate::terminal::hiveify::settings::HiveifySettings;
 use crate::terminal::writeable_pty::pty_controller::{EventLoopSendError, EventLoopSender};
 use crate::terminal::writeable_pty::terminal_manager_util::{
     init_pty_controller_model, init_remote_server_controller, wire_up_pty_controller_with_surface,
@@ -97,7 +97,7 @@ impl PtySpawnHooks for AppPtySpawnHooks {
             PtySpawnMode::FallbackToDirect => TelemetryPtySpawnMode::FallbackToDirect,
             PtySpawnMode::Direct => TelemetryPtySpawnMode::Direct,
         };
-        warp_core::send_telemetry_from_app_ctx!(TelemetryEvent::PtySpawned { mode }, ctx);
+        hive_core::send_telemetry_from_app_ctx!(TelemetryEvent::PtySpawned { mode }, ctx);
     }
 }
 
@@ -269,7 +269,7 @@ pub struct TerminalManagerInit<S> {
     pub manager: ModelHandle<Box<dyn TerminalManagerTrait>>,
     pub surface: ViewHandle<S>,
 }
-/// Adapts a TUI-owned surface manager to Warp's type-erased manager contract.
+/// Adapts a TUI-owned surface manager to Hive's type-erased manager contract.
 struct TuiTerminalManager<S>(TerminalManager<S>);
 
 impl<S: 'static> TerminalManagerTrait for TuiTerminalManager<S> {
@@ -463,7 +463,7 @@ impl<S> TerminalManager<S> {
             manager.register_model_event_dispatcher(&model_events, model.clone(), ctx);
         });
 
-        // This is purely for measuring throughput on WarpDev.
+        // This is purely for measuring throughput on HiveDev.
         if FeatureFlag::RecordPtyThroughput.is_enabled() {
             let auth_state = AuthStateProvider::as_ref(ctx).get().clone();
             let telemetry_executor = Arc::clone(ctx.background_executor());
@@ -1187,12 +1187,12 @@ impl<S> TerminalManager<S> {
         });
     }
 
-    /// Sends bindkey to notify shell process to switch to Warp prompt logic for prompt
+    /// Sends bindkey to notify shell process to switch to Hive prompt logic for prompt
     /// with the combined prompt/command grid (we unset the PS1, but save the value for potential
     /// future restoration).
-    pub fn send_switch_to_warp_prompt_bindkey(&self, app_ctx: &mut AppContext) {
+    pub fn send_switch_to_hive_prompt_bindkey(&self, app_ctx: &mut AppContext) {
         self.pty_controller.update(app_ctx, |pty_controller, ctx| {
-            pty_controller.send_switch_to_warp_prompt_bindkey(ctx);
+            pty_controller.send_switch_to_hive_prompt_bindkey(ctx);
         });
     }
 
@@ -1202,11 +1202,11 @@ impl<S> TerminalManager<S> {
         session_id: SessionId,
     ) -> Result<(), SendError<Message>> {
         let shell_type = shell_starter.shell_type();
-        if shell_type == warp_terminal::shell::ShellType::Zsh
-            // For more on why this is necessary on Git Bash, see https://linear.app/warpdotdev/issue/CORE-3202.
+        if shell_type == hive_terminal::shell::ShellType::Zsh
+            // For more on why this is necessary on Git Bash, see https://linear.app/xhusnain/issue/CORE-3202.
             || shell_starter.is_msys2()
         {
-            let init_shell_script = warp_terminal::bootstrap::init_shell_script_for_shell(
+            let init_shell_script = hive_terminal::bootstrap::init_shell_script_for_shell(
                 shell_type,
                 &crate::ASSETS,
                 session_id,
@@ -1235,7 +1235,7 @@ impl<S> TerminalManager<S> {
         let is_crash_reporting_enabled = PrivacySettings::as_ref(ctx).is_crash_reporting_enabled;
 
         // Determine whether the Node.js Version chip is enabled anywhere it could be
-        // shown (the Warp prompt, the agent footer, or the CLI agent footer). When it
+        // shown (the Hive prompt, the agent footer, or the CLI agent footer). When it
         // is not, the shell bootstrap skips the expensive per-prompt `node --version`
         // detection. The chip value is fed by the same precmd payload regardless of
         // where it is displayed, so we must check all three locations.
@@ -1256,12 +1256,12 @@ impl<S> TerminalManager<S> {
                     .contains(&ContextChipKind::NodeVersion)
         };
 
-        // `enable_ssh_warpification` is the single source of truth for whether the SSH
-        // wrapper is active. The bootstrap scripts check `WARP_USE_SSH_WRAPPER` (derived
-        // from this value) before invoking `warp_ssh_helper`, which spawns the ControlMaster
+        // `enable_ssh_hiveification` is the single source of truth for whether the SSH
+        // wrapper is active. The bootstrap scripts check `HIVE_USE_SSH_WRAPPER` (derived
+        // from this value) before invoking `hive_ssh_helper`, which spawns the ControlMaster
         // and opens agent-protocol channels.
-        let enable_ssh_wrapper = *WarpifySettings::as_ref(ctx)
-            .enable_ssh_warpification
+        let enable_ssh_wrapper = *HiveifySettings::as_ref(ctx)
+            .enable_ssh_hiveification
             .value();
 
         // Only meaningful when the legacy ControlMaster wrapper is active.
@@ -1436,7 +1436,7 @@ pub fn get_shell_starter(
     // TODO(alokedesai): Further refactor this function to make it clear that it's expensive.
     shell_starter_or_wsl_name
         .and_then(|starter| {
-            warpui::r#async::block_on(async { starter.to_shell_starter_source().await })
+            hiveui::r#async::block_on(async { starter.to_shell_starter_source().await })
         })
         .map(|starter_source| {
             get_shell_starter_internal(

@@ -3,14 +3,14 @@ use std::borrow::Cow;
 use ai::agent::action::AIAgentPtyWriteMode;
 use async_channel::Sender;
 use uuid::Uuid;
-use warp_completer::meta::Span;
+use hive_completer::meta::Span;
 #[cfg(unix)]
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::completions::ShellCompletion;
-use warp_terminal::shell::ShellLaunchData;
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::completions::ShellCompletion;
+use hive_terminal::shell::ShellLaunchData;
 #[cfg(unix)]
-use warpui::AppContext;
-use warpui::{Entity, ViewContext};
+use hiveui::AppContext;
+use hiveui::{Entity, ViewContext};
 
 use crate::server::telemetry::CloudAgentShellRecoveryFailureClass;
 use crate::terminal::SizeUpdate;
@@ -52,7 +52,7 @@ pub trait PtyIntentEvent {
 /// A terminal frontend surface driven by `TerminalManager`.
 ///
 /// Each surface defines how its own event type collapses into a PTY/session intent.
-/// This is bounded by [`Entity`] instead of [`View`](warpui::View) so the same
+/// This is bounded by [`Entity`] instead of [`View`](hiveui::View) so the same
 /// manager can drive both GUI views and TUI views.
 pub trait TerminalSurface: Entity + 'static
 where

@@ -1,8 +1,8 @@
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{
     AddSingletonModel, App, AppContext, Element, Entity, TypedActionView, View, WindowId,
 };
 

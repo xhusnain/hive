@@ -22,12 +22,12 @@ use futures_lite::Stream;
 pub use r#impl::generate_multi_agent_output;
 use mcp::TemplatableMCPServerInfo;
 use serde::Serialize;
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_core::user_preferences::GetUserPreferences;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, EntityId, SingletonEntity as _};
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::send_telemetry_from_app_ctx;
+use hive_core::user_preferences::GetUserPreferences;
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, EntityId, SingletonEntity as _};
 
 use super::{AIAgentInput, MCPContext, MCPServer, RequestMetadata, ServerOutputId, Suggestions};
 use crate::ai::blocklist::{BlocklistAIPermissions, RequestInput, SessionContext};
@@ -139,7 +139,7 @@ pub struct RequestParams {
     pub conversation_token: Option<ServerConversationToken>,
     pub forked_from_conversation_token: Option<ServerConversationToken>,
     pub ambient_agent_task_id: Option<AmbientAgentTaskId>,
-    pub tasks: Vec<warp_multi_agent_api::Task>,
+    pub tasks: Vec<hive_multi_agent_api::Task>,
     pub existing_suggestions: Option<Suggestions>,
     pub metadata: Option<RequestMetadata>,
     pub session_context: SessionContext,
@@ -149,7 +149,7 @@ pub struct RequestParams {
     pub cli_agent_model: LLMId,
     pub computer_use_model: LLMId,
     pub is_memory_enabled: bool,
-    pub warp_drive_context_enabled: bool,
+    pub hive_drive_context_enabled: bool,
     pub context_window_limit: Option<u32>,
     pub mcp_context: Option<MCPContext>,
     pub planning_enabled: bool,
@@ -161,33 +161,33 @@ pub struct RequestParams {
     /// `api_keys` stays `Some(..)` for org-level credentials that survive the team's policy.
     pub member_byo_credentials_allowed: bool,
     /// User-provided API keys for AI providers (BYO API Key).
-    pub api_keys: Option<warp_multi_agent_api::request::settings::ApiKeys>,
+    pub api_keys: Option<hive_multi_agent_api::request::settings::ApiKeys>,
     /// User-provided custom model providers (BYOK endpoints).
     pub custom_model_providers:
-        Option<warp_multi_agent_api::request::settings::CustomModelProviders>,
+        Option<hive_multi_agent_api::request::settings::CustomModelProviders>,
     /// User-defined custom model routers referenced by the current selection. Mirrors
     /// `custom_model_providers`: the selected model's `config_key` indexes into this
     /// registry. `None` when no custom router is selected.
-    pub custom_model_routers: Option<warp_multi_agent_api::request::settings::CustomModelRouters>,
-    pub allow_use_of_warp_credits: bool,
+    pub custom_model_routers: Option<hive_multi_agent_api::request::settings::CustomModelRouters>,
+    pub allow_use_of_hive_credits: bool,
     /// Asks the server not to attach the user's delegated ChatGPT token, so OpenAI requests run
-    /// on Warp's key. Set for the rest of a conversation after a token-sharing failure.
+    /// on Hive's key. Set for the rest of a conversation after a token-sharing failure.
     pub skip_chatgpt_subscription: bool,
-    pub autonomy_level: warp_multi_agent_api::AutonomyLevel,
-    pub isolation_level: warp_multi_agent_api::IsolationLevel,
+    pub autonomy_level: hive_multi_agent_api::AutonomyLevel,
+    pub isolation_level: hive_multi_agent_api::IsolationLevel,
     pub web_search_enabled: bool,
     pub computer_use_enabled: bool,
     pub ask_user_question_enabled: bool,
     pub research_agent_enabled: bool,
     pub orchestration_enabled: bool,
-    pub supported_tools_override: Option<Vec<warp_multi_agent_api::ToolType>>,
+    pub supported_tools_override: Option<Vec<hive_multi_agent_api::ToolType>>,
     /// The conversation ID of the parent agent that spawned this child agent, if any.
     pub parent_agent_id: Option<String>,
     /// The display name for this agent (e.g. "Agent 1"), assigned by the orchestrator.
     pub agent_name: Option<String>,
 }
 
-pub type Event = Result<warp_multi_agent_api::ResponseEvent, Arc<AIApiError>>;
+pub type Event = Result<hive_multi_agent_api::ResponseEvent, Arc<AIApiError>>;
 
 #[cfg(not(target_family = "wasm"))]
 pub type ResponseStream = Pin<Box<dyn Stream<Item = Event> + Send + 'static>>;
@@ -201,12 +201,12 @@ pub type ResponseStream = Pin<Box<dyn Stream<Item = Event>>>;
 #[derive(Debug, Clone)]
 pub struct ConversationData {
     pub id: AIConversationId,
-    pub tasks: Vec<warp_multi_agent_api::Task>,
+    pub tasks: Vec<hive_multi_agent_api::Task>,
     pub server_conversation_token: Option<ServerConversationToken>,
     pub forked_from_conversation_token: Option<ServerConversationToken>,
     pub ambient_agent_task_id: Option<AmbientAgentTaskId>,
     pub existing_suggestions: Option<Suggestions>,
-    pub use_warp_credits_instead_of_chatgpt: bool,
+    pub use_hive_credits_instead_of_chatgpt: bool,
 }
 
 impl RequestParams {
@@ -226,7 +226,7 @@ impl RequestParams {
             cli_agent_model: LLMId::from("test-model"),
             computer_use_model: LLMId::from("test-model"),
             is_memory_enabled: false,
-            warp_drive_context_enabled: false,
+            hive_drive_context_enabled: false,
             context_window_limit: None,
             mcp_context: None,
             planning_enabled: false,
@@ -235,7 +235,7 @@ impl RequestParams {
             api_keys: None,
             custom_model_providers: None,
             custom_model_routers: None,
-            allow_use_of_warp_credits: false,
+            allow_use_of_hive_credits: false,
             skip_chatgpt_subscription: false,
             autonomy_level: Default::default(),
             isolation_level: Default::default(),
@@ -261,7 +261,7 @@ impl RequestParams {
     ) -> Self {
         let ai_settings = AISettings::as_ref(app);
         let is_memory_enabled = ai_settings.is_memory_enabled(app);
-        let warp_drive_context_enabled = ai_settings.is_warp_drive_context_enabled(app);
+        let hive_drive_context_enabled = ai_settings.is_hive_drive_context_enabled(app);
 
         // Build MCP context - either grouped by server or flat lists based on feature flag
         let mcp_context = if FeatureFlag::MCPGroupedServerContext.is_enabled() {
@@ -291,7 +291,7 @@ impl RequestParams {
                     .values(),
             );
 
-            // Include built-in Warp-hosted servers (e.g. the Factory MCP).
+            // Include built-in Hive-hosted servers (e.g. the Factory MCP).
             active_servers.extend(templatable_manager.get_active_builtin_servers().values());
 
             let servers: Vec<MCPServer> = active_servers
@@ -300,7 +300,7 @@ impl RequestParams {
                     name: server.name().to_string(),
                     description: server.description().unwrap_or_default().to_string(),
                     id: server.installation_id().to_string(),
-                    warp_id: server.warp_id().unwrap_or_default().to_string(),
+                    hive_id: server.hive_id().unwrap_or_default().to_string(),
                     resources: server.resources().to_vec(),
                     tools: server.tools().to_vec(),
                 })
@@ -362,19 +362,19 @@ impl RequestParams {
                 &request_input.coding_model_id,
             )
         });
-        let allow_use_of_warp_credits = *AISettings::as_ref(app).can_use_warp_credits_for_fallback;
+        let allow_use_of_hive_credits = *AISettings::as_ref(app).can_use_hive_credits_for_fallback;
 
         let app_execution_mode = AppExecutionMode::as_ref(app);
         let autonomy_level = if app_execution_mode.is_autonomous() {
-            warp_multi_agent_api::AutonomyLevel::Unsupervised
+            hive_multi_agent_api::AutonomyLevel::Unsupervised
         } else {
-            warp_multi_agent_api::AutonomyLevel::Supervised
+            hive_multi_agent_api::AutonomyLevel::Supervised
         };
 
         let isolation_level = if app_execution_mode.is_sandboxed() {
-            warp_multi_agent_api::IsolationLevel::Sandbox
+            hive_multi_agent_api::IsolationLevel::Sandbox
         } else {
-            warp_multi_agent_api::IsolationLevel::None
+            hive_multi_agent_api::IsolationLevel::None
         };
 
         let web_search_enabled =
@@ -439,7 +439,7 @@ impl RequestParams {
             cli_agent_model: request_input.cli_agent_model_id.clone(),
             computer_use_model: request_input.computer_use_model_id.clone(),
             is_memory_enabled,
-            warp_drive_context_enabled,
+            hive_drive_context_enabled,
             mcp_context,
             planning_enabled: true,
             should_redact_secrets,
@@ -447,8 +447,8 @@ impl RequestParams {
             api_keys,
             custom_model_providers,
             custom_model_routers,
-            allow_use_of_warp_credits,
-            skip_chatgpt_subscription: conversation.use_warp_credits_instead_of_chatgpt,
+            allow_use_of_hive_credits,
+            skip_chatgpt_subscription: conversation.use_hive_credits_instead_of_chatgpt,
             autonomy_level,
             isolation_level,
             web_search_enabled,

@@ -1,5 +1,5 @@
 use cloud_objects::ids::ServerId;
-use warp_core::channel::{Channel, ChannelState};
+use hive_core::channel::{Channel, ChannelState};
 
 use super::{RequestParams, ServerConversationToken};
 use crate::ai::agent::ServerOutputId;

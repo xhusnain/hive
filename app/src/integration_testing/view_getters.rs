@@ -3,10 +3,10 @@
 //! We should migrate to these view getters because to make it easier to work
 //! with tabs and panes. The old view getters use `tab_idx` without considering
 //! how many panes are in each tab.
-//! See https://github.com/warpdotdev/warp-internal/pull/4785#issue-1634862270
+//! See https://github.com/xhusnain/hive-internal/pull/4785#issue-1634862270
 
-use warpui::integration::AssertionCallback;
-use warpui::{App, Entity, View, ViewHandle, WindowId, async_assert};
+use hiveui::integration::AssertionCallback;
+use hiveui::{App, Entity, View, ViewHandle, WindowId, async_assert};
 
 use crate::input_suggestions::InputSuggestions;
 use crate::notebooks::notebook::NotebookView;

@@ -1,11 +1,11 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, Container, CrossAxisAlignment, Element, Empty, Fill, Flex, MouseStateHandle,
     ParentElement,
 };
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 
 pub struct SettingsTab {
     pub label: String,
@@ -31,7 +31,7 @@ pub fn render_tab_selector<F>(
 where
     // The on select function will take in the click event context and the selected label,
     // and will then presumably change the passed in selected label.
-    F: Fn(&str, &mut warpui::EventContext) + 'static + Clone,
+    F: Fn(&str, &mut hiveui::EventContext) + 'static + Clone,
 {
     let mut tabs_row = Flex::row()
         .with_spacing(12.)

@@ -1,5 +1,5 @@
 use thiserror::Error;
-use warp_server_client::auth::UserAuthenticationError;
+use hive_server_client::auth::UserAuthenticationError;
 
 #[derive(Error, Debug)]
 /// Error type when creating anonymous users.

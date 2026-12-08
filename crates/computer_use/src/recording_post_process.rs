@@ -174,7 +174,7 @@ pub(crate) async fn post_process_recording(
     {
         // Step 2: write the remapped ASS and burn overlays into the cut video.
         let ass_path = std::env::temp_dir().join(format!(
-            "warp-recording-overlay-{}.ass",
+            "hive-recording-overlay-{}.ass",
             uuid::Uuid::new_v4()
         ));
         let end_card_path = ass_path.with_extension("end-card.ass");

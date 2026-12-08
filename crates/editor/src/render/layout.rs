@@ -5,15 +5,15 @@ use std::sync::Arc;
 
 #[cfg(test)]
 use markdown_parser::FormattedTextInline;
-use warpui_core::AppContext;
-use warpui_core::color::ColorU;
-use warpui_core::fonts::TextLayoutSystem;
+use hiveui_core::AppContext;
+use hiveui_core::color::ColorU;
+use hiveui_core::fonts::TextLayoutSystem;
 #[cfg(test)]
-use warpui_core::fonts::{Style, Weight};
-use warpui_core::text_layout::{
+use hiveui_core::fonts::{Style, Weight};
+use hiveui_core::text_layout::{
     ClipConfig, LayoutCache, Line, StyleAndFont, TextAlignment, TextBorder, TextFrame, TextStyle,
 };
-use warpui_core::units::{IntoPixels, Pixels};
+use hiveui_core::units::{IntoPixels, Pixels};
 
 use super::model::{BlockSpacing, ParagraphStyles, RenderState, RichTextStyles};
 use crate::content::text::{BufferBlockStyle, TextStylesWithMetadata};

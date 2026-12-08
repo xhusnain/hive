@@ -2,10 +2,10 @@ use std::sync::Arc;
 
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
@@ -27,7 +27,7 @@ impl SearchItem {
     }
 }
 
-impl warp_search_core::item::SearchItem for SearchItem {
+impl hive_search_core::item::SearchItem for SearchItem {
     type Action = CommandPaletteItemAction;
 
     fn render_icon(

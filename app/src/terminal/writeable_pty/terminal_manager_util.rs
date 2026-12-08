@@ -3,8 +3,8 @@ use std::sync::mpsc::SyncSender;
 
 use async_channel::Receiver;
 use parking_lot::FairMutex;
-use warp_terminal::event::ExitReason;
-use warpui::{AppContext, Entity, ModelHandle, ViewHandle};
+use hive_terminal::event::ExitReason;
+use hiveui::{AppContext, Entity, ModelHandle, ViewHandle};
 
 use crate::persistence::ModelEvent;
 use crate::terminal::line_editor_status::LineEditorStatus;

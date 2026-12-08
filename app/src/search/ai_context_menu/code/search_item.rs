@@ -1,13 +1,13 @@
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::item::{IconLocation, SearchItem};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::item::{IconLocation, SearchItem};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, Highlight, Icon, ParentElement, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 // Import CodeSymbol from the data_source module
 use super::data_source::CodeSymbol;

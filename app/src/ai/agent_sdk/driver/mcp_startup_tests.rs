@@ -19,23 +19,23 @@ use futures::{FutureExt as _, StreamExt as _};
 use http::StatusCode;
 use instant::Instant;
 use uuid::Uuid;
-use warp_cli::agent::Harness;
-use warp_cli::mcp::MCPSpec;
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-use warp_features::FeatureFlag;
-use warp_graphql::client::GraphQLError;
-use warp_graphql::mutations::create_managed_mcp_client_config::{
+use hive_cli::agent::Harness;
+use hive_cli::mcp::MCPSpec;
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+use hive_features::FeatureFlag;
+use hive_graphql::client::GraphQLError;
+use hive_graphql::mutations::create_managed_mcp_client_config::{
     CreateManagedMcpClientConfigOutput, ManagedMcpTransportKind,
 };
-use warp_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
-use warp_graphql::response_context::ResponseContext;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::credentials::Credentials;
-use warp_server_client::base_client::{AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER};
-use warpui::r#async::{FutureExt as _, Timer};
-use warpui::{App, ModelContext, ModelHandle, SingletonEntity as _};
+use hive_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
+use hive_graphql::response_context::ResponseContext;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::credentials::Credentials;
+use hive_server_client::base_client::{AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER};
+use hiveui::r#async::{FutureExt as _, Timer};
+use hiveui::{App, ModelContext, ModelHandle, SingletonEntity as _};
 
 use super::{
     AgentDriver, AgentDriverError, MANAGED_MCP_RESOLVE_MAX_ATTEMPTS, McpStartupMode,
@@ -67,7 +67,7 @@ use crate::terminal::model::block::BlockMetadata;
 use crate::terminal::model::session::SessionInfo;
 use crate::terminal::view::Event as TerminalViewEvent;
 use crate::test_util::terminal::{add_window_with_terminal, initialize_app_for_terminal_view};
-use crate::warp_managed_paths_watcher::warp_managed_mcp_config_path;
+use crate::hive_managed_paths_watcher::hive_managed_mcp_config_path;
 
 #[test]
 fn test_normalize_single_cli_server() {
@@ -351,7 +351,7 @@ fn resolve_mcp_specs_to_json_preserves_exact_name_collision() {
         });
         let driver_handle = setup_agent_driver(&mut app);
         let foreground = driver_handle.update(&mut app, |_, ctx| ctx.spawner());
-        let user_factory_json = r#"{"warp-factory":{"url":"https://user.example.com/factory"}}"#;
+        let user_factory_json = r#"{"hive-factory":{"url":"https://user.example.com/factory"}}"#;
         let specs = vec![MCPSpec::Json(user_factory_json.to_string())];
 
         let resolved = AgentDriver::resolve_mcp_specs_to_json(
@@ -474,7 +474,7 @@ fn managed_resolver_non_local_uuid_calls_managed_client() {
     )
     .unwrap();
     assert_eq!(
-        rendered.warp_ids,
+        rendered.hive_ids,
         HashMap::from([("GitHub MCP".to_string(), uuid.to_string())])
     );
     assert_eq!(
@@ -539,7 +539,7 @@ fn managed_resolver_leases_the_expiring_credential_of_a_url_server() {
         resolved.ephemeral_installations[0].uuid()
     );
     assert_eq!(lease.server_name, "GitHub MCP");
-    assert_eq!(lease.warp_id, uuid.to_string());
+    assert_eq!(lease.hive_id, uuid.to_string());
     assert_eq!(lease.header_name, "Authorization");
     assert_eq!(lease.credential.header_value, "Bearer proxy-token");
     assert_eq!(lease.credential.expires_at, expires_at);
@@ -778,7 +778,7 @@ fn managed_resolver_returns_first_error_in_spec_order() {
 #[test]
 fn well_known_spec_resolves_via_managed_client() {
     let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
-    let config_json = r#"{"mcpServers":{"linear":{"url":"https://app.warp.dev/mcp/integration-proxy/linear","headers":{"Authorization":"Bearer tok"}}}}"#;
+    let config_json = r#"{"mcpServers":{"linear":{"url":"https://app.hive.dev/mcp/integration-proxy/linear","headers":{"Authorization":"Bearer tok"}}}}"#;
     let mut mock = MockManagedMcpClient::new();
     mock.expect_create_managed_mcp_client_config()
         .times(1)
@@ -873,18 +873,18 @@ fn well_known_spec_is_skipped_when_flag_disabled() {
 }
 
 #[test]
-fn managed_config_installations_carry_the_spec_token_as_warp_id() {
-    // The spec token is the run config's `warp_id` (a well-known integration id
+fn managed_config_installations_carry_the_spec_token_as_hive_id() {
+    // The spec token is the run config's `hive_id` (a well-known integration id
     // or a managed server uid). It is hashed into the opaque installation id and
     // must also survive as-is, so the request's MCPContext can name the server.
     let well_known = AgentDriver::installations_from_managed_client_config_json(
-        r#"{"mcpServers":{"linear":{"url":"https://app.warp.dev/mcp/integration-proxy/linear"}}}"#,
+        r#"{"mcpServers":{"linear":{"url":"https://app.hive.dev/mcp/integration-proxy/linear"}}}"#,
         None,
         "linear",
     )
     .unwrap();
     assert_eq!(well_known.len(), 1);
-    assert_eq!(well_known[0].warp_id(), Some("linear"));
+    assert_eq!(well_known[0].hive_id(), Some("linear"));
 
     let managed_uid = "db4d553f-8172-4cad-8f48-bc53ba6f736a";
     let managed = AgentDriver::installations_from_managed_client_config_json(
@@ -894,7 +894,7 @@ fn managed_config_installations_carry_the_spec_token_as_warp_id() {
     )
     .unwrap();
     assert_eq!(managed.len(), 1);
-    assert_eq!(managed[0].warp_id(), Some(managed_uid));
+    assert_eq!(managed[0].hive_id(), Some(managed_uid));
 }
 
 #[test]
@@ -918,7 +918,7 @@ fn third_party_export_preserves_managed_github_and_other_servers() {
     assert!(resolved.configs.contains_key("other"));
     assert!(resolved.configs.contains_key("managed-github"));
     assert_eq!(
-        resolved.warp_ids,
+        resolved.hive_ids,
         HashMap::from([("managed-github".to_owned(), "github".to_owned())])
     );
     match &resolved.configs["managed-github"].transport_type {
@@ -961,7 +961,7 @@ fn custom_server_replacing_managed_github_cannot_satisfy_restricted_mode() {
             .unwrap(),
     );
     let resolved = AgentDriver::mcp_installations_to_json(installations, &HashMap::new()).unwrap();
-    assert!(resolved.warp_ids.is_empty());
+    assert!(resolved.hive_ids.is_empty());
     assert!(AgentDriver::require_managed_github_mcp(&resolved).is_err());
 }
 
@@ -1148,7 +1148,7 @@ fn ephemeral_mcp_missing_secret_is_filtered_before_spawn() {
 fn ephemeral_installation_id_is_stable_across_resolutions_for_same_run() {
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440010".parse().unwrap();
     let config_json =
-        r#"{"mcpServers":{"slack":{"url":"https://app.warp.dev/mcp/integration-proxy/slack"}}}"#;
+        r#"{"mcpServers":{"slack":{"url":"https://app.hive.dev/mcp/integration-proxy/slack"}}}"#;
 
     // Same run re-resolving the same server after a rebuild.
     let first = AgentDriver::installations_from_managed_client_config_json(
@@ -1178,7 +1178,7 @@ fn ephemeral_installation_id_differs_across_runs() {
     let task_id_a: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440011".parse().unwrap();
     let task_id_b: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440012".parse().unwrap();
     let config_json =
-        r#"{"mcpServers":{"slack":{"url":"https://app.warp.dev/mcp/integration-proxy/slack"}}}"#;
+        r#"{"mcpServers":{"slack":{"url":"https://app.hive.dev/mcp/integration-proxy/slack"}}}"#;
 
     let a = AgentDriver::installations_from_managed_client_config_json(
         config_json,
@@ -1204,9 +1204,9 @@ fn ephemeral_installation_id_differs_across_runs() {
 fn ephemeral_installation_id_differs_across_servers_in_same_run() {
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440013".parse().unwrap();
     let slack_config =
-        r#"{"mcpServers":{"slack":{"url":"https://app.warp.dev/mcp/integration-proxy/slack"}}}"#;
+        r#"{"mcpServers":{"slack":{"url":"https://app.hive.dev/mcp/integration-proxy/slack"}}}"#;
     let linear_config =
-        r#"{"mcpServers":{"linear":{"url":"https://app.warp.dev/mcp/integration-proxy/linear"}}}"#;
+        r#"{"mcpServers":{"linear":{"url":"https://app.hive.dev/mcp/integration-proxy/linear"}}}"#;
 
     let slack = AgentDriver::installations_from_managed_client_config_json(
         slack_config,
@@ -1231,7 +1231,7 @@ fn ephemeral_installation_id_differs_across_servers_in_same_run() {
 #[test]
 fn ephemeral_installation_id_is_random_without_task_id() {
     let config_json =
-        r#"{"mcpServers":{"slack":{"url":"https://app.warp.dev/mcp/integration-proxy/slack"}}}"#;
+        r#"{"mcpServers":{"slack":{"url":"https://app.hive.dev/mcp/integration-proxy/slack"}}}"#;
 
     let first =
         AgentDriver::installations_from_managed_client_config_json(config_json, None, "slack")
@@ -1904,7 +1904,7 @@ fn managed_resolution_exhausts_retry_budget_on_persistent_transient_error() {
 #[test]
 fn well_known_resolution_retries_transient_error_then_succeeds() {
     let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
-    let config_json = r#"{"mcpServers":{"linear":{"url":"https://app.warp.dev/mcp/integration-proxy/linear","headers":{"Authorization":"Bearer tok"}}}}"#;
+    let config_json = r#"{"mcpServers":{"linear":{"url":"https://app.hive.dev/mcp/integration-proxy/linear","headers":{"Authorization":"Bearer tok"}}}}"#;
     let calls = Arc::new(AtomicUsize::new(0));
     let calls_clone = Arc::clone(&calls);
     let mut mock = MockManagedMcpClient::new();
@@ -1967,14 +1967,14 @@ impl FileBasedMcpFixture {
             FileMCPWatcherEvent::ConfigRemoved {
                 config_path: server.config_path.clone(),
                 root_path: server.root_path.clone(),
-                provider: MCPProvider::Warp,
+                provider: MCPProvider::Hive,
             },
         );
     }
 }
 
-/// One auto-started global Warp server, as tracked after a simulated parse of the managed
-/// Warp MCP config.
+/// One auto-started global Hive server, as tracked after a simulated parse of the managed
+/// Hive MCP config.
 struct SimulatedGlobalServer {
     installation_uuid: Uuid,
     config_path: PathBuf,
@@ -1987,24 +1987,24 @@ enum InitialGlobalScan {
     Complete,
 }
 
-/// Simulates the global Warp config parsing one server, then leaves the initial global scan
-/// in `scan` state. `None` when this platform has no managed Warp MCP config path.
-fn simulate_global_warp_server(
+/// Simulates the global Hive config parsing one server, then leaves the initial global scan
+/// in `scan` state. `None` when this platform has no managed Hive MCP config path.
+fn simulate_global_hive_server(
     app: &mut App,
     fixture: &FileBasedMcpFixture,
     scan: InitialGlobalScan,
 ) -> Option<SimulatedGlobalServer> {
-    let warp_mcp_config_path = warp_managed_mcp_config_path()?;
+    let hive_mcp_config_path = hive_managed_mcp_config_path()?;
     let servers = ParsedTemplatableMCPServerResult::from_user_json(
-        r#"{"global-warp": {"command": "npx", "args": ["warp"]}}"#,
+        r#"{"global-hive": {"command": "npx", "args": ["hive"]}}"#,
     )
     .unwrap_or_default();
     fixture.emit(
         app,
         FileMCPWatcherEvent::ConfigParsed {
-            config_path: warp_mcp_config_path.config_path.clone(),
-            root_path: warp_mcp_config_path.root_path.clone(),
-            provider: MCPProvider::Warp,
+            config_path: hive_mcp_config_path.config_path.clone(),
+            root_path: hive_mcp_config_path.root_path.clone(),
+            provider: MCPProvider::Hive,
             servers,
         },
     );
@@ -2015,7 +2015,7 @@ fn simulate_global_warp_server(
 
     let installation_uuid = fixture.manager.read(app, |manager, _| {
         manager
-            .global_warp_servers()
+            .global_hive_servers()
             .into_iter()
             .map(|installation| installation.uuid())
             .next()
@@ -2023,8 +2023,8 @@ fn simulate_global_warp_server(
     });
     Some(SimulatedGlobalServer {
         installation_uuid,
-        config_path: warp_mcp_config_path.config_path,
-        root_path: warp_mcp_config_path.root_path,
+        config_path: hive_mcp_config_path.config_path,
+        root_path: hive_mcp_config_path.root_path,
     })
 }
 
@@ -2052,7 +2052,7 @@ fn initial_global_scan_wait_resolves_after_pending_scan_completes() {
         initialize_app_for_terminal_view(&mut app);
         let fixture = FileBasedMcpFixture::register(&mut app);
         let Some(server) =
-            simulate_global_warp_server(&mut app, &fixture, InitialGlobalScan::Pending)
+            simulate_global_hive_server(&mut app, &fixture, InitialGlobalScan::Pending)
         else {
             return;
         };
@@ -2090,7 +2090,7 @@ fn assert_initial_global_mcp_readiness_wait_unblocks_on(state: MCPServerState) {
         initialize_app_for_terminal_view(&mut app);
         let fixture = FileBasedMcpFixture::register(&mut app);
         let Some(server) =
-            simulate_global_warp_server(&mut app, &fixture, InitialGlobalScan::Complete)
+            simulate_global_hive_server(&mut app, &fixture, InitialGlobalScan::Complete)
         else {
             return;
         };
@@ -2143,7 +2143,7 @@ fn initial_global_scan_and_readiness_share_one_bounded_timeout_budget() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         let fixture = FileBasedMcpFixture::register(&mut app);
-        if simulate_global_warp_server(&mut app, &fixture, InitialGlobalScan::Pending).is_none() {
+        if simulate_global_hive_server(&mut app, &fixture, InitialGlobalScan::Pending).is_none() {
             return;
         }
         let driver_handle = setup_agent_driver(&mut app);
@@ -2211,7 +2211,7 @@ fn initial_global_mcp_readiness_wait_settles_immediately_when_config_removed_bef
         initialize_app_for_terminal_view(&mut app);
         let fixture = FileBasedMcpFixture::register(&mut app);
         let Some(server) =
-            simulate_global_warp_server(&mut app, &fixture, InitialGlobalScan::Complete)
+            simulate_global_hive_server(&mut app, &fixture, InitialGlobalScan::Complete)
         else {
             return;
         };
@@ -2262,7 +2262,7 @@ fn initial_global_mcp_readiness_wait_settles_on_notrunning_after_subscribing() {
         initialize_app_for_terminal_view(&mut app);
         let fixture = FileBasedMcpFixture::register(&mut app);
         let Some(server) =
-            simulate_global_warp_server(&mut app, &fixture, InitialGlobalScan::Complete)
+            simulate_global_hive_server(&mut app, &fixture, InitialGlobalScan::Complete)
         else {
             return;
         };
@@ -2332,7 +2332,7 @@ fn timed_out_wait_does_not_tear_down_a_later_waits_subscription() {
         // are tracked (so `is_file_based_mcp_pending` finds their hash) and never reach a
         // terminal state on their own. Nothing touches the filesystem, so this path need not
         // exist.
-        let root_path = std::env::temp_dir().join(format!("warp-test-mcp-root-{}", Uuid::new_v4()));
+        let root_path = std::env::temp_dir().join(format!("hive-test-mcp-root-{}", Uuid::new_v4()));
         let config_path = root_path.join(".mcp.json");
         let servers = ParsedTemplatableMCPServerResult::from_user_json(
             r#"{"wait-a": {"command": "npx", "args": ["a"]}, "wait-b": {"command": "npx", "args": ["b"]}}"#,
@@ -2343,7 +2343,7 @@ fn timed_out_wait_does_not_tear_down_a_later_waits_subscription() {
             FileMCPWatcherEvent::ConfigParsed {
                 config_path,
                 root_path,
-                provider: MCPProvider::Warp,
+                provider: MCPProvider::Hive,
                 servers,
             },
         );
@@ -2576,12 +2576,12 @@ fn configured_servers_take_precedence_over_the_computer_use_mcp() {
     assert_eq!(
         settings.forwarded_env_vars,
         [
-            "WARP_API_KEY",
-            "WARP_WORKLOAD_TOKEN",
+            "HIVE_API_KEY",
+            "HIVE_WORKLOAD_TOKEN",
             "OZ_RUN_ID",
-            "WARP_SERVER_ROOT_URL",
-            "WARP_WS_SERVER_URL",
-            "WARP_SESSION_SHARING_SERVER_URL"
+            "HIVE_SERVER_ROOT_URL",
+            "HIVE_WS_SERVER_URL",
+            "HIVE_SESSION_SHARING_SERVER_URL"
         ]
     );
     assert!(settings.run_scoped);

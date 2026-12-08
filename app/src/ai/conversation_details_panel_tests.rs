@@ -6,10 +6,10 @@ use cloud_object_models::{AgentConfigSnapshot, HarnessConfig, UserProfileWithUID
 use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
 use persistence::model::{AgentConversationData, ChargedUsageTotals, ConversationUsageMetadata};
-use warp_cli::agent::Harness;
-use warp_multi_agent_api as api;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, EntityId, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_multi_agent_api as api;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, EntityId, SingletonEntity};
 
 use super::{ConversationDetailsData, ConversationDetailsPanel, PanelMode};
 use crate::ai::agent::api::ServerConversationToken;
@@ -79,7 +79,7 @@ fn test_from_conversation_prefers_server_creator_profile() {
                 autoexecute_override: None,
                 last_event_sequence: None,
                 pinned: false,
-                use_warp_credits_instead_of_chatgpt: false,
+                use_hive_credits_instead_of_chatgpt: false,
             },
         );
         conversation.set_server_metadata(create_test_server_metadata(
@@ -247,7 +247,7 @@ fn test_from_task_includes_linked_directory_when_run_id_matches() {
                 autoexecute_override: None,
                 last_event_sequence: None,
                 pinned: false,
-                use_warp_credits_instead_of_chatgpt: false,
+                use_hive_credits_instead_of_chatgpt: false,
             },
         );
 
@@ -314,7 +314,7 @@ fn test_from_task_resolves_harness() {
             let data = ConversationDetailsData::from_task(&base_task, None, None, ctx);
             assert_eq!(data.harness, None);
 
-            // Snapshot without an explicit harness → default to Warp Agent.
+            // Snapshot without an explicit harness → default to Hive Agent.
             let mut task = base_task.clone();
             task.agent_config_snapshot = Some(AgentConfigSnapshot::default());
             let data = ConversationDetailsData::from_task(&task, None, None, ctx);
@@ -367,7 +367,7 @@ fn test_from_task_populates_executor() {
 fn test_from_conversation_populates_local_conversation_fields() {
     // Locks in that `ConversationDetailsData::from_conversation` works on native
     // and surfaces the conversation-derived fields the conversation details panel
-    // renders for local Warp Agent runs (APP-3595).
+    // renders for local Hive Agent runs (APP-3595).
     App::test((), |mut app| async move {
         let history_model =
             app.add_singleton_model(|_| BlocklistAIHistoryModel::new(vec![], vec![], &[]));
@@ -394,7 +394,7 @@ fn test_from_conversation_populates_local_conversation_fields() {
                 is_remote_child: false,
                 root_task_is_optimistic: None,
                 pinned: false,
-                use_warp_credits_instead_of_chatgpt: false,
+                use_hive_credits_instead_of_chatgpt: false,
             },
         );
 
@@ -568,7 +568,7 @@ fn test_from_task_includes_linked_directory_when_server_token_matches() {
                 autoexecute_override: None,
                 last_event_sequence: None,
                 pinned: false,
-                use_warp_credits_instead_of_chatgpt: false,
+                use_hive_credits_instead_of_chatgpt: false,
             },
         );
 
@@ -667,7 +667,7 @@ fn test_conversation_mode_carries_no_runner() {
                 autoexecute_override: None,
                 last_event_sequence: None,
                 pinned: false,
-                use_warp_credits_instead_of_chatgpt: false,
+                use_hive_credits_instead_of_chatgpt: false,
             },
         );
 

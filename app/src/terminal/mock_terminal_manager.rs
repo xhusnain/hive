@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use parking_lot::FairMutex;
 use pathfinder_geometry::vector::Vector2F;
-use warp_terminal::event_listener::ChannelEventListener;
-use warpui::{AppContext, ModelHandle, SingletonEntity, ViewHandle, WindowId};
+use hive_terminal::event_listener::ChannelEventListener;
+use hiveui::{AppContext, ModelHandle, SingletonEntity, ViewHandle, WindowId};
 
 use super::model::session::Sessions;
 use super::model_events::ModelEventDispatcher;
@@ -139,9 +139,9 @@ impl TerminalManager for MockTerminalManager {
 
 #[cfg(test)]
 mod testing {
-    use warp_terminal::shell::{ShellName, ShellType};
-    use warpui::platform::WindowStyle;
-    use warpui::{App, Element, SingletonEntity};
+    use hive_terminal::shell::{ShellName, ShellType};
+    use hiveui::platform::WindowStyle;
+    use hiveui::{App, Element, SingletonEntity};
 
     use super::*;
     use crate::server::server_api::ServerApiProvider;
@@ -151,21 +151,21 @@ mod testing {
         terminal_view: ViewHandle<TerminalView>,
     }
 
-    impl warpui::Entity for TerminalRootView {
+    impl hiveui::Entity for TerminalRootView {
         type Event = ();
     }
 
-    impl warpui::View for TerminalRootView {
+    impl hiveui::View for TerminalRootView {
         fn ui_name() -> &'static str {
             "TerminalRootView"
         }
 
-        fn render(&self, _app: &warpui::AppContext) -> Box<dyn warpui::Element> {
-            warpui::elements::ChildView::new(&self.terminal_view).finish()
+        fn render(&self, _app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
+            hiveui::elements::ChildView::new(&self.terminal_view).finish()
         }
     }
 
-    impl warpui::TypedActionView for TerminalRootView {
+    impl hiveui::TypedActionView for TerminalRootView {
         type Action = ();
     }
 

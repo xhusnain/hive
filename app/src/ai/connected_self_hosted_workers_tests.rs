@@ -15,7 +15,7 @@ fn scope(team_uid: i64) -> TeamContextForOperation {
 }
 
 #[test]
-fn worker_hosts_excluding_sorts_dedups_and_filters_empty_and_warp_hosts() {
+fn worker_hosts_excluding_sorts_dedups_and_filters_empty_and_hive_hosts() {
     let scope = scope(1);
     let model = ConnectedSelfHostedWorkersModel {
         workers_by_team: HashMap::from([(
@@ -23,8 +23,8 @@ fn worker_hosts_excluding_sorts_dedups_and_filters_empty_and_warp_hosts() {
             vec![
                 worker("worker-2"),
                 worker(""),
-                worker("warp"),
-                worker("WARP"),
+                worker("hive"),
+                worker("HIVE"),
                 worker("worker-1"),
                 worker("worker-2"),
             ],

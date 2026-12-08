@@ -13,8 +13,8 @@ use claude::ClaudeCodePluginManager;
 use codex::CodexPluginManager;
 use gemini::GeminiPluginManager;
 use opencode::OpenCodePluginManager;
-use warp_features::FeatureFlag;
-use warp_terminal::shell::ShellType;
+use hive_features::FeatureFlag;
+use hive_terminal::shell::ShellType;
 
 use crate::terminal::CLIAgent;
 use crate::terminal::model::session::LocalCommandExecutor;
@@ -137,20 +137,20 @@ pub(crate) async fn run_cli_command_logged(
     }
 }
 
-/// Manages the Warp notification plugin for a specific CLI agent.
+/// Manages the Hive notification plugin for a specific CLI agent.
 ///
 /// Each supported CLI agent has its own implementation that knows how to
 /// check installation state and perform install/update operations.
 #[async_trait]
 pub(crate) trait CliAgentPluginManager: Send + Sync {
-    /// The minimum plugin version required by this Warp build.
+    /// The minimum plugin version required by this Hive build.
     fn minimum_plugin_version(&self) -> &'static str;
 
     /// Whether this agent supports one-click auto-install/update.
     /// When `false`, the footer always opens the manual instructions modal.
     fn can_auto_install(&self) -> bool;
 
-    /// Whether the Warp notification plugin is installed.
+    /// Whether the Hive notification plugin is installed.
     /// Default returns `false` (no filesystem check).
     fn is_installed(&self) -> bool {
         false
@@ -180,7 +180,7 @@ pub(crate) trait CliAgentPluginManager: Send + Sync {
     fn has_local_marketplace_override(&self) -> bool {
         false
     }
-    /// Install the Warp notification plugin.
+    /// Install the Hive notification plugin.
     /// Default returns an error — only agents with `can_auto_install() == true` should override.
     async fn install(&self) -> Result<(), PluginInstallError> {
         Err(PluginInstallError {
@@ -189,7 +189,7 @@ pub(crate) trait CliAgentPluginManager: Send + Sync {
         })
     }
 
-    /// Update the Warp notification plugin to the latest version.
+    /// Update the Hive notification plugin to the latest version.
     /// Default returns an error — only agents with `can_auto_install() == true` should override.
     async fn update(&self) -> Result<(), PluginInstallError> {
         Err(PluginInstallError {
@@ -237,12 +237,12 @@ pub(crate) trait CliAgentPluginManager: Send + Sync {
 }
 
 /// Returns a plugin manager for the given CLI agent, or `None` if the agent
-/// doesn't have Warp notification plugin support.
+/// doesn't have Hive notification plugin support.
 pub(crate) fn plugin_manager_for(agent: CLIAgent) -> Option<Box<dyn CliAgentPluginManager>> {
     plugin_manager_for_with_shell(agent, None, None, None)
 }
 /// Returns a plugin manager for the given CLI agent, or `None` if the agent
-/// doesn't have Warp notification plugin support.
+/// doesn't have Hive notification plugin support.
 ///
 /// When a shell path and type are provided, plugin commands run through that shell.
 /// When `path_env_var` is provided, it is set as the PATH for plugin commands
@@ -303,7 +303,7 @@ pub(crate) fn plugin_manager_for_with_shell(
         | CLIAgent::Goose
         | CLIAgent::Vibe
         | CLIAgent::Antigravity
-        | CLIAgent::WarpTui
+        | CLIAgent::HiveTui
         | CLIAgent::Unknown => None,
     }
 }

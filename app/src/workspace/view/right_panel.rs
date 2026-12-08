@@ -4,23 +4,23 @@ use std::sync::Arc;
 use dunce::canonicalize;
 use itertools::Itertools;
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::{Appearance, AppearanceEvent};
-use warp_core::ui::{Icon, icons};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::path::LineAndColumnArg;
-use warpui::elements::{
+use hive_core::ui::appearance::{Appearance, AppearanceEvent};
+use hive_core::ui::{Icon, icons};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::path::LineAndColumnArg;
+use hiveui::elements::{
     ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CrossAxisAlignment, DragBarSide,
     Element, Empty, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement,
     PositionedElementAnchor, Resizable, ResizableStateHandle, Shrinkable, Text,
     resizable_state_handle,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::EditableBinding;
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::EditableBinding;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
@@ -64,8 +64,8 @@ use crate::workspace::view::TOGGLE_RIGHT_PANEL_BINDING_NAME;
 pub enum ReviewDestination {
     /// No terminal is available to receive comments.
     None,
-    /// A Warp agent terminal is available (input box visible, not executing).
-    Warp,
+    /// A Hive agent terminal is available (input box visible, not executing).
+    Hive,
     /// A CLI agent (e.g. Claude Code, Gemini) is running in a terminal.
     Cli(CLIAgent),
 }
@@ -224,7 +224,7 @@ impl CodeReviewState {
                 dropdown.set_font_color(font_color, ctx);
                 dropdown.set_font_size(ui_font_size, ctx);
                 dropdown.set_vertical_margin(0., ctx);
-                dropdown.set_top_bar_height(warp_core::ui::icons::ICON_DIMENSIONS, ctx);
+                dropdown.set_top_bar_height(hive_core::ui::icons::ICON_DIMENSIONS, ctx);
                 dropdown.set_padding(HEADER_BUTTON_PADDING, ctx);
 
                 // The font color above is derived from the active theme and
@@ -439,7 +439,7 @@ pub struct RightPanelView {
 
 impl RightPanelView {
     pub fn init(app: &mut AppContext) {
-        use warpui::keymap::macros::*;
+        use hiveui::keymap::macros::*;
 
         app.register_editable_bindings([EditableBinding::new(
             "workspace:toggle_maximize_code_review_panel",
@@ -942,8 +942,8 @@ impl RightPanelView {
     #[cfg_attr(not(feature = "local_fs"), allow(dead_code))]
     fn render_maximize_pane_button(&self) -> Box<dyn Element> {
         ConstrainedBox::new(ChildView::new(&self.maximize_button).finish())
-            .with_height(warp_core::ui::icons::ICON_DIMENSIONS)
-            .with_width(warp_core::ui::icons::ICON_DIMENSIONS)
+            .with_height(hive_core::ui::icons::ICON_DIMENSIONS)
+            .with_width(hive_core::ui::icons::ICON_DIMENSIONS)
             .finish()
     }
 
@@ -1574,7 +1574,7 @@ impl RightPanelView {
     /// (CLI agents are long-running commands that accept review input).
     ///
     /// When `ai_enabled` is `false`, only terminals with an active CLI agent are
-    /// considered available (non-CLI Warp terminals require AI to be on).
+    /// considered available (non-CLI Hive terminals require AI to be on).
     fn is_terminal_available_for_review(
         tv: &ViewHandle<TerminalView>,
         repo_path: &LocalOrRemotePath,
@@ -1676,7 +1676,7 @@ impl RightPanelView {
                 tv.read(ctx, |t, ctx| {
                     t.active_cli_agent(ctx)
                         .map(ReviewDestination::Cli)
-                        .unwrap_or(ReviewDestination::Warp)
+                        .unwrap_or(ReviewDestination::Hive)
                 })
             })
             .unwrap_or(ReviewDestination::None);

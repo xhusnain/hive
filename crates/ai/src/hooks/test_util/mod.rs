@@ -142,7 +142,7 @@ pub fn test_envelope(conversation_id: AIConversationId, payload: HookPayload) ->
         source_revision: 0,
         model_id: None,
         user_email: None,
-        warp_version: "test".to_owned(),
+        hive_version: "test".to_owned(),
         protocol_version: HOOK_PROTOCOL_VERSION,
         permission_facts: PermissionFacts::default(),
         session_env: Vec::new(),

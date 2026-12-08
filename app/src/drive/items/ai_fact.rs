@@ -1,29 +1,29 @@
 use cloud_object_models::{AIFact, AIMemory, CloudAIFact};
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{Container, Flex, MouseStateHandle, ParentElement};
-use warpui::fonts::Weight;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{Container, Flex, MouseStateHandle, ParentElement};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element};
 
-use super::{WarpDriveItem, WarpDriveItemId};
+use super::{HiveDriveItem, HiveDriveItemId};
 use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
 #[derive(Clone)]
-pub struct WarpDriveAIFact {
+pub struct HiveDriveAIFact {
     id: CloudObjectTypeAndId,
     ai_fact: CloudAIFact,
 }
 
-impl WarpDriveAIFact {
+impl HiveDriveAIFact {
     pub fn new(id: CloudObjectTypeAndId, ai_fact: CloudAIFact) -> Self {
         Self { id, ai_fact }
     }
 }
 
-impl WarpDriveItem for WarpDriveAIFact {
+impl HiveDriveItem for HiveDriveAIFact {
     fn display_name(&self) -> Option<String> {
         match &self.ai_fact.model().string_model {
             AIFact::Memory(AIMemory { content, name, .. }) => {
@@ -84,8 +84,8 @@ impl WarpDriveItem for WarpDriveAIFact {
         )
     }
 
-    fn warp_drive_id(&self) -> WarpDriveItemId {
-        WarpDriveItemId::Object(self.id)
+    fn hive_drive_id(&self) -> HiveDriveItemId {
+        HiveDriveItemId::Object(self.id)
     }
 
     fn sync_status_icon(
@@ -105,7 +105,7 @@ impl WarpDriveItem for WarpDriveAIFact {
         None
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem> {
+    fn clone_box(&self) -> Box<dyn HiveDriveItem> {
         Box::new(self.clone())
     }
 }

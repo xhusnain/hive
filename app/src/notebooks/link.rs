@@ -8,14 +8,14 @@ use std::sync::Arc;
 
 use futures_util::future::Either;
 use url::Url;
-use warp_util::file_type::is_markdown_file;
-use warp_util::path::{CleanPathResult, LineAndColumnArg};
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
+use hive_util::file_type::is_markdown_file;
+use hive_util::path::{CleanPathResult, LineAndColumnArg};
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
 
-use crate::drive::OpenWarpDriveObjectArgs;
+use crate::drive::OpenHiveDriveObjectArgs;
 use crate::terminal::model::session::Session;
-use crate::uri::parse_url_paths::{WarpWebLink, get_item_data_from_warp_link};
+use crate::uri::parse_url_paths::{HiveWebLink, get_item_data_from_hive_link};
 #[cfg(feature = "local_fs")]
 use crate::util::file::external_editor::EditorSettings;
 #[cfg(feature = "local_fs")]
@@ -36,7 +36,7 @@ pub enum LinkTarget {
         /// The base session when the link was resolved. It's stored here in case it changes
         /// between resolving and opening the link.
         session: Arc<Session>,
-        /// Whether or not this file is a Markdown file viewable in Warp.
+        /// Whether or not this file is a Markdown file viewable in Hive.
         is_markdown: bool,
     },
     LocalDirectory {
@@ -257,9 +257,9 @@ impl NotebookLinks {
     pub fn open(&self, link: LinkTarget, ctx: &mut ModelContext<Self>) {
         match link {
             LinkTarget::Url(url) => {
-                if let Some(WarpWebLink::DriveObject(args)) = get_item_data_from_warp_link(&url) {
-                    return ctx.emit(LinkEvent::OpenWarpDriveLink {
-                        open_warp_drive_args: *args,
+                if let Some(HiveWebLink::DriveObject(args)) = get_item_data_from_hive_link(&url) {
+                    return ctx.emit(LinkEvent::OpenHiveDriveLink {
+                        open_hive_drive_args: *args,
                     });
                 }
 
@@ -310,7 +310,7 @@ impl NotebookLinks {
                 is_markdown: true,
                 ..
             } => {
-                // The default action for Markdown file links is to open them in Warp. As a
+                // The default action for Markdown file links is to open them in Hive. As a
                 // secondary action, open them in an external app.
                 open_file(path.clone(), *line_and_column, ctx)
             }
@@ -441,8 +441,8 @@ pub enum LinkEvent {
         path: PathBuf,
         session: Arc<Session>,
     },
-    OpenWarpDriveLink {
-        open_warp_drive_args: OpenWarpDriveObjectArgs,
+    OpenHiveDriveLink {
+        open_hive_drive_args: OpenHiveDriveObjectArgs,
     },
     /// This event tells the parent pane group to open a new terminal session in the given
     /// directory.
@@ -451,7 +451,7 @@ pub enum LinkEvent {
     /// resolution has changed.
     RefreshLinks,
     #[cfg(feature = "local_fs")]
-    /// Emitted when a file should be opened in Warp (code editor or markdown viewer).
+    /// Emitted when a file should be opened in Hive (code editor or markdown viewer).
     OpenFileWithTarget {
         path: PathBuf,
         target: FileTarget,

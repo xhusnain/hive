@@ -1,7 +1,7 @@
 use string_offset::{ByteOffset, CharOffset};
 use vec1::vec1;
-use warpui::App;
-use warpui::text_layout::TextStyle;
+use hiveui::App;
+use hiveui::text_layout::TextStyle;
 
 use super::{EditOrigin, EditorModel, Edits, InteractionState, UpdateBufferOption};
 use crate::editor::{EditorSnapshot, PlainTextEditorViewAction, TextRun, ValidInputType};

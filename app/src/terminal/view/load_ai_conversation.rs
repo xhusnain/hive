@@ -13,13 +13,13 @@ use itertools::Itertools;
 use persistence::model::AgentConversationData;
 use prost::Message;
 use vec1::Vec1;
-use warp_core::channel::ChannelState;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api as api;
-use warp_terminal::model::BlockIndex;
-use warpui::units::IntoPixels;
-use warpui::{EntityId, ModelHandle, SingletonEntity, ViewContext};
+use hive_core::channel::ChannelState;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_multi_agent_api as api;
+use hive_terminal::model::BlockIndex;
+use hiveui::units::IntoPixels;
+use hiveui::{EntityId, ModelHandle, SingletonEntity, ViewContext};
 
 use super::DEFAULT_AI_BLOCK_HEIGHT;
 use super::blocklist_filter::exchanges_for_blocklist;
@@ -102,7 +102,7 @@ pub enum ConversationRestorationInNewPaneType {
         /// True when the fork is paired with a follow-up prompt or summarize that
         /// will be sent immediately after restore.
         /// We skip the `couldn't find original conversation directory` ephemeral
-        /// hint in that case so the warping indicator (gated on
+        /// hint in that case so the hiveing indicator (gated on
         /// `ephemeral_message_model.current_message().is_none()` in
         /// `BlocklistAIStatusBar::render`) isn't suppressed by the hint.
         has_initial_query: bool,
@@ -947,7 +947,7 @@ impl TerminalView {
             autoexecute_override: None,
             last_event_sequence: None,
             pinned: false,
-            use_warp_credits_instead_of_chatgpt: false,
+            use_hive_credits_instead_of_chatgpt: false,
         };
 
         // We already early-return for empty `tasks` above, so the strict

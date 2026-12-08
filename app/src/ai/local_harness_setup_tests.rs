@@ -1,4 +1,4 @@
-use warp_features::FeatureFlag;
+use hive_features::FeatureFlag;
 
 use super::*;
 

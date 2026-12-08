@@ -5,14 +5,14 @@ use std::time::Duration;
 
 use cloud_objects::ids::SyncId;
 use instant::Instant;
-use warp_core::SessionId;
-use warp_terminal::event::{ExecutedExecutorCommandEvent, ExitReason, ObservedExitStatus};
-use warp_terminal::model::ansi::{ExternalShellWidgetSelectionValue, FinishUpdateValue};
-use warp_terminal::model::completions::ShellCompletion;
-use warp_terminal::model::{BlockId, BlockIndex};
-use warp_terminal::shell::ShellType;
-use warp_terminal::{ClipboardType, ImageProtocol};
-use warp_util::lazy::Lazy;
+use hive_core::SessionId;
+use hive_terminal::event::{ExecutedExecutorCommandEvent, ExitReason, ObservedExitStatus};
+use hive_terminal::model::ansi::{ExternalShellWidgetSelectionValue, FinishUpdateValue};
+use hive_terminal::model::completions::ShellCompletion;
+use hive_terminal::model::{BlockId, BlockIndex};
+use hive_terminal::shell::ShellType;
+use hive_terminal::{ClipboardType, ImageProtocol};
+use hive_util::lazy::Lazy;
 
 use super::history::HistoryEntry;
 use super::model::lifecycle::LifecycleRecoveryRecord;
@@ -24,7 +24,7 @@ use crate::terminal::model::terminal_model::HandlerEvent;
 #[derive(Clone)]
 /// Events sent to the main thread by the terminal model & event loop.
 pub enum Event {
-    CompletionsFinished(Vec<ShellCompletion>, Option<warp_completer::meta::Span>),
+    CompletionsFinished(Vec<ShellCompletion>, Option<hive_completer::meta::Span>),
     MouseCursorDirty,
     Title(String),
     VisibleBootstrapBlock,
@@ -92,8 +92,8 @@ pub enum Event {
     SourcedRcFileInSubshell(SourcedRcFileInSubshellEvent),
     /// Emitted when the active block's prompt has been updated.
     PromptUpdated,
-    /// Emitted when the honor_ps1 state of the shell is out-of-sync with Warp's settings.
-    /// This can happen in cases such as when the user changes between PS1 and Warp prompt inside
+    /// Emitted when the honor_ps1 state of the shell is out-of-sync with Hive's settings.
+    /// This can happen in cases such as when the user changes between PS1 and Hive prompt inside
     /// of an SSH session (the bindkeys are sent to the SSH session but not the local session, so
     /// they are out-of-sync when the user exits SSH).
     HonorPS1OutOfSync,
@@ -141,7 +141,7 @@ pub enum Event {
     },
     BootstrapPrecmdDone,
     /// A pluggable notification triggered via OSC 9 or OSC 777 escape sequences.
-    /// External programs can use this to trigger notifications in Warp.
+    /// External programs can use this to trigger notifications in Hive.
     ///
     /// References:
     /// - OSC 9: <https://conemu.github.io/en/AnsiEscapeCodes.html#OSC_Operating_system_commands>
@@ -152,21 +152,21 @@ pub enum Event {
     },
 }
 
-impl From<warp_terminal::event::Event> for Event {
-    fn from(event: warp_terminal::event::Event) -> Self {
+impl From<hive_terminal::event::Event> for Event {
+    fn from(event: hive_terminal::event::Event) -> Self {
         match event {
-            warp_terminal::event::Event::MouseCursorDirty => Self::MouseCursorDirty,
-            warp_terminal::event::Event::ClipboardStore(clipboard, text) => {
+            hive_terminal::event::Event::MouseCursorDirty => Self::MouseCursorDirty,
+            hive_terminal::event::Event::ClipboardStore(clipboard, text) => {
                 Self::ClipboardStore(clipboard, text)
             }
-            warp_terminal::event::Event::ClipboardLoad(clipboard, load) => {
+            hive_terminal::event::Event::ClipboardLoad(clipboard, load) => {
                 Self::ClipboardLoad(clipboard, load)
             }
-            warp_terminal::event::Event::CursorBlinkingChange(blinking) => {
+            hive_terminal::event::Event::CursorBlinkingChange(blinking) => {
                 Self::CursorBlinkingChange(blinking)
             }
-            warp_terminal::event::Event::Bell => Self::Bell,
-            warp_terminal::event::Event::ImageReceived {
+            hive_terminal::event::Event::Bell => Self::Bell,
+            hive_terminal::event::Event::ImageReceived {
                 image_id,
                 image_data,
                 image_protocol,
@@ -200,9 +200,9 @@ pub enum TerminalMode {
 #[derive(Clone, Debug)]
 pub enum SshLoginStatus {
     /// We have some evidence login is complete but should check again.
-    RecheckBeforeWarpifying,
+    RecheckBeforeHiveifying,
     /// We have high confidence login is complete.
-    ReadyToWarpify,
+    ReadyToHiveify,
 }
 
 #[derive(Clone, Debug)]
@@ -270,7 +270,7 @@ pub enum BlockType {
     /// This is a block containing background process output.
     Background(Arc<SerializedBlock>),
 
-    /// This is a block containing static/hardcoded content (e.g. the subshell Warpification
+    /// This is a block containing static/hardcoded content (e.g. the subshell Hiveification
     /// welcome block).
     Static,
 }

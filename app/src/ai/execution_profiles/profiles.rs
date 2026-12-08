@@ -12,13 +12,13 @@ use cloud_objects::ids::{ClientId, GenericStringObjectId, SyncId};
 use indexmap::IndexMap;
 use settings::Setting as _;
 use uuid::Uuid;
-use warp_core::channel::ChannelState;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::user_preferences::GetUserPreferences;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::user_preferences::GetUserPreferences;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::{
     AIExecutionProfile, ActionPermission, CloudAIExecutionProfileModel, ExecutionProfileId,
@@ -55,7 +55,7 @@ impl AIExecutionProfileInfo {
         &self.id
     }
 
-    /// The Warp Drive sync ID of this profile, if it has been synced.
+    /// The Hive Drive sync ID of this profile, if it has been synced.
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
     pub fn sync_id(&self) -> Option<SyncId> {
         self.sync_id
@@ -84,7 +84,7 @@ fn file_backed_execution_profiles_enabled(launch_mode: &LaunchMode) -> bool {
 /// Selects the authoritative persistence backend for execution profiles.
 #[derive(Clone, Copy, Debug)]
 enum ProfileSource {
-    /// Existing per-profile Warp Drive objects used by GUI rollback builds.
+    /// Existing per-profile Hive Drive objects used by GUI rollback builds.
     LegacyCloudObjects,
     /// One file-backed collection stored in [`AISettings`].
     SettingsCollection {
@@ -848,7 +848,7 @@ impl AIExecutionProfilesModel {
             let mut new_profile = self.default_profile(ctx).data().clone();
             new_profile.name = String::new();
             new_profile.is_default_profile = false;
-            new_profile.autosync_plans_to_warp_drive = true;
+            new_profile.autosync_plans_to_hive_drive = true;
             profiles.insert(profile_id.clone(), new_profile);
             if !self.activate_pending_settings_collection(profiles, ctx) {
                 return None;
@@ -862,7 +862,7 @@ impl AIExecutionProfilesModel {
             let mut new_profile = self.default_profile(ctx).data().clone();
             new_profile.name = String::new();
             new_profile.is_default_profile = false;
-            new_profile.autosync_plans_to_warp_drive = true;
+            new_profile.autosync_plans_to_hive_drive = true;
             profiles.insert(profile_id.clone(), new_profile);
             if let Err(error) = AISettings::handle(ctx).update(ctx, |settings, ctx| {
                 settings.execution_profiles.set_value(profiles, ctx)
@@ -882,7 +882,7 @@ impl AIExecutionProfilesModel {
         let mut new_profile = self.default_profile(ctx).data().clone();
         new_profile.name = "".to_string();
         new_profile.is_default_profile = false;
-        new_profile.autosync_plans_to_warp_drive = true;
+        new_profile.autosync_plans_to_hive_drive = true;
 
         let update_manager = UpdateManager::handle(ctx);
         let client_id = ClientId::default();
@@ -1686,7 +1686,7 @@ impl AIExecutionProfilesModel {
         );
     }
 
-    pub fn set_autosync_plans_to_warp_drive(
+    pub fn set_autosync_plans_to_hive_drive(
         &mut self,
         profile_id: &ExecutionProfileId,
         enabled: bool,
@@ -1695,8 +1695,8 @@ impl AIExecutionProfilesModel {
         self.edit_profile_internal(
             profile_id,
             |profile| {
-                if profile.autosync_plans_to_warp_drive != enabled {
-                    profile.autosync_plans_to_warp_drive = enabled;
+                if profile.autosync_plans_to_hive_drive != enabled {
+                    profile.autosync_plans_to_hive_drive = enabled;
                     return true;
                 }
                 false

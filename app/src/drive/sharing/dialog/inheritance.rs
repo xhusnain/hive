@@ -3,10 +3,10 @@
 use cloud_objects::cloud_object::ServerObjectContainer;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{CrossAxisAlignment, Flex, MouseStateHandle, ParentElement as _};
-use warpui::ui_components::components::UiComponent as _;
-use warpui::{AppContext, Element, SingletonEntity as _};
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{CrossAxisAlignment, Flex, MouseStateHandle, ParentElement as _};
+use hiveui::ui_components::components::UiComponent as _;
+use hiveui::{AppContext, Element, SingletonEntity as _};
 
 use super::style;
 use crate::cloud_object::model::persistence::CloudModel;

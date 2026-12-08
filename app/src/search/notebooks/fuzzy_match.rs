@@ -2,11 +2,11 @@ use cloud_object_models::CloudNotebook;
 use cloud_objects::ids::SyncId;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_error;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{Highlight, Text};
-use warpui::{AppContext, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_error;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{Highlight, Text};
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::cloud_object::CloudObject;
 use crate::notebooks::manager::NotebookManager;

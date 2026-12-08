@@ -14,17 +14,17 @@ use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterato
 use string_offset::{ByteOffset, CharOffset};
 use urlocator::{UrlLocation, UrlLocator};
 use vec1::Vec1;
-use warp_core::ui::theme::Fill as ThemeFill;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui_core::assets::asset_cache::{AssetCache, AssetSource, AssetState};
-use warpui_core::fonts::Weight;
-use warpui_core::image_cache::ImageType;
-use warpui_core::text::char_slice;
-use warpui_core::text::point::Point;
-use warpui_core::text_layout::{StyleAndFont, TextAlignment};
-use warpui_core::units::{IntoPixels, Pixels};
-use warpui_core::{AppContext, SingletonEntity};
+use hive_core::ui::theme::Fill as ThemeFill;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui_core::assets::asset_cache::{AssetCache, AssetSource, AssetState};
+use hiveui_core::fonts::Weight;
+use hiveui_core::image_cache::ImageType;
+use hiveui_core::text::char_slice;
+use hiveui_core::text::point::Point;
+use hiveui_core::text_layout::{StyleAndFont, TextAlignment};
+use hiveui_core::units::{IntoPixels, Pixels};
+use hiveui_core::{AppContext, SingletonEntity};
 
 use super::buffer::{StyledBufferBlock, StyledBufferRun, StyledTextBlock};
 use super::mermaid_diagram::{mermaid_asset_source, mermaid_diagram_layout};

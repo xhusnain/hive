@@ -2,10 +2,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
-use warp_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::keymap::{BindingId, DescriptionContext};
-use warpui::{AppContext, Entity, ModelContext, ModelHandle};
+use hive_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::keymap::{BindingId, DescriptionContext};
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle};
 
 use crate::search::action::search_item::MatchedBinding;
 use crate::search::binding_source::BindingSource;
@@ -21,7 +21,7 @@ pub struct CommandBindingDataSource {
 impl CommandBindingDataSource {
     #[cfg(not(target_family = "wasm"))]
     pub fn new(binding_source: ModelHandle<BindingSource>, ctx: &mut ModelContext<Self>) -> Self {
-        if warp_features::FeatureFlag::UseTantivySearch.is_enabled() {
+        if hive_features::FeatureFlag::UseTantivySearch.is_enabled() {
             Self::new_full_text(binding_source, ctx)
         } else {
             Self::new_fuzzy(binding_source, ctx)
@@ -184,12 +184,12 @@ mod full_text_searcher {
     use std::sync::Arc;
 
     use fuzzy_match::FuzzyMatchResult;
-    use warp_search_core::data_source::QueryResult;
-    use warp_search_core::define_search_schema;
-    use warp_search_core::searcher::{
+    use hive_search_core::data_source::QueryResult;
+    use hive_search_core::define_search_schema;
+    use hive_search_core::searcher::{
         DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR, SimpleFullTextSearcher,
     };
-    use warpui::keymap::{BindingId, DescriptionContext};
+    use hiveui::keymap::{BindingId, DescriptionContext};
 
     use crate::search::action::data_source::{ActionSearcher, SearcherAction, is_excluded_binding};
     use crate::search::action::search_item::MatchedBinding;
@@ -257,7 +257,7 @@ mod full_text_searcher {
 
         fn build_index(&mut self) {
             if self.rebuild_search_index().is_err() {
-                warp_errors::report_error!("Failed to create search index writer for actions");
+                hive_errors::report_error!("Failed to create search index writer for actions");
                 self.clear_search_index();
             }
         }
@@ -303,7 +303,7 @@ mod full_text_searcher {
     }
 }
 
-// Context on why the search_drive action is excluded can be seen here: https://github.com/warpdotdev/warp-internal/pull/11705
+// Context on why the search_drive action is excluded can be seen here: https://github.com/xhusnain/hive-internal/pull/11705
 fn is_excluded_binding(binding: &CommandBinding) -> bool {
     binding.name == *"workspace:search_drive"
 }

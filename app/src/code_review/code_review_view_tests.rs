@@ -5,15 +5,15 @@ use ai::agent::action::InsertReviewComment;
 use chrono::Local;
 use lsp::LspManagerModel;
 use repo_metadata::repositories::DetectedRepositories;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::content::buffer::InitialBufferState;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_editor::render::model::LineCount;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::elements::{Empty, MouseStateHandle};
-use warpui::platform::WindowStyle;
-use warpui::{App, ViewHandle};
+use hive_core::ui::appearance::Appearance;
+use hive_editor::content::buffer::InitialBufferState;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_editor::render::model::LineCount;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::elements::{Empty, MouseStateHandle};
+use hiveui::platform::WindowStyle;
+use hiveui::{App, ViewHandle};
 
 use super::*;
 use crate::NotebookKeybindings;
@@ -48,12 +48,12 @@ use crate::workspaces::user_workspaces::UserWorkspaces;
 #[derive(Default)]
 struct TestView;
 
-impl warpui::Entity for TestView {
+impl hiveui::Entity for TestView {
     type Event = ();
 }
 
-impl warpui::View for TestView {
-    fn render(&self, _: &warpui::AppContext) -> Box<dyn warpui::Element> {
+impl hiveui::View for TestView {
+    fn render(&self, _: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         Empty::new().finish()
     }
 
@@ -62,7 +62,7 @@ impl warpui::View for TestView {
     }
 }
 
-impl warpui::TypedActionView for TestView {
+impl hiveui::TypedActionView for TestView {
     type Action = ();
 }
 
@@ -288,7 +288,7 @@ struct TestContext {
     repo_path: PathBuf,
     repo_location: LocalOrRemotePath,
     #[allow(dead_code)]
-    window_id: warpui::WindowId,
+    window_id: hiveui::WindowId,
     state: LoadedState,
     code_review_view: ViewHandle<CodeReviewView>,
 }
@@ -338,7 +338,7 @@ impl TestContext {
 /// Must be called within an App context.
 fn create_loaded_state_with_editors(
     app: &mut App,
-    window_id: warpui::WindowId,
+    window_id: hiveui::WindowId,
     file_editors: Vec<(String, ViewHandle<LocalCodeEditorView>)>,
 ) -> LoadedState {
     let file_states = file_editors

@@ -1,6 +1,6 @@
 use ::remote_server::proto::{RipgrepSearchMatch, RipgrepSearchSubmatch, RipgrepSearchSuccess};
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::GlobalSearch;
 

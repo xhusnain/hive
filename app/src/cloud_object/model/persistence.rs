@@ -19,11 +19,11 @@ use cloud_objects::ids::{
 };
 use itertools::Itertools;
 use rand::Rng;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::cloud_object::{CloudModelType, CloudObject, CloudObjectLocation, Space};
 use crate::drive::{
@@ -900,7 +900,7 @@ impl CloudModel {
 
             folder.set_model(CloudFolderModel {
                 is_open,
-                is_warp_pack: folder.model().is_warp_pack,
+                is_hive_pack: folder.model().is_hive_pack,
                 name: folder.model().name.clone(),
             });
 
@@ -1102,11 +1102,11 @@ impl CloudModel {
             .count()
     }
 
-    /// Number of cloud objects that have errored in some way and are visible in the Warp Drive index
+    /// Number of cloud objects that have errored in some way and are visible in the Hive Drive index
     pub fn num_visible_errored_objects(&self) -> usize {
         self.objects_by_id
             .values()
-            .filter(|object| object.renders_in_warp_drive() && object.metadata().is_errored())
+            .filter(|object| object.renders_in_hive_drive() && object.metadata().is_errored())
             .count()
     }
 
@@ -1415,7 +1415,7 @@ impl CloudModel {
     pub fn current_revision(&self, id: &SyncId) -> Option<&Revision> {
         self.objects_by_id
             .get(&id.uid())
-            .and_then(|warp_cloud_object| warp_cloud_object.metadata().revision.as_ref())
+            .and_then(|hive_cloud_object| hive_cloud_object.metadata().revision.as_ref())
     }
 
     /// Returns only active (not trashed) notebooks in cloud model.

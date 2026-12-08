@@ -2,7 +2,7 @@ use cloud_objects::ids::ServerId;
 
 use crate::workspaces::user_workspaces::TeamScope;
 
-/// The team an outbound request is scoped to, as sent in `X-Warp-Team-Uid`.
+/// The team an outbound request is scoped to, as sent in `X-Hive-Team-Uid`.
 ///
 /// A [`TeamScope`] is the only way to name one; there is no constructor from a bare `ServerId`,
 /// because a loose uid cannot say which team resolved it, and "no team" is a scope's answer to

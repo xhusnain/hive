@@ -9,10 +9,10 @@ use cloud_objects::cloud_object::{
     UpdateCloudObjectResult,
 };
 use cloud_objects::ids::{ServerId, SyncId};
-use warp_graphql::object::{Space, SpaceType};
-use warp_graphql::queries::get_runners::{Runner, RunnerArch, RunnerConfig, RunnerOs};
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, SingletonEntity};
+use hive_graphql::object::{Space, SpaceType};
+use hive_graphql::queries::get_runners::{Runner, RunnerArch, RunnerConfig, RunnerOs};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, SingletonEntity};
 
 use super::{EnvironmentCommandRunner, validate_default_runner};
 use crate::ASSETS;
@@ -127,7 +127,7 @@ fn environment(server_id: ServerId) -> CloudAmbientAgentEnvironment {
         "docker_image": "ubuntu:latest",
         "code_forge": "GITHUB",
         "code_forges": ["GITHUB", "GITLAB"],
-        "github_repos": [{"owner": "warpdotdev", "repo": "warp"}],
+        "github_repos": [{"owner": "xhusnain", "repo": "hive"}],
         "source_repos": [{"code_forge": "GITLAB", "owner": "group", "repo": "repo"}],
         "setup_commands": ["make setup"],
         "providers": {

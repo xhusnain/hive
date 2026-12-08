@@ -1,13 +1,13 @@
 use std::path::PathBuf;
 
-use warp_terminal::shell::ShellType;
+use hive_terminal::shell::ShellType;
 
 use super::*;
 
 #[test]
 fn build_find_command_single_quotes_patterns_and_path() {
     let patterns = vec![
-        "$(touch /tmp/warp-poc)*.rs".to_string(),
+        "$(touch /tmp/hive-poc)*.rs".to_string(),
         "owner's*.rs".to_string(),
     ];
 
@@ -15,13 +15,13 @@ fn build_find_command_single_quotes_patterns_and_path() {
 
     assert_eq!(
         command,
-        r#"find '/tmp/repo path' -type f -name '$(touch /tmp/warp-poc)*.rs' -o -name 'owner'"'"'s*.rs'"#
+        r#"find '/tmp/repo path' -type f -name '$(touch /tmp/hive-poc)*.rs' -o -name 'owner'"'"'s*.rs'"#
     );
 }
 
 #[test]
 fn build_git_ls_files_command_single_quotes_joined_patterns() {
-    let pattern = "$(touch /tmp/warp-poc)*.rs";
+    let pattern = "$(touch /tmp/hive-poc)*.rs";
     let patterns = vec![pattern.to_string()];
     let target_path = PathBuf::from(std::path::MAIN_SEPARATOR_STR)
         .join("tmp")

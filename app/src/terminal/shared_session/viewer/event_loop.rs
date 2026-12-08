@@ -7,10 +7,10 @@ use parking_lot::FairMutex;
 use session_sharing_protocol::common::{
     OrderedTerminalEvent, OrderedTerminalEventType, Scrollback, WindowSize,
 };
-use warp_features::FeatureFlag;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::ansi::{self};
-use warpui::{Entity, ModelContext, SingletonEntity, WeakViewHandle};
+use hive_features::FeatureFlag;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::ansi::{self};
+use hiveui::{Entity, ModelContext, SingletonEntity, WeakViewHandle};
 
 use crate::ai::blocklist::block::cli_controller::LongRunningCommandControlState;
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;

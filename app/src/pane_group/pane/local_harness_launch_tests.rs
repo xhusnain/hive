@@ -6,9 +6,9 @@ use std::sync::Arc;
 use cloud_object_models::HarnessConfig;
 use cloud_objects::ids::ServerId;
 use tempfile::TempDir;
-use warp_cli::agent::Harness;
-use warp_features::FeatureFlag;
-use warp_terminal::shell::ShellType;
+use hive_cli::agent::Harness;
+use hive_features::FeatureFlag;
+use hive_terminal::shell::ShellType;
 
 use super::{
     build_local_claude_child_command, build_local_codex_child_command,

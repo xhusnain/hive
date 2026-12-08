@@ -3,8 +3,8 @@ use std::ffi::OsStr;
 use std::os::unix::fs::PermissionsExt;
 
 use command::Stdio;
-use warp_cli::agent::{Harness, HarnessTransport};
-use warp_graphql::queries::task_restricted_git_credentials::RestrictedTaskGitCredential;
+use hive_cli::agent::{Harness, HarnessTransport};
+use hive_graphql::queries::task_restricted_git_credentials::RestrictedTaskGitCredential;
 
 use super::*;
 use crate::ai::agent_sdk::driver::git_credentials::gh_config_dir;
@@ -16,7 +16,7 @@ pub(super) fn with_home(
     env: &[(&str, &str)],
     test: impl FnOnce(&Path) -> Result<()>,
 ) -> Result<()> {
-    if let Some(home) = std::env::var_os("WARP_TEST_RESTRICTED_GIT_HOME") {
+    if let Some(home) = std::env::var_os("HIVE_TEST_RESTRICTED_GIT_HOME") {
         return test(Path::new(&home));
     }
     let home = tempfile::tempdir()?;
@@ -35,7 +35,7 @@ pub(super) fn with_home(
             "--nocapture",
         ])
         .current_dir(home.path())
-        .env("WARP_TEST_RESTRICTED_GIT_HOME", home.path())
+        .env("HIVE_TEST_RESTRICTED_GIT_HOME", home.path())
         .env("HOME", home.path())
         .env("GH_CONFIG_DIR", home.path().join("gh"))
         .env("XDG_CONFIG_HOME", home.path().join(".config"))
@@ -45,7 +45,7 @@ pub(super) fn with_home(
         .env_remove("GIT_CONFIG_PARAMETERS")
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
-        .env_remove("WARP_GITHUB_CREDENTIAL_MODE");
+        .env_remove("HIVE_GITHUB_CREDENTIAL_MODE");
     for name in AUTH_ENV {
         command.env_remove(name);
     }
@@ -311,7 +311,7 @@ fn failed_credential_write_does_not_retain_a_long_refresh_deadline() -> Result<(
 fn unknown_mode_is_rejected() -> Result<()> {
     with_home(
         "unknown_mode_is_rejected",
-        &[("WARP_GITHUB_CREDENTIAL_MODE", "future_mode")],
+        &[("HIVE_GITHUB_CREDENTIAL_MODE", "future_mode")],
         |_| {
             assert!(credential_mode(Some("future_mode")).is_err());
             Ok(())
@@ -323,7 +323,7 @@ fn unknown_mode_is_rejected() -> Result<()> {
 fn restricted_mode_uses_restricted_credentials() -> Result<()> {
     with_home(
         "restricted_mode_uses_restricted_credentials",
-        &[("WARP_GITHUB_CREDENTIAL_MODE", "restricted_installation")],
+        &[("HIVE_GITHUB_CREDENTIAL_MODE", "restricted_installation")],
         |_| {
             assert_eq!(
                 credential_mode(Some("restricted_installation"))?,
@@ -426,7 +426,7 @@ fn github_refresh_failure_preserves_other_forge_store() -> Result<()> {
 fn third_party_run_options_preserve_restricted_github_environment() -> Result<()> {
     with_home(
         "third_party_run_options_preserve_restricted_github_environment",
-        &[("WARP_GITHUB_CREDENTIAL_MODE", "restricted_installation")],
+        &[("HIVE_GITHUB_CREDENTIAL_MODE", "restricted_installation")],
         |home| {
             for harness in [
                 Harness::Claude,
@@ -454,12 +454,12 @@ fn third_party_run_options_preserve_restricted_github_environment() -> Result<()
                     assert_eq!(config.resolved_env_vars[OsStr::new("GITHUB_TOKEN")], "");
                     assert_eq!(config.resolved_env_vars[OsStr::new("RUN_SETTING")], "keep");
                     assert_eq!(
-                        config.resolved_env_vars[OsStr::new("WARP_GITHUB_CREDENTIAL_MODE")],
+                        config.resolved_env_vars[OsStr::new("HIVE_GITHUB_CREDENTIAL_MODE")],
                         "restricted_installation"
                     );
                     assert_eq!(
                         config.resolved_env_vars[OsStr::new("GH_CONFIG_DIR")],
-                        home.join(".warp")
+                        home.join(".hive")
                             .join("github-git")
                             .join("550e8400-e29b-41d4-a716-446655440000")
                             .join("gh")
@@ -476,7 +476,7 @@ fn third_party_run_options_preserve_restricted_github_environment() -> Result<()
 fn third_party_run_options_reject_git_configuration_overrides() -> Result<()> {
     with_home(
         "third_party_run_options_reject_git_configuration_overrides",
-        &[("WARP_GITHUB_CREDENTIAL_MODE", "restricted_installation")],
+        &[("HIVE_GITHUB_CREDENTIAL_MODE", "restricted_installation")],
         |home| {
             let result = split_run_options(AgentDriverOptions {
                 working_dir: home.to_path_buf(),
@@ -558,7 +558,7 @@ fn inherited_github_token_is_cleared_from_child_environment() -> Result<()> {
         &[("GH_TOKEN", "personal-test-fixture")],
         |home| {
             assert!(prepare("task").is_ok());
-            assert!(home.join(".warp/github-git/task").exists());
+            assert!(home.join(".hive/github-git/task").exists());
             assert_eq!(
                 restricted_child_environment("task")?[OsStr::new("GH_TOKEN")],
                 ""
@@ -717,7 +717,7 @@ fn child_environment_removes_github_authentication() -> Result<()> {
                 env.get(OsStr::new("GH_CONFIG_DIR")),
                 Some(
                     &home
-                        .join(".warp")
+                        .join(".hive")
                         .join("github-git")
                         .join("task")
                         .join("gh")
@@ -1045,8 +1045,8 @@ fn bootstrap_stops_after_bounded_temporary_failures() -> Result<()> {
     with_home(
         "bootstrap_stops_after_bounded_temporary_failures",
         &[
-            ("WARP_ISOLATION_PLATFORM", "docker"),
-            ("WARP_WORKLOAD_TOKEN", "test-workload-token"),
+            ("HIVE_ISOLATION_PLATFORM", "docker"),
+            ("HIVE_WORKLOAD_TOKEN", "test-workload-token"),
         ],
         |_| {
             let mut client = MockAIClient::new();
@@ -1079,8 +1079,8 @@ fn bootstrap_does_not_install_partial_credentials() -> Result<()> {
     with_home(
         "bootstrap_does_not_install_partial_credentials",
         &[
-            ("WARP_ISOLATION_PLATFORM", "docker"),
-            ("WARP_WORKLOAD_TOKEN", "test-workload-token"),
+            ("HIVE_ISOLATION_PLATFORM", "docker"),
+            ("HIVE_WORKLOAD_TOKEN", "test-workload-token"),
         ],
         |_| {
             let mut client = MockAIClient::new();
@@ -1118,8 +1118,8 @@ fn failed_gitlab_refresh_still_updates_github() -> Result<()> {
     with_home(
         "failed_gitlab_refresh_still_updates_github",
         &[
-            ("WARP_ISOLATION_PLATFORM", "docker"),
-            ("WARP_WORKLOAD_TOKEN", "test-workload-token"),
+            ("HIVE_ISOLATION_PLATFORM", "docker"),
+            ("HIVE_WORKLOAD_TOKEN", "test-workload-token"),
         ],
         |home| {
             let directory = prepare("task")?;
@@ -1162,7 +1162,7 @@ fn explicit_platform_denial_overrides_retryable_flag() {
     let error = TaskGitCredentialsError::Platform {
         message: "Access denied".into(),
         detail: None,
-        info: Box::new(warp_graphql::platform_error::PlatformErrorInfo::new(
+        info: Box::new(hive_graphql::platform_error::PlatformErrorInfo::new(
             PlatformErrorCode::NotAuthorized,
             true,
         )),
@@ -1176,7 +1176,7 @@ fn retryable_dependency_failure_is_temporary() {
     let error = TaskGitCredentialsError::Platform {
         message: "Dependency unavailable".into(),
         detail: None,
-        info: Box::new(warp_graphql::platform_error::PlatformErrorInfo::new(
+        info: Box::new(hive_graphql::platform_error::PlatformErrorInfo::new(
             PlatformErrorCode::ResourceUnavailable,
             true,
         )),
@@ -1199,7 +1199,7 @@ fn explicit_driver_mode_cannot_be_overridden_by_task_environment() -> Result<()>
                     generation: "generation".into(),
                 }),
                 environment_variables: HashMap::from([(
-                    "WARP_GITHUB_CREDENTIAL_MODE".into(),
+                    "HIVE_GITHUB_CREDENTIAL_MODE".into(),
                     "legacy".into(),
                 )]),
                 ..Default::default()
@@ -1209,7 +1209,7 @@ fn explicit_driver_mode_cannot_be_overridden_by_task_environment() -> Result<()>
                 GitHubCredentialMode::RestrictedInstallation
             );
             assert_eq!(
-                config.resolved_env_vars[OsStr::new("WARP_GITHUB_CREDENTIAL_MODE")],
+                config.resolved_env_vars[OsStr::new("HIVE_GITHUB_CREDENTIAL_MODE")],
                 "restricted_installation"
             );
             assert!(config.task_id.is_none());

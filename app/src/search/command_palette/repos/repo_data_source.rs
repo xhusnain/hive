@@ -1,9 +1,9 @@
 use ai::workspace::WorkspaceMetadata;
 use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 use itertools::Itertools;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, SingletonEntity};
 
 use super::RepoSearchItem;
 use crate::ai::persisted_workspace::PersistedWorkspace;

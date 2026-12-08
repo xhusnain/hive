@@ -5,11 +5,11 @@ use std::sync::mpsc::SyncSender;
 use async_channel::{Receiver, Sender, TrySendError};
 use parking_lot::FairMutex;
 use pathfinder_geometry::vector::Vector2F;
-use warp_terminal::SizeInfo;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::shell::{ShellName, ShellType};
-use warp_terminal::writeable_pty::Message;
-use warpui::{AppContext, ModelHandle, ViewHandle, WindowId};
+use hive_terminal::SizeInfo;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::shell::{ShellName, ShellType};
+use hive_terminal::writeable_pty::Message;
+use hiveui::{AppContext, ModelHandle, ViewHandle, WindowId};
 
 use crate::ai::blocklist::InputConfig;
 use crate::context_chips::prompt_type::PromptType;

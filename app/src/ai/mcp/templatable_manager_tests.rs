@@ -5,7 +5,7 @@ use mcp::oauth::CallbackResult;
 use mcp::refreshable_headers::RefreshableHeaders;
 use url::Url;
 use uuid::Uuid;
-use warpui::App;
+use hiveui::App;
 
 use super::{SpawnedServerInfo, TemplatableMCPServerManager};
 use crate::ai::mcp::builtin;
@@ -17,16 +17,16 @@ fn prewarmed_mcp_spawn_uses_current_key_without_persisting_it() {
     use cloud_object_models::{MCPServer, TransportType};
 
     use crate::ai::mcp::MCPServerExt as _;
-    let json = r#"{"local":{"command":"test-mcp","env":{"WARP_API_KEY":"standby-key","CUSTOM":"configured"}}}"#;
+    let json = r#"{"local":{"command":"test-mcp","env":{"HIVE_API_KEY":"standby-key","CUSTOM":"configured"}}}"#;
     let mut server = MCPServer::from_user_json(json).unwrap().pop().unwrap();
     let mut manager = TemplatableMCPServerManager::default();
     for key in ["assigned-key", "next-assigned-key"] {
         manager
             .runtime_environment
-            .insert("WARP_API_KEY".into(), key.into());
+            .insert("HIVE_API_KEY".into(), key.into());
         manager
             .runtime_environment
-            .insert("WARP_RUN_ID".into(), "assigned-run".into());
+            .insert("HIVE_RUN_ID".into(), "assigned-run".into());
         manager
             .apply_runtime_environment(&mut server.transport_type)
             .unwrap();
@@ -36,7 +36,7 @@ fn prewarmed_mcp_spawn_uses_current_key_without_persisting_it() {
         let keys: Vec<_> = server
             .static_env_vars
             .iter()
-            .filter(|var| var.name == "WARP_API_KEY")
+            .filter(|var| var.name == "HIVE_API_KEY")
             .collect();
         assert_eq!(keys.len(), 1);
         assert_eq!(keys[0].value, key);
@@ -55,7 +55,7 @@ fn prewarmed_mcp_spawn_uses_current_key_without_persisting_it() {
         stored
             .static_env_vars
             .iter()
-            .any(|var| var.name == "WARP_API_KEY" && var.value == "standby-key")
+            .any(|var| var.name == "HIVE_API_KEY" && var.value == "standby-key")
     );
 }
 
@@ -86,7 +86,7 @@ fn prewarmed_mcp_replacement_cancels_pending_spawns_and_retains_file_servers() {
         });
         let (retained, stopped) = manager.update(&mut app, |manager, ctx| {
             manager.replace_runtime_environment(
-                std::collections::HashMap::from([("WARP_API_KEY".into(), "assigned-key".into())]),
+                std::collections::HashMap::from([("HIVE_API_KEY".into(), "assigned-key".into())]),
                 ctx,
             )
         });
@@ -99,7 +99,7 @@ fn prewarmed_mcp_replacement_cancels_pending_spawns_and_retains_file_servers() {
         manager.read(&app, |manager, _| {
             assert!(manager.spawned_servers.is_empty());
             assert!(manager.reconnectable_ephemeral_installations.is_empty());
-            assert_eq!(manager.runtime_environment["WARP_API_KEY"], "assigned-key");
+            assert_eq!(manager.runtime_environment["HIVE_API_KEY"], "assigned-key");
         });
     });
 }
@@ -121,7 +121,7 @@ fn oauth_callback_preserves_decoded_issuer() {
         .pending_oauth_csrf
         .insert("test-state".to_string(), installation_uuid);
     let callback_url = Url::parse(
-        "warpdev://mcp/oauth2callback?code=test-code&state=test-state&iss=https%3A%2F%2Fmcp.linear.app",
+        "hivedev://mcp/oauth2callback?code=test-code&state=test-state&iss=https%3A%2F%2Fmcp.linear.app",
     )
     .unwrap();
 

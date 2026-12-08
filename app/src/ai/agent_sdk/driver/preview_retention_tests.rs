@@ -235,7 +235,7 @@ fn preview_retention_none_zero_and_automatic_recovery_bypass_check() {
 fn runtime_failure_policies_bypass_preview_retention() {
     let completion_idle = Some(Duration::from_secs(900));
     let error = SDKConversationOutputStatus::Error {
-        error: RenderableAIError::InternalWarpError,
+        error: RenderableAIError::InternalHiveError,
     };
     let harness_idle = match harness_idle_action_for_conversation_status(
         &ConversationStatus::Error,

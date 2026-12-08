@@ -3,10 +3,10 @@ use settings_page::{
     Category, CategoryHeader, FilteredPageType, MatchData, PageTitle, PageType, SettingsWidget,
     categories_with_visible_content, search_terms_match,
 };
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{
     App, AppContext, Element, Entity, Presenter, TypedActionView, View, WindowInvalidation,
 };
 
@@ -93,7 +93,7 @@ fn match_data_countable_zero_is_not_truthy() {
 
 #[test]
 fn subpage_display_names_are_correct() {
-    assert_eq!(SettingsSection::WarpAgent.to_string(), "Hive Agent");
+    assert_eq!(SettingsSection::HiveAgent.to_string(), "Hive Agent");
     assert_eq!(SettingsSection::AgentProfiles.to_string(), "Profiles");
     assert_eq!(SettingsSection::AgentMCPServers.to_string(), "MCP servers");
     assert_eq!(SettingsSection::Knowledge.to_string(), "Knowledge");
@@ -115,7 +115,7 @@ fn subpage_display_names_are_correct() {
         "Environments"
     );
     assert_eq!(
-        SettingsSection::WarpCloudAgentAPIKeys.to_string(),
+        SettingsSection::HiveCloudAgentAPIKeys.to_string(),
         "API keys"
     );
 }
@@ -140,9 +140,9 @@ const ALL_SECTIONS: &[SettingsSection] = &[
     SettingsSection::Scripting,
     SettingsSection::SharedBlocks,
     SettingsSection::Teams,
-    SettingsSection::WarpDrive,
-    SettingsSection::Warpify,
-    SettingsSection::WarpAgent,
+    SettingsSection::HiveDrive,
+    SettingsSection::Hiveify,
+    SettingsSection::HiveAgent,
     SettingsSection::AgentProfiles,
     SettingsSection::AgentMCPServers,
     SettingsSection::Knowledge,
@@ -150,20 +150,20 @@ const ALL_SECTIONS: &[SettingsSection] = &[
     SettingsSection::CodeIndexing,
     SettingsSection::EditorAndCodeReview,
     SettingsSection::CloudEnvironments,
-    SettingsSection::WarpCloudAgentAPIKeys,
+    SettingsSection::HiveCloudAgentAPIKeys,
 ];
 
 /// Sections whose user-facing Display label has deliberately diverged from the
 /// slug it was seeded from, because the slug is a stored contract that the
 /// rename must not follow.
-// Hive relabeled Account as "Profile", Features as "Terminal", Warpify as
+// Hive relabeled Account as "Profile", Features as "Terminal", Hiveify as
 // "Shell integration", Editor and code review as "Editor" and Third party CLI
 // agents as "CLI agents" for display only; their slugs stay as stored.
 const SECTIONS_WITH_RENAMED_DISPLAY_LABELS: &[SettingsSection] = &[
-    SettingsSection::WarpCloudAgentAPIKeys,
+    SettingsSection::HiveCloudAgentAPIKeys,
     SettingsSection::Account,
     SettingsSection::Features,
-    SettingsSection::Warpify,
+    SettingsSection::Hiveify,
     SettingsSection::EditorAndCodeReview,
     SettingsSection::ThirdPartyCLIAgents,
 ];
@@ -185,9 +185,9 @@ fn all_sections_list_is_exhaustive() {
             | SettingsSection::Scripting
             | SettingsSection::SharedBlocks
             | SettingsSection::Teams
-            | SettingsSection::WarpDrive
-            | SettingsSection::Warpify
-            | SettingsSection::WarpAgent
+            | SettingsSection::HiveDrive
+            | SettingsSection::Hiveify
+            | SettingsSection::HiveAgent
             | SettingsSection::AgentProfiles
             | SettingsSection::AgentMCPServers
             | SettingsSection::Knowledge
@@ -195,7 +195,7 @@ fn all_sections_list_is_exhaustive() {
             | SettingsSection::CodeIndexing
             | SettingsSection::EditorAndCodeReview
             | SettingsSection::CloudEnvironments
-            | SettingsSection::WarpCloudAgentAPIKeys => section,
+            | SettingsSection::HiveCloudAgentAPIKeys => section,
         };
         ALL_SECTIONS.contains(&known)
     }
@@ -249,28 +249,28 @@ fn renamed_sections_keep_the_slug_they_were_seeded_with() {
     // The section dropped "Oz" from what the user reads, but persisted sessions
     // and `surface.settings.open --page` still speak the original slug.
     assert_eq!(
-        SettingsSection::WarpCloudAgentAPIKeys.to_string(),
+        SettingsSection::HiveCloudAgentAPIKeys.to_string(),
         "API keys"
     );
     assert_eq!(
-        SettingsSection::WarpCloudAgentAPIKeys.slug(),
+        SettingsSection::HiveCloudAgentAPIKeys.slug(),
         "Oz Cloud API Keys"
     );
 }
 
 #[test]
 fn from_slug_accepts_legacy_spellings() {
-    // Both the legacy "Oz" name and the current "Warp Agent" slug must resolve
-    // to SettingsSection::WarpAgent so existing deep links, persisted sessions
+    // Both the legacy "Oz" name and the current "Hive Agent" slug must resolve
+    // to SettingsSection::HiveAgent so existing deep links, persisted sessions
     // and external callers keep working after the user-facing rename (see
     // specs/GH1063/product.md, Behavior #8).
     assert_eq!(
         SettingsSection::from_slug("Oz"),
-        Some(SettingsSection::WarpAgent)
+        Some(SettingsSection::HiveAgent)
     );
     assert_eq!(
-        SettingsSection::from_slug("WarpDrive"),
-        Some(SettingsSection::WarpDrive)
+        SettingsSection::from_slug("HiveDrive"),
+        Some(SettingsSection::HiveDrive)
     );
     assert_eq!(
         SettingsSection::from_slug("AgentProfiles"),
@@ -298,23 +298,23 @@ fn from_slug_accepts_legacy_spellings() {
     );
     assert_eq!(
         SettingsSection::from_slug("OzCloudAPIKeys"),
-        Some(SettingsSection::WarpCloudAgentAPIKeys)
+        Some(SettingsSection::HiveCloudAgentAPIKeys)
     );
     assert_eq!(
         SettingsSection::from_slug("Oz Cloud API Keys"),
-        Some(SettingsSection::WarpCloudAgentAPIKeys)
+        Some(SettingsSection::HiveCloudAgentAPIKeys)
     );
 }
 
 #[test]
 fn from_slug_maps_superseded_page_names_to_the_page_that_replaced_them() {
     // `AI`, `Code` and `MCP Servers` named pages that have since been split or
-    // moved. Persisted sessions and warpctrl callers still use them, so they
+    // moved. Persisted sessions and hivectrl callers still use them, so they
     // resolve here, at the boundary, rather than existing as sections of their
     // own that every caller would have to remember to normalize.
     assert_eq!(
         SettingsSection::from_slug("AI"),
-        Some(SettingsSection::WarpAgent)
+        Some(SettingsSection::HiveAgent)
     );
     assert_eq!(
         SettingsSection::from_slug("Code"),
@@ -343,7 +343,7 @@ use nav::{SettingsNavItem, SettingsUmbrella};
 /// declares. Duplicated here rather than shared so these tests can assert
 /// fixed nav-stop indices against a deliberately trimmed sidebar.
 const AGENT_SUBPAGES: &[SettingsSection] = &[
-    SettingsSection::WarpAgent,
+    SettingsSection::HiveAgent,
     SettingsSection::AgentProfiles,
     SettingsSection::AgentMCPServers,
     SettingsSection::Knowledge,
@@ -368,7 +368,7 @@ fn realistic_nav_items() -> Vec<SettingsNavItem> {
             "Cloud platform",
             vec![
                 SettingsSection::CloudEnvironments,
-                SettingsSection::WarpCloudAgentAPIKeys,
+                SettingsSection::HiveCloudAgentAPIKeys,
             ],
         )),
         SettingsNavItem::Page(SettingsSection::Teams),
@@ -401,7 +401,7 @@ fn collapsed_umbrella_is_a_single_nav_stop() {
         stops[1],
         NavStop::CollapsedUmbrella {
             nav_index: 1,
-            first_subpage: SettingsSection::WarpAgent,
+            first_subpage: SettingsSection::HiveAgent,
             last_subpage: SettingsSection::ThirdPartyCLIAgents,
         }
     ));
@@ -422,7 +422,7 @@ fn collapsed_umbrella_is_a_single_nav_stop() {
         NavStop::CollapsedUmbrella {
             nav_index: 4,
             first_subpage: SettingsSection::CloudEnvironments,
-            last_subpage: SettingsSection::WarpCloudAgentAPIKeys,
+            last_subpage: SettingsSection::HiveCloudAgentAPIKeys,
         }
     ));
     assert!(matches!(stops[5], NavStop::Section(SettingsSection::Teams)));
@@ -436,7 +436,7 @@ fn expanded_umbrella_produces_section_stop_per_subpage() {
 
     let stops = build_nav_stops(&nav_items, |_| true);
 
-    // Expect: Account, WarpAgent, AgentProfiles, AgentMCPServers, Knowledge,
+    // Expect: Account, HiveAgent, AgentProfiles, AgentMCPServers, Knowledge,
     // ThirdPartyCLIAgents, BillingAndUsage, <Code umbrella>,
     // <Cloud platform umbrella>, Teams.
     let sections: Vec<_> = stops
@@ -450,7 +450,7 @@ fn expanded_umbrella_produces_section_stop_per_subpage() {
         sections,
         vec![
             "Account",
-            "WarpAgent",
+            "HiveAgent",
             "AgentProfiles",
             "AgentMCPServers",
             "Knowledge",
@@ -470,8 +470,8 @@ fn collapsed_umbrella_with_filtered_subpages_uses_first_visible_subpage() {
     let nav_items = realistic_nav_items();
 
     let stops = build_nav_stops(&nav_items, |section| {
-        // Hide WarpAgent (first AI subpage); keep the rest.
-        section != SettingsSection::WarpAgent
+        // Hide HiveAgent (first AI subpage); keep the rest.
+        section != SettingsSection::HiveAgent
     });
 
     let agents_stop = stops
@@ -488,12 +488,12 @@ fn collapsed_umbrella_with_filtered_subpages_uses_first_visible_subpage() {
             assert_eq!(
                 *first_subpage,
                 SettingsSection::AgentProfiles,
-                "WarpAgent is hidden by the filter, so the first visible subpage is AgentProfiles"
+                "HiveAgent is hidden by the filter, so the first visible subpage is AgentProfiles"
             );
             assert_eq!(
                 *last_subpage,
                 SettingsSection::ThirdPartyCLIAgents,
-                "last_subpage is unaffected by hiding WarpAgent and should remain the last visible subpage"
+                "last_subpage is unaffected by hiding HiveAgent and should remain the last visible subpage"
             );
         }
         _ => unreachable!(),
@@ -639,7 +639,7 @@ fn arrow_down_from_account_with_collapsed_agents_lands_on_first_subpage() {
     let nav_items = realistic_nav_items();
     let stops = build_nav_stops(&nav_items, |_| true);
 
-    // Pressing Down from Account should auto-expand Agents and select WarpAgent,
+    // Pressing Down from Account should auto-expand Agents and select HiveAgent,
     // not skip over to BillingAndUsage.
     let next = simulate_cycle(
         &nav_items,
@@ -647,7 +647,7 @@ fn arrow_down_from_account_with_collapsed_agents_lands_on_first_subpage() {
         SettingsSection::Account,
         CycleDirection::Down,
     );
-    assert_eq!(next, SettingsSection::WarpAgent);
+    assert_eq!(next, SettingsSection::HiveAgent);
 }
 
 #[test]
@@ -683,7 +683,7 @@ fn arrow_up_into_collapsed_umbrella_respects_search_filter_for_last_subpage() {
 
     // From BillingAndUsage, Up should land on the last *visible* AI subpage
     // (AgentMCPServers), not on the filtered-out Knowledge/ThirdPartyCLIAgents
-    // or on the first subpage WarpAgent.
+    // or on the first subpage HiveAgent.
     let next = simulate_cycle(
         &nav_items,
         &stops,
@@ -741,18 +741,18 @@ fn arrow_down_across_adjacent_collapsed_umbrellas() {
 #[test]
 fn arrow_down_collapsed_umbrella_respects_search_filter() {
     let nav_items = realistic_nav_items();
-    // Search filter hides WarpAgent and AgentProfiles so the first visible AI
+    // Search filter hides HiveAgent and AgentProfiles so the first visible AI
     // subpage is AgentMCPServers.
     let is_visible = |section: SettingsSection| {
         !matches!(
             section,
-            SettingsSection::WarpAgent | SettingsSection::AgentProfiles
+            SettingsSection::HiveAgent | SettingsSection::AgentProfiles
         )
     };
     let stops = build_nav_stops(&nav_items, is_visible);
 
     // From Account, Down should land on AgentMCPServers (first visible
-    // subpage of the still-collapsed Agents umbrella), not on WarpAgent /
+    // subpage of the still-collapsed Agents umbrella), not on HiveAgent /
     // AgentProfiles.
     let next = simulate_cycle(
         &nav_items,
@@ -811,7 +811,7 @@ impl SettingsWidget for StubWidget {
 fn stub_widgets_page() -> PageType<TestSettingsView> {
     let widgets: Vec<Box<dyn SettingsWidget<View = TestSettingsView>>> = vec![
         Box::new(StubWidget {
-            terms: "warp agent global ai toggle",
+            terms: "hive agent global ai toggle",
         }),
         Box::new(StubWidget {
             terms: "active ai autosuggestions prompt",
@@ -840,7 +840,7 @@ fn visible_widget_count<V: View>(page: &PageType<V>) -> usize {
 #[test]
 fn search_terms_match_direct_unit_checks() {
     // Empty query matches everything (mirrors PageType::update_filter's guard).
-    assert!(search_terms_match("warp agent global ai toggle", ""));
+    assert!(search_terms_match("hive agent global ai toggle", ""));
     // All-words, case-insensitive, non-contiguous.
     assert!(search_terms_match(
         "active ai autosuggestions prompt",
@@ -856,7 +856,7 @@ fn search_terms_match_direct_unit_checks() {
     ));
     // Every word must appear.
     assert!(!search_terms_match(
-        "warp agent global ai toggle",
+        "hive agent global ai toggle",
         "file search"
     ));
     assert!(!search_terms_match(

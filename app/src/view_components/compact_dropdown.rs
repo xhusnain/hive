@@ -1,18 +1,18 @@
 use std::marker::PhantomData;
 
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{
     Border, ChildAnchor, ConstrainedBox, CornerRadius, CrossAxisAlignment, Flex,
-    Icon as WarpUiIcon, MainAxisAlignment, MouseStateHandle, OffsetPositioning, ParentElement,
+    Icon as HiveUiIcon, MainAxisAlignment, MouseStateHandle, OffsetPositioning, ParentElement,
     PositionedElementAnchor, PositionedElementOffsetBounds, Radius, SavePosition, Stack,
 };
-use warpui::presenter::ChildView;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, BlurContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -109,7 +109,7 @@ impl<A: DropdownItemAction> CompactDropdown<A> {
     }
 
     /// Render an icon at the configured icon size.
-    fn render_sized_icon(&self, appearance: &Appearance, icon: WarpUiIcon) -> Box<dyn Element> {
+    fn render_sized_icon(&self, appearance: &Appearance, icon: HiveUiIcon) -> Box<dyn Element> {
         let icon_size = self.icon_size.unwrap_or(appearance.ui_font_size());
         ConstrainedBox::new(icon.finish())
             .with_width(icon_size)
@@ -132,12 +132,12 @@ impl<A: DropdownItemAction> CompactDropdown<A> {
                 .override_icon_color()
                 .unwrap_or_else(|| appearance.theme().active_ui_text_color());
             button_label
-                .add_child(self.render_sized_icon(appearance, icon.to_warpui_icon(icon_color)));
+                .add_child(self.render_sized_icon(appearance, icon.to_hiveui_icon(icon_color)));
         }
 
         button_label.add_child(self.render_sized_icon(
             appearance,
-            WarpUiIcon::new(
+            HiveUiIcon::new(
                 "bundled/svg/chevron-down.svg",
                 appearance.theme().active_ui_text_color(),
             ),

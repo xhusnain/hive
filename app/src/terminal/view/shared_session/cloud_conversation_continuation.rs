@@ -2,9 +2,9 @@ use ai_types::{AIConversationId, AmbientAgentTaskId};
 use cloud_objects::cloud_object::{Owner, ServerGuestSubject};
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::ServerId;
-use warp_cli::agent::Harness;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, EntityId, ModelHandle, SingletonEntity};
 
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::{AIAgentHarness, ServerAIConversationMetadata};

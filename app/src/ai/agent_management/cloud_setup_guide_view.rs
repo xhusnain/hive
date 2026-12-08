@@ -3,25 +3,25 @@ use std::collections::HashMap;
 use cloud_object_models::{Argument, ArgumentType, Workflow};
 use serde::Serialize;
 use string_offset::CharCounter;
-use warp_completer::ParsedTokensSnapshot;
-use warp_completer::signatures::CommandRegistry;
-use warp_completer::util::parse_current_commands_and_tokens;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
-use warp_errors::report_error;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable};
-use warpui::elements::{
+use hive_completer::ParsedTokensSnapshot;
+use hive_completer::signatures::CommandRegistry;
+use hive_completer::util::parse_current_commands_and_tokens;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
+use hive_errors::report_error;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable};
+use hiveui::elements::{
     Align, Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Element, Empty, Expanded, Flex, Highlight, HighlightedRange,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::prelude::ChildView;
-use warpui::text_layout::TextStyle;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::prelude::ChildView;
+use hiveui::text_layout::TextStyle;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, SetupGuideStep};
 use crate::ai::blocklist::code_block::{
@@ -208,13 +208,13 @@ impl CloudSetupGuideView {
         header_container.finish()
     }
 
-    /// Render the quick start banner with link to oz.warp.dev.
+    /// Render the quick start banner with link to oz.hive.dev.
     fn render_quick_start_banner(&self, appearance: &Appearance) -> Box<dyn Element> {
         let theme = appearance.theme();
         let font_size = 16.;
 
         let text = Text::new_inline(
-            "Quick start: Visit oz.warp.dev for a UI-based setup experience.",
+            "Quick start: Visit oz.hive.dev for a UI-based setup experience.",
             appearance.ui_font_family(),
             font_size,
         )
@@ -290,7 +290,7 @@ impl CloudSetupGuideView {
     }
 
     /// Render a description that includes a link at the end
-    /// (e.g. "Use warp's environment setup command to have an agent help you through it. LINK[Visit docs]")
+    /// (e.g. "Use hive's environment setup command to have an agent help you through it. LINK[Visit docs]")
     fn render_description_with_link(
         prefix: &'static str,
         link_text: &'static str,
@@ -623,7 +623,7 @@ impl View for CloudSetupGuideView {
             },
             theme.nonactive_ui_detail().into(),
             theme.active_ui_detail().into(),
-            warpui::elements::Fill::None,
+            hiveui::elements::Fill::None,
         )
         .finish();
 

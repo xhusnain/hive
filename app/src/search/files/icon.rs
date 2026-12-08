@@ -1,7 +1,7 @@
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::Element;
-use warpui::elements::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::Element;
+use hiveui::elements::Icon;
 
 /// Assumes the path is a file, not a folder
 pub fn icon_from_file_path(

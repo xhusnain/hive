@@ -56,7 +56,7 @@ struct SharedCase {
     expected: Value,
 }
 
-/// `testdata/` is a verbatim copy of warp-server's `logic/factoryfile/testdata/skill_references`,
+/// `testdata/` is a verbatim copy of hive-server's `logic/factoryfile/testdata/skill_references`,
 /// where the server's parser runs the same cases. Change the cases there first.
 #[test]
 fn shared_cases_parse_to_their_expected_results() {

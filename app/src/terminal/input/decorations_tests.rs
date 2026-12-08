@@ -1,8 +1,8 @@
-use warp_completer::completer::SuggestionTypeName;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warpui::App;
-use warpui::text_layout::TextStyle;
+use hive_completer::completer::SuggestionTypeName;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hiveui::App;
+use hiveui::text_layout::TextStyle;
 
 use crate::terminal::input::decorations::InputBackgroundJobOptions;
 use crate::terminal::input::tests::{
@@ -39,7 +39,7 @@ fn test_decorations_with_multibyte_chars() {
                 .update(ctx, |sessions, _ctx| {
                     // Wait until external commands have been loaded.
                     let session = sessions.get(session_id).expect("session should exist");
-                    warpui::r#async::block_on(session.load_external_commands());
+                    hiveui::r#async::block_on(session.load_external_commands());
                 });
             session_id
         });

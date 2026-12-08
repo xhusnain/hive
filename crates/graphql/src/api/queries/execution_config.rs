@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use super::task_attachments::{TaskAttachment, TaskInput};
 use super::task_secrets::{TaskSecretsInput, TaskSecretsResult};

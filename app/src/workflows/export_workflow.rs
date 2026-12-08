@@ -11,7 +11,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_yaml::Value;
 use strum::VariantNames as _;
 use strum_macros::{Display, EnumString, VariantNames};
-use warpui::{AppContext, SingletonEntity};
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::cloud_object::model::persistence::CloudModel;
 
@@ -332,7 +332,7 @@ where
                 (SourceUrl, "source_url", source_url, Option<String>, true),
                 (Author, "author", author, Option<String>, true),
                 (AuthorUrl, "author_url", author_url, Option<String>, true),
-                (Shells, "shells", shells, Vec<warp_workflows::Shell>, true),
+                (Shells, "shells", shells, Vec<hive_workflows::Shell>, true),
                 (EnvironmentVariables, "environment_variables", environment_variables, Option<SyncId>, true),
             );
 

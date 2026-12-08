@@ -16,8 +16,8 @@ use ai::hooks::{
 };
 use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
-use warpui::r#async::BoxFuture;
-use warpui::{AppContext, ModelHandle, SingletonEntity};
+use hiveui::r#async::BoxFuture;
+use hiveui::{AppContext, ModelHandle, SingletonEntity};
 
 use super::envelope::{EnvelopeSite, envelope_for_prompt_submit};
 use super::session::{self, SessionEnv};
@@ -32,7 +32,7 @@ pub(crate) const DEFAULT_HALT_REASON: &str = "An agent hook stopped this prompt 
 pub(crate) const ASK_UNAVAILABLE_HALT_REASON: &str = "An agent hook asked for confirmation before sending this prompt, which is not available for \
      prompts, so the prompt was not sent.";
 
-/// A prompt someone wrote, as opposed to an input Warp built (a tool result, a resume, the server
+/// A prompt someone wrote, as opposed to an input Hive built (a tool result, a resume, the server
 /// side prompt of a run).
 pub(crate) struct SubmittedPrompt {
     pub text: String,
@@ -210,7 +210,7 @@ struct PromptDispatch {
     messenger: Arc<dyn HookMessenger>,
 }
 
-/// Starts the turn `prompt` (or an input Warp built, when `None`) begins in `conversation_id`,
+/// Starts the turn `prompt` (or an input Hive built, when `None`) begins in `conversation_id`,
 /// and says what the controller must wait for before sending. `model_id` is the model the
 /// request uses; the boundaries that fire before it goes out report it. With no active binding
 /// it returns [`TurnPreparation::Ready`].

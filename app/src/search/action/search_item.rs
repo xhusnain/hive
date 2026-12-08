@@ -3,21 +3,21 @@ use std::sync::Arc;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_features::FeatureFlag;
-use warp_search_core::item::SearchItem;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_features::FeatureFlag;
+use hive_search_core::item::SearchItem;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{
     Align, ConstrainedBox, Container, Flex, Highlight, ParentElement, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::{DescriptionContext, Keystroke};
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::{DescriptionContext, Keystroke};
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::drive::DriveObjectType;
-use crate::drive::cloud_object_styling::warp_drive_icon_color;
+use crate::drive::cloud_object_styling::hive_drive_icon_color;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::command_palette::render_util::{
     colors, render_search_item_icon, render_search_item_icon_placeholder,
@@ -181,7 +181,7 @@ impl SearchItemIcon for BindingGroup {
     fn icon(&self) -> Icon {
         match self {
             Self::Settings => Icon::Gear,
-            Self::WarpAi => {
+            Self::HiveAi => {
                 if !FeatureFlag::AgentMode.is_enabled() {
                     Icon::AiAssistant
                 } else {
@@ -211,19 +211,19 @@ impl SearchItemIcon for BindingGroup {
             | Self::Folders
             | Self::Terminal
             | Self::Notifications => appearance.theme().foreground().into_solid(),
-            Self::WarpAi if !FeatureFlag::AgentMode.is_enabled() => {
-                ColorU::from_u32(colors::WARP_AI)
+            Self::HiveAi if !FeatureFlag::AgentMode.is_enabled() => {
+                ColorU::from_u32(colors::HIVE_AI)
             }
-            Self::WarpAi => appearance.theme().foreground().into_solid(),
-            Self::Workflow => warp_drive_icon_color(appearance, DriveObjectType::Workflow),
-            Self::Notebooks => warp_drive_icon_color(
+            Self::HiveAi => appearance.theme().foreground().into_solid(),
+            Self::Workflow => hive_drive_icon_color(appearance, DriveObjectType::Workflow),
+            Self::Notebooks => hive_drive_icon_color(
                 appearance,
                 DriveObjectType::Notebook {
                     is_ai_document: false,
                 },
             ),
             Self::EnvVarCollection => {
-                warp_drive_icon_color(appearance, DriveObjectType::EnvVarCollection)
+                hive_drive_icon_color(appearance, DriveObjectType::EnvVarCollection)
             }
         }
     }

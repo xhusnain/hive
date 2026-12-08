@@ -16,9 +16,9 @@ use log::LevelFilter;
 use lsp::supported_servers::LSPServerType;
 use lsp::{LspServerConfig, LspService, LspServiceInitializationResult, spawn_lsp_service};
 use lsp_types::Position;
-use warp_errors::report_error;
-use warpui_core::r#async::Timer;
-use warpui_core::r#async::executor::Background;
+use hive_errors::report_error;
+use hiveui_core::r#async::Timer;
+use hiveui_core::r#async::executor::Background;
 
 fn init_logging() {
     let mut base_logger = env_logger::builder();
@@ -112,7 +112,7 @@ fn main() -> anyhow::Result<()> {
         }
     });
 
-    warpui_core::r#async::block_on(task)?;
+    hiveui_core::r#async::block_on(task)?;
     Ok(())
 }
 
@@ -123,7 +123,7 @@ async fn async_main(executor: Arc<Background>, workspace_root: PathBuf) -> anyho
         LSPServerType::RustAnalyzer,
         workspace_root,
         None,
-        "warp-dev-example".to_string(),
+        "hive-dev-example".to_string(),
         Arc::new(http_client::Client::new()),
     );
 

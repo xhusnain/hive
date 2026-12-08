@@ -3,7 +3,7 @@ use std::process::Stdio;
 
 use super::*;
 
-const RESTRICTED_JOB_CHILD_ENV: &str = "WARP_COMMAND_TEST_RESTRICTED_JOB_CHILD";
+const RESTRICTED_JOB_CHILD_ENV: &str = "HIVE_COMMAND_TEST_RESTRICTED_JOB_CHILD";
 
 #[test]
 fn limits_without_a_breakaway_limit_do_not_permit_breakaway() {

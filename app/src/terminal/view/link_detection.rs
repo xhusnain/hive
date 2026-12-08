@@ -1,11 +1,11 @@
 use std::ops::Deref;
 
 use serde::{Serialize, Serializer};
-use warp_terminal::model::grid::grid_handler::Link;
-use warp_terminal::model::index::Point;
-use warp_terminal::model::secrets::RespectObfuscatedSecrets;
-use warpui::ViewContext;
-use warpui::platform::Cursor;
+use hive_terminal::model::grid::grid_handler::Link;
+use hive_terminal::model::index::Point;
+use hive_terminal::model::secrets::RespectObfuscatedSecrets;
+use hiveui::ViewContext;
+use hiveui::platform::Cursor;
 
 use crate::terminal::TerminalModel;
 use crate::terminal::model::terminal_model::{WithinBlock, WithinModel};
@@ -16,18 +16,18 @@ cfg_if::cfg_if! {
             util::file::{FileLink, absolute_path_if_valid, ShellPathType},
             util::openable_file_type::FileTarget,
         };
-        use warp_terminal::model::grid::grid_handler;
-        use warp_terminal::shell::ShellLaunchData;
+        use hive_terminal::model::grid::grid_handler;
+        use hive_terminal::shell::ShellLaunchData;
         use std::path::PathBuf;
         use unicode_general_category::{get_general_category, GeneralCategory};
         use unicode_width::UnicodeWidthChar;
-        use warp_util::path::CleanPathResult;
-        use warp_util::path::LineAndColumnArg;
+        use hive_util::path::CleanPathResult;
+        use hive_util::path::LineAndColumnArg;
     }
 }
 
 #[cfg(feature = "local_fs")]
-use warp_errors::report_error;
+use hive_errors::report_error;
 
 use super::{FindLinkArg, TerminalEditor};
 

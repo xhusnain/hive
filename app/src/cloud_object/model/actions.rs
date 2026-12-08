@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use chrono::{DateTime, Duration, Utc};
 use cloud_object_client::{ObjectAction, ObjectActionSubtype, ObjectActionType};
 use cloud_objects::ids::{HashedSqliteId, ObjectUid};
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 pub enum ObjectActionsEvent {}
 

@@ -3,8 +3,8 @@ use std::sync::{Arc, Mutex};
 
 use ai::agent::action::LifecycleEventType;
 use ai_types::{AIConversationId, TaskId};
-use warp_multi_agent_api as api;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_multi_agent_api as api;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::history_model::{
     BlocklistAIHistoryEvent, BlocklistAIHistoryModel, ConversationStatusUpdate,
@@ -135,7 +135,7 @@ impl OrchestrationEventService {
 
     /// Drops any orchestration events still queued for `conversation_id` because an external
     /// harness drives its turns (see `ConversationDriver::owns_turn_lifecycle`): this client never
-    /// dispatches to Warp's agent loop for it, and the server wakes such runs itself when new
+    /// dispatches to Hive's agent loop for it, and the server wakes such runs itself when new
     /// messages arrive.
     pub fn drop_pending_events_for_external_harness_conversation(
         &mut self,
@@ -147,7 +147,7 @@ impl OrchestrationEventService {
             log::info!(
                 "[orch-external-harness] Dropping {} queued orchestration event(s) for \
                  conversation {conversation_id:?}: an external harness drives its turns, so \
-                 they cannot be injected into Warp's agent loop",
+                 they cannot be injected into Hive's agent loop",
                 dropped.len()
             );
         }

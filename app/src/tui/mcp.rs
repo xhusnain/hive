@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use cloud_object_models::{MCPServer, MCPServerState, TemplatableMCPServer, TransportType};
 use uuid::Uuid;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::ai::mcp::file_based_manager::FileBasedMCPServerScope;
 use crate::ai::mcp::gallery::MCPGalleryManagerEvent;
@@ -420,8 +420,8 @@ impl TuiMcpManager {
             .iter()
             .filter_map(TemplatableMCPServerInstallation::gallery_uuid)
             .collect::<HashSet<_>>();
-        let global_warp_server_identities = file_manager
-            .global_warp_servers()
+        let global_hive_server_identities = file_manager
+            .global_hive_servers()
             .into_iter()
             .filter_map(|installation| template_identity(installation.templatable_mcp_server()))
             .collect::<HashSet<_>>();
@@ -459,10 +459,10 @@ impl TuiMcpManager {
                 continue;
             }
             let source = synced_template_source(template.uuid, runtime_manager, ctx);
-            if is_represented_by_global_warp_server(
+            if is_represented_by_global_hive_server(
                 &template,
                 &source,
-                &global_warp_server_identities,
+                &global_hive_server_identities,
             ) {
                 continue;
             }
@@ -683,10 +683,10 @@ fn template_identity(template: &TemplatableMCPServer) -> Option<TuiMcpServerIden
     }
 }
 
-fn is_represented_by_global_warp_server(
+fn is_represented_by_global_hive_server(
     template: &TemplatableMCPServer,
     source: &TuiMcpServerSource,
-    global_warp_server_identities: &HashSet<TuiMcpServerIdentity>,
+    global_hive_server_identities: &HashSet<TuiMcpServerIdentity>,
 ) -> bool {
     matches!(
         source,
@@ -694,7 +694,7 @@ fn is_represented_by_global_warp_server(
             provenance: TuiMcpSyncedTemplateProvenance::FromAnotherDevice,
         }
     ) && template_identity(template)
-        .is_some_and(|identity| global_warp_server_identities.contains(&identity))
+        .is_some_and(|identity| global_hive_server_identities.contains(&identity))
 }
 fn transport_from_template(template: &TemplatableMCPServer) -> Option<TuiMcpTransport> {
     MCPServer::from_user_json(&template.template.json)

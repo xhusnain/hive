@@ -1,5 +1,5 @@
-use warp_features::FeatureFlag;
-use warpui::{EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::{CLIAgentEvent, CLIAgentSessionsModel};
 use crate::terminal::CLIAgent;
@@ -49,7 +49,7 @@ pub fn is_agent_supported(agent: &CLIAgent) -> bool {
             | CLIAgent::OhMyPi
             | CLIAgent::Grok
             | CLIAgent::Muse
-            | CLIAgent::WarpTui
+            | CLIAgent::HiveTui
             | CLIAgent::Antigravity
             | CLIAgent::Copilot
             | CLIAgent::Aider
@@ -60,12 +60,12 @@ pub fn is_agent_supported(agent: &CLIAgent) -> bool {
 fn create_handler(agent: &CLIAgent) -> Option<Box<dyn CLIAgentSessionHandler>> {
     match agent {
         // Auggie and Pi are supported via community-maintained plugins
-        // (https://github.com/augmentmoogi/auggie-warp,
+        // (https://github.com/augmentmoogi/auggie-hive,
         // https://github.com/badlogic/pi-mono). OhMyPi emits these structured
         // OSC 777 events natively. Droid can be supported by user-configured
         // hooks or future integrations that emit the same events. We don't ship
         // install flows for these agents here — we just listen.
-        // WarpTui emits OSC 777 events directly (no external plugin needed).
+        // HiveTui emits OSC 777 events directly (no external plugin needed).
         CLIAgent::Claude
         | CLIAgent::OpenCode
         | CLIAgent::Gemini
@@ -74,7 +74,7 @@ fn create_handler(agent: &CLIAgent) -> Option<Box<dyn CLIAgentSessionHandler>> {
         | CLIAgent::Pi
         | CLIAgent::OhMyPi
         | CLIAgent::Muse
-        | CLIAgent::WarpTui
+        | CLIAgent::HiveTui
         | CLIAgent::Antigravity
         // Copilot and Aider report through Hive's own hooks (crate::agent_hooks).
         | CLIAgent::Copilot
@@ -174,7 +174,7 @@ pub struct CLIAgentSessionListener {
     inner: Box<dyn CLIAgentSessionHandler>,
 }
 
-impl warpui::Entity for CLIAgentSessionListener {
+impl hiveui::Entity for CLIAgentSessionListener {
     type Event = ();
 }
 

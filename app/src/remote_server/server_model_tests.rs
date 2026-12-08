@@ -7,9 +7,9 @@ use ::remote_server::proto::{
     remote_skill_proto, server_message, write_file_response,
 };
 use ::remote_server::protocol::RequestId;
-use warp_server_auth::auth_state::AuthState;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::{App, ModelHandle};
+use hive_server_auth::auth_state::AuthState;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::{App, ModelHandle};
 
 use super::super::diff_state_tracker::RemoteDiffStateManager;
 use super::super::server_buffer_tracker::ServerBufferTracker;
@@ -69,7 +69,7 @@ fn test_key(repo: &str, mode: DiffMode) -> DiffModelKey {
 fn test_bundled_skill_proto(id: &str) -> RemoteSkillProto {
     RemoteSkillProto {
         path: format!(
-            "/home/user/.warp/remote-server/bundled_resources/bundled/skills/{id}/SKILL.md"
+            "/home/user/.hive/remote-server/bundled_resources/bundled/skills/{id}/SKILL.md"
         ),
         content: format!("# {id}"),
         source: Some(remote_skill_proto::Source::Bundled(BundledSkillMetadata {

@@ -14,50 +14,50 @@ use session_sharing_protocol::common::{
 };
 use session_sharing_protocol::sharer::SessionSourceType;
 use string_offset::CharOffset;
-use warp_completer::meta::Span;
-use warp_core::SessionId;
-use warp_core::command::ExitCode;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_terminal::event::{
+use hive_completer::meta::Span;
+use hive_core::SessionId;
+use hive_core::command::ExitCode;
+use hive_core::semantic_selection::SemanticSelection;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_terminal::event::{
     ExecutedExecutorCommandEvent, ExitReason, ObservedExitStatus,
     validate_and_decode_in_band_command_output_to_bytes,
 };
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::ansi::{
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::ansi::{
     BootstrappedValue, ClearValue, CommandFinishedValue, CompletionMetadata, ExitShellValue,
     ExternalShellWidgetSelectionValue, FinishUpdateValue, Handler, InitShellValue,
     InitSubshellValue, InputBufferValue, Mode, PendingHook, PreInteractiveSSHSessionValue,
-    PrecmdValue, PreexecValue, PromptMetadata, SSHValue, SourcedRcFileForWarpValue,
+    PrecmdValue, PreexecValue, PromptMetadata, SSHValue, SourcedRcFileForHiveValue,
 };
-use warp_terminal::model::block_filter::BlockFilterQuery;
-use warp_terminal::model::blockgrid::BlockGrid;
-use warp_terminal::model::completions::{ShellCompletion, ShellCompletionUpdate};
-use warp_terminal::model::escape_sequences::ModeProvider;
-use warp_terminal::model::grid::IndexRegion;
-use warp_terminal::model::grid::grid_handler::{
+use hive_terminal::model::block_filter::BlockFilterQuery;
+use hive_terminal::model::blockgrid::BlockGrid;
+use hive_terminal::model::completions::{ShellCompletion, ShellCompletionUpdate};
+use hive_terminal::model::escape_sequences::ModeProvider;
+use hive_terminal::model::grid::IndexRegion;
+use hive_terminal::model::grid::grid_handler::{
     ContainsPoint, FragmentBoundary, GridHandler, Link, PossiblePath, TermMode,
 };
-use warp_terminal::model::image_map::StoredImageMetadata;
-use warp_terminal::model::index::{Point, VisibleRow};
-use warp_terminal::model::iterm_image::{ITermImage, ITermImageMetadata};
-use warp_terminal::model::kitty::{
+use hive_terminal::model::image_map::StoredImageMetadata;
+use hive_terminal::model::index::{Point, VisibleRow};
+use hive_terminal::model::iterm_image::{ITermImage, ITermImageMetadata};
+use hive_terminal::model::kitty::{
     DeletionType, KittyAction, KittyChunk, KittyMessage, KittyResponse, PendingKittyMessage,
     create_kitty_error_reply, create_kitty_ok_reply,
 };
-use warp_terminal::model::secrets::{
+use hive_terminal::model::secrets::{
     ObfuscateSecrets, RespectObfuscatedSecrets, Secret, SecretAndHandle, SecretHandle,
 };
-use warp_terminal::model::selection::ScrollDelta;
-use warp_terminal::model::{
+use hive_terminal::model::selection::ScrollDelta;
+use hive_terminal::model::{
     BlockId, BlockIndex, KeyboardModes, KeyboardModesApplyBehavior, RangeInModel, ansi,
 };
-use warp_terminal::shell::{ShellLaunchData, ShellName, ShellType};
-use warpui::AppContext;
-use warpui::assets::asset_cache::Asset;
-use warpui::r#async::executor::Background;
-use warpui::image_cache::ImageType;
+use hive_terminal::shell::{ShellLaunchData, ShellName, ShellType};
+use hiveui::AppContext;
+use hiveui::assets::asset_cache::Asset;
+use hiveui::r#async::executor::Background;
+use hiveui::image_cache::ImageType;
 
 use super::super::{AltScreen, BlockList};
 use super::block::{
@@ -356,7 +356,7 @@ enum IsReceivingHook {
     No,
 }
 
-/// Information needed to render a warpify "success" block upon successful subshell bootstrap.
+/// Information needed to render a hiveify "success" block upon successful subshell bootstrap.
 #[derive(Debug, Clone)]
 pub struct SubshellSuccessBlockInfo {
     /// The ID of the newly bootstrapped subshell session.
@@ -578,7 +578,7 @@ pub struct SubshellInitializationInfo {
     pub spawning_command: String,
 
     /// `true` if the subshell bootstrap was triggered by an RC file snippet that emits the
-    /// `SourcedRcFileForWarp` DCS.
+    /// `SourcedRcFileForHive` DCS.
     pub was_triggered_by_rc_file_snippet: bool,
 
     /// The subshell was triggered from an EVC invocation
@@ -954,7 +954,7 @@ impl SelectedBlocks {
 pub enum TerminalInputState {
     /// Alt-screen on which programs like vim run is visible.
     AltScreen,
-    /// Warp Input View is visible.
+    /// Hive Input View is visible.
     InputEditor,
     /// Block-list is visible but input will go to the running command.
     LongRunningCommand,
@@ -986,7 +986,7 @@ impl TerminalModel {
         is_inverted: bool,
         session_startup_path: Option<PathBuf>,
     ) -> Self {
-        use warp_terminal::model::session::get_local_hostname;
+        use hive_terminal::model::session::get_local_hostname;
 
         let mut terminal_model = Self::new(
             restored_blocks,
@@ -1316,7 +1316,7 @@ impl TerminalModel {
     /// link the new server-assigned token to an existing conversation from historical replay.
     pub fn send_agent_response_for_shared_session(
         &mut self,
-        response: &warp_multi_agent_api::ResponseEvent,
+        response: &hive_multi_agent_api::ResponseEvent,
         response_initiator: Option<ParticipantId>,
         forked_from_conversation_token: Option<String>,
     ) {
@@ -2374,7 +2374,7 @@ impl TerminalModel {
     pub fn set_custom_title(&mut self, custom_title: Option<String>) {
         self.custom_title.clone_from(&custom_title);
         // If the custom title set by the user is None, we "reset" to whatever the title was set by
-        // the shell / Warp itself.
+        // the shell / Hive itself.
         self.send_title_event(match custom_title {
             Some(_) => custom_title,
             None => self.title.clone(),
@@ -2522,7 +2522,7 @@ impl TerminalModel {
     /// a line of output that is not a known SSH output, we consider that to be some mild evidence that
     /// login is complete. Though, because that output line might be a false alarm (i.e., it could be
     /// an SSH banner OR a line like "Permission denied."), we wait some amount of time and check again
-    /// before indicating we're ready for warpification.
+    /// before indicating we're ready for hiveification.
     pub fn check_for_end_of_ssh_login(&mut self, confirmation_check: bool) {
         let Some(mut ssh_login_state) = self.notify_on_end_of_ssh_login.clone() else {
             return;
@@ -2544,7 +2544,7 @@ impl TerminalModel {
         match ssh::util::check_ssh_login_state(&block_output) {
             SshLoginState::LastLogin | SshLoginState::PromptDetected => {
                 self.event_proxy
-                    .send_app_event(Event::DetectedEndOfSshLogin(SshLoginStatus::ReadyToWarpify));
+                    .send_app_event(Event::DetectedEndOfSshLogin(SshLoginStatus::ReadyToHiveify));
 
                 ssh_login_state.notification_state = SshLoginNotificationState::Completed;
             }
@@ -2554,7 +2554,7 @@ impl TerminalModel {
                     if ssh_login_state.notification_state == SshLoginNotificationState::Monitoring {
                         self.event_proxy
                             .send_app_event(Event::DetectedEndOfSshLogin(
-                                SshLoginStatus::RecheckBeforeWarpifying,
+                                SshLoginStatus::RecheckBeforeHiveifying,
                             ));
 
                         // We want to avoid emitting redundant events for the initial check.
@@ -2564,7 +2564,7 @@ impl TerminalModel {
                 } else {
                     self.event_proxy
                         .send_app_event(Event::DetectedEndOfSshLogin(
-                            SshLoginStatus::ReadyToWarpify,
+                            SshLoginStatus::ReadyToHiveify,
                         ));
 
                     ssh_login_state.notification_state = SshLoginNotificationState::Completed;
@@ -2695,7 +2695,7 @@ impl ansi::Handler for TerminalModel {
         delegate!(self.set_cursor_shape(shape));
     }
 
-    fn set_hyperlink(&mut self, hyperlink: Option<warp_terminal::model::ansi::Hyperlink>) {
+    fn set_hyperlink(&mut self, hyperlink: Option<hive_terminal::model::ansi::Hyperlink>) {
         delegate!(self.set_hyperlink(hyperlink));
     }
 
@@ -2949,7 +2949,7 @@ impl ansi::Handler for TerminalModel {
         delegate!(self.configure_charset(index, charset));
     }
 
-    fn set_color(&mut self, index: usize, color: warpui::color::ColorU) {
+    fn set_color(&mut self, index: usize, color: hiveui::color::ColorU) {
         self.override_colors[index] = Some(color);
     }
 
@@ -3186,7 +3186,7 @@ impl ansi::Handler for TerminalModel {
             if value.external_control_master {
                 log::info!(
                     "SSH wrapper attached to an external ControlMaster at {}; \
-                     Warp will not tear it down on session exit",
+                     Hive will not tear it down on session exit",
                     value.socket_path.display()
                 );
             }
@@ -3291,7 +3291,7 @@ impl ansi::Handler for TerminalModel {
         }
     }
 
-    fn sourced_rc_file(&mut self, data: SourcedRcFileForWarpValue) {
+    fn sourced_rc_file(&mut self, data: SourcedRcFileForHiveValue) {
         // If the blocklist is already bootstrapped, the user's RC file must be sourced in a
         // subshell.
         if self.block_list.is_bootstrapped() {
@@ -3309,7 +3309,7 @@ impl ansi::Handler for TerminalModel {
                 }
                 None => {
                     report_error!(
-                        "Received invalid shell name in SourcedRCFileForWarpValue",
+                        "Received invalid shell name in SourcedRCFileForHiveValue",
                         extra: { "shell" => %data.shell }
                     );
                 }

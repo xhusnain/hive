@@ -1,5 +1,5 @@
 use thousands::Separable;
-use warp_graphql::billing::AddonCreditsOption;
+use hive_graphql::billing::AddonCreditsOption;
 
 use crate::settings::UsageDisplayUnit;
 

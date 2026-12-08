@@ -1,17 +1,1 @@
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g opacity="0.8">
-<path d="M878.651 -35.6921V1059.17" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M695.995 -35.6921V1059.17" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M513.341 -35.6921V1059.17" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M330.686 -35.6921V1059.17" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M148.03 -35.6921V1059.17" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M1059.17 877.583L-35.6916 877.583" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M1059.17 694.928L-35.6916 694.928" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M1059.17 512.273L-35.6916 512.273" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M1059.17 329.618L-35.6916 329.618" stroke="#CCCCCC" stroke-width="2.6704"/>
-<path d="M1059.17 146.963L-35.6916 146.963" stroke="#CCCCCC" stroke-width="2.6704"/>
-<circle cx="512.273" cy="511.204" r="365.043" stroke="#CCCCCC" stroke-width="2.6704"/>
-<circle cx="512.272" cy="512.273" r="182.388" stroke="#CCCCCC" stroke-width="2.6704"/>
-<circle cx="512.273" cy="512.273" r="472.927" stroke="#CCCCCC" stroke-width="2.6704"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none"><polygon points="256.00,66.00 420.54,161.00 420.54,351.00 256.00,446.00 91.46,351.00 91.46,161.00" fill="#F5A623" stroke="#F5A623" stroke-width="40" stroke-linejoin="round" /><polyline points="178,186 250,256 178,326" stroke="#141414" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><line x1="272" y1="326" x2="346" y2="326" stroke="#141414" stroke-width="38" stroke-linecap="round"/></svg>

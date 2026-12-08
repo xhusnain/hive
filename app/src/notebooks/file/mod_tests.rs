@@ -7,16 +7,16 @@ use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::watcher::DirectoryWatcher;
 use string_offset::CharOffset;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::render::model::BlockItem;
-use warp_features::FeatureFlag;
+use hive_core::ui::appearance::Appearance;
+use hive_editor::render::model::BlockItem;
+use hive_features::FeatureFlag;
 #[cfg(feature = "local_fs")]
-use warp_files::FileModel;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_util::file_type::is_markdown_file;
-use warpui::keymap::Keystroke;
-use warpui::platform::WindowStyle;
-use warpui::{App, SingletonEntity, View};
+use hive_files::FileModel;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_util::file_type::is_markdown_file;
+use hiveui::keymap::Keystroke;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, SingletonEntity, View};
 
 use super::{
     FileNotebookAction, FileNotebookView, FileState, MarkdownDisplayMode, SourceFile,
@@ -371,14 +371,14 @@ fn test_file_notebook_mermaid_blocks_default_to_rendered() {
 #[cfg(feature = "local_fs")]
 #[test]
 fn test_reload_and_discard_after_failed_open() {
-    use warpui::TypedActionView;
+    use hiveui::TypedActionView;
 
     /// Opens the notebook's current file and waits for the read to settle.
     async fn await_open(
-        app: &mut warpui::App,
-        handle: &warpui::ViewHandle<FileNotebookView>,
-        open: impl FnOnce(&mut FileNotebookView, &mut warpui::ViewContext<FileNotebookView>),
-    ) -> warp_util::file::FileId {
+        app: &mut hiveui::App,
+        handle: &hiveui::ViewHandle<FileNotebookView>,
+        open: impl FnOnce(&mut FileNotebookView, &mut hiveui::ViewContext<FileNotebookView>),
+    ) -> hive_util::file::FileId {
         let (file_id, future) = handle.update(app, |file_notebook, ctx| {
             open(file_notebook, ctx);
             let file_id = file_notebook.file_id.expect("File should have a file_id");

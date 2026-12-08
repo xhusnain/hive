@@ -2,10 +2,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api as api;
-use warpui::integration::TestStep;
-use warpui::{SingletonEntity, TypedActionView, async_assert_eq};
+use hive_features::FeatureFlag;
+use hive_multi_agent_api as api;
+use hiveui::integration::TestStep;
+use hiveui::{SingletonEntity, TypedActionView, async_assert_eq};
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::blocklist::BlocklistAIHistoryModel;

@@ -19,52 +19,52 @@ use reqwest::IntoUrl;
 use reqwest_eventsource::RequestBuilderExt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::execution_mode;
-use warp_core::operating_system_info::OperatingSystemInfo;
-use warp_errors::report_error;
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::execution_mode;
+use hive_core::operating_system_info::OperatingSystemInfo;
+use hive_errors::report_error;
 
 use crate::iap::IapTokenProvider;
 
 pub mod headers {
-    /// Custom Warp header indicating the version of the Warp app.
-    pub const CLIENT_RELEASE_VERSION_HEADER_KEY: &str = "X-Warp-Client-Version";
+    /// Custom Hive header indicating the version of the Hive app.
+    pub const CLIENT_RELEASE_VERSION_HEADER_KEY: &str = "X-Hive-Client-Version";
 
-    /// Custom Warp header indicating the OS category the request was sent from.
-    pub(crate) const WARP_OS_CATEGORY: &str = "X-Warp-OS-Category";
-    /// Custom Warp header indicating the OS name the request was sent from. On Linux this is the
+    /// Custom Hive header indicating the OS category the request was sent from.
+    pub(crate) const HIVE_OS_CATEGORY: &str = "X-Hive-OS-Category";
+    /// Custom Hive header indicating the OS name the request was sent from. On Linux this is the
     /// name of the distribution. On all other platforms it should be equivalent to
-    /// `WARP_OS_CATEGORY`.
-    pub(crate) const WARP_OS_NAME: &str = "X-Warp-OS-Name";
-    /// Custom Warp header indicating the version of the operating system. On Linux this is the
+    /// `HIVE_OS_CATEGORY`.
+    pub(crate) const HIVE_OS_NAME: &str = "X-Hive-OS-Name";
+    /// Custom Hive header indicating the version of the operating system. On Linux this is the
     /// version of the distribution, not the Linux kernel version.
-    pub(crate) const WARP_OS_VERSION: &str = "X-Warp-OS-Version";
+    pub(crate) const HIVE_OS_VERSION: &str = "X-Hive-OS-Version";
 
-    /// Custom Warp header indicating the linux kernel version. This is only sent from Linux.
-    pub(crate) const WARP_OS_LINUX_KERNEL_VERSION: &str = "X-Warp-OS-Linux-Kernel-Version";
+    /// Custom Hive header indicating the linux kernel version. This is only sent from Linux.
+    pub(crate) const HIVE_OS_LINUX_KERNEL_VERSION: &str = "X-Hive-OS-Linux-Kernel-Version";
 
-    /// Custom Warp header indicating the client role. We don't use the User-Agent header
+    /// Custom Hive header indicating the client role. We don't use the User-Agent header
     /// because it can't be set from WASM.
-    pub(crate) const WARP_CLIENT_ID: &str = "X-Warp-Client-ID";
+    pub(crate) const HIVE_CLIENT_ID: &str = "X-Hive-Client-ID";
 
-    /// Custom Warp header carrying the client's current OTEL span context in W3C
+    /// Custom Hive header carrying the client's current OTEL span context in W3C
     /// `traceparent` wire format. It is deliberately distinct from the standard
     /// `traceparent` header so the server links its request span to the client
     /// span rather than reparenting the server span under the client trace.
-    pub(crate) const TRACE_LINK_HEADER: &str = "X-Warp-Traceparent";
+    pub(crate) const TRACE_LINK_HEADER: &str = "X-Hive-Traceparent";
 }
 
 /// The environment variable containing extra HTTP headers to attach to requests.
 /// Only read when the channel is `Channel::Integration`. The value is a newline-separated
 /// list of `Name:Value` pairs, where each pair is split on the first colon.
-const EXTRA_HTTP_HEADERS_ENV_VAR: &str = "WARP_EXTRA_HTTP_HEADERS";
+const EXTRA_HTTP_HEADERS_ENV_VAR: &str = "HIVE_EXTRA_HTTP_HEADERS";
 
 /// A wrapper around a `reqwest::Client` to execute requests. Returns a custom `RequestBuilder` type
 /// that ensures any call to the underlying `reqwest::Client` are properly adapted so that they can
 /// run outside of a Tokio context.
 pub struct Client {
     wrapped: reqwest::Client,
-    include_warp_headers: bool,
+    include_hive_headers: bool,
     #[cfg(target_family = "wasm")]
     omit_credentials: bool,
 
@@ -77,7 +77,7 @@ pub struct Client {
     after_response_received: Option<ResponseHookFn>,
 
     /// If set, provides IAP bearer tokens to attach as `Proxy-Authorization`
-    /// headers on outbound requests to the Warp staging server. Wired in by
+    /// headers on outbound requests to the Hive staging server. Wired in by
     /// the app layer on IAP-enabled builds (staging).
     iap_token_provider: Option<Arc<dyn IapTokenProvider>>,
 }
@@ -158,10 +158,10 @@ impl Client {
         Self::from_client_builder(builder).expect("should not fail to create client")
     }
 
-    /// Creates a pooled client without automatic Warp headers, IAP tokens, or browser credentials.
+    /// Creates a pooled client without automatic Hive headers, IAP tokens, or browser credentials.
     pub fn new_external() -> Self {
         let mut client = Self::new();
-        client.include_warp_headers = false;
+        client.include_hive_headers = false;
         #[cfg(target_family = "wasm")]
         {
             client.omit_credentials = true;
@@ -185,7 +185,7 @@ impl Client {
     #[cfg(feature = "test-util")]
     pub fn new_external_for_test() -> Self {
         let mut client = Self::new_for_test();
-        client.include_warp_headers = false;
+        client.include_hive_headers = false;
         #[cfg(target_family = "wasm")]
         {
             client.omit_credentials = true;
@@ -196,7 +196,7 @@ impl Client {
     pub fn from_client_builder(client_builder: reqwest::ClientBuilder) -> reqwest::Result<Self> {
         client_builder.build().map(|client| Self {
             wrapped: client,
-            include_warp_headers: true,
+            include_hive_headers: true,
             #[cfg(target_family = "wasm")]
             omit_credentials: false,
             before_request_sent: None,
@@ -220,7 +220,7 @@ impl Client {
     fn builder(
         &self,
         wrapped: reqwest::RequestBuilder,
-        include_warp_headers: bool,
+        include_hive_headers: bool,
         iap_headers: Vec<(&'static str, String)>,
     ) -> RequestBuilder<'_> {
         #[cfg(target_family = "wasm")]
@@ -236,8 +236,8 @@ impl Client {
             prevent_sleep_reason: None,
         };
 
-        if include_warp_headers && self.include_warp_headers {
-            builder = Self::add_warp_http_headers(builder);
+        if include_hive_headers && self.include_hive_headers {
+            builder = Self::add_hive_http_headers(builder);
         }
 
         for (name, value) in iap_headers {
@@ -248,41 +248,41 @@ impl Client {
     }
 
     pub fn get<U: IntoUrl + Clone>(&self, url: U) -> RequestBuilder<'_> {
-        let include_warp_headers = Self::include_warp_http_headers(url.clone());
+        let include_hive_headers = Self::include_hive_http_headers(url.clone());
         let iap_headers = self.iap_headers_for(url.clone());
-        self.builder(self.wrapped.get(url), include_warp_headers, iap_headers)
+        self.builder(self.wrapped.get(url), include_hive_headers, iap_headers)
     }
 
     pub fn post<U: IntoUrl + Clone>(&self, url: U) -> RequestBuilder<'_> {
-        let include_warp_headers = Self::include_warp_http_headers(url.clone());
+        let include_hive_headers = Self::include_hive_http_headers(url.clone());
         let iap_headers = self.iap_headers_for(url.clone());
-        self.builder(self.wrapped.post(url), include_warp_headers, iap_headers)
+        self.builder(self.wrapped.post(url), include_hive_headers, iap_headers)
     }
 
     pub fn put<U: IntoUrl + Clone>(&self, url: U) -> RequestBuilder<'_> {
-        let include_warp_headers = Self::include_warp_http_headers(url.clone());
+        let include_hive_headers = Self::include_hive_http_headers(url.clone());
         let iap_headers = self.iap_headers_for(url.clone());
-        self.builder(self.wrapped.put(url), include_warp_headers, iap_headers)
+        self.builder(self.wrapped.put(url), include_hive_headers, iap_headers)
     }
 
     pub fn patch<U: IntoUrl + Clone>(&self, url: U) -> RequestBuilder<'_> {
-        let include_warp_headers = Self::include_warp_http_headers(url.clone());
+        let include_hive_headers = Self::include_hive_http_headers(url.clone());
         let iap_headers = self.iap_headers_for(url.clone());
-        self.builder(self.wrapped.patch(url), include_warp_headers, iap_headers)
+        self.builder(self.wrapped.patch(url), include_hive_headers, iap_headers)
     }
 
     pub fn delete<U: IntoUrl + Clone>(&self, url: U) -> RequestBuilder<'_> {
-        let include_warp_headers = Self::include_warp_http_headers(url.clone());
+        let include_hive_headers = Self::include_hive_http_headers(url.clone());
         let iap_headers = self.iap_headers_for(url.clone());
-        self.builder(self.wrapped.delete(url), include_warp_headers, iap_headers)
+        self.builder(self.wrapped.delete(url), include_hive_headers, iap_headers)
     }
 
-    /// Returns IAP headers, with credentials scoped to Warp server origins.
+    /// Returns IAP headers, with credentials scoped to Hive server origins.
     fn iap_headers_for<U: IntoUrl>(&self, url: U) -> Vec<(&'static str, String)> {
         let Some(provider) = self.iap_token_provider.as_ref() else {
             return Vec::new();
         };
-        let token = if url.into_url().is_ok_and(|url| is_warp_server_origin(&url)) {
+        let token = if url.into_url().is_ok_and(|url| is_hive_server_origin(&url)) {
             provider.cached_token()
         } else {
             None
@@ -290,11 +290,11 @@ impl Client {
         iap::headers(token, provider.routing_opt_in_enabled())
     }
 
-    /// Helper method to determine if the request should include warp-specific headers. The only case
+    /// Helper method to determine if the request should include hive-specific headers. The only case
     /// where we should include custom headers is if the request is same-origin and is targetted to our server.
-    /// For example, app.warp.dev --> app.warp.dev.
+    /// For example, app.hive.dev --> app.hive.dev.
     #[cfg(target_family = "wasm")]
-    fn include_warp_http_headers<U: IntoUrl + Clone>(url: U) -> bool {
+    fn include_hive_http_headers<U: IntoUrl + Clone>(url: U) -> bool {
         url.into_url().is_ok_and(|url| {
             url.host_str().is_some_and(|dest_host| {
                 let window_hostname = gloo::utils::window()
@@ -302,8 +302,8 @@ impl Client {
                     .hostname()
                     .expect("Can't get window hostname");
 
-                // If the request is going to our server, the destination host should be "app.warp.dev" or
-                // "staging.warp.dev". The window hostname should also return the same.
+                // If the request is going to our server, the destination host should be "app.hive.dev" or
+                // "staging.hive.dev". The window hostname should also return the same.
                 // Note that reqwest's host_str() method is described here: https://docs.rs/reqwest/latest/reqwest/struct.Url.html#method.domain and
                 // gloo's hostname() method refers to this mozilla definition: https://developer.mozilla.org/en-US/docs/Web/API/Location/hostname.
                 window_hostname == dest_host
@@ -312,14 +312,14 @@ impl Client {
     }
 
     #[cfg(not(target_family = "wasm"))]
-    fn include_warp_http_headers<U: IntoUrl + Clone>(_url: U) -> bool {
+    fn include_hive_http_headers<U: IntoUrl + Clone>(_url: U) -> bool {
         true
     }
 
-    fn add_warp_http_headers(mut builder: RequestBuilder) -> RequestBuilder {
+    fn add_hive_http_headers(mut builder: RequestBuilder) -> RequestBuilder {
         // Include the client ID header.
         if let Some(client_id) = execution_mode::current_client_id() {
-            builder = builder.header(headers::WARP_CLIENT_ID, client_id);
+            builder = builder.header(headers::HIVE_CLIENT_ID, client_id);
         }
 
         // If there's an app version, include it as an HTTP request header.
@@ -361,12 +361,12 @@ impl Client {
             // Operating system category.
             let category = os_system_info.category().to_string();
             if let Ok(category) = HeaderValue::from_str(&category) {
-                builder = builder.header(headers::WARP_OS_CATEGORY, category);
+                builder = builder.header(headers::HIVE_OS_CATEGORY, category);
             }
 
             // Operating system name.
             builder = builder.header(
-                headers::WARP_OS_NAME,
+                headers::HIVE_OS_NAME,
                 HeaderValue::from_static(os_system_info.name()),
             );
 
@@ -375,7 +375,7 @@ impl Client {
                 .version()
                 .and_then(|version| HeaderValue::from_str(version).ok())
             {
-                builder = builder.header(headers::WARP_OS_VERSION, version);
+                builder = builder.header(headers::HIVE_OS_VERSION, version);
             }
 
             // Linux kernel version.
@@ -384,7 +384,7 @@ impl Client {
                 .and_then(|kernel_version| HeaderValue::from_str(kernel_version).ok())
             {
                 builder =
-                    builder.header(headers::WARP_OS_LINUX_KERNEL_VERSION, linux_kernel_version);
+                    builder.header(headers::HIVE_OS_LINUX_KERNEL_VERSION, linux_kernel_version);
             }
         }
 
@@ -450,13 +450,13 @@ impl Client {
 /// with an invalid URL, which fails with a builder error.
 fn hive_blocked_error() -> reqwest::Error {
     reqwest::Client::new()
-        .get("http://[hive-blocked-warp-service")
+        .get("http://[hive-blocked-hive-service")
         .build()
         .expect_err("an invalid URL always fails to build")
 }
 
-/// Whether `url` has the origin of the Warp server or its RTC endpoint.
-pub fn is_warp_server_origin(url: &reqwest::Url) -> bool {
+/// Whether `url` has the origin of the Hive server or its RTC endpoint.
+pub fn is_hive_server_origin(url: &reqwest::Url) -> bool {
     [
         ChannelState::server_root_url(),
         ChannelState::rtc_http_url(),
@@ -717,7 +717,7 @@ impl<'a> RequestBuilder<'a> {
 }
 
 /// An error returned from `Response::error_for_status` that includes response metadata.
-/// This allows callers to inspect headers (like X-Warp-Error-Code) and the response body when
+/// This allows callers to inspect headers (like X-Hive-Error-Code) and the response body when
 /// handling errors.
 #[derive(Debug)]
 pub struct ResponseError {
@@ -840,7 +840,7 @@ impl<'c> oauth2::AsyncHttpClient<'c> for Client {
     fn call(&'c self, request: oauth2::HttpRequest) -> Self::Future {
         Box::pin(async move {
             let uri = request.uri().to_string();
-            let include_warp_headers = Self::include_warp_http_headers(uri.clone());
+            let include_hive_headers = Self::include_hive_http_headers(uri.clone());
             let iap_headers = self.iap_headers_for(uri);
             let builder = reqwest::RequestBuilder::from_parts(
                 self.wrapped.clone(),
@@ -848,7 +848,7 @@ impl<'c> oauth2::AsyncHttpClient<'c> for Client {
             );
 
             let response = self
-                .builder(builder, include_warp_headers, iap_headers)
+                .builder(builder, include_hive_headers, iap_headers)
                 .send()
                 .await
                 .map_err(Box::new)?;
@@ -881,10 +881,10 @@ mod origin_tests {
         // Derive the expected origins from `ChannelState` so the assertion holds
         // regardless of which channel config the test build resolves to.
         let server = reqwest::Url::parse(ChannelState::server_root_url().as_ref()).unwrap();
-        assert!(is_warp_server_origin(&server.join("/graphql/v2").unwrap()));
+        assert!(is_hive_server_origin(&server.join("/graphql/v2").unwrap()));
 
         let rtc = reqwest::Url::parse(ChannelState::rtc_http_url().as_ref()).unwrap();
-        assert!(is_warp_server_origin(
+        assert!(is_hive_server_origin(
             &rtc.join("/api/v1/agent/events/stream").unwrap()
         ));
     }
@@ -892,7 +892,7 @@ mod origin_tests {
     #[test]
     fn third_party_origin_does_not_match() {
         let url = reqwest::Url::parse("https://evil.example.com/graphql/v2").unwrap();
-        assert!(!is_warp_server_origin(&url));
+        assert!(!is_hive_server_origin(&url));
     }
 }
 

@@ -2,13 +2,13 @@ use std::future::Future;
 
 use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
 use settings::Setting as _;
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::send_telemetry_from_ctx;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warp_util::sync::Condition;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity, WindowId};
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::send_telemetry_from_ctx;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hive_util::sync::Condition;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity, WindowId};
 
 use super::hoa_onboarding;
 use super::view::chatgpt_plan_modal::ChatGPTPlanModalTelemetryEvent;
@@ -41,7 +41,7 @@ pub struct OneTimeModalModel {
     /// Whether the Oz launch modal is currently being shown.
     is_oz_launch_modal_open: bool,
     is_orchestration_launch_modal_open: bool,
-    /// Whether the Warp Agent CLI launch modal is currently being shown.
+    /// Whether the Hive Agent CLI launch modal is currently being shown.
     is_agent_cli_launch_modal_open: bool,
     /// Whether the auto-handoff sleep discoverability modal is currently being shown.
     is_auto_handoff_sleep_modal_open: bool,
@@ -131,7 +131,7 @@ impl OneTimeModalModel {
                 return;
             };
 
-            let auth_state = warp_server_auth::auth_state::AuthStateProvider::as_ref(ctx)
+            let auth_state = hive_server_auth::auth_state::AuthStateProvider::as_ref(ctx)
                 .get()
                 .clone();
             let is_existing_user = auth_state.is_onboarded().unwrap_or_default();
@@ -713,14 +713,14 @@ impl OneTimeModalModel {
         let customer_type = UserWorkspaces::as_ref(ctx)
             .current_workspace()
             .map(|workspace| workspace.billing_metadata.customer_type);
-        let is_warp_ai_enabled = *AISettings::as_ref(ctx).is_any_ai_enabled;
+        let is_hive_ai_enabled = *AISettings::as_ref(ctx).is_any_ai_enabled;
         let has_byok_or_byoe = ApiKeyManager::as_ref(ctx).has_any_key();
         let completed_new_onboarding = has_completed_local_onboarding(ctx);
         let has_zero_base_credits = AIRequestUsageModel::as_ref(ctx).request_limit() == 0;
 
         let decision = free_ai_removal_modal_decision(
             customer_type,
-            is_warp_ai_enabled,
+            is_hive_ai_enabled,
             has_byok_or_byoe,
             completed_new_onboarding,
             has_zero_base_credits,
@@ -932,7 +932,7 @@ impl OneTimeModalModel {
         }
 
         // Check if user is authenticated
-        let auth_state = warp_server_auth::auth_state::AuthStateProvider::as_ref(ctx).get();
+        let auth_state = hive_server_auth::auth_state::AuthStateProvider::as_ref(ctx).get();
 
         if auth_state.is_anonymous_or_logged_out() {
             return false;
@@ -1059,13 +1059,13 @@ enum FreeAiRemovalModalDecision {
 
 fn free_ai_removal_modal_decision(
     customer_type: Option<CustomerType>,
-    is_warp_ai_enabled: bool,
+    is_hive_ai_enabled: bool,
     has_byok_or_byoe: bool,
     completed_new_onboarding: bool,
     has_zero_base_credits: bool,
     workspaces_fetched: bool,
 ) -> FreeAiRemovalModalDecision {
-    if !is_warp_ai_enabled || has_byok_or_byoe || completed_new_onboarding {
+    if !is_hive_ai_enabled || has_byok_or_byoe || completed_new_onboarding {
         return FreeAiRemovalModalDecision::MarkSeenSilently;
     }
     // Restrict to a Free (or confirmed solo) user; anyone else is paid (silently

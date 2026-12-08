@@ -8,8 +8,8 @@ use cloud_objects::cloud_object::{
     GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType, Revision, UniquePer,
 };
 use markdown_parser::{FormattedTextFragment, FormattedTextInline};
-use warp_features::FeatureFlag;
-use warpui::{AppContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, SingletonEntity};
 
 use super::llms::{LLMContextWindow, LLMInfo, LLMPreferences};
 use crate::cloud_object::model::generic_string_model::StringModel;
@@ -279,7 +279,7 @@ impl StringModel for AIExecutionProfile {
             })
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         false
     }
 }

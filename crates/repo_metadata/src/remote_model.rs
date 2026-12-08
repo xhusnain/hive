@@ -8,8 +8,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use futures::future::{self, BoxFuture, FutureExt as _};
-use warp_util::host_id::HostId;
-use warpui_core::ModelContext;
+use hive_util::host_id::HostId;
+use hiveui_core::ModelContext;
 
 use super::local_model::collect_contents_recursive;
 use crate::RepoMetadataError;
@@ -269,7 +269,7 @@ impl RemoteRepoMetadataModel {
     }
 }
 
-impl warpui_core::Entity for RemoteRepoMetadataModel {
+impl hiveui_core::Entity for RemoteRepoMetadataModel {
     type Event = RemoteRepositoryMetadataEvent;
 }
 

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use warpui_core::elements::ListIndentLevel;
-use warpui_core::geometry::vector::vec2f;
-use warpui_core::text_layout::TextFrame;
+use hiveui_core::elements::ListIndentLevel;
+use hiveui_core::geometry::vector::vec2f;
+use hiveui_core::text_layout::TextFrame;
 
 use super::RenderableBlock;
 use super::paint::RenderContext;
@@ -40,8 +40,8 @@ impl RenderableBlock for RenderableOrderedListItem {
     fn layout(
         &mut self,
         model: &RenderState,
-        ctx: &mut warpui_core::LayoutContext,
-        app: &warpui_core::AppContext,
+        ctx: &mut hiveui_core::LayoutContext,
+        app: &hiveui_core::AppContext,
     ) {
         let text_layout = TextLayout::for_render_state(app, model);
         let block_style = BufferBlockStyle::OrderedList {
@@ -78,7 +78,7 @@ impl RenderableBlock for RenderableOrderedListItem {
         &mut self,
         model: &RenderState,
         ctx: &mut RenderContext,
-        _app: &warpui_core::AppContext,
+        _app: &hiveui_core::AppContext,
     ) {
         let content = model.content();
         let paragraph = extract_block!(self.viewport_item, content, (block, BlockItem::OrderedList{ paragraph: inner, ..}) => block.ordered_list(inner));

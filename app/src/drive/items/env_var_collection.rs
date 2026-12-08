@@ -3,25 +3,25 @@ use cloud_object_models::{CloudEnvVarCollection, EnvVarValue};
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use itertools::Itertools;
-use warp_core::context_flag::ContextFlag;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{Clipped, Container, Flex, MouseStateHandle, ParentElement};
-use warpui::fonts::Weight;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::context_flag::ContextFlag;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{Clipped, Container, Flex, MouseStateHandle, ParentElement};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, SingletonEntity};
 
-use super::{WarpDriveItem, WarpDriveItemId};
+use super::{HiveDriveItem, HiveDriveItemId};
 use crate::cloud_object::model::actions::ObjectActions;
 use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
 #[derive(Clone)]
-pub struct WarpDriveEnvVarCollection {
+pub struct HiveDriveEnvVarCollection {
     id: CloudObjectTypeAndId,
     env_var_collection: CloudEnvVarCollection,
 }
 
-impl WarpDriveEnvVarCollection {
+impl HiveDriveEnvVarCollection {
     pub fn new(id: CloudObjectTypeAndId, env_var_collection: CloudEnvVarCollection) -> Self {
         Self {
             id,
@@ -30,7 +30,7 @@ impl WarpDriveEnvVarCollection {
     }
 }
 
-impl WarpDriveItem for WarpDriveEnvVarCollection {
+impl HiveDriveItem for HiveDriveEnvVarCollection {
     fn display_name(&self) -> Option<String> {
         self.env_var_collection.model().string_model.title.clone()
     }
@@ -150,8 +150,8 @@ impl WarpDriveItem for WarpDriveEnvVarCollection {
         Some(text.finish())
     }
 
-    fn warp_drive_id(&self) -> WarpDriveItemId {
-        WarpDriveItemId::Object(self.id)
+    fn hive_drive_id(&self) -> HiveDriveItemId {
+        HiveDriveItemId::Object(self.id)
     }
 
     fn sync_status_icon(
@@ -171,7 +171,7 @@ impl WarpDriveItem for WarpDriveEnvVarCollection {
             .get_action_history_summary_for_action_type(&self.id.uid(), ObjectActionType::Execute)
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem> {
+    fn clone_box(&self) -> Box<dyn HiveDriveItem> {
         Box::new(self.clone())
     }
 }

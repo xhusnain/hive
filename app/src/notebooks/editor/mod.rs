@@ -5,24 +5,24 @@ use std::sync::Arc;
 use cloud_object_models::CloudWorkflow;
 use markdown_parser::markdown_parser::CODE_BLOCK_DEFAULT_MARKDOWN_LANG;
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::builder::CHECK_SVG_PATH;
-use warp_core::ui::color::ContrastingColor;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::content::text::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::builder::CHECK_SVG_PATH;
+use hive_core::ui::color::ContrastingColor;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::content::text::{
     BlockHeaderSize, BlockType as ContentBlockType, BufferBlockStyle, CodeBlockType,
 };
-use warp_editor::render::model::{
+use hive_editor::render::model::{
     BrokenLinkStyle, CheckBoxStyle, EmbeddedItem, HorizontalRuleStyle, InlineCodeStyle,
     ParagraphStyles, RichTextStyles, TableStyle,
 };
-use warp_util::user_input::UserInput;
-use warpui::elements::{Border, ListIndentLevel};
-use warpui::fonts::FamilyId;
-use warpui::ui_components::checkbox::HOVER_BACKGROUND_COLOR;
+use hive_util::user_input::UserInput;
+use hiveui::elements::{Border, ListIndentLevel};
+use hiveui::fonts::FamilyId;
+use hiveui::ui_components::checkbox::HOVER_BACKGROUND_COLOR;
 
 use crate::notebooks::editor::embedded_item::EmbeddedWorkflow;
 use crate::settings::{FontSettings, derived_notebook_font_size};
@@ -334,7 +334,7 @@ impl<'a> From<&'a BufferBlockStyle> for BlockType {
 /// Wrapper around the shared [`Workflow`] type with additional context for workflows contained
 /// within a notebook.
 ///
-/// This may be a command block that's part of the notebook text, or an embedded Warp Drive workflow.
+/// This may be a command block that's part of the notebook text, or an embedded Hive Drive workflow.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NotebookWorkflow {
     /// Definition of the workflow itself.

@@ -2,14 +2,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use fuzzy_match::match_indices_case_insensitive;
-use warp_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::search::command_palette::launch_config::search_item::SearchItem;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
-use crate::user_config::{WarpConfig, WarpConfigUpdateEvent};
+use crate::user_config::{HiveConfig, HiveConfigUpdateEvent};
 
 /// Datasource that searches against `LaunchConfig`s.
 pub struct DataSource {
@@ -19,7 +19,7 @@ pub struct DataSource {
 impl DataSource {
     #[cfg(not(target_family = "wasm"))]
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {
-        if warp_features::FeatureFlag::UseTantivySearch.is_enabled() {
+        if hive_features::FeatureFlag::UseTantivySearch.is_enabled() {
             Self::new_full_text(ctx)
         } else {
             Self::new_fuzzy(ctx)
@@ -32,7 +32,7 @@ impl DataSource {
     }
 
     fn new_fuzzy(ctx: &mut ModelContext<Self>) -> Self {
-        ctx.subscribe_to_model(&WarpConfig::handle(ctx), Self::handle_config_event);
+        ctx.subscribe_to_model(&HiveConfig::handle(ctx), Self::handle_config_event);
         let mut searcher = Box::new(FuzzyLaunchConfigSearcher::default());
         searcher.refresh_search_index(ctx);
         Self { searcher }
@@ -40,7 +40,7 @@ impl DataSource {
 
     #[cfg(not(target_family = "wasm"))]
     fn new_full_text(ctx: &mut ModelContext<Self>) -> Self {
-        ctx.subscribe_to_model(&WarpConfig::handle(ctx), Self::handle_config_event);
+        ctx.subscribe_to_model(&HiveConfig::handle(ctx), Self::handle_config_event);
         let mut searcher = Box::new(full_text_searcher::FullTextLaunchConfigSearcher::new(
             ctx.background_executor(),
         ));
@@ -50,11 +50,11 @@ impl DataSource {
 
     fn handle_config_event(
         &mut self,
-        _: ModelHandle<WarpConfig>,
-        event: &WarpConfigUpdateEvent,
+        _: ModelHandle<HiveConfig>,
+        event: &HiveConfigUpdateEvent,
         ctx: &mut ModelContext<Self>,
     ) {
-        if matches!(event, WarpConfigUpdateEvent::LaunchConfigs) {
+        if matches!(event, HiveConfigUpdateEvent::LaunchConfigs) {
             self.searcher.refresh_search_index(ctx);
         }
     }
@@ -112,7 +112,7 @@ impl LaunchConfigSearcher for FuzzyLaunchConfigSearcher {
     }
 
     fn refresh_search_index(&mut self, app: &AppContext) {
-        self.configs = WarpConfig::as_ref(app)
+        self.configs = HiveConfig::as_ref(app)
             .launch_configs()
             .iter()
             .map(|config| (config.name.to_lowercase(), config.clone()))
@@ -126,17 +126,17 @@ mod full_text_searcher {
     use std::sync::Arc;
 
     use fuzzy_match::FuzzyMatchResult;
-    use warp_search_core::define_search_schema;
-    use warp_search_core::searcher::{
+    use hive_search_core::define_search_schema;
+    use hive_search_core::searcher::{
         AsyncSearcher, DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR,
     };
-    use warpui::r#async::executor::Background;
-    use warpui::{AppContext, SingletonEntity};
+    use hiveui::r#async::executor::Background;
+    use hiveui::{AppContext, SingletonEntity};
 
     use crate::launch_configs::launch_config::LaunchConfig;
     use crate::search::command_palette::launch_config::data_source::LaunchConfigSearcher;
     use crate::search::command_palette::launch_config::search_item::SearchItem;
-    use crate::user_config::WarpConfig;
+    use crate::user_config::HiveConfig;
 
     // The name of the launch configs are duplicated to ensure that the searcher
     // hashes the name to uniquely identify the launch config.
@@ -189,13 +189,13 @@ mod full_text_searcher {
         }
 
         fn refresh_search_index(&mut self, app: &AppContext) {
-            self.configs = WarpConfig::as_ref(app)
+            self.configs = HiveConfig::as_ref(app)
                 .launch_configs()
                 .iter()
                 .map(|config| (config.name.to_lowercase(), config.clone()))
                 .collect();
             if self.rebuild_search_index().is_err() {
-                warp_errors::report_error!(
+                hive_errors::report_error!(
                     "Failed to create search index writer for launch configs"
                 );
                 self.clear_search_index();

@@ -7,21 +7,21 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
 use thiserror::Error;
 use validator::ValidateEmail;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::{safe_info, send_telemetry_from_ctx};
-use warp_errors::report_error;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::{safe_info, send_telemetry_from_ctx};
+use hive_errors::report_error;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element, Fill,
     Flex, FormattedTextElement, HighlightedHyperlink, Icon, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, Rect, Shrinkable,
 };
-use warpui::fonts::Weight;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Entity, EventContext, FocusContext, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -94,7 +94,7 @@ const CLAIMED_REFERRAL_CLIP: usize = 999;
 const TERMS_LINK_TEXT: &str = "Certain restrictions apply.";
 const TERMS_URL: &str = "https://github.com/xhusnain/hive/issues";
 const TERMS_CONTACT_TEXT: &str =
-    " If you have any questions about the referral program, please contact referrals@warp.dev.";
+    " If you have any questions about the referral program, please contact referrals@hive.dev.";
 
 enum ApiState {
     Loading,

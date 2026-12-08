@@ -1,4 +1,4 @@
-use warpui::{AppContext, ViewContext};
+use hiveui::{AppContext, ViewContext};
 
 use crate::ai::agent::{AIAgentInput, AIAgentOutput, RenderableAIError, ServerOutputId, Shared};
 use crate::ai::llms::LLMId;

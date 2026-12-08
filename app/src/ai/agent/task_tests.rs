@@ -5,7 +5,7 @@ use ai::llm_id::LLMId;
 use ai::skills::SkillPathOrigin;
 use ai_types::TaskId;
 use prost_types::FieldMask;
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::{ExtractMessagesError, Task, TaskMessageContext, UpdateTaskError};
 use crate::ai::agent::{
@@ -762,11 +762,11 @@ fn test_upsert_message_new_message_requires_current_stream_exchange() {
 }
 
 // =============================================================================
-// Tests for Warp docs subagent classification
+// Tests for Hive docs subagent classification
 // =============================================================================
 
 #[test]
-fn test_is_warp_documentation_search_subagent() {
+fn test_is_hive_documentation_search_subagent() {
     let parent_id = "parent";
     let subtask_id = "subtask";
     let parent_api_task = create_api_task(
@@ -775,12 +775,12 @@ fn test_is_warp_documentation_search_subagent() {
             "docs_call",
             parent_id,
             subtask_id,
-            Some(api::message::tool_call::subagent::Metadata::WarpDocumentationSearch(())),
+            Some(api::message::tool_call::subagent::Metadata::HiveDocumentationSearch(())),
         )],
     );
     let subtask_api_task = create_api_subtask(subtask_id, parent_id, vec![]);
     let subtask = Task::new_restored_subtask(subtask_api_task, &parent_api_task, vec![]);
 
-    assert!(subtask.is_warp_documentation_search_subagent());
+    assert!(subtask.is_hive_documentation_search_subagent());
     assert!(!subtask.is_conversation_search_subagent());
 }

@@ -6,25 +6,25 @@ use std::sync::Arc;
 use cloud_object_models::{CloudWorkflow, WorkflowId};
 use cloud_objects::ids::{HashableId, ToServerId};
 use string_offset::{ByteOffset, CharOffset};
-use warp_completer::ParsedTokensSnapshot;
-use warp_completer::signatures::CommandRegistry;
-use warp_completer::util::parse_current_commands_and_tokens;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_editor::content::anchor::Anchor;
-use warp_editor::content::buffer::Buffer;
-use warp_editor::content::selection_model::BufferSelectionModel;
-use warp_editor::editor::EmbeddedItemModel;
-use warp_util::user_input::UserInput;
-use warpui::elements::{
+use hive_completer::ParsedTokensSnapshot;
+use hive_completer::signatures::CommandRegistry;
+use hive_completer::util::parse_current_commands_and_tokens;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_editor::content::anchor::Anchor;
+use hive_editor::content::buffer::Buffer;
+use hive_editor::content::selection_model::BufferSelectionModel;
+use hive_editor::editor::EmbeddedItemModel;
+use hive_util::user_input::UserInput;
+use hiveui::elements::{
     Align, Border, Container, CrossAxisAlignment, Empty, Flex, MainAxisAlignment, MouseStateHandle,
     ParentElement, Shrinkable,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Element, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Element, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
 
 use super::embedded_item::EmbeddedWorkflow;
 use super::keys::{NotebookKeybindings, custom_action_to_display};

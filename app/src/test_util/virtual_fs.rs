@@ -2,18 +2,18 @@ use std::path::PathBuf;
 
 use virtual_fs::Dirs;
 
-pub trait WarpDirs {
+pub trait HiveDirs {
     #[allow(dead_code)]
     fn git_repository_fixture(&self) -> PathBuf {
-        Warp::fixtures().join("git_repository")
+        Hive::fixtures().join("git_repository")
     }
 }
 
-impl WarpDirs for Dirs {}
+impl HiveDirs for Dirs {}
 
-pub struct Warp;
+pub struct Hive;
 
-impl Warp {
+impl Hive {
     #[allow(dead_code)]
     pub fn executable() -> PathBuf {
         let mut path = {
@@ -29,7 +29,7 @@ impl Warp {
                 .unwrap_or_else(|| Self::root().join(format!("target/{}", build)))
         };
 
-        path.push("warp");
+        path.push("hive");
         path
     }
 

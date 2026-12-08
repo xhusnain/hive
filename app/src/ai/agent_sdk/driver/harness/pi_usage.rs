@@ -4,7 +4,7 @@ use std::path::Path;
 use anyhow::Result;
 use chrono::Utc;
 use uuid::Uuid;
-use warp_harness_usage::{CaptureDiagnostics, extract_pi, parse_jsonl};
+use hive_harness_usage::{CaptureDiagnostics, extract_pi, parse_jsonl};
 
 use super::transcript_persistence::{CapturedTranscript, JSONL_LIMITS, needs_capture_retry};
 use super::usage_reporting::CaptureIdentity;

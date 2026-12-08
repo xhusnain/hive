@@ -6,14 +6,14 @@ use std::sync::Arc;
 use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
 use tempfile::tempdir;
-use warp_search_core::data_source::Query;
-use warp_search_core::item::SearchItem;
-use warp_search_core::mixer::AsyncDataSource;
-use warpui::r#async::block_on;
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::windowing::WindowManager;
-use warpui::{App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View};
+use hive_search_core::data_source::Query;
+use hive_search_core::item::SearchItem;
+use hive_search_core::mixer::AsyncDataSource;
+use hiveui::r#async::block_on;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::windowing::WindowManager;
+use hiveui::{App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View};
 
 use crate::search::ai_context_menu::files::data_source::{
     FileSnapshot, file_data_source_for_pwd, fuzzy_match_files,
@@ -439,7 +439,7 @@ fn test_directory_search_support() {
 #[test]
 fn test_directory_action_type() {
     use fuzzy_match::FuzzyMatchResult;
-    use warp_search_core::item::SearchItem;
+    use hive_search_core::item::SearchItem;
 
     use crate::search::ai_context_menu::files::search_item::FileSearchItem;
     use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;

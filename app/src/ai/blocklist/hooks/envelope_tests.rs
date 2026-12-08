@@ -3,8 +3,8 @@ use std::time::Duration;
 use ai::agent::action_result::RequestCommandOutputResult;
 use ai::hooks::{HOOK_PROTOCOL_VERSION, HookBoundary, HookPayload, HookSurface, RunMetadata};
 use chrono::Local;
-use warp_core::execution_mode::ExecutionMode;
-use warpui::App;
+use hive_core::execution_mode::ExecutionMode;
+use hiveui::App;
 
 use super::*;
 use crate::ai::agent::CancellationReason;
@@ -107,7 +107,7 @@ fn tool_pre_envelope_carries_the_action_and_common_fields() {
         assert_eq!(envelope.action_id, Some(action.id.clone()));
         assert_eq!(envelope.protocol_version, HOOK_PROTOCOL_VERSION);
         assert_eq!(envelope.surface, HookSurface::Gui);
-        assert!(!envelope.warp_version.is_empty());
+        assert!(!envelope.hive_version.is_empty());
         assert_eq!(envelope.turn_id, None);
         assert_eq!(envelope.exchange_id, None, "no exchange has been sent yet");
         assert_eq!(

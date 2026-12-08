@@ -2,14 +2,14 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use settings::{Setting, ToggleableSetting};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warpui::elements::{Flex, MouseStateHandle, ParentElement};
-use warpui::ui_components::components::UiComponent;
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hiveui::elements::{Flex, MouseStateHandle, ParentElement};
+use hiveui::ui_components::components::UiComponent;
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings_view::settings_page::{
@@ -151,7 +151,7 @@ impl ExternalEditorView {
 
         let mut items = vec![default_app];
 
-        items.push(DropdownItem::new("Hive", make_action(EditorChoice::Warp)));
+        items.push(DropdownItem::new("Hive", make_action(EditorChoice::Hive)));
         if FeatureFlag::AllowOpeningFileLinksUsingEditorEnv.is_enabled() {
             items.push(DropdownItem::new(
                 "$EDITOR",
@@ -173,7 +173,7 @@ impl ExternalEditorView {
             EditorChoice::ExternalEditor(editor) => {
                 dropdown.set_selected_by_name(format!("{editor}"), ctx)
             }
-            EditorChoice::Warp => dropdown.set_selected_by_name("Hive", ctx),
+            EditorChoice::Hive => dropdown.set_selected_by_name("Hive", ctx),
             EditorChoice::EnvEditor => dropdown.set_selected_by_name("$EDITOR", ctx),
             EditorChoice::SystemDefault => dropdown.set_selected_by_name(default_option_text, ctx),
         };
@@ -274,7 +274,7 @@ impl View for ExternalEditorView {
         "ExternalEditorView"
     }
 
-    fn render(&self, app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         let appearance = Appearance::as_ref(app);
 
         let default_editor = render_dropdown_item(

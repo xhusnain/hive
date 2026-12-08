@@ -4,10 +4,10 @@
 //! drag/drop chips between left, right, and unused banks.
 
 use settings::Setting as _;
-use warp_core::ui::appearance::AppearanceEvent;
-use warp_errors::report_if_error;
-use warpui::keymap::FixedBinding;
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hive_core::ui::appearance::AppearanceEvent;
+use hive_errors::report_if_error;
+use hiveui::keymap::FixedBinding;
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use super::toolbar_item::AgentToolbarItemKind;
 use crate::Appearance;
@@ -264,7 +264,7 @@ impl View for AgentToolbarInlineEditor {
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([FixedBinding::new(
         "escape",

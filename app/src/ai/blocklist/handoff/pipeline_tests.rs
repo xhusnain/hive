@@ -8,9 +8,9 @@ use chrono::Local;
 use cloud_objects::ids::{ServerId, SyncId};
 use futures::channel::oneshot;
 use tempfile::NamedTempFile;
-use warp_features::FeatureFlag;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::App;
+use hive_features::FeatureFlag;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::App;
 
 use super::*;
 use crate::ai::agent::conversation::{AIConversation, ConversationStatus};

@@ -3,13 +3,13 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result};
 use serde::Serialize;
-use warp_cli::GlobalOptions;
-use warp_cli::agent::OutputFormat;
-use warp_cli::artifact::{
+use hive_cli::GlobalOptions;
+use hive_cli::agent::OutputFormat;
+use hive_cli::artifact::{
     ArtifactCommand, DownloadArtifactArgs, GetArtifactArgs, UploadArtifactArgs,
 };
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use super::artifact_upload::{
     CompletedFileArtifactUpload, FileArtifactUploadRequest, FileArtifactUploader,
@@ -130,7 +130,7 @@ impl ArtifactCommandRunner {
     }
 }
 
-impl warpui::Entity for ArtifactCommandRunner {
+impl hiveui::Entity for ArtifactCommandRunner {
     type Event = ();
 }
 

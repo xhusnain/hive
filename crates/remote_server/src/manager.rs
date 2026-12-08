@@ -7,16 +7,16 @@ use std::time::Duration;
 use futures::channel::oneshot;
 use repo_metadata::RepoMetadataUpdate;
 use serde::Serialize;
-use warp_core::SessionId;
+use hive_core::SessionId;
 #[cfg(not(target_family = "wasm"))]
-use warp_core::channel::ChannelState;
-use warp_errors::report_error;
-use warp_util::host_id::HostId;
-use warp_util::remote_path::{RemoteNavigationResult, RemotePath};
-use warp_util::standardized_path::StandardizedPath;
+use hive_core::channel::ChannelState;
+use hive_errors::report_error;
+use hive_util::host_id::HostId;
+use hive_util::remote_path::{RemoteNavigationResult, RemotePath};
+use hive_util::standardized_path::StandardizedPath;
 #[cfg(not(target_family = "wasm"))]
-use warpui_core::r#async::FutureExt as _;
-use warpui_core::{Entity, ModelContext, ModelSpawner, SingletonEntity};
+use hiveui_core::r#async::FutureExt as _;
+use hiveui_core::{Entity, ModelContext, ModelSpawner, SingletonEntity};
 
 use crate::auth::RemoteServerAuthContext;
 #[cfg(not(target_family = "wasm"))]
@@ -320,7 +320,7 @@ pub struct RemoteCodebaseIndexStatusWithPath {
 /// They also carry a [`ControlPath`] identifying the SSH
 /// `ControlMaster` socket for this session and who owns the master. On
 /// explicit teardown (after the user's shell exits),
-/// `deregister_session` runs `ssh -O exit` against `WarpManaged`
+/// `deregister_session` runs `ssh -O exit` against `HiveManaged`
 /// masters, forcing them to terminate without waiting for half-closed
 /// multiplexed channels to finish cleanup on the remote side.
 /// `UserOwned` masters (the SSH wrapper attached to a master the user
@@ -1249,7 +1249,7 @@ impl HostRequestHandle {
     }
 
     /// Generates a commit message via AI on the remote host (the daemon
-    /// computes the diff locally and calls the Warp content endpoint).
+    /// computes the diff locally and calls the Hive content endpoint).
     pub async fn git_generate_commit_message(
         &self,
         repo_path: &StandardizedPath,
@@ -1363,7 +1363,7 @@ pub struct RemoteServerManager {
     /// Only used off-wasm (timers and detached tasks aren't available on
     /// wasm), so the field is allowed to be dead there.
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
-    executor: Arc<warpui_core::r#async::executor::Background>,
+    executor: Arc<hiveui_core::r#async::executor::Background>,
 }
 
 impl Entity for RemoteServerManager {
@@ -2261,7 +2261,7 @@ impl RemoteServerManager {
         auth_context: &RemoteServerAuthContext,
         codebase_index_limits: Option<CodebaseIndexLimits>,
         spawner: &ModelSpawner<Self>,
-        executor: &Arc<warpui_core::r#async::executor::Background>,
+        executor: &Arc<hiveui_core::r#async::executor::Background>,
     ) -> Result<InitializeHandshake, ConnectAndHandshakeError> {
         // Phase 1: Connect (establish streams, create client).
         let Connection {
@@ -2393,7 +2393,7 @@ impl RemoteServerManager {
     /// 1. Remove the session entry. Dropping the `RemoteSessionState`
     ///    drops the transport's owned `Child`, which SIGKILLs the
     ///    `ssh … remote-server-proxy` subprocess via `kill_on_drop`.
-    /// 2. If the session's `control_path` is [`ControlPath::WarpManaged`],
+    /// 2. If the session's `control_path` is [`ControlPath::HiveManaged`],
     ///    spawn a background task that runs `ssh -O exit` against it.
     ///
     /// The `Child` is owned by the manager's state, *not* by
@@ -2428,7 +2428,7 @@ impl RemoteServerManager {
         let prev = self.sessions.remove(&session_id);
 
         // Extract the ControlMaster socket (if any) so we can force
-        // Warp-managed masters to exit below. Safe to do under the
+        // Hive-managed masters to exit below. Safe to do under the
         // "caller already observed ExitShell" assumption documented
         // above.
         #[cfg(not(target_family = "wasm"))]
@@ -2462,7 +2462,7 @@ impl RemoteServerManager {
         ctx.emit(RemoteServerManagerEvent::SessionDeregistered { session_id });
 
         // Force the local SSH ControlMaster to exit after teardown.
-        // `stop_control_master` only acts on Warp-managed masters and
+        // `stop_control_master` only acts on Hive-managed masters and
         // leaves user-owned masters running. Spawned detached because
         // the ssh subcommand may take a moment to complete and we don't
         // want to block the main thread on it.

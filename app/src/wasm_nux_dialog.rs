@@ -1,15 +1,15 @@
 use settings::Setting as _;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::{report_error, report_if_error};
-use warp_web_event_bus::{WarpEvent, emit_event};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_errors::{report_error, report_if_error};
+use hive_web_event_bus::{HiveEvent, emit_event};
+use hiveui::elements::{
     Align, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle, ParentElement as _,
 };
-use warpui::fonts::Weight;
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::fonts::Weight;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::settings::app_installation_detection::{
     UserAppInstallDetectionSettings, UserAppInstallStatus,
@@ -32,9 +32,9 @@ pub enum WasmNUXDialogAction {
     SetWebAndClose,
     /// Closes the dialog and open on the desktop
     OpenNativeAndClose,
-    /// Open the Warp download page
+    /// Open the Hive download page
     OpenDownloadDesktopAppLink,
-    /// Open a link to learn more about Warp
+    /// Open a link to learn more about Hive
     LearnMore,
 }
 
@@ -43,12 +43,12 @@ pub enum WasmNUXDialogEvent {
 }
 
 /// A dialog that prompts the user to:
-/// * Download Warp if they haven't already
+/// * Download Hive if they haven't already
 /// * Explicitly choose between native and web.
 pub struct WasmNUXDialog {
     close_mouse_state: MouseStateHandle,
     confirm_mouse_state: MouseStateHandle,
-    download_warp_mouse_state: MouseStateHandle,
+    download_hive_mouse_state: MouseStateHandle,
     learn_more_mouse_state: MouseStateHandle,
     requested_download: bool,
 }
@@ -62,7 +62,7 @@ impl WasmNUXDialog {
         Self {
             close_mouse_state: Default::default(),
             confirm_mouse_state: Default::default(),
-            download_warp_mouse_state: Default::default(),
+            download_hive_mouse_state: Default::default(),
             learn_more_mouse_state: Default::default(),
             requested_download: false,
         }
@@ -77,17 +77,17 @@ impl WasmNUXDialog {
     /// * The user hasn't dismissed the dialog
     ///
     /// If the user dismisses the dialog without choosing a preference, we'll continue to use the default autodetection
-    /// behavior: if Warp is installed, redirect to it; otherwise stay on the web.
+    /// behavior: if Hive is installed, redirect to it; otherwise stay on the web.
     pub fn should_display(app: &AppContext) -> bool {
         // Don't show on mobile devices - they can't use the desktop app
-        if warpui::platform::wasm::is_mobile_device() {
+        if hiveui::platform::wasm::is_mobile_device() {
             return false;
         }
 
         // Someone just viewing a shared session or a conversation transcript (e.g. a
         // factory-onboarding link) isn't a prospective new user composing in their own
         // workspace, so the desktop-download prompt isn't relevant to them. The "Open in
-        // Warp" header button remains available as the unobtrusive path to the app.
+        // Hive" header button remains available as the unobtrusive path to the app.
         if matches!(
             web_intent_parser::current_web_intent(),
             Some(WebIntent::SessionView(_)) | Some(WebIntent::ConversationView(_))
@@ -138,8 +138,8 @@ impl View for WasmNUXDialog {
         let appearance = Appearance::handle(app).as_ref(app);
 
         // There are two general cases with the dialog:
-        // 1. The user doesn't have Warp installed - treat them as a potential new user and encourage downloading Warp.
-        // 2. The user has Warp installed, but clicked through to the web - ask if they want to always default to web.
+        // 1. The user doesn't have Hive installed - treat them as a potential new user and encourage downloading Hive.
+        // 2. The user has Hive installed, but clicked through to the web - ask if they want to always default to web.
         // As a sub-state of case 1, if the user clicks the download button, we provide an intent into the app.
 
         let close_button = appearance
@@ -224,7 +224,7 @@ impl View for WasmNUXDialog {
                 .with_bottom_row_child(Self::render_dialog_button(
                     "Download",
                     WasmNUXDialogAction::OpenDownloadDesktopAppLink,
-                    &self.download_warp_mouse_state,
+                    &self.download_hive_mouse_state,
                     appearance,
                 ))
         } else {
@@ -273,13 +273,13 @@ impl TypedActionView for WasmNUXDialog {
                 ctx.emit(WasmNUXDialogEvent::Close);
             }
             WasmNUXDialogAction::OpenNativeAndClose => {
-                // We intentionally do not set the native preference here, in case the user hasn't actually installed Warp.
-                // If they have, on subsequent loads, we'll detect that Warp is installed and redirect to the desktop.
+                // We intentionally do not set the native preference here, in case the user hasn't actually installed Hive.
+                // If they have, on subsequent loads, we'll detect that Hive is installed and redirect to the desktop.
                 ctx.emit(WasmNUXDialogEvent::Close);
 
                 if let Some(url) = web_intent_parser::parse_web_intent_from_current_url() {
                     // Signals to the react app to open the native app.
-                    emit_event(WarpEvent::OpenOnNative {
+                    emit_event(HiveEvent::OpenOnNative {
                         url: String::from(url.as_str()),
                     });
                 } else {

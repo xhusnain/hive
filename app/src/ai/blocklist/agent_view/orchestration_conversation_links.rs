@@ -1,19 +1,19 @@
 use ai_types::AIConversationId;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Expanded, Flex, Hoverable,
     MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::Properties;
-use warpui::fonts::Weight::Bold;
-use warpui::platform::Cursor;
-use warpui::text_layout::ClipConfig;
-use warpui::{AppContext, Element, EntityId, EventContext, SingletonEntity};
+use hiveui::fonts::Properties;
+use hiveui::fonts::Weight::Bold;
+use hiveui::platform::Cursor;
+use hiveui::text_layout::ClipConfig;
+use hiveui::{AppContext, Element, EntityId, EventContext, SingletonEntity};
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::agent_conversations_model::entry::AgentConversationEntryId;
@@ -233,7 +233,7 @@ pub(crate) fn conversation_navigation_card_with_icon(
         if let Some((icon, color)) = icon {
             row.add_child(
                 Container::new(
-                    ConstrainedBox::new(icon.to_warpui_icon(Fill::Solid(color)).finish())
+                    ConstrainedBox::new(icon.to_hiveui_icon(Fill::Solid(color)).finish())
                         .with_width(16.)
                         .with_height(16.)
                         .finish(),
@@ -253,7 +253,7 @@ pub(crate) fn conversation_navigation_card_with_icon(
             Container::new(
                 ConstrainedBox::new(
                     Icon::ChevronRight
-                        .to_warpui_icon(internal_colors::text_sub(theme, theme.background()).into())
+                        .to_hiveui_icon(internal_colors::text_sub(theme, theme.background()).into())
                         .finish(),
                 )
                 .with_height(20.)

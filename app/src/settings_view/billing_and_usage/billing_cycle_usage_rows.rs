@@ -3,24 +3,24 @@ use std::collections::{HashMap, HashSet};
 use itertools::Itertools as _;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_graphql::billing::{
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_graphql::billing::{
     AiCreditsUsageAndCostSubjectType, AiCreditsUsageAndCostType, AiCreditsUsageBucket,
     AiCreditsUsageSource,
 };
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::{
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow,
     Empty, Expanded, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Shrinkable, Stack,
     Text,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Element, EventContext, SingletonEntity};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Element, EventContext, SingletonEntity};
 
 use crate::ai::AIRequestUsageModel;
 use crate::settings_view::billing_and_usage::billing_cycle_usage_common::{
@@ -545,7 +545,7 @@ fn render_row_card(
             let info_color = appearance
                 .theme()
                 .sub_text_color(appearance.theme().background());
-            let icon = ConstrainedBox::new(Icon::Info.to_warpui_icon(info_color).finish())
+            let icon = ConstrainedBox::new(Icon::Info.to_hiveui_icon(info_color).finish())
                 .with_width(ROW_ICON_SIZE)
                 .with_height(ROW_ICON_SIZE)
                 .finish();
@@ -607,11 +607,11 @@ fn render_row_card(
     .with_color(main)
     .finish();
     let icon_color = theme.sub_text_color(theme.background());
-    let coin_icon = ConstrainedBox::new(Icon::Credits.to_warpui_icon(icon_color).finish())
+    let coin_icon = ConstrainedBox::new(Icon::Credits.to_hiveui_icon(icon_color).finish())
         .with_width(ROW_ICON_SIZE)
         .with_height(ROW_ICON_SIZE)
         .finish();
-    let card_icon = ConstrainedBox::new(Icon::CreditCard.to_warpui_icon(icon_color).finish())
+    let card_icon = ConstrainedBox::new(Icon::CreditCard.to_hiveui_icon(icon_color).finish())
         .with_width(ROW_ICON_SIZE)
         .with_height(ROW_ICON_SIZE)
         .finish();

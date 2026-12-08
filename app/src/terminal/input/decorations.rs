@@ -1,4 +1,4 @@
-//! Warp input editor logic related to decorating the input's text, such as
+//! Hive input editor logic related to decorating the input's text, such as
 //! applying syntax highlighting and error underlining.
 
 use std::collections::HashMap;
@@ -6,12 +6,12 @@ use std::ops::Range;
 
 use settings::Setting as _;
 use string_offset::{ByteOffset, CharOffset};
-use warp_completer::completer::SuggestionTypeName;
-use warp_completer::util::parse_current_commands_and_tokens;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
-use warp_features::FeatureFlag;
-use warpui::{AppContext, SingletonEntity, ViewContext};
+use hive_completer::completer::SuggestionTypeName;
+use hive_completer::util::parse_current_commands_and_tokens;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, SingletonEntity, ViewContext};
 
 use super::Input;
 use crate::completer::{EmptyCompletionContext, SessionContext};

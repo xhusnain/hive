@@ -1,12 +1,12 @@
 // The color-mapping helpers (`compute_fg_rgb`, `compute_bg_rgb`, and
 // `get_override_color`) below are adapted from the alacritty_terminal crate
-// under the Apache license; see: crates/warp_terminal/src/model/LICENSE-ALACRITTY.
+// under the Apache license; see: crates/hive_terminal/src/model/LICENSE-ALACRITTY.
 
 use pathfinder_color::ColorU;
-use warp_core::ui::color::OPAQUE;
-use warp_terminal::model::ansi::{Color, NamedColor, color_index};
-use warp_terminal::model::cell::{Cell, Flags};
-use warp_terminal::model::secrets::ObfuscateSecrets;
+use hive_core::ui::color::OPAQUE;
+use hive_terminal::model::ansi::{Color, NamedColor, color_index};
+use hive_terminal::model::cell::{Cell, Flags};
+use hive_terminal::model::secrets::ObfuscateSecrets;
 
 use super::{BLOCK_FILTER_MATCH_COLOR, FOCUSED_MATCH_COLOR, MATCH_COLOR, URL_COLOR};
 use crate::terminal::color;
@@ -103,7 +103,7 @@ impl CellType {
         } else if self.is_url() || self.is_hovered_secret() {
             *URL_COLOR
         } else if matches!(obfuscate_mode, ObfuscateSecrets::Strikethrough) && is_unhovered_secret {
-            warpui::color::ColorU::new(128, 128, 128, 255)
+            hiveui::color::ColorU::new(128, 128, 128, 255)
         } else if self.is_default()
             || self.is_marked_text_char()
             || is_unhovered_secret

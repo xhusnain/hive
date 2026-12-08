@@ -3,23 +3,23 @@ use std::collections::HashMap;
 use chrono::{DateTime, Utc};
 use cloud_objects::ids::ApiKeyUid;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_features::FeatureFlag;
-use warp_graphql::object_permissions::OwnerType;
-use warp_graphql::queries::api_keys::ApiKeyProperties as GqlApiKeyProperties;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_features::FeatureFlag;
+use hive_graphql::object_permissions::OwnerType;
+use hive_graphql::queries::api_keys::ApiKeyProperties as GqlApiKeyProperties;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::{
     Align, Border, ChildView, ConstrainedBox, Container, CrossAxisAlignment, DragBarSide, Element,
     Empty, Expanded, Flex, FormattedTextElement, HighlightedHyperlink, MainAxisSize,
     MouseStateHandle, Padding, ParentElement, Resizable, ResizableStateHandle, Shrinkable, Text,
     resizable_state_handle,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::SettingsSection;
 use super::platform::{
@@ -209,7 +209,7 @@ impl PlatformPageView {
                         right: 24.,
                     }),
                     font_size: Some(16.),
-                    font_weight: Some(warpui::fonts::Weight::Bold),
+                    font_weight: Some(hiveui::fonts::Weight::Bold),
                     ..Default::default()
                 })
                 .with_body_style(UiComponentStyles {
@@ -858,7 +858,7 @@ impl PlatformPageWidget {
                     .with_child(
                         ConstrainedBox::new(
                             Icon::Key
-                                .to_warpui_icon(appearance.theme().nonactive_ui_text_color())
+                                .to_hiveui_icon(appearance.theme().nonactive_ui_text_color())
                                 .finish(),
                         )
                         .with_width(48.)
@@ -917,7 +917,7 @@ impl PlatformPageWidget {
 
 impl SettingsPageMeta for PlatformPageView {
     fn section() -> SettingsSection {
-        SettingsSection::WarpCloudAgentAPIKeys
+        SettingsSection::HiveCloudAgentAPIKeys
     }
 
     fn should_render(&self, ctx: &AppContext) -> bool {
@@ -948,7 +948,7 @@ impl SettingsPageMeta for PlatformPageView {
 
 impl From<ViewHandle<PlatformPageView>> for SettingsPageViewHandle {
     fn from(view_handle: ViewHandle<PlatformPageView>) -> Self {
-        SettingsPageViewHandle::WarpCloudAgentAPIKeys(view_handle)
+        SettingsPageViewHandle::HiveCloudAgentAPIKeys(view_handle)
     }
 }
 

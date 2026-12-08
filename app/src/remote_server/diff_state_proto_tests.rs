@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use ::remote_server::proto;
-use warp_util::standardized_path::StandardizedPath;
+use hive_util::standardized_path::StandardizedPath;
 
 use crate::code_review::diff_size_limits::{DiffSize, MAX_DIFF_SIZE, UnrenderableReason};
 use crate::code_review::diff_state::{
@@ -97,7 +97,7 @@ fn diff_metadata_against_base_requires_stats() {
 fn pr_info_round_trips_through_proto() {
     let pr_info = PrInfo {
         number: 42,
-        url: "https://github.com/warpdotdev/Warp/pull/42".into(),
+        url: "https://github.com/xhusnain/Hive/pull/42".into(),
         state: "OPEN".into(),
         draft: true,
         base_branch: "develop".into(),

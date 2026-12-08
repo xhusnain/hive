@@ -11,8 +11,8 @@ use ignore::gitignore::Gitignore;
 #[cfg(feature = "local_fs")]
 use notify_debouncer_full::notify::WatchFilter;
 use thiserror::Error;
-use warp_errors::{ErrorExt, register_error, report_error};
-use warp_util::standardized_path::StandardizedPath;
+use hive_errors::{ErrorExt, register_error, report_error};
+use hive_util::standardized_path::StandardizedPath;
 
 use crate::gitignore_cache;
 use crate::standing_queries::{StandingQueryDefinitions, StandingQueryResults};
@@ -588,7 +588,7 @@ fn evaluate_entry(
 ) -> Result<EvaluatedEntry, BuildTreeError> {
     let is_dir = curr_path.is_dir();
 
-    // Only ignore symlinks to directories. Symlinks to files are preserved (e.g. WARP.md).
+    // Only ignore symlinks to directories. Symlinks to files are preserved (e.g. HIVE.md).
     if curr_path.is_symlink() && is_dir {
         return Err(BuildTreeError::Symlink);
     }

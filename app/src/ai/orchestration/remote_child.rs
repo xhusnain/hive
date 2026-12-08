@@ -11,13 +11,13 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use cloud_object_models::{AgentConfigSnapshot, HarnessAuthSecretsConfig, HarnessConfig};
 use prost::Message as _;
-use warp_cli::agent::Harness;
+use hive_cli::agent::Harness;
 #[cfg(not(target_family = "wasm"))]
-use warp_cli::skill::SkillSpec;
-use warp_multi_agent_api as multi_agent_api;
+use hive_cli::skill::SkillSpec;
+use hive_multi_agent_api as multi_agent_api;
 #[cfg(not(target_family = "wasm"))]
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{AppContext, SingletonEntity as _};
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{AppContext, SingletonEntity as _};
 
 use crate::ChannelState;
 use crate::ai::agent::UserQueryMode;

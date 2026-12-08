@@ -8,8 +8,8 @@ use cloud_object_models::{AmbientAgentEnvironment, CloudAmbientAgentEnvironment}
 use cloud_objects::cloud_object::{
     GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType, Owner, Revision,
 };
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, Entity, SingletonEntity as _, ViewContext};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, Entity, SingletonEntity as _, ViewContext};
 
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::generic_string_model::StringModel;

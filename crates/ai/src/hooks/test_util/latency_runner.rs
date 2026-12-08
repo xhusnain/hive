@@ -6,7 +6,7 @@ use std::time::Duration;
 use futures::FutureExt;
 use futures::future::BoxFuture;
 use instant::Instant;
-use warpui_core::r#async::Timer;
+use hiveui_core::r#async::Timer;
 
 use crate::hooks::model::HookBindingId;
 use crate::hooks::runner::{HookInvocation, HookProcessOutcome, HookRunner, ProcessExit};

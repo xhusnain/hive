@@ -7,9 +7,9 @@ use ai::agent::action::{AIAgentActionType, FileEdit, ReadFilesRequest};
 use ai::agent::action_result::AIAgentActionResultType;
 use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
-use warp_multi_agent_api as api;
-use warpui::integration::{AssertionCallback, AssertionOutcome, TestStep};
-use warpui::{EntityId, SingletonEntity as _, integration_assert};
+use hive_multi_agent_api as api;
+use hiveui::integration::{AssertionCallback, AssertionOutcome, TestStep};
+use hiveui::{EntityId, SingletonEntity as _, integration_assert};
 
 use super::llm_judge::{LLMJudge, LLMJudgeConfig};
 use crate::BlocklistAIHistoryModel;
@@ -98,7 +98,7 @@ pub fn assert_latest_exchange_text(
 }
 
 // Make an assertion on the action requested in the exchange at exchange_index.
-/// This is private because `AIAgentActionType` is not public outside the warp app crate
+/// This is private because `AIAgentActionType` is not public outside the hive app crate
 /// for use within agent mode evals, so they can't write the `ActionAssertion` directly.
 /// We need to define other functions for specific action assertions that don't expose the type.
 /// TODO: consider exposing `AIAgentActionType`
@@ -1166,7 +1166,7 @@ pub fn assert_conversation_was_summarized() -> AssertionCallback {
 /// Assert that the active conversation did not use prior-conversation
 /// context. From the LLM's perspective this is the `search_conversation_history`
 /// tool; on the client it materializes as a `FetchConversation` action followed
-/// by regular file tools pointed at `/tmp/warp_conversation_search`.
+/// by regular file tools pointed at `/tmp/hive_conversation_search`.
 pub fn assert_no_prior_conversation_context_usage() -> AssertionCallback {
     Box::new(|app, window_id| {
         let terminal_view = terminal_view(app, window_id, 0, 0);
@@ -1191,7 +1191,7 @@ pub fn assert_no_prior_conversation_context_usage() -> AssertionCallback {
                     }
 
                     let action_text = action.to_string();
-                    if action_text.contains("/tmp/warp_conversation_search") {
+                    if action_text.contains("/tmp/hive_conversation_search") {
                         return AssertionOutcome::immediate_failure(format!(
                             "Implementation conversation read materialized prior-conversation context in exchange {exchange_index}: {action_text}"
                         ));

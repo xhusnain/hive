@@ -1,9 +1,9 @@
-use warp_features::FeatureFlag;
-use warpui::elements::ScrollOffset;
-use warpui::units::Pixels;
+use hive_features::FeatureFlag;
+use hiveui::elements::ScrollOffset;
+use hiveui::units::Pixels;
 #[cfg(not(target_family = "wasm"))]
-use warpui::{AppContext, WeakViewHandle};
-use warpui::{ViewContext, ViewHandle};
+use hiveui::{AppContext, WeakViewHandle};
+use hiveui::{ViewContext, ViewHandle};
 
 #[cfg(not(target_family = "wasm"))]
 use super::FILE_HEADER_HEIGHT;

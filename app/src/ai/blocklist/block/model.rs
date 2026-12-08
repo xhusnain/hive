@@ -7,8 +7,8 @@ use chrono::{DateTime, Local, TimeDelta};
 pub use helper::AIBlockModelHelper;
 pub use model_impl::*;
 use session_sharing_protocol::common::ParticipantId;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, ViewContext};
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, ViewContext};
 
 use crate::ai::agent::{
     AIAgentExchangeId, AIAgentInput, AIAgentOutput, CancellationReason, PassiveSuggestionTrigger,
@@ -222,7 +222,7 @@ pub trait AIBlockModel {
 pub mod testing {
     use ai::llm_id::LLMId;
     use ai_types::{AIConversationId, PassiveSuggestionTriggerType};
-    use warpui::{AppContext, ViewContext};
+    use hiveui::{AppContext, ViewContext};
 
     use super::{AIBlockModel, AIBlockOutputStatus, OutputStatusUpdateCallback};
     use crate::ai::agent::{

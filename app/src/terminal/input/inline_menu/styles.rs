@@ -3,11 +3,11 @@
 //! This module provides common styling functions used across all inline menu
 //! implementations (models, slash commands, conversations) to ensure consistent
 //! visual design matching the Figma specifications.
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::{Fill, WarpTheme};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::color::ColorU;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::{Fill, HiveTheme};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::color::ColorU;
+use hiveui::{AppContext, SingletonEntity};
 
 /// Font size used for inline menu items.
 pub fn font_size(appearance: &Appearance) -> f32 {
@@ -43,15 +43,15 @@ pub fn item_background(
     }
 }
 
-pub fn primary_text_color(theme: &WarpTheme, background: Fill) -> Fill {
+pub fn primary_text_color(theme: &HiveTheme, background: Fill) -> Fill {
     theme.main_text_color(background)
 }
 
-pub fn secondary_text_color(theme: &WarpTheme, background: Fill) -> Fill {
+pub fn secondary_text_color(theme: &HiveTheme, background: Fill) -> Fill {
     theme.sub_text_color(background)
 }
 
-pub fn disabled_text_color(theme: &WarpTheme, background: Fill) -> Fill {
+pub fn disabled_text_color(theme: &HiveTheme, background: Fill) -> Fill {
     theme.disabled_text_color(background)
 }
 

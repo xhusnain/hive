@@ -1,23 +1,23 @@
 use std::collections::HashMap;
 
 use settings::Setting as _;
-use warp::integration_testing::command_search::{
+use hive::integration_testing::command_search::{
     assert_command_search_has_results, assert_command_search_is_open,
     assert_history_filter_is_active,
 };
-use warp::integration_testing::input::assert_workflow_info_box_is_open;
-use warp::integration_testing::step::new_step_with_default_assertions;
-use warp::integration_testing::terminal::{
+use hive::integration_testing::input::assert_workflow_info_box_is_open;
+use hive::integration_testing::step::new_step_with_default_assertions;
+use hive::integration_testing::terminal::{
     assert_input_editor_contents, wait_until_bootstrapped_single_pane_for_tab,
 };
-use warp::integration_testing::view_getters::single_input_view;
-use warp::integration_testing::{self};
-use warp::search::command_search::settings::ShowGlobalWorkflowsInUniversalSearch;
-use warp::sqlite_testing::set_user_and_hostname_for_commands;
-use warp::terminal::input::Input;
-use warp_terminal::model::session::get_local_hostname;
-use warp_terminal::shell::ShellType;
-use warpui_core::{ViewHandle, async_assert};
+use hive::integration_testing::view_getters::single_input_view;
+use hive::integration_testing::{self};
+use hive::search::command_search::settings::ShowGlobalWorkflowsInUniversalSearch;
+use hive::sqlite_testing::set_user_and_hostname_for_commands;
+use hive::terminal::input::Input;
+use hive_terminal::model::session::get_local_hostname;
+use hive_terminal::shell::ShellType;
+use hiveui_core::{ViewHandle, async_assert};
 
 use super::{TEST_ONLY_ASSETS, new_builder};
 use crate::Builder;
@@ -320,7 +320,7 @@ pub fn test_command_search_loads_history_from_nondefault_histfile_path() -> Buil
 /// histfile commands, effectively "enriching" them with metadata.
 ///
 /// Basically, if a user manually deletes a command from their shell histfile, it should not show
-/// up in Warp -- so we effectively do a "left join" on commands from the histfile with commands
+/// up in Hive -- so we effectively do a "left join" on commands from the histfile with commands
 /// loaded from sqlite.
 pub fn test_histfile_left_joined_with_persisted_history() -> Builder {
     new_builder()

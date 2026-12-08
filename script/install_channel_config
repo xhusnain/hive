@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Installs the warp_channel_config binary at a pinned revision.
+# Installs the hive_channel_config binary at a pinned revision.
 #
 # This script acts as a lockfile: the REVISION variable pins the exact version
 # of the config binary to the code that reads its output. Update REVISION when
@@ -10,9 +10,9 @@
 #   ./script/install_channel_config          # install if not already at pinned rev
 #   ./script/install_channel_config --force  # force reinstall
 
-REPO="ssh://git@github.com/warpdotdev/warp-channel-config.git"
+REPO="ssh://git@github.com/xhusnain/hive-channel-config.git"
 REVISION="e6140c3850df629c8e75a8cfecb9bdcd5df7f946"
-BIN_NAME="warp-channel-config"
+BIN_NAME="hive-channel-config"
 
 # Check for repo access before attempting to `cargo install` the binary.
 if ! ls_remote_error=$(git ls-remote --exit-code "${REPO}" HEAD 2>&1 >/dev/null); then

@@ -58,8 +58,8 @@ async fn preserves_response_trailers_and_repeated_headers() {
     let request = Request::builder()
         .uri("/")
         .header(HOST, "ingress.invalid")
-        .header("x-warp-preview-port", app_port.to_string())
-        .header("x-warp-preview-id", tests::preview(app_port).id.to_string())
+        .header("x-hive-preview-port", app_port.to_string())
+        .header("x-hive-preview-id", tests::preview(app_port).id.to_string())
         .header("te", "trailers")
         .body(Full::new(Bytes::new()))
         .unwrap();

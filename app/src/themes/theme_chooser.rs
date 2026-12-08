@@ -1,26 +1,26 @@
 use pathfinder_color::ColorU;
 use settings::Setting as _;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons;
-use warp_core::ui::theme::WarpTheme;
-use warp_editor::editor::NavigationKey;
-use warp_errors::report_if_error;
-use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons;
+use hive_core::ui::theme::HiveTheme;
+use hive_editor::editor::NavigationKey;
+use hive_errors::report_if_error;
+use hiveui::accessibility::{AccessibilityContent, HiveA11yRole};
+use hiveui::elements::{
     Align, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DispatchEventResult, Element, Empty, EventHandler, Fill, Flex, Hoverable, Icon,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Rect, SavePosition, ScrollStateHandle, Scrollable,
     ScrollableElement, ScrollbarWidth, Shrinkable, Stack, Text, UniformList, UniformListState,
 };
-use warpui::fonts::{FamilyId, Weight};
-use warpui::geometry::vector::vec2f;
-use warpui::keymap::FixedBinding;
-use warpui::platform::{Cursor, SystemTheme};
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::windowing::{StateEvent, WindowManager};
-use warpui::{
+use hiveui::fonts::{FamilyId, Weight};
+use hiveui::geometry::vector::vec2f;
+use hiveui::keymap::FixedBinding;
+use hiveui::platform::{Cursor, SystemTheme};
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::windowing::{StateEvent, WindowManager};
+use hiveui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, Tracked, TypedActionView,
     UpdateModel, View, ViewContext, ViewHandle,
 };
@@ -37,11 +37,11 @@ use crate::resource_center::{
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{ThemeSettings, respect_system_theme};
 use crate::themes::theme::{
-    RespectSystemTheme, SelectedSystemThemes, ThemeKind, WarpThemeConfig, render_preview,
+    RespectSystemTheme, SelectedSystemThemes, ThemeKind, HiveThemeConfig, render_preview,
 };
 use crate::ui_components::buttons::{close_button, icon_button};
 use crate::ui_components::window_focus_dimming::WindowFocusDimming;
-use crate::user_config::{WarpConfig, WarpConfigUpdateEvent, load_theme_configs, themes_dir};
+use crate::user_config::{HiveConfig, HiveConfigUpdateEvent, load_theme_configs, themes_dir};
 use crate::util::traffic_lights::{TrafficLightData, TrafficLightSide, traffic_light_data};
 use crate::window_settings::WindowSettings;
 use crate::workspace::PANEL_HEADER_HEIGHT;
@@ -145,7 +145,7 @@ pub struct ThemeChooser {
     search_editor: ViewHandle<EditorView>,
     referral_theme_status: ModelHandle<ReferralThemeStatus>,
     tips_completed: ModelHandle<TipsCompleted>,
-    window_id: warpui::WindowId,
+    window_id: hiveui::WindowId,
 }
 
 #[derive(Debug)]
@@ -160,7 +160,7 @@ pub enum ThemeChooserAction {
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings(vec![
         FixedBinding::new("up", ThemeChooserAction::Up, id!("ThemeChooser")),
@@ -172,7 +172,7 @@ pub fn init(app: &mut AppContext) {
 
 fn theme_chooser_items(
     referral_theme_status: &ReferralThemeStatus,
-    theme_config: &WarpThemeConfig,
+    theme_config: &HiveThemeConfig,
 ) -> Vec<ThemeChooserItem> {
     let sent_referral_theme_active = referral_theme_status.sent_referral_theme_active();
     let received_referral_theme_active = referral_theme_status.received_referral_theme_active();
@@ -219,9 +219,9 @@ impl ThemeChooser {
             me.update_themes(ctx);
         });
 
-        let warp_config_handle = WarpConfig::handle(ctx);
-        ctx.subscribe_to_model(&warp_config_handle, |me, _, event, ctx| {
-            if let WarpConfigUpdateEvent::Themes = event {
+        let hive_config_handle = HiveConfig::handle(ctx);
+        ctx.subscribe_to_model(&hive_config_handle, |me, _, event, ctx| {
+            if let HiveConfigUpdateEvent::Themes = event {
                 me.update_themes(ctx);
                 ctx.notify();
             }
@@ -242,7 +242,7 @@ impl ThemeChooser {
 
         let themes = theme_chooser_items(
             referral_theme_status.as_ref(ctx),
-            WarpConfig::as_ref(ctx).theme_config(),
+            HiveConfig::as_ref(ctx).theme_config(),
         );
 
         Self {
@@ -306,8 +306,8 @@ impl ThemeChooser {
         ctx.spawn(
             async move { load_theme_configs(&themes_dir()) },
             move |theme_chooser, loaded_themes, ctx| {
-                ctx.update_model(&WarpConfig::handle(ctx), move |warp_config, ctx| {
-                    warp_config.update_theme_config(loaded_themes, ctx);
+                ctx.update_model(&HiveConfig::handle(ctx), move |hive_config, ctx| {
+                    hive_config.update_theme_config(loaded_themes, ctx);
                 });
                 theme_chooser.update_themes(ctx);
                 theme_chooser.select_and_save_theme(&theme, ctx);
@@ -319,8 +319,8 @@ impl ThemeChooser {
         ctx.spawn(
             async move { load_theme_configs(&themes_dir()) },
             move |theme_chooser, loaded_themes, ctx| {
-                ctx.update_model(&WarpConfig::handle(ctx), move |warp_config, ctx| {
-                    warp_config.update_theme_config(loaded_themes, ctx);
+                ctx.update_model(&HiveConfig::handle(ctx), move |hive_config, ctx| {
+                    hive_config.update_theme_config(loaded_themes, ctx);
                 });
                 theme_chooser.update_themes(ctx);
                 theme_chooser.select_latest_theme(ctx);
@@ -515,7 +515,7 @@ impl ThemeChooser {
     fn update_themes(&mut self, ctx: &mut ViewContext<Self>) {
         *self.themes = theme_chooser_items(
             self.referral_theme_status.as_ref(ctx),
-            WarpConfig::as_ref(ctx).theme_config(),
+            HiveConfig::as_ref(ctx).theme_config(),
         );
     }
 
@@ -791,16 +791,16 @@ impl ThemeChooser {
                     .collect::<Vec<_>>()
                     .into_iter()
             });
-            let warp_theme = appearance.theme();
+            let hive_theme = appearance.theme();
 
             Scrollable::vertical(
                 self.scroll_state.clone(),
                 list.finish_scrollable(),
                 SCROLLBAR_WIDTH,
-                warp_theme
-                    .disabled_text_color(warp_theme.surface_2())
+                hive_theme
+                    .disabled_text_color(hive_theme.surface_2())
                     .into(),
-                warp_theme.main_text_color(warp_theme.surface_2()).into(),
+                hive_theme.main_text_color(hive_theme.surface_2()).into(),
                 Fill::None,
             )
             .finish()
@@ -845,7 +845,7 @@ impl View for ThemeChooser {
         Some(AccessibilityContent::new(
             "Theme chooser. Unfortunately, theme chooser window isn't compatible with screen readers yet.",
             "Press escape to close.",
-            WarpA11yRole::WindowRole,
+            HiveA11yRole::WindowRole,
         ))
     }
 
@@ -875,21 +875,21 @@ impl View for ThemeChooser {
 #[derive(Clone)]
 struct ThemeChooserItem {
     pub kind: ThemeKind,
-    warp_theme: WarpTheme,
+    hive_theme: HiveTheme,
     mouse_state: MouseStateHandle,
 }
 
 impl ThemeChooserItem {
-    pub fn new(kind: ThemeKind, warp_theme: WarpTheme) -> Self {
+    pub fn new(kind: ThemeKind, hive_theme: HiveTheme) -> Self {
         Self {
             kind,
-            warp_theme,
+            hive_theme,
             mouse_state: MouseStateHandle::default(),
         }
     }
 
     fn render_thumbnail(&self, font_family: FamilyId) -> Box<dyn Element> {
-        render_preview(&self.warp_theme, font_family, None)
+        render_preview(&self.hive_theme, font_family, None)
     }
 
     pub fn render(

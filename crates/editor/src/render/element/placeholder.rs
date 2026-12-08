@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use warpui_core::AppContext;
-use warpui_core::geometry::vector::{Vector2F, vec2f};
-use warpui_core::text_layout::{LayoutCache, Line};
+use hiveui_core::AppContext;
+use hiveui_core::geometry::vector::{Vector2F, vec2f};
+use hiveui_core::text_layout::{LayoutCache, Line};
 
 use super::{CursorData, RenderContext};
 use crate::content::text::BufferBlockStyle;

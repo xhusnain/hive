@@ -2,7 +2,7 @@ use cloud_object_models::{
     CloudEnvVarCollection, CloudEnvVarCollectionModel, EnvVar, EnvVarCollection, EnvVarValue,
 };
 use itertools::Itertools;
-use warp_util::path::ShellFamily;
+use hive_util::path::ShellFamily;
 
 pub mod active_env_var_collection_data;
 pub mod env_var_collection_block;
@@ -14,13 +14,13 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use warp_terminal::shell::ShellType;
+use hive_terminal::shell::ShellType;
 
 use crate::Appearance;
 use crate::cloud_object::model::generic_string_model::StringModel;
 use crate::cloud_object::model::json_model::JsonModel;
-use crate::drive::items::WarpDriveItem;
-use crate::drive::items::env_var_collection::WarpDriveEnvVarCollection;
+use crate::drive::items::HiveDriveItem;
+use crate::drive::items::env_var_collection::HiveDriveEnvVarCollection;
 use crate::server::sync_queue::QueueItem;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -145,7 +145,7 @@ impl StringModel for EnvVarCollection {
         true
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         true
     }
 
@@ -157,13 +157,13 @@ impl StringModel for EnvVarCollection {
         true
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         id: SyncId,
         _appearance: &Appearance,
         env_var_collection: &CloudEnvVarCollection,
-    ) -> Option<Box<dyn WarpDriveItem>> {
-        Some(Box::new(WarpDriveEnvVarCollection::new(
+    ) -> Option<Box<dyn HiveDriveItem>> {
+        Some(Box::new(HiveDriveEnvVarCollection::new(
             CloudObjectTypeAndId::GenericStringObject {
                 object_type: GenericStringObjectFormat::Json(JsonObjectType::EnvVarCollection),
                 id,
@@ -184,7 +184,7 @@ pub fn serialize_variables_for_shell<'s, I: IntoIterator<Item = (&'s str, &'s En
     shell_type: ShellType,
 ) -> String {
     match shell_type {
-        // Warp doesn't support newlines in fish so we can't use env syntax
+        // Hive doesn't support newlines in fish so we can't use env syntax
         ShellType::Fish => {
             serialize_variables_internal(pairs, "set -x ", " ", ";", " ", shell_type.into())
         }

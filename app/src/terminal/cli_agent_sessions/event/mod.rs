@@ -2,8 +2,8 @@ mod program_status;
 mod v1;
 
 use serde::Deserialize;
-use warp_core::cli_agent_protocol::{CLI_AGENT_NOTIFICATION_SENTINEL, PROGRAM_STATUS_SENTINEL};
-use warp_errors::report_error;
+use hive_core::cli_agent_protocol::{CLI_AGENT_NOTIFICATION_SENTINEL, PROGRAM_STATUS_SENTINEL};
+use hive_errors::report_error;
 
 use crate::terminal::CLIAgent;
 
@@ -32,7 +32,7 @@ pub enum CLIAgentEventType {
     Unknown(String),
 }
 
-/// How a CLI agent event reached Warp.
+/// How a CLI agent event reached Hive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CLIAgentEventSource {
     /// Structured OSC 777 notification from a rich plugin.

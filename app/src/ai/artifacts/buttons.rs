@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use cloud_object_models::NotebookId;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warpui::elements::{ChildView, Element, Empty, ParentElement, Wrap};
-use warpui::{AppContext, Entity, TypedActionView, View, ViewContext, ViewHandle};
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hiveui::elements::{ChildView, Element, Empty, ParentElement, Wrap};
+use hiveui::{AppContext, Entity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::{Artifact, file_button_label};
 use crate::terminal::input::MenuPositioning;
@@ -139,7 +139,7 @@ fn collect_buttons(
                 notebook_uid,
                 document_uid: _,
             } => {
-                // Only show plan button if synced to Warp Drive (has notebook_uid)
+                // Only show plan button if synced to Hive Drive (has notebook_uid)
                 if let Some(notebook_uid) = notebook_uid {
                     let button_text = title.clone().unwrap_or("Untitled Plan".to_string());
                     let theme = theme.clone();

@@ -1,10 +1,10 @@
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::context_flag::ContextFlag;
-use warp_core::ui::icons::Icon;
-use warpui::keymap::Trigger;
-use warpui::{SingletonEntity, ViewContext, ViewHandle};
+use hive_core::context_flag::ContextFlag;
+use hive_core::ui::icons::Icon;
+use hiveui::keymap::Trigger;
+use hiveui::{SingletonEntity, ViewContext, ViewHandle};
 
 use super::env_var_collection::{EnvVarCollectionAction, EnvVarCollectionView, VariableRowIndex};
 use crate::cloud_object::{CloudObject, Space};

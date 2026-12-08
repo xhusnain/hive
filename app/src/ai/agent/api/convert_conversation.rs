@@ -24,13 +24,13 @@ use ai::agent::action_result::{
 use ai::document::{AIDocumentId, AIDocumentVersion};
 use ai::llm_id::LLMId;
 use ai::skills::{ParsedSkill, SkillPathOrigin};
-use ai_types::{AIConversationId, TaskId, WarpAiExecutionContext, WarpAiOsContext};
+use ai_types::{AIConversationId, TaskId, HiveAiExecutionContext, HiveAiOsContext};
 use chrono::{DateTime, Local, TimeZone};
 use persistence::model::AgentConversationData;
-use warp_core::command::ExitCode;
-use warp_multi_agent_api as api;
-use warp_multi_agent_api::ask_user_question_result::answer_item::Answer as AskUserQuestionAnswer;
-use warp_terminal::model::{BlockId, BlockIndex};
+use hive_core::command::ExitCode;
+use hive_multi_agent_api as api;
+use hive_multi_agent_api::ask_user_question_result::answer_item::Answer as AskUserQuestionAnswer;
+use hive_terminal::model::{BlockId, BlockIndex};
 
 use crate::ai::agent::api::convert_from::{
     ConversionParams, ConvertAPIMessageToClientOutputMessage, MaybeAIAgentOutputMessage,
@@ -89,7 +89,7 @@ pub fn convert_conversation_data_to_ai_conversation(
             autoexecute_override: None,
             last_event_sequence: None,
             pinned: false,
-            use_warp_credits_instead_of_chatgpt: false,
+            use_hive_credits_instead_of_chatgpt: false,
         },
         RestorationMode::Continue => AgentConversationData {
             server_conversation_token: Some(
@@ -111,7 +111,7 @@ pub fn convert_conversation_data_to_ai_conversation(
             autoexecute_override: None,
             last_event_sequence: None,
             pinned: false,
-            use_warp_credits_instead_of_chatgpt: false,
+            use_hive_credits_instead_of_chatgpt: false,
         },
     };
 
@@ -195,8 +195,8 @@ pub(crate) fn convert_input_context(context: Option<&api::InputContext>) -> Arc<
     // Convert operating system and shell to execution environment
     if let (Some(os), Some(shell)) = (&context.operating_system, &context.shell) {
         result.push(AIAgentContext::ExecutionEnvironment(
-            WarpAiExecutionContext {
-                os: WarpAiOsContext {
+            HiveAiExecutionContext {
+                os: HiveAiOsContext {
                     category: if os.platform.is_empty() {
                         None
                     } else {
@@ -577,7 +577,7 @@ pub(crate) fn convert_tool_call_result_to_input(
     tool_call_map: &HashMap<String, &api::message::ToolCall>,
     document_versions: &mut HashMap<AIDocumentId, AIDocumentVersion>,
 ) -> Option<AIAgentInput> {
-    use warp_multi_agent_api::message::tool_call_result::Result as ToolCallResultType;
+    use hive_multi_agent_api::message::tool_call_result::Result as ToolCallResultType;
 
     let tool_call_id = tool_call_result.tool_call_id.clone();
     let context = convert_input_context(tool_call_result.context.as_ref());
@@ -1546,7 +1546,7 @@ pub(crate) fn convert_tool_call_result_to_input(
         Some(ToolCallResultType::Subagent(_)) => None,
         Some(ToolCallResultType::AskUserQuestion(result)) => {
             let ask_result = match &result.result {
-                Some(warp_multi_agent_api::ask_user_question_result::Result::Success(success)) => {
+                Some(hive_multi_agent_api::ask_user_question_result::Result::Success(success)) => {
                     AskUserQuestionResult::Success {
                         answers: success
                             .answers
@@ -1568,7 +1568,7 @@ pub(crate) fn convert_tool_call_result_to_input(
                             .collect(),
                     }
                 }
-                Some(warp_multi_agent_api::ask_user_question_result::Result::Error(err)) => {
+                Some(hive_multi_agent_api::ask_user_question_result::Result::Error(err)) => {
                     AskUserQuestionResult::Error(err.message.clone())
                 }
                 None => AskUserQuestionResult::Cancelled,

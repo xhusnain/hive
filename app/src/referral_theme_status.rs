@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use warp_core::safe_info;
-use warp_core::user_preferences::GetUserPreferences as _;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_core::safe_info;
+use hive_core::user_preferences::GetUserPreferences as _;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::server::server_api::referral::{ReferralInfo, ReferralsClient};
 

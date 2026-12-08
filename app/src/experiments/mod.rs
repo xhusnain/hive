@@ -1,9 +1,9 @@
-//! A framework for running A/B tests within Warp.
+//! A framework for running A/B tests within Hive.
 //!
 //! Before starting, please read the usage guide on Notion. The guide explains
 //! some important constraints that are required for proper use of the framework
 //! that we are not able to assert through automated testing.
-//! https://www.notion.so/warpdev/Experiment-Framework-Guide-88954c36a0c3469ea57b427b58249d5f?pvs=4
+//! https://www.notion.so/hivedev/Experiment-Framework-Guide-88954c36a0c3469ea57b427b58249d5f?pvs=4
 
 mod block_onboarding_layer;
 mod login_layer;
@@ -21,11 +21,11 @@ use dashmap::DashMap;
 pub use improved_palette_search_layer::{IMPROVED_PALETTE_SEARCH_LAYER, ImprovedPaletteSearch};
 use lazy_static::lazy_static;
 pub use login_layer::{AuthFlowInstructions, LOGIN_LAYER};
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::user_preferences::GetUserPreferences as _;
-use warp_errors::report_error;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::user_preferences::GetUserPreferences as _;
+use hive_errors::report_error;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::send_telemetry_sync_from_app_ctx;
 

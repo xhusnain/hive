@@ -16,18 +16,18 @@ use futures::executor::block_on;
 use mockito::Matcher;
 use serde_json::json;
 use tempfile::TempDir;
-use warp_cli::{Args, Command};
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::credentials::Credentials;
-use warp_server_client::base_client::{
+use hive_cli::{Args, Command};
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::credentials::Credentials;
+use hive_server_client::base_client::{
     AMBIENT_WORKLOAD_TOKEN_HEADER, PREWARMED_SANDBOX_WORKLOAD_TOKEN_HEADER,
 };
-use warp_server_client::network_logging::NetworkLogModel;
-use warpui::r#async::{FutureExt as _, Timer};
-use warpui::{App, SingletonEntity};
+use hive_server_client::network_logging::NetworkLogModel;
+use hiveui::r#async::{FutureExt as _, Timer};
+use hiveui::{App, SingletonEntity};
 
 use super::AgentDriver;
 use crate::LaunchMode;
@@ -37,7 +37,7 @@ use crate::server::server_api::ServerApiProvider;
 use crate::terminal::view::Event;
 use crate::workspace::view::tests::initialize_app;
 
-const CHILD_ENV: &str = "WARP_TEST_STANDBY_BOOTSTRAP";
+const CHILD_ENV: &str = "HIVE_TEST_STANDBY_BOOTSTRAP";
 const STEP_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[test]
@@ -67,8 +67,8 @@ fn standby_command_bootstrap_subprocess() {
         .env("XDG_DATA_HOME", home.join(".local/share"))
         .env("XDG_CACHE_HOME", home.join(".cache"))
         .env("OZ_WORKSPACE_ROOT", &workspace)
-        .env("WARP_ISOLATION_PLATFORM", "docker")
-        .env("WARP_WORKLOAD_TOKEN", "test-workload-token")
+        .env("HIVE_ISOLATION_PLATFORM", "docker")
+        .env("HIVE_WORKLOAD_TOKEN", "test-workload-token")
         .current_dir(&workspace)
         .kill_on_drop(true);
     for name in [

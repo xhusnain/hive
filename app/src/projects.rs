@@ -4,8 +4,8 @@ use std::sync::mpsc::SyncSender;
 
 use chrono::Utc;
 use persistence::model::Project;
-use warp_errors::report_error;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::persistence::ModelEvent;
 

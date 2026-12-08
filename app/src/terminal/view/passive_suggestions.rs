@@ -1,4 +1,4 @@
-use warpui::ViewContext;
+use hiveui::ViewContext;
 
 use super::TerminalView;
 use crate::server::telemetry::InteractionSource;

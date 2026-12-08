@@ -383,7 +383,7 @@ fn hook_identity(active: &ActiveBinding, envelope: &HookEnvelope) -> HookIdentit
     HookIdentity {
         format: active.adapter.format(),
         project_dir: project_dir(active, envelope),
-        warp_version: envelope.warp_version.clone(),
+        hive_version: envelope.hive_version.clone(),
         run_id: envelope.run.as_ref().map(|run| run.run_id.clone()),
         user_email: envelope.user_email.clone(),
         remote,

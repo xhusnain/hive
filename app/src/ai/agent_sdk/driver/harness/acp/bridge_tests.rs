@@ -5,7 +5,7 @@ use std::time::Duration;
 use futures::executor::block_on;
 use futures::io::{AsyncBufReadExt as _, AsyncWriteExt as _, BufReader};
 use instant::Instant;
-use warp_util::path::ShellFamily;
+use hive_util::path::ShellFamily;
 
 use super::{
     BridgeEndpoint, BridgeListener, BridgeReader, BridgeStream, BridgeWriter, MAX_TOKEN_LINE,
@@ -27,13 +27,13 @@ fn bridge_command_names_the_executable_and_the_launch_file_escaped_for_the_shell
     );
 
     let command = render_bridge_command(
-        Path::new(r"C:\Program Files\Hive\warp.exe"),
+        Path::new(r"C:\Program Files\Hive\hive.exe"),
         Path::new(r"C:\Temp\oz-acp-x\launch.json"),
         ShellFamily::PowerShell,
     );
     assert_eq!(
         command,
-        r"& C:\Program` Files\Hive\warp.exe acp-bridge --launch-file C:\Temp\oz-acp-x\launch.json | Out-Host"
+        r"& C:\Program` Files\Hive\hive.exe acp-bridge --launch-file C:\Temp\oz-acp-x\launch.json | Out-Host"
     );
 }
 

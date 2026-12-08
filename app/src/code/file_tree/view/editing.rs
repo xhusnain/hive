@@ -9,10 +9,10 @@ use std::sync::Arc;
 
 use repo_metadata::file_tree_store::FileTreeEntryState;
 use repo_metadata::{FileMetadata, FileTreeEntry};
-use warp_core::send_telemetry_from_ctx;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::ViewContext;
-use warpui::elements::MouseStateHandle;
+use hive_core::send_telemetry_from_ctx;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::ViewContext;
+use hiveui::elements::MouseStateHandle;
 
 use super::{FileTreeIdentifier, FileTreeItem, FileTreeView};
 use crate::code::file_tree::FileTreeEvent;
@@ -106,7 +106,7 @@ impl FileTreeView {
                 metadata: FileMetadata::from_standardized(path.join("new_file"), false).into(),
                 depth: depth + 1,
                 mouse_state_handle: MouseStateHandle::default(),
-                draggable_state: warpui::elements::DraggableState::default(),
+                draggable_state: hiveui::elements::DraggableState::default(),
             },
         );
 

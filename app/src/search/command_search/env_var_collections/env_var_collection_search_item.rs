@@ -1,16 +1,16 @@
 use cloud_object_models::CloudEnvVarCollection;
 use itertools::Itertools;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::item::SearchItem;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::item::SearchItem;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, Highlight, Icon, MainAxisAlignment,
     MainAxisSize, ParentElement, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::search::command_search::searcher::CommandSearchItemAction;
 use crate::search::env_var_collections::fuzzy_match::FuzzyMatchEnvVarCollectionResult;

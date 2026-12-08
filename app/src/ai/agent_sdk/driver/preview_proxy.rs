@@ -19,12 +19,12 @@ pub(super) struct Manager {
 fn listener_port(value: &str) -> anyhow::Result<u16> {
     anyhow::ensure!(
         value.bytes().all(|byte| byte.is_ascii_digit()),
-        "WARP_PREVIEW_PROXY_PORT must be a decimal port from 1 to 65535"
+        "HIVE_PREVIEW_PROXY_PORT must be a decimal port from 1 to 65535"
     );
     let port = value
         .parse::<u16>()
-        .context("Invalid WARP_PREVIEW_PROXY_PORT")?;
-    anyhow::ensure!(port != 0, "WARP_PREVIEW_PROXY_PORT must not be zero");
+        .context("Invalid HIVE_PREVIEW_PROXY_PORT")?;
+    anyhow::ensure!(port != 0, "HIVE_PREVIEW_PROXY_PORT must not be zero");
     Ok(port)
 }
 
@@ -43,8 +43,8 @@ impl Manager {
             "Preview proxy execution ID must be positive"
         );
         let port = listener_port(
-            &std::env::var("WARP_PREVIEW_PROXY_PORT")
-                .context("WARP_PREVIEW_PROXY_PORT must be supplied when the proxy is enabled")?,
+            &std::env::var("HIVE_PREVIEW_PROXY_PORT")
+                .context("HIVE_PREVIEW_PROXY_PORT must be supplied when the proxy is enabled")?,
         )?;
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()

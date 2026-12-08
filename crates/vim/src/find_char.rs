@@ -1,4 +1,4 @@
-use warpui_core::text::TextBuffer;
+use hiveui_core::text::TextBuffer;
 
 use crate::vim::{Direction, FindCharDestination, FindCharMotion};
 

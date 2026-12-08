@@ -8,7 +8,7 @@ fn llm_provider_task_secret_wire_value_converts_without_exposing_credentials() {
         "apiKey": "private-key",
         "baseUrl": "https://example.test/v1"
     });
-    let value: warp_graphql::queries::task_secrets::ManagedSecretValue =
+    let value: hive_graphql::queries::task_secrets::ManagedSecretValue =
         serde_json::from_value(wire).unwrap();
     assert!(!format!("{value:?}").contains("private-key"));
 
@@ -398,12 +398,12 @@ fn test_docker_registry_field_sizes_never_rejected() {
 fn test_serialize_aws_ecr_credential() {
     let secret = ManagedSecretValue::aws_ecr_credential(
         "123456789012.dkr.ecr.us-east-1.amazonaws.com",
-        "arn:aws:iam::123456789012:role/warp-ecr-pull-role",
+        "arn:aws:iam::123456789012:role/hive-ecr-pull-role",
     );
     let serialized = serde_json::to_string(&secret).expect("failed to serialize");
     assert_eq!(
         serialized,
-        "{\"registry_host\":\"123456789012.dkr.ecr.us-east-1.amazonaws.com\",\"role_arn\":\"arn:aws:iam::123456789012:role/warp-ecr-pull-role\"}"
+        "{\"registry_host\":\"123456789012.dkr.ecr.us-east-1.amazonaws.com\",\"role_arn\":\"arn:aws:iam::123456789012:role/hive-ecr-pull-role\"}"
     );
 }
 
@@ -414,11 +414,11 @@ fn test_serialize_aws_ecr_credential() {
 fn test_debug_representation_no_secrets_aws_ecr_credential() {
     let secret = ManagedSecretValue::aws_ecr_credential(
         "123456789012.dkr.ecr.us-east-1.amazonaws.com",
-        "arn:aws:iam::123456789012:role/warp-ecr-pull-role",
+        "arn:aws:iam::123456789012:role/hive-ecr-pull-role",
     );
     let debug_representation = format!("{:?}", secret);
     assert!(
-        !debug_representation.contains("warp-ecr-pull-role"),
+        !debug_representation.contains("hive-ecr-pull-role"),
         "debug representation contains role_arn: {debug_representation}"
     );
 }

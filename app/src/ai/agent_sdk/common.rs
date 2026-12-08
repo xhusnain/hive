@@ -12,16 +12,16 @@ use cloud_objects::cloud_object::Owner;
 use cloud_objects::ids::{ServerId, SyncId};
 use futures::TryFutureExt;
 use inquire::{InquireError, Select};
-use warp_cli::agent::Harness;
-use warp_cli::environment::{EnvironmentCreateArgs, EnvironmentUpdateArgs};
-use warp_cli::scope::{ObjectScope, TeamSelection};
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warpui::r#async::FutureExt;
-use warpui::{AppContext, GetSingletonModelHandle, SingletonEntity as _, UpdateModel};
+use hive_cli::agent::Harness;
+use hive_cli::environment::{EnvironmentCreateArgs, EnvironmentUpdateArgs};
+use hive_cli::scope::{ObjectScope, TeamSelection};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::r#async::FutureExt;
+use hiveui::{AppContext, GetSingletonModelHandle, SingletonEntity as _, UpdateModel};
 
 use crate::ai::agent::conversation::ServerAIConversationMetadata;
-use crate::ai::agent_sdk::driver::{AgentDriverError, WARP_DRIVE_SYNC_TIMEOUT};
+use crate::ai::agent_sdk::driver::{AgentDriverError, HIVE_DRIVE_SYNC_TIMEOUT};
 use crate::ai::cloud_environments::environment_matches_scope;
 use crate::ai::llms::{LLMPreferences, is_model_allowed_for_scope};
 use crate::cloud_object::{CloudObject, CloudObjectLookup as _};
@@ -284,13 +284,13 @@ where
     }
 }
 
-/// Refresh Warp Drive before executing an operation.
-pub fn refresh_warp_drive(
+/// Refresh Hive Drive before executing an operation.
+pub fn refresh_hive_drive(
     ctx: &AppContext,
 ) -> impl Future<Output = anyhow::Result<()>> + Send + 'static + use<> {
     UpdateManager::as_ref(ctx)
         .initial_load_complete()
-        .with_timeout(WARP_DRIVE_SYNC_TIMEOUT)
+        .with_timeout(HIVE_DRIVE_SYNC_TIMEOUT)
         .map_err(|_| anyhow::anyhow!("Timed out waiting for Drive to sync"))
 }
 
@@ -363,7 +363,7 @@ pub enum EnvironmentChoice {
 
 impl EnvironmentChoice {
     /// Resolve the environment to use when creating an agent operation.
-    /// Warp Drive *must* have been synced first.
+    /// Hive Drive *must* have been synced first.
     pub fn resolve_for_create(
         args: EnvironmentCreateArgs,
         team_scope: &(impl TeamScope + ?Sized),
@@ -404,7 +404,7 @@ impl EnvironmentChoice {
 
             // If there are no synced environments, require the user to create one or use --no-environment.
             if options.len() == 1 {
-                let cli_name = warp_cli::binary_name().unwrap_or_else(|| "warp".to_string());
+                let cli_name = hive_cli::binary_name().unwrap_or_else(|| "hive".to_string());
                 return Err(ResolveConfigurationError::Other(anyhow::anyhow!(
                     "No environments are configured for this account.\n\
 You can create an environment with `{cli_name} environment create`.\n\
@@ -431,7 +431,7 @@ Without an environment, the agent will not be able to access private repositorie
 
     /// Resolve the environment to use when updating an agent integration. If the user did not
     /// request any changes to the environment, this returns `Ok(None)`.
-    /// Warp Drive *must* have been synced first.
+    /// Hive Drive *must* have been synced first.
     pub fn resolve_for_update(
         args: EnvironmentUpdateArgs,
         ctx: &AppContext,

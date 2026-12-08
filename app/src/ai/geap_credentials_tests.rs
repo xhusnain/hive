@@ -3,9 +3,9 @@ use std::time::{Duration, SystemTime};
 
 use ai::api_keys::ApiKeyManager;
 use settings::{PrivatePreferences, PublicPreferences};
-use warp_features::FeatureFlag;
-use warpui::{AddSingletonModel, App};
-use warpui_extras::user_preferences;
+use hive_features::FeatureFlag;
+use hiveui::{AddSingletonModel, App};
+use hiveui_extras::user_preferences;
 
 use super::*;
 use crate::server::server_api::ServerApiProvider;
@@ -17,8 +17,8 @@ use crate::workspaces::workspace::{HostEnablementSetting, LlmHostSettings, Works
 
 // ── pure helpers ────────────────────────────────────────────────
 
-const TEST_AUDIENCE: &str = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/warp-pool/providers/warp-provider";
-const TEST_SA_EMAIL: &str = "warp-geap@test-project.iam.gserviceaccount.com";
+const TEST_AUDIENCE: &str = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/hive-pool/providers/hive-provider";
+const TEST_SA_EMAIL: &str = "hive-geap@test-project.iam.gserviceaccount.com";
 
 #[test]
 fn mint_binding_from_parts_trims_and_normalizes() {
@@ -201,7 +201,7 @@ fn initialize_app(app: &mut App, workspaces: Vec<Workspace>) {
         PrivatePreferences::new(Box::<user_preferences::in_memory::InMemoryPreferences>::default())
     });
     app.add_singleton_model(|_| ServerApiProvider::new_for_test());
-    let auth_state_provider = warp_server_auth::auth_state::AuthStateProvider::new_for_test();
+    let auth_state_provider = hive_server_auth::auth_state::AuthStateProvider::new_for_test();
     let auth_state = auth_state_provider.get().clone();
     app.add_singleton_model(|_| auth_state_provider);
     app.add_singleton_model(crate::settings::AISettings::new_with_defaults);
@@ -220,7 +220,7 @@ fn initialize_app(app: &mut App, workspaces: Vec<Workspace>) {
         )
     });
     app.update(|ctx| {
-        warpui_extras::secure_storage::register_noop("test", ctx);
+        hiveui_extras::secure_storage::register_noop("test", ctx);
         ctx.add_singleton_model(ApiKeyManager::new);
     });
 }

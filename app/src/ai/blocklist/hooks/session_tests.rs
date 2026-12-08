@@ -6,7 +6,7 @@ use ai::hooks::{DeclaredBinding, HookBoundary, HookPayload, HookRegistry};
 use ai::llm_id::LLMId;
 use chrono::Local;
 use instant::Instant;
-use warpui::{App, SingletonEntity};
+use hiveui::{App, SingletonEntity};
 
 use super::*;
 use crate::ai::agent::CancellationReason;

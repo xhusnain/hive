@@ -9,10 +9,10 @@ use cloud_object_models::{
 };
 use cloud_objects::ids::ServerId;
 use uuid::Uuid;
-use warp_core::execution_mode::ExecutionMode;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_util::path::EscapeChar;
-use warpui::{App, EntityId, ModelHandle, SingletonEntity};
+use hive_core::execution_mode::ExecutionMode;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_util::path::EscapeChar;
+use hiveui::{App, EntityId, ModelHandle, SingletonEntity};
 
 use super::{BlocklistAIHistoryModel, BlocklistAIPermissions};
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
@@ -688,7 +688,7 @@ fn test_can_write_files_mcp_config_always_denied() {
 
         let mcp_config_paths = vec![
             PathBuf::from("/project/.mcp.json"),
-            PathBuf::from("/project/.warp/.mcp.json"),
+            PathBuf::from("/project/.hive/.mcp.json"),
             PathBuf::from("/project/.codex/config.toml"),
         ];
 
@@ -725,7 +725,7 @@ fn cloud_mcp_config_writes_follow_profile_permissions() {
         state.permissions.read(&app, |permissions, ctx| {
             let result = permissions.can_write_files(
                 &state.convo_id,
-                &[PathBuf::from("/project/.warp/.mcp.json")],
+                &[PathBuf::from("/project/.hive/.mcp.json")],
                 Some(state.terminal_view_id),
                 &test_scope(),
                 ctx,
@@ -763,7 +763,7 @@ fn cloud_auto_approve_allows_mcp_config_writes() {
         state.permissions.read(&app, |permissions, ctx| {
             let result = permissions.can_write_files(
                 &state.convo_id,
-                &[PathBuf::from("/project/.warp/.mcp.json")],
+                &[PathBuf::from("/project/.hive/.mcp.json")],
                 Some(state.terminal_view_id),
                 &test_scope(),
                 ctx,
@@ -790,7 +790,7 @@ fn local_app_auto_approve_requires_mcp_config_approval() {
         state.permissions.read(&app, |permissions, ctx| {
             let result = permissions.can_write_files(
                 &state.convo_id,
-                &[PathBuf::from("/project/.warp/.mcp.json")],
+                &[PathBuf::from("/project/.hive/.mcp.json")],
                 Some(state.terminal_view_id),
                 &test_scope(),
                 ctx,
@@ -817,7 +817,7 @@ fn local_cli_auto_approve_requires_mcp_config_approval() {
         state.permissions.read(&app, |permissions, ctx| {
             let result = permissions.can_write_files(
                 &state.convo_id,
-                &[PathBuf::from("/project/.warp/.mcp.json")],
+                &[PathBuf::from("/project/.hive/.mcp.json")],
                 Some(state.terminal_view_id),
                 &test_scope(),
                 ctx,

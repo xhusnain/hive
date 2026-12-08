@@ -4,8 +4,8 @@ use cloud_objects::cloud_object::Owner;
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
 use session_sharing_protocol::common::SessionId;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, SingletonEntity, TypedActionView, ViewHandle};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, SingletonEntity, TypedActionView, ViewHandle};
 
 use super::{SharingDialog, SharingDialogAction, SharingDialogMode};
 use crate::cloud_object::model::persistence::CloudModel;
@@ -330,7 +330,7 @@ fn assert_set_link_permissions_dispatch(
 
         let object_uid = add_shareable_object(&mut app);
         let dialog = app.add_typed_action_view(window_id, |ctx| {
-            SharingDialog::new(Some(ShareableObject::WarpDriveObject(object_uid)), ctx)
+            SharingDialog::new(Some(ShareableObject::HiveDriveObject(object_uid)), ctx)
         });
 
         set_link_permissions(&dialog, access_level, &mut app);

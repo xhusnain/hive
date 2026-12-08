@@ -9,26 +9,26 @@ use cloud_objects::ids::{ClientId, ServerId, SyncId};
 use itertools::Itertools;
 use pathfinder_geometry::vector::vec2f;
 use string_offset::CharOffset;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::{self, ICON_DIMENSIONS, Icon};
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{AnsiColorIdentifier, Fill};
-use warp_editor::editor::NavigationKey;
-use warp_errors::report_error;
-use warp_server_auth::user_uid::UserUid;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::{self, ICON_DIMENSIONS, Icon};
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{AnsiColorIdentifier, Fill};
+use hive_editor::editor::NavigationKey;
+use hive_errors::report_error;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     Align, Border, ChildAnchor, Clipped, ClippedScrollStateHandle, ClippedScrollable,
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
     ParentOffsetBounds, Radius, ScrollbarWidth, Shrinkable, Stack,
 };
-use warpui::fonts::{FamilyId, Weight};
-use warpui::platform::Cursor;
-use warpui::presenter::ChildView;
-use warpui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::{FamilyId, Weight};
+use hiveui::platform::Cursor;
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateView, View,
     ViewContext, ViewHandle,
 };
@@ -43,8 +43,8 @@ use crate::cloud_object::CloudObject;
 use crate::cloud_object::breadcrumbs::{ContainingObject, ContainingObjectKind};
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
 use crate::drive::DriveObjectType;
-use crate::drive::cloud_object_styling::warp_drive_icon_color;
-use crate::drive::items::WarpDriveItemId;
+use crate::drive::cloud_object_styling::hive_drive_icon_color;
+use crate::drive::items::HiveDriveItemId;
 use crate::editor::{
     EditorOptions, EditorView, EnterAction, EnterSettings, Event as EditorEvent, InteractionState,
     PlainTextEditorViewAction as EditorAction, PropagateAndNoOpNavigationKeys, TextOptions,
@@ -151,7 +151,7 @@ pub struct WorkflowModal {
     pub(super) ai_metadata_assist_state: AiAssistState,
     breadcrumbs: Option<Vec<BreadcrumbState<ContainingObject>>>,
     /// ID of the breadcrumb space/folder a user clicked on before the unsaved dialog popped up
-    clicked_breadcrumb: Option<WarpDriveItemId>,
+    clicked_breadcrumb: Option<HiveDriveItemId>,
     menu: ViewHandle<Menu<WorkflowModalAction>>,
     menu_open: bool,
     arguments_clipped_scroll_state: ClippedScrollStateHandle,
@@ -169,7 +169,7 @@ pub enum WorkflowModalAction {
     CloseUnsavedChangesDialog,
     ForceClose,
     AiAssist,
-    ViewInWarpDrive(WarpDriveItemId),
+    ViewInHiveDrive(HiveDriveItemId),
     OpenOverflowMenu,
     CopyObjectToClipboard,
     TrashObject,
@@ -180,7 +180,7 @@ pub enum WorkflowModalEvent {
     UpdatedWorkflow(SyncId),
     AiAssistError(String),
     AiAssistUpgradeError(Option<ServerId>, UserUid),
-    ViewInWarpDrive(WarpDriveItemId),
+    ViewInHiveDrive(HiveDriveItemId),
 }
 
 /// A grouping of various error states the modal can be in. Any of these being
@@ -423,7 +423,7 @@ impl WorkflowModal {
     #[allow(dead_code)]
     fn populate(&mut self, workflow: Workflow, ctx: &mut ViewContext<Self>) {
         // Sanitize the arguments generated for the workflow by removing any illegal characters.
-        // Necessary since Warp AI command search sometimes provides arguments in an invalid argument format.
+        // Necessary since Hive AI command search sometimes provides arguments in an invalid argument format.
         let mut sanitized_content = workflow.content().to_string();
         let sanitized_arguments = workflow
             .arguments()
@@ -598,8 +598,8 @@ impl WorkflowModal {
         title_is_empty && description_is_empty && content_is_empty
     }
 
-    fn view_in_warp_drive(&mut self, id: WarpDriveItemId, ctx: &mut ViewContext<Self>) {
-        ctx.emit(WorkflowModalEvent::ViewInWarpDrive(id));
+    fn view_in_hive_drive(&mut self, id: HiveDriveItemId, ctx: &mut ViewContext<Self>) {
+        ctx.emit(WorkflowModalEvent::ViewInHiveDrive(id));
         self.close(false /* force */, ctx);
         self.clicked_breadcrumb = None;
     }
@@ -1399,8 +1399,8 @@ impl WorkflowModal {
         let workflow_icon = Container::new(
             ConstrainedBox::new(
                 Icon::from(DriveObjectType::Workflow)
-                    .to_warpui_icon(
-                        warp_drive_icon_color(appearance, DriveObjectType::Workflow).into(),
+                    .to_hiveui_icon(
+                        hive_drive_icon_color(appearance, DriveObjectType::Workflow).into(),
                     )
                     .finish(),
             )
@@ -1443,10 +1443,10 @@ impl WorkflowModal {
                 appearance,
                 |ctx, _, object| {
                     let item_id = match object.kind {
-                        ContainingObjectKind::Object(id) => WarpDriveItemId::Object(id),
-                        ContainingObjectKind::Space(space) => WarpDriveItemId::Space(space),
+                        ContainingObjectKind::Object(id) => HiveDriveItemId::Object(id),
+                        ContainingObjectKind::Space(space) => HiveDriveItemId::Space(space),
                     };
-                    ctx.dispatch_typed_action(WorkflowModalAction::ViewInWarpDrive(item_id));
+                    ctx.dispatch_typed_action(WorkflowModalAction::ViewInHiveDrive(item_id));
                 },
             );
 
@@ -1697,7 +1697,7 @@ impl WorkflowModal {
             let text_and_icon = TextAndIcon::new(
                 TextAndIconAlignment::TextFirst,
                 label.to_string(),
-                icon.to_warpui_icon(appearance.theme().active_ui_text_color()),
+                icon.to_hiveui_icon(appearance.theme().active_ui_text_color()),
                 MainAxisSize::Min,
                 MainAxisAlignment::Center,
                 vec2f(16., 16.),
@@ -1914,17 +1914,17 @@ impl TypedActionView for WorkflowModal {
             WorkflowModalAction::ForceClose => {
                 self.close(true, ctx);
                 if let Some(id) = self.clicked_breadcrumb {
-                    self.view_in_warp_drive(id, ctx);
+                    self.view_in_hive_drive(id, ctx);
                 }
             }
             WorkflowModalAction::AiAssist => self.issue_request(ctx),
-            WorkflowModalAction::ViewInWarpDrive(id) => {
+            WorkflowModalAction::ViewInHiveDrive(id) => {
                 if self.should_show_unsaved_changes_dialog(ctx) {
                     self.clicked_breadcrumb = Some(*id);
                     self.show_unsaved_changes_dialog(ctx);
                     return;
                 }
-                self.view_in_warp_drive(*id, ctx)
+                self.view_in_hive_drive(*id, ctx)
             }
             WorkflowModalAction::OpenOverflowMenu => self.open_overflow_menu(ctx),
             WorkflowModalAction::CopyObjectToClipboard => self.copy_object_to_clipboard(ctx),

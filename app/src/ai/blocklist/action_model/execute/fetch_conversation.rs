@@ -2,8 +2,8 @@ use ai::agent::action::AIAgentActionType;
 use ai::agent::action_result::{AIAgentActionResultType, FetchConversationResult};
 use futures::FutureExt;
 use futures::future::BoxFuture;
-use warp_errors::report_error;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::BlocklistAIHistoryModel;
@@ -78,7 +78,7 @@ fn materialize_conversation(
         ));
     };
 
-    let tasks: Vec<warp_multi_agent_api::Task> = conversation
+    let tasks: Vec<hive_multi_agent_api::Task> = conversation
         .all_tasks()
         .filter_map(|task| task.source().cloned())
         .collect();

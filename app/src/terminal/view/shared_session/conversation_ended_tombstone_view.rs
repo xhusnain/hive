@@ -2,18 +2,18 @@ use std::path::Path;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use cloud_objects::ids::SyncId;
-use warp_core::paths::home_relative_path;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{AnsiColorIdentifier, Fill};
-use warpui::elements::{
+use hive_core::paths::home_relative_path;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{AnsiColorIdentifier, Fill};
+use hiveui::elements::{
     Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Expanded, Flex, MainAxisSize, Padding, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -161,7 +161,7 @@ pub struct ConversationEndedTombstoneView {
     #[cfg(not(target_family = "wasm"))]
     continue_locally_button: Option<ViewHandle<ActionButton>>,
     #[cfg(target_family = "wasm")]
-    open_in_warp_button: Option<ViewHandle<ActionButton>>,
+    open_in_hive_button: Option<ViewHandle<ActionButton>>,
 }
 
 impl ConversationEndedTombstoneView {
@@ -227,9 +227,9 @@ impl ConversationEndedTombstoneView {
         };
 
         // In wasm, continuing locally is impossible so we instead
-        // offer to open the conversation in warp (where you can continue locally).
+        // offer to open the conversation in hive (where you can continue locally).
         #[cfg(target_family = "wasm")]
-        let open_in_warp_button =
+        let open_in_hive_button =
             if matches!(tombstone_cta, Some(TombstoneCta::ContinueInCloud { .. })) {
                 None
             } else {
@@ -239,7 +239,7 @@ impl ConversationEndedTombstoneView {
                             .with_tooltip("Open this conversation in the Hive desktop app")
                             .on_click(move |ctx| {
                                 ctx.dispatch_typed_action(
-                                    ConversationEndedTombstoneAction::OpenInWarp(conv_id),
+                                    ConversationEndedTombstoneAction::OpenInHive(conv_id),
                                 );
                             })
                     })
@@ -253,7 +253,7 @@ impl ConversationEndedTombstoneView {
             #[cfg(not(target_family = "wasm"))]
             continue_locally_button,
             #[cfg(target_family = "wasm")]
-            open_in_warp_button,
+            open_in_hive_button,
         };
 
         ctx.subscribe_to_view(
@@ -278,7 +278,7 @@ impl ConversationEndedTombstoneView {
                         ctx
                     );
                     ctx.clipboard()
-                        .write(warpui::clipboard::ClipboardContent::plain_text(
+                        .write(hiveui::clipboard::ClipboardContent::plain_text(
                             branch.clone(),
                         ));
                 }
@@ -363,7 +363,7 @@ impl ConversationEndedTombstoneView {
             Fill::Solid(theme.ansi_fg_green())
         };
         let icon_element = Container::new(
-            ConstrainedBox::new(icon.to_warpui_icon(icon_color).finish())
+            ConstrainedBox::new(icon.to_hiveui_icon(icon_color).finish())
                 .with_height(14.)
                 .with_width(14.)
                 .finish(),
@@ -505,10 +505,10 @@ impl ConversationEndedTombstoneView {
         #[cfg(target_family = "wasm")]
         {
             // Don't show on mobile devices - they can't use the desktop app
-            if !warpui::platform::wasm::is_mobile_device()
-                && let Some(ref open_in_warp_button) = self.open_in_warp_button
+            if !hiveui::platform::wasm::is_mobile_device()
+                && let Some(ref open_in_hive_button) = self.open_in_hive_button
             {
-                row.add_child(ChildView::new(open_in_warp_button).finish());
+                row.add_child(ChildView::new(open_in_hive_button).finish());
                 has_button = true;
             }
         }
@@ -551,7 +551,7 @@ pub enum ConversationEndedTombstoneAction {
     #[cfg(not(target_family = "wasm"))]
     ContinueLocally(AIConversationId),
     #[cfg(target_family = "wasm")]
-    OpenInWarp(AIConversationId),
+    OpenInHive(AIConversationId),
 }
 
 impl View for ConversationEndedTombstoneView {
@@ -651,8 +651,8 @@ impl TypedActionView for ConversationEndedTombstoneView {
                 });
             }
             #[cfg(target_family = "wasm")]
-            ConversationEndedTombstoneAction::OpenInWarp(conversation_id) => {
-                send_telemetry_from_ctx!(AgentManagementTelemetryEvent::TombstoneOpenInWarp, ctx);
+            ConversationEndedTombstoneAction::OpenInHive(conversation_id) => {
+                send_telemetry_from_ctx!(AgentManagementTelemetryEvent::TombstoneOpenInHive, ctx);
                 let conversation = BlocklistAIHistoryModel::handle(ctx)
                     .as_ref(ctx)
                     .conversation(conversation_id);
@@ -663,7 +663,7 @@ impl TypedActionView for ConversationEndedTombstoneView {
                         if let Ok(url) = url::Url::parse(&url_string) {
                             ctx.dispatch_typed_action(&WorkspaceAction::OpenLinkOnDesktop(url));
                         } else {
-                            warp_errors::report_error!(
+                            hive_errors::report_error!(
                                 "Failed to parse conversation URL",
                                 extra: { "url" => %url_string }
                             );
@@ -672,7 +672,7 @@ impl TypedActionView for ConversationEndedTombstoneView {
                         log::warn!("No server conversation token available for conversation");
                     }
                 } else {
-                    warp_errors::report_error!("Conversation not found in history model");
+                    hive_errors::report_error!("Conversation not found in history model");
                 }
             }
         }

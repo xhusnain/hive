@@ -1,12 +1,12 @@
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use warp_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use warp_features::FeatureFlag;
+use hive_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use hive_features::FeatureFlag;
 
 #[derive(Debug, EnumDiscriminants)]
 #[strum_discriminants(derive(EnumIter))]
 pub(super) enum CliTelemetryEvent {
-    /// Executing `warp agent run`
+    /// Executing `hive agent run`
     AgentRun {
         gui: bool,
         requested_mcp_servers: usize,
@@ -19,168 +19,168 @@ pub(super) enum CliTelemetryEvent {
         /// transport the run actually got is reported to the server separately.
         requested_transport: Option<&'static str>,
     },
-    /// Executing `warp agent run-ambient`
+    /// Executing `hive agent run-ambient`
     AgentRunAmbient,
-    /// Executing `warp agent run-cloud-standby`
+    /// Executing `hive agent run-cloud-standby`
     AgentRunCloudStandby,
-    /// Executing `warp agent profile list`
+    /// Executing `hive agent profile list`
     AgentProfileList,
-    /// Executing `warp agent list`
+    /// Executing `hive agent list`
     AgentList,
-    /// Executing `warp agent get`
+    /// Executing `hive agent get`
     AgentGet,
-    /// Executing `warp agent create`
+    /// Executing `hive agent create`
     AgentCreate,
-    /// Executing `warp agent update`
+    /// Executing `hive agent update`
     AgentUpdate,
-    /// Executing `warp agent delete`
+    /// Executing `hive agent delete`
     AgentDelete,
-    /// Executing `warp agent skills`
+    /// Executing `hive agent skills`
     AgentSkills,
-    /// Executing `warp environment list`
+    /// Executing `hive environment list`
     EnvironmentList,
-    /// Executing `warp environment create`
+    /// Executing `hive environment create`
     EnvironmentCreate,
-    /// Executing `warp environment delete`
+    /// Executing `hive environment delete`
     EnvironmentDelete,
-    /// Executing `warp environment update`
+    /// Executing `hive environment update`
     EnvironmentUpdate,
-    /// Executing `warp environment get`
+    /// Executing `hive environment get`
     EnvironmentGet,
-    /// Executing `warp environment image list`
+    /// Executing `hive environment image list`
     EnvironmentImageList,
     EnvironmentCheckout,
-    /// Executing `warp mcp list`
+    /// Executing `hive mcp list`
     MCPList,
-    /// Executing `warp model list`
+    /// Executing `hive model list`
     ModelList,
-    /// Executing `warp memory-store list`
+    /// Executing `hive memory-store list`
     MemoryStoreList,
-    /// Executing `warp memory list`
+    /// Executing `hive memory list`
     MemoryStoreListMemories,
-    /// Executing `warp memory create`
+    /// Executing `hive memory create`
     MemoryStoreCreateMemory,
-    /// Executing `warp memory update`
+    /// Executing `hive memory update`
     MemoryStoreUpdateMemory,
-    /// Executing `warp memory delete`
+    /// Executing `hive memory delete`
     MemoryStoreDeleteMemory,
-    /// Executing `warp memory-store get`
+    /// Executing `hive memory-store get`
     MemoryStoreGetStore,
-    /// Executing `warp memory-store update`
+    /// Executing `hive memory-store update`
     MemoryStoreUpdateStore,
-    /// Executing `warp memory-store list-store-agents`
+    /// Executing `hive memory-store list-store-agents`
     MemoryStoreListStoreAgents,
-    /// Executing `warp memory versions`
+    /// Executing `hive memory versions`
     MemoryStoreListVersions,
-    /// Executing `warp task list`
+    /// Executing `hive task list`
     TaskList,
-    /// Executing `warp task get`
+    /// Executing `hive task get`
     TaskGet,
-    /// Executing `warp run conversation get`
+    /// Executing `hive run conversation get`
     ConversationGet,
-    /// Executing `warp run get <id> --conversation`
+    /// Executing `hive run get <id> --conversation`
     RunConversationGet,
-    /// Executing `warp run message watch`
+    /// Executing `hive run message watch`
     RunMessageWatch {
         harness: &'static str,
     },
-    /// Executing `warp run message send`
+    /// Executing `hive run message send`
     RunMessageSend {
         harness: &'static str,
     },
-    /// Executing `warp run message list`
+    /// Executing `hive run message list`
     RunMessageList {
         harness: &'static str,
     },
-    /// Executing `warp run message read`
+    /// Executing `hive run message read`
     RunMessageRead {
         harness: &'static str,
     },
-    /// Executing `warp run message mark-delivered`
+    /// Executing `hive run message mark-delivered`
     RunMessageMarkDelivered {
         harness: &'static str,
     },
-    /// Executing `warp login`
+    /// Executing `hive login`
     Login,
-    /// Executing `warp logout`
+    /// Executing `hive logout`
     Logout,
-    /// Executing `warp whoami`
+    /// Executing `hive whoami`
     Whoami,
-    /// Executing `warp provider setup`
+    /// Executing `hive provider setup`
     ProviderSetup,
-    /// Executing `warp provider list`
+    /// Executing `hive provider list`
     ProviderList,
-    /// Executing `warp integration create`
+    /// Executing `hive integration create`
     IntegrationCreate,
-    /// Executing `warp integration update`
+    /// Executing `hive integration update`
     IntegrationUpdate,
-    /// Executing `warp integration list`
+    /// Executing `hive integration list`
     IntegrationList,
-    /// Executing `warp artifact upload`
+    /// Executing `hive artifact upload`
     ArtifactUpload,
-    /// Executing `warp artifact get`
+    /// Executing `hive artifact get`
     ArtifactGet,
-    /// Executing `warp artifact download`
+    /// Executing `hive artifact download`
     ArtifactDownload,
-    /// Executing `warp api-key list`
+    /// Executing `hive api-key list`
     ApiKeyList,
-    /// Executing `warp api-key create`
+    /// Executing `hive api-key create`
     ApiKeyCreate,
-    /// Executing `warp api-key expire`
+    /// Executing `hive api-key expire`
     ApiKeyExpire,
-    /// Executing `warp schedule create`
+    /// Executing `hive schedule create`
     ScheduleCreate,
-    /// Executing `warp schedule list`
+    /// Executing `hive schedule list`
     ScheduleList,
-    /// Executing `warp schedule get`
+    /// Executing `hive schedule get`
     ScheduleGet,
-    /// Executing `warp schedule pause`
+    /// Executing `hive schedule pause`
     SchedulePause,
-    /// Executing `warp schedule unpause`
+    /// Executing `hive schedule unpause`
     ScheduleUnpause,
-    /// Executing `warp schedule update`
+    /// Executing `hive schedule update`
     ScheduleUpdate,
-    /// Executing `warp schedule delete`
+    /// Executing `hive schedule delete`
     ScheduleDelete,
-    /// Executing `warp secret create`
+    /// Executing `hive secret create`
     SecretCreate,
-    /// Executing `warp secret delete`
+    /// Executing `hive secret delete`
     SecretDelete,
-    /// Executing `warp secret update`
+    /// Executing `hive secret update`
     SecretUpdate,
-    /// Executing `warp secret list`
+    /// Executing `hive secret list`
     SecretList,
-    /// Executing `warp federate issue-token`
+    /// Executing `hive federate issue-token`
     FederateIssueToken,
-    /// Executing `warp federate issue-gcp-token`
+    /// Executing `hive federate issue-gcp-token`
     FederateIssueGcpToken,
-    /// Executing `warp harness-support ping`
+    /// Executing `hive harness-support ping`
     HarnessSupportPing,
-    /// Executing `warp harness-support report-artifact`
+    /// Executing `hive harness-support report-artifact`
     HarnessSupportReportArtifact {
         artifact_type: &'static str,
     },
-    /// Executing `warp harness-support notify-user`
+    /// Executing `hive harness-support notify-user`
     HarnessSupportNotifyUser,
-    /// Executing `warp harness-support wait-for-events`
+    /// Executing `hive harness-support wait-for-events`
     HarnessSupportWaitForEvents,
-    /// Executing `warp harness-support finish-task`
+    /// Executing `hive harness-support finish-task`
     HarnessSupportFinishTask {
         success: bool,
     },
-    /// Executing `warp harness-support report-shutdown`
+    /// Executing `hive harness-support report-shutdown`
     HarnessSupportReportShutdown,
-    /// Executing `warp harness-support pr-media-markdown`
+    /// Executing `hive harness-support pr-media-markdown`
     HarnessSupportPrMediaMarkdown,
-    /// Executing `warp harness-support media-artifact-links`
+    /// Executing `hive harness-support media-artifact-links`
     HarnessSupportMediaArtifactLinks,
-    /// Executing `warp runner list`
+    /// Executing `hive runner list`
     RunnerList,
-    /// Executing `warp runner create`
+    /// Executing `hive runner create`
     RunnerCreate,
-    /// Executing `warp runner update`
+    /// Executing `hive runner update`
     RunnerUpdate,
-    /// Executing `warp runner delete`
+    /// Executing `hive runner delete`
     RunnerDelete,
 }
 
@@ -303,7 +303,7 @@ impl TelemetryEvent for CliTelemetryEvent {
     }
 
     fn event_descs() -> impl Iterator<Item = Box<dyn TelemetryEventDesc>> {
-        warp_core::telemetry::enum_events::<Self>()
+        hive_core::telemetry::enum_events::<Self>()
     }
 }
 
@@ -643,4 +643,4 @@ impl TelemetryEventDesc for CliTelemetryEventDiscriminants {
     }
 }
 
-warp_core::register_telemetry_event!(CliTelemetryEvent);
+hive_core::register_telemetry_event!(CliTelemetryEvent);

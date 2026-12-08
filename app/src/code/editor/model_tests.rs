@@ -3,10 +3,10 @@ use std::path::Path;
 use futures::channel::oneshot;
 use line_ending::LineEnding;
 use vec1::vec1;
-use warp_editor::content::buffer::{InitialBufferState, SelectionOffsets};
-use warp_editor::multiline::MultilineString;
-use warp_util::content_version::ContentVersion;
-use warpui::App;
+use hive_editor::content::buffer::{InitialBufferState, SelectionOffsets};
+use hive_editor::multiline::MultilineString;
+use hive_util::content_version::ContentVersion;
+use hiveui::App;
 
 use super::*;
 use crate::code::editor::line::EditorLineLocation;
@@ -23,7 +23,7 @@ fn initialize_deps(app: &mut App) {
 fn test_apply_v4a_final_bytes() {
     use ai::agent::action::{AIAgentActionType, FileEdit};
     use ai::diff_validation::{DiffType, ParsedDiff, V4AHunk, fuzzy_match_v4a_diffs};
-    use warp_multi_agent_api::message::tool_call::{ApplyFileDiffs, apply_file_diffs};
+    use hive_multi_agent_api::message::tool_call::{ApplyFileDiffs, apply_file_diffs};
 
     App::test((), |mut app| async move {
         initialize_deps(&mut app);

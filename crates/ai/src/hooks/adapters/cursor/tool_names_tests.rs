@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
 use serde_json::json;
-use warp_terminal::model::BlockId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_terminal::model::BlockId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::*;
 use crate::agent::action::{

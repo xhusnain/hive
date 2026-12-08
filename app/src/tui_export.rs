@@ -1,4 +1,4 @@
-//! Public app APIs used by the `warp_tui` frontend.
+//! Public app APIs used by the `hive_tui` frontend.
 
 mod history;
 
@@ -33,21 +33,21 @@ pub use voice_input::{
     StartListeningError, VoiceInput, VoiceInputLifecycle, VoiceInputLifecycleState,
     VoiceInputState, VoiceInputToggledFrom, VoiceSession, VoiceSessionResult,
 };
-pub use warp_cli::agent::Harness;
-use warp_completer::completer::{CompletionContext as _, TopLevelCommandCaseSensitivity};
-use warp_completer::signatures::CommandRegistry;
-pub use warp_completer::util::parse_current_commands_and_tokens;
-pub use warp_core::SessionId;
-pub use warp_core::ui::appearance::Appearance;
-pub use warp_graphql::billing::{AiCreditsUsageAndCostType, BonusGrantType};
-pub use warp_server_auth::auth_state::AuthStateProvider;
-pub use warp_terminal::SizeInfo;
-pub use warp_terminal::model::blockgrid::BlockGrid;
-pub use warp_terminal::model::escape_sequences::{KeystrokeWithDetails, ToEscapeSequence};
-pub use warp_terminal::model::grid::grid_handler::{GridHandler, TermMode};
-pub use warp_terminal::model::{BlockId, BlockIndex};
-pub use warp_terminal::shell::ShellLaunchData;
-use warpui::SingletonEntity as _;
+pub use hive_cli::agent::Harness;
+use hive_completer::completer::{CompletionContext as _, TopLevelCommandCaseSensitivity};
+use hive_completer::signatures::CommandRegistry;
+pub use hive_completer::util::parse_current_commands_and_tokens;
+pub use hive_core::SessionId;
+pub use hive_core::ui::appearance::Appearance;
+pub use hive_graphql::billing::{AiCreditsUsageAndCostType, BonusGrantType};
+pub use hive_server_auth::auth_state::AuthStateProvider;
+pub use hive_terminal::SizeInfo;
+pub use hive_terminal::model::blockgrid::BlockGrid;
+pub use hive_terminal::model::escape_sequences::{KeystrokeWithDetails, ToEscapeSequence};
+pub use hive_terminal::model::grid::grid_handler::{GridHandler, TermMode};
+pub use hive_terminal::model::{BlockId, BlockIndex};
+pub use hive_terminal::shell::ShellLaunchData;
+use hiveui::SingletonEntity as _;
 
 pub use self::history::{TuiUpArrowHistoryItem, TuiUpArrowHistoryItemKind, tui_up_arrow_history};
 pub use crate::ai::agent::api::ServerConversationToken;
@@ -127,7 +127,7 @@ pub use crate::ai::blocklist::telemetry::{
     RunAgentsCardDecision, run_agents_card_decision_event,
 };
 pub use crate::ai::blocklist::view_util::{
-    CHATGPT_CONTINUED_WITH_WARP_CREDITS_TEXT, FAILED_OUTPUT_USAGE_NOTICE_TEXT,
+    CHATGPT_CONTINUED_WITH_HIVE_CREDITS_TEXT, FAILED_OUTPUT_USAGE_NOTICE_TEXT,
     FailedOutputPresentation, OUT_OF_CREDITS_SUBSCRIBE_LABEL,
     chatgpt_subscription_message_with_links, failed_output_presentation, format_credits,
     format_dollars, should_show_failed_output_usage_notice,
@@ -171,7 +171,7 @@ pub use crate::ai::llms::{
 pub use crate::ai::orchestration::{
     AuthSecretSelection, CloudAgentStartupAuthFlow, CloudAgentStartupBlocker,
     CloudAgentStartupFailure, CloudAgentStartupIssue, CloudAgentStartupPresentation,
-    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_WARP_WORKER_HOST, OptionBadge, OptionFooter,
+    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_HIVE_WORKER_HOST, OptionBadge, OptionFooter,
     OptionRow, OptionSnapshot, OptionSourceStatus, OrchestrationConfigState,
     OrchestrationEditState, PrepareRemoteChildLaunchError, PreparedRemoteChildLaunch,
     RemoteChildLaunchConfig, accept_disabled_reason_with_auth, api_key_snapshot,
@@ -283,7 +283,7 @@ pub use crate::tui_test_support::{
     register_tui_session_view_test_singletons, set_tui_auth_secret_preference_for_test,
     set_tui_default_team_admin_for_test, set_tui_workspace_teams_for_test,
 };
-pub use crate::user_config::{WarpConfig, WarpConfigUpdateEvent};
+pub use crate::user_config::{HiveConfig, HiveConfigUpdateEvent};
 pub use crate::util::image::{
     MAX_IMAGE_COUNT_FOR_QUERY, MAX_IMAGE_SIZE_BYTES, MIME_SNIFF_BYTES, ProcessImageResult,
     infer_mime_type, is_supported_image_mime_type, process_image_for_agent,
@@ -311,7 +311,7 @@ pub fn format_usage_credits(credits: f64) -> String {
 pub fn tui_completion_session_context(
     active_session: &ActiveSession,
     current_working_directory: String,
-    app: &warpui::AppContext,
+    app: &hiveui::AppContext,
 ) -> Option<SessionContext> {
     let session = active_session.session(app)?;
     let current_working_directory =
@@ -351,7 +351,7 @@ pub fn tui_completion_context_has_exact_command(
 }
 
 /// Returns whether cloud conversation metadata failed to load.
-pub fn agent_conversations_cloud_metadata_load_failed(app: &warpui::AppContext) -> bool {
+pub fn agent_conversations_cloud_metadata_load_failed(app: &hiveui::AppContext) -> bool {
     crate::ai::agent_conversations_model::AgentConversationsModel::as_ref(app)
         .cloud_conversation_metadata_load_failed()
 }
@@ -360,6 +360,6 @@ pub fn agent_conversations_cloud_metadata_load_failed(app: &warpui::AppContext) 
 /// UUID. Returns `None` when the server is unknown (e.g. a legacy/flat MCP call
 /// with no server id, or the server is not installed). Used by the TUI to surface
 /// tool/server identity in permission cards and transcript labels.
-pub fn mcp_server_name_for_id(uuid: &uuid::Uuid, app: &warpui::AppContext) -> Option<String> {
+pub fn mcp_server_name_for_id(uuid: &uuid::Uuid, app: &hiveui::AppContext) -> Option<String> {
     crate::ai::mcp::TemplatableMCPServerManager::get_mcp_name(uuid, app)
 }

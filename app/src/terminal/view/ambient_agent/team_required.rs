@@ -1,11 +1,11 @@
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::{
     Align, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Expanded, Flex, ParentElement,
     Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

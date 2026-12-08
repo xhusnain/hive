@@ -1,6 +1,6 @@
-use warp_core::ui::Icon;
-use warp_core::ui::theme::{Fill, WarpTheme};
-use warpui::Element;
+use hive_core::ui::Icon;
+use hive_core::ui::theme::{Fill, HiveTheme};
+use hiveui::Element;
 
 mod colors;
 pub mod conversation_usage_view;
@@ -43,7 +43,7 @@ pub fn icon_for_context_window_usage(context_window_usage: f32) -> Icon {
 
 pub fn render_context_window_usage_icon(
     context_window_usage: f32,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     color_override: Option<Fill>,
 ) -> Box<dyn Element> {
     let icon = icon_for_context_window_usage(context_window_usage);
@@ -54,7 +54,7 @@ pub fn render_context_window_usage_icon(
         color_override.unwrap_or_else(|| theme.main_text_color(theme.background()))
     };
 
-    icon.to_warpui_icon(fill).finish()
+    icon.to_hiveui_icon(fill).finish()
 }
 
 #[cfg(test)]

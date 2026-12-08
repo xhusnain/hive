@@ -3,14 +3,14 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use settings::{Setting, ToggleableSetting};
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hiveui::elements::{
     Container, CrossAxisAlignment, Flex, MainAxisAlignment, MouseStateHandle, ParentElement, Text,
 };
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -117,7 +117,7 @@ impl UndoCloseView {
         let border_color = if self.is_grace_period_valid {
             None
         } else {
-            Some(warp_core::ui::theme::Fill::error().into())
+            Some(hive_core::ui::theme::Fill::error().into())
         };
 
         let editor_style = UiComponentStyles {
@@ -209,7 +209,7 @@ impl View for UndoCloseView {
 impl TypedActionView for UndoCloseView {
     type Action = Action;
 
-    fn handle_action(&mut self, action: &Self::Action, ctx: &mut warpui::ViewContext<Self>) {
+    fn handle_action(&mut self, action: &Self::Action, ctx: &mut hiveui::ViewContext<Self>) {
         match action {
             Action::ToggleUndoCloseEnabled => {
                 UndoCloseSettings::handle(ctx).update(ctx, |settings, ctx| {

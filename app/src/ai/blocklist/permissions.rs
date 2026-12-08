@@ -9,13 +9,13 @@ use cloud_object_models::{
     AskUserQuestionPermission, ComputerUsePermission, WriteToPtyPermission,
 };
 use serde::{Deserialize, Serialize};
-use warp_completer::parsers::simple::{command_without_leading_env_vars, decompose_command};
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::user_preferences::GetUserPreferences;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_util::path::EscapeChar;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use hive_completer::parsers::simple::{command_without_leading_env_vars, decompose_command};
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::user_preferences::GetUserPreferences;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_util::path::EscapeChar;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::BlocklistAIHistoryModel;
 use crate::ai::execution_profiles::ExecutionProfileId;
@@ -210,7 +210,7 @@ impl BlocklistAIPermissions {
             cli_agent_model: profile_data.cli_agent_model.clone(),
             computer_use_model: profile_data.computer_use_model.clone(),
             context_window_limit: profile_data.context_window_limit,
-            autosync_plans_to_warp_drive: profile_data.autosync_plans_to_warp_drive,
+            autosync_plans_to_hive_drive: profile_data.autosync_plans_to_hive_drive,
             web_search_enabled: profile_data.web_search_enabled,
         }
     }
@@ -739,7 +739,7 @@ impl BlocklistAIPermissions {
         self.can_read_files(Some(conversation_id), paths, terminal_view_id, scope, ctx)
     }
 
-    /// Returns whether or not Warp can auto-read the given files (e.g. for codebase indexing).
+    /// Returns whether or not Hive can auto-read the given files (e.g. for codebase indexing).
     pub fn can_read_files(
         &self,
         conversation_id: Option<&AIConversationId>,

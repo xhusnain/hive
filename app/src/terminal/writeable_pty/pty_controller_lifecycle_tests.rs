@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use parking_lot::{FairMutex, Mutex};
-use warp_core::SessionId;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::ansi::{Handler, PreexecValue};
-use warpui::App;
+use hive_core::SessionId;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::ansi::{Handler, PreexecValue};
+use hiveui::App;
 
 use super::*;
 use crate::terminal::model::StartCommandOutcome;
@@ -155,7 +155,7 @@ fn native_shell_completions_queues_the_generator_command_for_the_active_sessions
             assert_eq!(*shell_type, ShellType::Fish);
             assert_eq!(
                 command,
-                " warp_run_generator_command_native_completions 676974206368"
+                " hive_run_generator_command_native_completions 676974206368"
             );
         });
 

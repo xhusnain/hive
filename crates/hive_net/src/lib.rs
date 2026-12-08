@@ -8,6 +8,8 @@
 /// Hosts that Hive never contacts. A host matches when it equals an entry or
 /// is a subdomain of it.
 const BLOCKED_HOSTS: &[&str] = &[
+    // Old service addresses left in unused code point here; never contact them.
+    "hive.dev",
     // Firebase auth, used only by the removed login.
     "securetoken.googleapis.com",
     "identitytoolkit.googleapis.com",

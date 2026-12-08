@@ -1,19 +1,19 @@
-//! Settings UI for local scripting and Warp control permissions.
+//! Settings UI for local scripting and Hive control permissions.
 use std::cell::RefCell;
 use std::collections::HashMap;
 
 use settings::Setting as _;
 #[cfg(target_os = "macos")]
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warpui::elements::{ChildView, Element, MouseStateHandle};
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hiveui::elements::{ChildView, Element, MouseStateHandle};
 #[cfg(target_os = "macos")]
-use warpui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::button::ButtonVariant;
 #[cfg(target_os = "macos")]
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::settings_page::{
     LocalOnlyIconState, MatchData, PageTitle, PageType, SettingsPageMeta, SettingsPageViewHandle,
@@ -31,7 +31,7 @@ use crate::workspace::{ToastStack, cli_install};
 pub enum ScriptingSettingsPageAction {
     SetLocalControlMode(LocalControlMode),
     #[cfg(target_os = "macos")]
-    InstallWarpControlCli,
+    InstallHiveControlCli,
 }
 
 pub struct ScriptingSettingsPageView {
@@ -39,7 +39,7 @@ pub struct ScriptingSettingsPageView {
     local_only_icon_tooltip_states: RefCell<HashMap<String, MouseStateHandle>>,
     local_control_mode_dropdown: ViewHandle<Dropdown<ScriptingSettingsPageAction>>,
     #[cfg(target_os = "macos")]
-    warpctrl_installing: bool,
+    hivectrl_installing: bool,
 }
 
 impl ScriptingSettingsPageView {
@@ -51,7 +51,7 @@ impl ScriptingSettingsPageView {
         });
         Self::update_local_control_mode_dropdown(local_control_mode_dropdown.clone(), ctx);
 
-        if FeatureFlag::WarpControlCli.is_enabled() {
+        if FeatureFlag::HiveControlCli.is_enabled() {
             ctx.subscribe_to_model(&LocalControlSettings::handle(ctx), |view, _, _, ctx| {
                 Self::update_local_control_mode_dropdown(
                     view.local_control_mode_dropdown.clone(),
@@ -63,7 +63,7 @@ impl ScriptingSettingsPageView {
 
         #[cfg(target_os = "macos")]
         let widgets: Vec<Box<dyn SettingsWidget<View = Self>>> = vec![
-            Box::new(WarpControlCliInstallWidget::default()),
+            Box::new(HiveControlCliInstallWidget::default()),
             Box::new(LocalControlModeWidget),
         ];
         #[cfg(not(target_os = "macos"))]
@@ -75,7 +75,7 @@ impl ScriptingSettingsPageView {
             local_only_icon_tooltip_states: RefCell::new(HashMap::new()),
             local_control_mode_dropdown,
             #[cfg(target_os = "macos")]
-            warpctrl_installing: false,
+            hivectrl_installing: false,
         }
     }
 
@@ -105,21 +105,21 @@ impl ScriptingSettingsPageView {
     }
 
     #[cfg(target_os = "macos")]
-    fn install_warpctrl(&mut self, ctx: &mut ViewContext<Self>) {
-        if self.warpctrl_installing || cli_install::is_warpctrl_installed() {
+    fn install_hivectrl(&mut self, ctx: &mut ViewContext<Self>) {
+        if self.hivectrl_installing || cli_install::is_hivectrl_installed() {
             return;
         }
 
-        self.warpctrl_installing = true;
+        self.hivectrl_installing = true;
         ctx.notify();
         let window_id = ctx.window_id();
         ctx.spawn(
-            async { cli_install::install_warpctrl() },
+            async { cli_install::install_hivectrl() },
             move |view, result, ctx| {
-                view.warpctrl_installing = false;
+                view.hivectrl_installing = false;
                 match result {
                     Ok(()) => {
-                        let command_name = ChannelState::channel().warpctrl_command_name();
+                        let command_name = ChannelState::channel().hivectrl_command_name();
                         let message = format!(
                             "Successfully installed the Hive Control CLI! You can now run '{command_name}' from the command line."
                         );
@@ -165,7 +165,7 @@ impl TypedActionView for ScriptingSettingsPageView {
                 ctx.notify();
             }
             #[cfg(target_os = "macos")]
-            ScriptingSettingsPageAction::InstallWarpControlCli => self.install_warpctrl(ctx),
+            ScriptingSettingsPageAction::InstallHiveControlCli => self.install_hivectrl(ctx),
         }
     }
 }
@@ -186,7 +186,7 @@ impl SettingsPageMeta for ScriptingSettingsPageView {
     }
 
     fn should_render(&self, _ctx: &AppContext) -> bool {
-        cfg!(not(target_family = "wasm")) && FeatureFlag::WarpControlCli.is_enabled()
+        cfg!(not(target_family = "wasm")) && FeatureFlag::HiveControlCli.is_enabled()
     }
 
     fn update_filter(&mut self, query: &str, ctx: &mut ViewContext<Self>) -> MatchData {
@@ -210,16 +210,16 @@ impl From<ViewHandle<ScriptingSettingsPageView>> for SettingsPageViewHandle {
 
 #[cfg(target_os = "macos")]
 #[derive(Default)]
-struct WarpControlCliInstallWidget {
+struct HiveControlCliInstallWidget {
     install_button_mouse_state: MouseStateHandle,
 }
 
 #[cfg(target_os = "macos")]
-impl SettingsWidget for WarpControlCliInstallWidget {
+impl SettingsWidget for HiveControlCliInstallWidget {
     type View = ScriptingSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "warp control cli command warpctrl install scripting"
+        "hive control cli command hivectrl install scripting"
     }
 
     fn render(
@@ -228,9 +228,9 @@ impl SettingsWidget for WarpControlCliInstallWidget {
         appearance: &Appearance,
         _app: &AppContext,
     ) -> Box<dyn Element> {
-        let installed = cli_install::is_warpctrl_installed();
-        let disabled = view.warpctrl_installing || installed;
-        let label = if view.warpctrl_installing {
+        let installed = cli_install::is_hivectrl_installed();
+        let disabled = view.hivectrl_installing || installed;
+        let label = if view.hivectrl_installing {
             "Installing…"
         } else if installed {
             "Installed"
@@ -253,7 +253,7 @@ impl SettingsWidget for WarpControlCliInstallWidget {
             button
                 .build()
                 .on_click(|ctx, _, _| {
-                    ctx.dispatch_typed_action(ScriptingSettingsPageAction::InstallWarpControlCli);
+                    ctx.dispatch_typed_action(ScriptingSettingsPageAction::InstallHiveControlCli);
                 })
                 .finish()
         };
@@ -265,7 +265,7 @@ impl SettingsWidget for WarpControlCliInstallWidget {
             ToggleState::Enabled,
             appearance,
             button,
-            Some("Install the warpctrl command for scripting Hive from your terminal.".to_owned()),
+            Some("Install the hivectrl command for scripting Hive from your terminal.".to_owned()),
         )
     }
 }
@@ -275,7 +275,7 @@ impl SettingsWidget for LocalControlModeWidget {
     type View = ScriptingSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "scripting warp control automation warpctrl local cli scripts disabled enabled"
+        "scripting hive control automation hivectrl local cli scripts disabled enabled"
     }
 
     fn render(
@@ -285,7 +285,7 @@ impl SettingsWidget for LocalControlModeWidget {
         app: &AppContext,
     ) -> Box<dyn Element> {
         render_body_item::<ScriptingSettingsPageAction>(
-            "warpctrl CLI".into(),
+            "hivectrl CLI".into(),
             None,
             LocalOnlyIconState::for_setting(
                 LocalControlModeSetting::storage_key(),
@@ -296,7 +296,7 @@ impl SettingsWidget for LocalControlModeWidget {
             ToggleState::Enabled,
             appearance,
             ChildView::new(&view.local_control_mode_dropdown).finish(),
-            Some("warpctrl allows for scripting Hive's UI. Use with care.".to_owned()),
+            Some("hivectrl allows for scripting Hive's UI. Use with care.".to_owned()),
         )
     }
 }

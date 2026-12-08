@@ -23,124 +23,124 @@ use itertools::Itertools;
 use mockall::automock;
 use persistence::model::ConversationUsageMetadata;
 use prost::Message;
-use warp_core::channel::ChannelState;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use warp_graphql::client::{Operation, get_request_context, get_user_facing_error_message};
-use warp_graphql::error::{UserFacingError, UserFacingErrorInterface};
-use warp_graphql::mutations::confirm_file_artifact_upload::{
+use hive_core::channel::ChannelState;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hive_graphql::client::{Operation, get_request_context, get_user_facing_error_message};
+use hive_graphql::error::{UserFacingError, UserFacingErrorInterface};
+use hive_graphql::mutations::confirm_file_artifact_upload::{
     ConfirmFileArtifactUpload, ConfirmFileArtifactUploadInput, ConfirmFileArtifactUploadResult,
     ConfirmFileArtifactUploadVariables,
 };
-use warp_graphql::mutations::create_agent_task::{
+use hive_graphql::mutations::create_agent_task::{
     CreateAgentTask, CreateAgentTaskInput, CreateAgentTaskResult, CreateAgentTaskVariables,
     CreateLocalAgentTask, CreateLocalAgentTaskResult, LocalAgentTaskOutput,
 };
-use warp_graphql::mutations::create_file_artifact_upload_target::{
+use hive_graphql::mutations::create_file_artifact_upload_target::{
     CreateFileArtifactUploadTarget, CreateFileArtifactUploadTargetInput,
     CreateFileArtifactUploadTargetResult, CreateFileArtifactUploadTargetVariables,
 };
-use warp_graphql::mutations::delete_ai_conversation::{
+use hive_graphql::mutations::delete_ai_conversation::{
     DeleteAIConversation, DeleteAIConversationVariables, DeleteConversationInput,
     DeleteConversationResult,
 };
-use warp_graphql::mutations::disconnect_chatgpt::{
+use hive_graphql::mutations::disconnect_chatgpt::{
     DisconnectChatGPT, DisconnectChatGPTResult, DisconnectChatGPTVariables,
 };
-use warp_graphql::mutations::generate_code_embeddings::{
+use hive_graphql::mutations::generate_code_embeddings::{
     GenerateCodeEmbeddings, GenerateCodeEmbeddingsInput, GenerateCodeEmbeddingsResult,
     GenerateCodeEmbeddingsVariables,
 };
-use warp_graphql::mutations::generate_metadata_for_command::{
+use hive_graphql::mutations::generate_metadata_for_command::{
     GenerateMetadataForCommand, GenerateMetadataForCommandInput, GenerateMetadataForCommandResult,
     GenerateMetadataForCommandStatus, GenerateMetadataForCommandVariables,
 };
-use warp_graphql::mutations::populate_merkle_tree_cache::{
+use hive_graphql::mutations::populate_merkle_tree_cache::{
     PopulateMerkleTreeCache, PopulateMerkleTreeCacheResult, PopulateMerkleTreeCacheVariables,
 };
-use warp_graphql::mutations::request_bonus::{
+use hive_graphql::mutations::request_bonus::{
     ProvideNegativeFeedbackResponseForAiConversation,
     ProvideNegativeFeedbackResponseForAiConversationInput,
     ProvideNegativeFeedbackResponseForAiConversationVariables, RequestsRefundedResult,
 };
-use warp_graphql::mutations::start_chatgpt_link::{
+use hive_graphql::mutations::start_chatgpt_link::{
     StartChatGPTLink, StartChatGPTLinkResult, StartChatGPTLinkVariables,
 };
-use warp_graphql::mutations::update_agent_task::{
+use hive_graphql::mutations::update_agent_task::{
     AgentTaskStatusMessageInput, UpdateAgentTask, UpdateAgentTaskInput, UpdateAgentTaskResult,
     UpdateAgentTaskVariables,
 };
-use warp_graphql::mutations::update_merkle_tree::{
+use hive_graphql::mutations::update_merkle_tree::{
     MerkleTreeNode, UpdateMerkleTree, UpdateMerkleTreeInput, UpdateMerkleTreeResult,
     UpdateMerkleTreeVariables,
 };
-use warp_graphql::platform_error::PlatformErrorInfo;
-use warp_graphql::queries::codebase_context_config::{
+use hive_graphql::platform_error::PlatformErrorInfo;
+use hive_graphql::queries::codebase_context_config::{
     CodebaseContextConfigQuery, CodebaseContextConfigResult, CodebaseContextConfigVariables,
 };
 #[cfg(not(target_family = "wasm"))]
-use warp_graphql::queries::execution_config::{
+use hive_graphql::queries::execution_config::{
     BootstrapTaskResult, ExecutionBootstrap, ExecutionBootstrapVariables, ExecutionConfiguration,
 };
-use warp_graphql::queries::free_available_models::{
+use hive_graphql::queries::free_available_models::{
     FreeAvailableModels, FreeAvailableModelsInput, FreeAvailableModelsResult,
     FreeAvailableModelsVariables,
 };
 #[cfg(not(feature = "agent_mode_evals"))]
-use warp_graphql::queries::get_ai_credit_availability::{
+use hive_graphql::queries::get_ai_credit_availability::{
     GetAICreditAvailability, GetAICreditAvailabilityVariables,
 };
-use warp_graphql::queries::get_available_harnesses::{
+use hive_graphql::queries::get_available_harnesses::{
     GetAvailableHarnesses, GetAvailableHarnessesVariables,
 };
-use warp_graphql::queries::get_chatgpt_connection::{
+use hive_graphql::queries::get_chatgpt_connection::{
     GetChatGPTConnection, GetChatGPTConnectionVariables,
 };
-use warp_graphql::queries::get_conversation_usage::{
+use hive_graphql::queries::get_conversation_usage::{
     ConversationUsage, GetConversationUsage, GetConversationUsageVariables, UserResult,
 };
-use warp_graphql::queries::get_feature_model_choices::{
+use hive_graphql::queries::get_feature_model_choices::{
     GetFeatureModelChoices, GetFeatureModelChoicesVariables,
 };
-use warp_graphql::queries::get_relevant_fragments::{
+use hive_graphql::queries::get_relevant_fragments::{
     GetRelevantFragmentsQuery, GetRelevantFragmentsResult, GetRelevantFragmentsVariables,
 };
 #[cfg(not(feature = "agent_mode_evals"))]
-use warp_graphql::queries::get_request_limit_info::{
+use hive_graphql::queries::get_request_limit_info::{
     GetRequestLimitInfo, GetRequestLimitInfoVariables,
 };
-use warp_graphql::queries::get_scheduled_agent_history::{
+use hive_graphql::queries::get_scheduled_agent_history::{
     GetScheduledAgentHistory, GetScheduledAgentHistoryVariables, ScheduledAgentHistory,
     ScheduledAgentHistoryInput, ScheduledAgentHistoryResult,
 };
-use warp_graphql::queries::rerank_fragments::{
+use hive_graphql::queries::rerank_fragments::{
     RerankFragments, RerankFragmentsResult, RerankFragmentsVariables,
 };
-use warp_graphql::queries::setup_failure_debug_authorization::{
+use hive_graphql::queries::setup_failure_debug_authorization::{
     SetupFailureDebugAuthorization, SetupFailureDebugAuthorizationInput,
     SetupFailureDebugAuthorizationResult, SetupFailureDebugAuthorizationVariables,
 };
-use warp_graphql::queries::sync_merkle_tree::{
+use hive_graphql::queries::sync_merkle_tree::{
     SyncMerkleTree, SyncMerkleTreeInput, SyncMerkleTreeResult, SyncMerkleTreeVariables,
 };
-use warp_graphql::queries::task_attachments::{
+use hive_graphql::queries::task_attachments::{
     Task as TaskAttachmentsQuery, TaskInput, TaskResult, TaskVariables,
 };
-use warp_graphql::queries::task_git_credentials::{
+use hive_graphql::queries::task_git_credentials::{
     TaskGitCredentials, TaskGitCredentialsInput, TaskGitCredentialsLegacy,
     TaskGitCredentialsLegacyInput, TaskGitCredentialsLegacyResult,
     TaskGitCredentialsLegacyVariables, TaskGitCredentialsResult, TaskGitCredentialsVariables,
 };
-use warp_graphql::queries::task_restricted_git_credentials::{
+use hive_graphql::queries::task_restricted_git_credentials::{
     RestrictedTaskGitCredentials, RestrictedTaskGitCredentialsInput,
     RestrictedTaskGitCredentialsOutput, RestrictedTaskGitCredentialsResult,
     RestrictedTaskGitCredentialsVariables, TaskGitCredentialProvider,
 };
 #[cfg(not(target_family = "wasm"))]
-use warp_graphql::queries::task_secrets::{ManagedSecretValue, TaskSecretsInput};
-use warp_multi_agent_api::{ConversationData, LifecycleEventType};
-use warp_server_client::PresignedDownloadResponse;
+use hive_graphql::queries::task_secrets::{ManagedSecretValue, TaskSecretsInput};
+use hive_multi_agent_api::{ConversationData, LifecycleEventType};
+use hive_server_client::PresignedDownloadResponse;
 
 use super::ServerApi;
 #[cfg(not(target_family = "wasm"))]
@@ -315,10 +315,10 @@ pub struct SpawnAgentRequest {
     /// Not yet wired through the local start_agent flow.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_run_id: Option<String>,
-    /// Base64-encoded `warp.multi_agent.v1.Skill` payloads to restore as runtime skills.
+    /// Base64-encoded `hive.multi_agent.v1.Skill` payloads to restore as runtime skills.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub runtime_skills: Vec<String>,
-    /// Base64-encoded `warp.multi_agent.v1.Attachment` payloads to restore as referenced attachments.
+    /// Base64-encoded `hive.multi_agent.v1.Attachment` payloads to restore as referenced attachments.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub referenced_attachments: Vec<String>,
     /// Server-side conversation id to resume against (sets `task.AgentConversationID`).
@@ -1407,7 +1407,7 @@ pub struct CreateAgentRequest {
 /// Each field uses the public API's PATCH semantics: `None` omits the field
 /// (leave unchanged), while `Some(String::new())` sends an empty value to clear
 /// it. See `CreateAgentRequest`/`UpdateAgentRequest` in
-/// `warp-server/public_api/openapi.yaml`.
+/// `hive-server/public_api/openapi.yaml`.
 #[derive(Clone, Default, serde::Serialize, Debug, PartialEq, Eq)]
 pub struct UpdateAgentRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1609,7 +1609,7 @@ pub trait AIClient: 'static + Send + Sync {
         &self,
         days: Option<i32>,
         limit: Option<i32>,
-        last_updated_end_timestamp: Option<warp_graphql::scalars::Time>,
+        last_updated_end_timestamp: Option<hive_graphql::scalars::Time>,
     ) -> Result<Vec<ConversationUsage>, anyhow::Error>;
 
     async fn get_feature_model_choices(&self) -> Result<ModelsByFeature, anyhow::Error>;
@@ -1954,7 +1954,7 @@ pub trait AIClient: 'static + Send + Sync {
         artifact_uid: &str,
     ) -> anyhow::Result<ArtifactDownloadResponse, anyhow::Error>;
 
-    /// Downloads the bytes of a computer-use screenshot stored in Warp-managed
+    /// Downloads the bytes of a computer-use screenshot stored in Hive-managed
     /// object storage. Requires view access to the conversation.
     async fn download_stored_screenshot(
         &self,
@@ -2047,7 +2047,7 @@ pub trait AIClient: 'static + Send + Sync {
 }
 
 fn into_file_artifact_record(
-    artifact: warp_graphql::mutations::create_file_artifact_upload_target::FileArtifact,
+    artifact: hive_graphql::mutations::create_file_artifact_upload_target::FileArtifact,
 ) -> FileArtifactRecord {
     FileArtifactRecord {
         artifact_uid: artifact.artifact_uid.into_inner(),
@@ -2059,7 +2059,7 @@ fn into_file_artifact_record(
 }
 
 fn task_attachments_from_list(
-    attachments: Vec<warp_graphql::queries::task_attachments::TaskAttachment>,
+    attachments: Vec<hive_graphql::queries::task_attachments::TaskAttachment>,
 ) -> Vec<TaskAttachment> {
     attachments
         .into_iter()
@@ -2303,7 +2303,7 @@ impl ServerApi {
 }
 
 pub(super) fn into_git_credential(
-    credential: warp_graphql::queries::task_git_credentials::TaskGitCredential,
+    credential: hive_graphql::queries::task_git_credentials::TaskGitCredential,
 ) -> GitCredential {
     GitCredential {
         token: credential.token,
@@ -2331,9 +2331,9 @@ fn is_unknown_git_credential_schema_error(error: &TaskGitCredentialsError) -> bo
 /// dropped, because a server-provided field we can't represent will almost certainly
 /// cause the upload to fail.
 fn convert_upload_field(
-    field: warp_graphql::mutations::create_file_artifact_upload_target::FileArtifactUploadField,
+    field: hive_graphql::mutations::create_file_artifact_upload_target::FileArtifactUploadField,
 ) -> anyhow::Result<UploadField> {
-    use warp_graphql::mutations::create_file_artifact_upload_target::FileArtifactUploadFieldValue;
+    use hive_graphql::mutations::create_file_artifact_upload_target::FileArtifactUploadFieldValue;
 
     let value = match field.value {
         FileArtifactUploadFieldValue::StaticUploadFieldValue(v) => {
@@ -2422,7 +2422,7 @@ impl AIClient for ServerApi {
         let response = self.send_graphql_request(operation, None).await?;
 
         match response.user {
-            warp_graphql::queries::get_request_limit_info::UserResult::UserOutput(user_output) => {
+            hive_graphql::queries::get_request_limit_info::UserResult::UserOutput(user_output) => {
                 let request_limit_info = user_output.user.request_limit_info.into();
 
                 let workspace_allowances = user_output
@@ -2476,10 +2476,10 @@ impl AIClient for ServerApi {
                     workspace_allowances,
                 })
             }
-            warp_graphql::queries::get_request_limit_info::UserResult::UserFacingError(e) => {
+            hive_graphql::queries::get_request_limit_info::UserResult::UserFacingError(e) => {
                 Err(anyhow!(get_user_facing_error_message(e)))
             }
-            warp_graphql::queries::get_request_limit_info::UserResult::Unknown => {
+            hive_graphql::queries::get_request_limit_info::UserResult::Unknown => {
                 Err(anyhow!("failed to get request limit info"))
             }
         }
@@ -2501,20 +2501,20 @@ impl AIClient for ServerApi {
         let response = self.send_graphql_request(operation, None).await?;
 
         match response.user {
-            warp_graphql::queries::get_ai_credit_availability::UserResult::UserOutput(output) => {
+            hive_graphql::queries::get_ai_credit_availability::UserResult::UserOutput(output) => {
                 Ok(output.user.ai_credit_availability.into())
             }
-            warp_graphql::queries::get_ai_credit_availability::UserResult::UserFacingError(e) => {
+            hive_graphql::queries::get_ai_credit_availability::UserResult::UserFacingError(e) => {
                 Err(anyhow!(get_user_facing_error_message(e)))
             }
-            warp_graphql::queries::get_ai_credit_availability::UserResult::Unknown => {
+            hive_graphql::queries::get_ai_credit_availability::UserResult::Unknown => {
                 Err(anyhow!("failed to get AI credit availability"))
             }
         }
     }
 
     async fn get_chatgpt_connection(&self) -> Result<ChatGPTConnectionStatus, anyhow::Error> {
-        use warp_graphql::queries::get_chatgpt_connection::UserResult;
+        use hive_graphql::queries::get_chatgpt_connection::UserResult;
 
         let operation = GetChatGPTConnection::build(GetChatGPTConnectionVariables {
             request_context: get_request_context(),
@@ -2570,7 +2570,7 @@ impl AIClient for ServerApi {
         &self,
         days: Option<i32>,
         limit: Option<i32>,
-        last_updated_end_timestamp: Option<warp_graphql::scalars::Time>,
+        last_updated_end_timestamp: Option<hive_graphql::scalars::Time>,
     ) -> Result<Vec<ConversationUsage>, anyhow::Error> {
         let operation = GetConversationUsage::build(GetConversationUsageVariables {
             request_context: get_request_context(),
@@ -2593,9 +2593,9 @@ impl AIClient for ServerApi {
         let response = self.send_graphql_request(operation, None).await?;
 
         match response.user {
-            warp_graphql::queries::get_feature_model_choices::UserResult::UserOutput(
-                warp_graphql::queries::get_feature_model_choices::UserOutput {
-                    user: warp_graphql::queries::get_feature_model_choices::User { mut workspaces },
+            hive_graphql::queries::get_feature_model_choices::UserResult::UserOutput(
+                hive_graphql::queries::get_feature_model_choices::UserOutput {
+                    user: hive_graphql::queries::get_feature_model_choices::User { mut workspaces },
                 },
             ) if !workspaces.is_empty() => {
                 // This is safe (`remove()` can panic) because we ensure workspaces is non-empty
@@ -2614,7 +2614,7 @@ impl AIClient for ServerApi {
         let response = self.send_graphql_request(operation, None).await?;
 
         match response.user {
-            warp_graphql::queries::get_available_harnesses::UserResult::UserOutput(output) => {
+            hive_graphql::queries::get_available_harnesses::UserResult::UserOutput(output) => {
                 Ok(output
                     .user
                     .available_harnesses
@@ -2636,7 +2636,7 @@ impl AIClient for ServerApi {
                     })
                     .collect())
             }
-            warp_graphql::queries::get_available_harnesses::UserResult::Unknown => {
+            hive_graphql::queries::get_available_harnesses::UserResult::Unknown => {
                 Err(anyhow!("Failed to get available harnesses"))
             }
         }
@@ -3073,7 +3073,7 @@ impl AIClient for ServerApi {
         &self,
         server_conversation_token: ServerConversationToken,
     ) -> anyhow::Result<(ConversationData, ServerAIConversationMetadata), anyhow::Error> {
-        use warp_graphql::queries::list_ai_conversations::{
+        use hive_graphql::queries::list_ai_conversations::{
             ListAIConversations, ListAIConversationsInput, ListAIConversationsResult,
             ListAIConversationsVariables,
         };
@@ -3121,7 +3121,7 @@ impl AIClient for ServerApi {
         if !FeatureFlag::CloudConversations.is_enabled() {
             return Ok(vec![]);
         }
-        use warp_graphql::queries::list_ai_conversations::{
+        use hive_graphql::queries::list_ai_conversations::{
             ListAIConversationMetadata, ListAIConversationMetadataResult,
             ListAIConversationMetadataVariables, ListAIConversationsInput,
         };
@@ -3161,11 +3161,11 @@ impl AIClient for ServerApi {
         &self,
         server_conversation_token: ServerConversationToken,
     ) -> anyhow::Result<AIAgentConversationFormat, anyhow::Error> {
-        use warp_graphql::queries::get_ai_conversation_format::{
+        use hive_graphql::queries::get_ai_conversation_format::{
             GetAIConversationFormat, GetAIConversationFormatResult,
             GetAIConversationFormatVariables,
         };
-        use warp_graphql::queries::list_ai_conversations::ListAIConversationsInput;
+        use hive_graphql::queries::list_ai_conversations::ListAIConversationsInput;
 
         let conversation_id = server_conversation_token.as_str().to_string();
         let operation = GetAIConversationFormat::build(GetAIConversationFormatVariables {
@@ -3903,13 +3903,13 @@ impl AIClient for ServerApi {
     }
 }
 
-impl TryFrom<warp_graphql::queries::get_feature_model_choices::FeatureModelChoice>
+impl TryFrom<hive_graphql::queries::get_feature_model_choices::FeatureModelChoice>
     for ModelsByFeature
 {
     type Error = anyhow::Error;
 
     fn try_from(
-        value: warp_graphql::queries::get_feature_model_choices::FeatureModelChoice,
+        value: hive_graphql::queries::get_feature_model_choices::FeatureModelChoice,
     ) -> Result<Self, Self::Error> {
         Ok(Self {
             agent_mode: value.agent_mode.try_into()?,
@@ -3920,10 +3920,10 @@ impl TryFrom<warp_graphql::queries::get_feature_model_choices::FeatureModelChoic
     }
 }
 
-impl TryFrom<warp_graphql::workspace::FeatureModelChoice> for ModelsByFeature {
+impl TryFrom<hive_graphql::workspace::FeatureModelChoice> for ModelsByFeature {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::workspace::FeatureModelChoice) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::workspace::FeatureModelChoice) -> Result<Self, Self::Error> {
         Ok(Self {
             agent_mode: value.agent_mode.try_into()?,
             coding: value.coding.try_into()?,
@@ -3933,11 +3933,11 @@ impl TryFrom<warp_graphql::workspace::FeatureModelChoice> for ModelsByFeature {
     }
 }
 
-impl TryFrom<warp_graphql::queries::get_feature_model_choices::AvailableLlms> for AvailableLLMs {
+impl TryFrom<hive_graphql::queries::get_feature_model_choices::AvailableLlms> for AvailableLLMs {
     type Error = anyhow::Error;
 
     fn try_from(
-        value: warp_graphql::queries::get_feature_model_choices::AvailableLlms,
+        value: hive_graphql::queries::get_feature_model_choices::AvailableLlms,
     ) -> Result<Self, Self::Error> {
         Self::new(
             value.default_id.into(),
@@ -3947,10 +3947,10 @@ impl TryFrom<warp_graphql::queries::get_feature_model_choices::AvailableLlms> fo
     }
 }
 
-impl TryFrom<warp_graphql::workspace::AvailableLlms> for AvailableLLMs {
+impl TryFrom<hive_graphql::workspace::AvailableLlms> for AvailableLLMs {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::workspace::AvailableLlms) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::workspace::AvailableLlms) -> Result<Self, Self::Error> {
         Self::new(
             value.default_id.into(),
             value.choices.into_iter().map(LLMInfo::from),
@@ -3959,8 +3959,8 @@ impl TryFrom<warp_graphql::workspace::AvailableLlms> for AvailableLLMs {
     }
 }
 
-impl From<warp_graphql::queries::get_feature_model_choices::LlmInfo> for LLMInfo {
-    fn from(value: warp_graphql::queries::get_feature_model_choices::LlmInfo) -> Self {
+impl From<hive_graphql::queries::get_feature_model_choices::LlmInfo> for LLMInfo {
+    fn from(value: hive_graphql::queries::get_feature_model_choices::LlmInfo) -> Self {
         let host_configs = {
             let mut map = std::collections::HashMap::new();
             for config in value.host_configs {
@@ -3998,8 +3998,8 @@ impl From<warp_graphql::queries::get_feature_model_choices::LlmInfo> for LLMInfo
     }
 }
 
-impl From<warp_graphql::workspace::LlmInfo> for LLMInfo {
-    fn from(value: warp_graphql::workspace::LlmInfo) -> Self {
+impl From<hive_graphql::workspace::LlmInfo> for LLMInfo {
+    fn from(value: hive_graphql::workspace::LlmInfo) -> Self {
         let host_configs = {
             let mut map = std::collections::HashMap::new();
             for config in value.host_configs {
@@ -4037,10 +4037,10 @@ impl From<warp_graphql::workspace::LlmInfo> for LLMInfo {
     }
 }
 
-impl From<warp_graphql::queries::get_feature_model_choices::RoutingHostConfig>
+impl From<hive_graphql::queries::get_feature_model_choices::RoutingHostConfig>
     for RoutingHostConfig
 {
-    fn from(value: warp_graphql::queries::get_feature_model_choices::RoutingHostConfig) -> Self {
+    fn from(value: hive_graphql::queries::get_feature_model_choices::RoutingHostConfig) -> Self {
         Self {
             enabled: value.enabled,
             model_routing_host: value.model_routing_host.into(),
@@ -4048,8 +4048,8 @@ impl From<warp_graphql::queries::get_feature_model_choices::RoutingHostConfig>
     }
 }
 
-impl From<warp_graphql::workspace::RoutingHostConfig> for RoutingHostConfig {
-    fn from(value: warp_graphql::workspace::RoutingHostConfig) -> Self {
+impl From<hive_graphql::workspace::RoutingHostConfig> for RoutingHostConfig {
+    fn from(value: hive_graphql::workspace::RoutingHostConfig) -> Self {
         Self {
             enabled: value.enabled,
             model_routing_host: value.model_routing_host.into(),
@@ -4057,22 +4057,22 @@ impl From<warp_graphql::workspace::RoutingHostConfig> for RoutingHostConfig {
     }
 }
 
-impl From<warp_graphql::queries::get_feature_model_choices::LlmModelHost> for LLMModelHost {
-    fn from(value: warp_graphql::queries::get_feature_model_choices::LlmModelHost) -> Self {
+impl From<hive_graphql::queries::get_feature_model_choices::LlmModelHost> for LLMModelHost {
+    fn from(value: hive_graphql::queries::get_feature_model_choices::LlmModelHost) -> Self {
         match value {
-            warp_graphql::queries::get_feature_model_choices::LlmModelHost::DirectApi => {
+            hive_graphql::queries::get_feature_model_choices::LlmModelHost::DirectApi => {
                 LLMModelHost::DirectApi
             }
-            warp_graphql::queries::get_feature_model_choices::LlmModelHost::AwsBedrock => {
+            hive_graphql::queries::get_feature_model_choices::LlmModelHost::AwsBedrock => {
                 LLMModelHost::AwsBedrock
             }
-            warp_graphql::queries::get_feature_model_choices::LlmModelHost::CustomEndpoint => {
+            hive_graphql::queries::get_feature_model_choices::LlmModelHost::CustomEndpoint => {
                 LLMModelHost::CustomEndpoint
             }
-            warp_graphql::queries::get_feature_model_choices::LlmModelHost::GeminiEnterprise => {
+            hive_graphql::queries::get_feature_model_choices::LlmModelHost::GeminiEnterprise => {
                 LLMModelHost::GeminiEnterprise
             }
-            warp_graphql::queries::get_feature_model_choices::LlmModelHost::Other(value) => {
+            hive_graphql::queries::get_feature_model_choices::LlmModelHost::Other(value) => {
                 log::warn!(
                     "Unknown LlmModelHost '{value}'. Make sure to update client GraphQL types!"
                 );
@@ -4082,8 +4082,8 @@ impl From<warp_graphql::queries::get_feature_model_choices::LlmModelHost> for LL
     }
 }
 
-impl From<warp_graphql::queries::get_feature_model_choices::LlmSpec> for LLMSpec {
-    fn from(value: warp_graphql::queries::get_feature_model_choices::LlmSpec) -> Self {
+impl From<hive_graphql::queries::get_feature_model_choices::LlmSpec> for LLMSpec {
+    fn from(value: hive_graphql::queries::get_feature_model_choices::LlmSpec) -> Self {
         Self {
             cost: value.cost as f32,
             quality: value.quality as f32,
@@ -4092,8 +4092,8 @@ impl From<warp_graphql::queries::get_feature_model_choices::LlmSpec> for LLMSpec
     }
 }
 
-impl From<warp_graphql::workspace::LlmSpec> for LLMSpec {
-    fn from(value: warp_graphql::workspace::LlmSpec) -> Self {
+impl From<hive_graphql::workspace::LlmSpec> for LLMSpec {
+    fn from(value: hive_graphql::workspace::LlmSpec) -> Self {
         Self {
             cost: value.cost as f32,
             quality: value.quality as f32,
@@ -4102,8 +4102,8 @@ impl From<warp_graphql::workspace::LlmSpec> for LLMSpec {
     }
 }
 
-impl From<warp_graphql::queries::get_feature_model_choices::LlmUsageMetadata> for LLMUsageMetadata {
-    fn from(value: warp_graphql::queries::get_feature_model_choices::LlmUsageMetadata) -> Self {
+impl From<hive_graphql::queries::get_feature_model_choices::LlmUsageMetadata> for LLMUsageMetadata {
+    fn from(value: hive_graphql::queries::get_feature_model_choices::LlmUsageMetadata) -> Self {
         Self {
             request_multiplier: value.request_multiplier.max(1) as usize,
             credit_multiplier: value.credit_multiplier.map(|v| v as f32),
@@ -4111,8 +4111,8 @@ impl From<warp_graphql::queries::get_feature_model_choices::LlmUsageMetadata> fo
     }
 }
 
-impl From<warp_graphql::workspace::LlmUsageMetadata> for LLMUsageMetadata {
-    fn from(value: warp_graphql::workspace::LlmUsageMetadata) -> Self {
+impl From<hive_graphql::workspace::LlmUsageMetadata> for LLMUsageMetadata {
+    fn from(value: hive_graphql::workspace::LlmUsageMetadata) -> Self {
         Self {
             request_multiplier: value.request_multiplier.max(1) as usize,
             credit_multiplier: value.credit_multiplier.map(|v| v as f32),
@@ -4120,56 +4120,56 @@ impl From<warp_graphql::workspace::LlmUsageMetadata> for LLMUsageMetadata {
     }
 }
 
-impl From<warp_graphql::queries::get_feature_model_choices::DisableReason> for DisableReason {
-    fn from(value: warp_graphql::queries::get_feature_model_choices::DisableReason) -> Self {
+impl From<hive_graphql::queries::get_feature_model_choices::DisableReason> for DisableReason {
+    fn from(value: hive_graphql::queries::get_feature_model_choices::DisableReason) -> Self {
         match value {
-            warp_graphql::queries::get_feature_model_choices::DisableReason::AdminDisabled => {
+            hive_graphql::queries::get_feature_model_choices::DisableReason::AdminDisabled => {
                 DisableReason::AdminDisabled
             }
-            warp_graphql::queries::get_feature_model_choices::DisableReason::OutOfRequests => {
+            hive_graphql::queries::get_feature_model_choices::DisableReason::OutOfRequests => {
                 DisableReason::OutOfRequests
             }
-            warp_graphql::queries::get_feature_model_choices::DisableReason::ProviderOutage => {
+            hive_graphql::queries::get_feature_model_choices::DisableReason::ProviderOutage => {
                 DisableReason::ProviderOutage
             }
-            warp_graphql::queries::get_feature_model_choices::DisableReason::RequiresUpgrade => {
+            hive_graphql::queries::get_feature_model_choices::DisableReason::RequiresUpgrade => {
                 DisableReason::RequiresUpgrade
             }
-            warp_graphql::queries::get_feature_model_choices::DisableReason::Other(_) => {
+            hive_graphql::queries::get_feature_model_choices::DisableReason::Other(_) => {
                 DisableReason::Unavailable
             }
         }
     }
 }
 
-impl From<warp_graphql::workspace::DisableReason> for DisableReason {
-    fn from(value: warp_graphql::workspace::DisableReason) -> Self {
+impl From<hive_graphql::workspace::DisableReason> for DisableReason {
+    fn from(value: hive_graphql::workspace::DisableReason) -> Self {
         match value {
-            warp_graphql::workspace::DisableReason::AdminDisabled => DisableReason::AdminDisabled,
-            warp_graphql::workspace::DisableReason::OutOfRequests => DisableReason::OutOfRequests,
-            warp_graphql::workspace::DisableReason::ProviderOutage => DisableReason::ProviderOutage,
-            warp_graphql::workspace::DisableReason::RequiresUpgrade => {
+            hive_graphql::workspace::DisableReason::AdminDisabled => DisableReason::AdminDisabled,
+            hive_graphql::workspace::DisableReason::OutOfRequests => DisableReason::OutOfRequests,
+            hive_graphql::workspace::DisableReason::ProviderOutage => DisableReason::ProviderOutage,
+            hive_graphql::workspace::DisableReason::RequiresUpgrade => {
                 DisableReason::RequiresUpgrade
             }
-            warp_graphql::workspace::DisableReason::Other(_) => DisableReason::Unavailable,
+            hive_graphql::workspace::DisableReason::Other(_) => DisableReason::Unavailable,
         }
     }
 }
 
 // Conversions for AIConversationMetadata from GraphQL types
 
-fn convert_harness(harness: warp_graphql::ai::AgentHarness) -> AIAgentHarness {
+fn convert_harness(harness: hive_graphql::ai::AgentHarness) -> AIAgentHarness {
     match harness {
-        warp_graphql::ai::AgentHarness::Oz => AIAgentHarness::Oz,
-        warp_graphql::ai::AgentHarness::ClaudeCode => AIAgentHarness::ClaudeCode,
-        warp_graphql::ai::AgentHarness::Gemini => AIAgentHarness::Gemini,
-        warp_graphql::ai::AgentHarness::Pi => AIAgentHarness::Pi,
-        warp_graphql::ai::AgentHarness::Codex => AIAgentHarness::Codex,
-        warp_graphql::ai::AgentHarness::Other(value) => {
+        hive_graphql::ai::AgentHarness::Oz => AIAgentHarness::Oz,
+        hive_graphql::ai::AgentHarness::ClaudeCode => AIAgentHarness::ClaudeCode,
+        hive_graphql::ai::AgentHarness::Gemini => AIAgentHarness::Gemini,
+        hive_graphql::ai::AgentHarness::Pi => AIAgentHarness::Pi,
+        hive_graphql::ai::AgentHarness::Codex => AIAgentHarness::Codex,
+        hive_graphql::ai::AgentHarness::Other(value) => {
             report_error!(
                 "Invalid AgentHarness; update client GraphQL types",
                 extra: { "harness" => %value },
-                warp_errors::ReportErrorLogMode::OncePerRun
+                hive_errors::ReportErrorLogMode::OncePerRun
             );
             AIAgentHarness::Unknown
         }
@@ -4177,15 +4177,15 @@ fn convert_harness(harness: warp_graphql::ai::AgentHarness) -> AIAgentHarness {
 }
 
 fn convert_block_snapshot_format(
-    format: warp_graphql::ai::SerializedBlockFormat,
+    format: hive_graphql::ai::SerializedBlockFormat,
 ) -> AIAgentSerializedBlockFormat {
     match format {
-        warp_graphql::ai::SerializedBlockFormat::JsonV1 => AIAgentSerializedBlockFormat::JsonV1,
+        hive_graphql::ai::SerializedBlockFormat::JsonV1 => AIAgentSerializedBlockFormat::JsonV1,
     }
 }
 
 fn convert_conversation_format(
-    format: warp_graphql::ai::AIConversationFormat,
+    format: hive_graphql::ai::AIConversationFormat,
 ) -> AIAgentConversationFormat {
     AIAgentConversationFormat {
         has_task_list: format.has_task_list,
@@ -4193,10 +4193,10 @@ fn convert_conversation_format(
     }
 }
 
-impl TryFrom<warp_graphql::ai::AIConversation> for ServerAIConversationMetadata {
+impl TryFrom<hive_graphql::ai::AIConversation> for ServerAIConversationMetadata {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::ai::AIConversation) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::ai::AIConversation) -> Result<Self, Self::Error> {
         // Full conversion including per-model token usage and tool usage
         // stats, so restored conversations render the same usage details
         // (e.g. the credits-expansion "Models" rows) as live ones.
@@ -4233,13 +4233,13 @@ impl TryFrom<warp_graphql::ai::AIConversation> for ServerAIConversationMetadata 
     }
 }
 
-impl TryFrom<warp_graphql::queries::list_ai_conversations::AIConversationMetadata>
+impl TryFrom<hive_graphql::queries::list_ai_conversations::AIConversationMetadata>
     for ServerAIConversationMetadata
 {
     type Error = anyhow::Error;
 
     fn try_from(
-        value: warp_graphql::queries::list_ai_conversations::AIConversationMetadata,
+        value: hive_graphql::queries::list_ai_conversations::AIConversationMetadata,
     ) -> Result<Self, Self::Error> {
         let usage: ConversationUsageMetadata = (&value.usage.usage_metadata).into();
         let metadata = value.metadata.try_into()?;
@@ -4448,11 +4448,11 @@ impl StoreClient for ServerApi {
     }
 }
 
-impl From<warp_graphql::ai::RequestLimitRefreshDuration>
+impl From<hive_graphql::ai::RequestLimitRefreshDuration>
     for crate::ai::RequestLimitRefreshDuration
 {
-    fn from(value: warp_graphql::ai::RequestLimitRefreshDuration) -> Self {
-        use warp_graphql::ai::RequestLimitRefreshDuration as Graphql;
+    fn from(value: hive_graphql::ai::RequestLimitRefreshDuration) -> Self {
+        use hive_graphql::ai::RequestLimitRefreshDuration as Graphql;
         match value {
             Graphql::Monthly => Self::Monthly,
             Graphql::Weekly => Self::Weekly,
@@ -4461,8 +4461,8 @@ impl From<warp_graphql::ai::RequestLimitRefreshDuration>
     }
 }
 
-impl From<warp_graphql::ai::RequestLimitInfo> for crate::ai::RequestLimitInfo {
-    fn from(value: warp_graphql::ai::RequestLimitInfo) -> Self {
+impl From<hive_graphql::ai::RequestLimitInfo> for crate::ai::RequestLimitInfo {
+    fn from(value: hive_graphql::ai::RequestLimitInfo) -> Self {
         Self {
             is_unlimited: value.is_unlimited,
             limit: value.request_limit as usize,

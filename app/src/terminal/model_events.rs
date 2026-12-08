@@ -2,15 +2,15 @@ use std::sync::Arc;
 
 use ::remote_server::manager::RemoteServerManager;
 use async_channel::Receiver;
-use warp_core::SessionId;
-use warp_features::FeatureFlag;
-use warp_terminal::event::{ExecutedExecutorCommandEvent, ExitReason, ObservedExitStatus};
-use warp_terminal::model::ansi::{ExternalShellWidgetSelectionValue, FinishUpdateValue};
-use warp_terminal::model::completions::ShellCompletion;
-use warp_terminal::model::{BlockId, ansi};
-use warp_terminal::shell::ShellType;
-use warp_terminal::{ClipboardType, ImageProtocol};
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::SessionId;
+use hive_features::FeatureFlag;
+use hive_terminal::event::{ExecutedExecutorCommandEvent, ExitReason, ObservedExitStatus};
+use hive_terminal::model::ansi::{ExternalShellWidgetSelectionValue, FinishUpdateValue};
+use hive_terminal::model::completions::ShellCompletion;
+use hive_terminal::model::{BlockId, ansi};
+use hive_terminal::shell::ShellType;
+use hive_terminal::{ClipboardType, ImageProtocol};
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::event::{BootstrappedEvent, SshLoginStatus};
 use super::model::lifecycle::LifecycleTelemetryEvent;
@@ -291,7 +291,7 @@ impl ModelEventDispatcher {
             }
             Event::ExitShell { session_id } => ModelEvent::ExitShell { session_id },
             Event::LifecycleRecovery(record) => {
-                warp_core::send_telemetry_from_ctx!(LifecycleTelemetryEvent::Recovery(record), ctx);
+                hive_core::send_telemetry_from_ctx!(LifecycleTelemetryEvent::Recovery(record), ctx);
                 return;
             }
             _ => return,
@@ -430,15 +430,15 @@ pub enum ModelEvent {
     ExecutedInBandCommand(ExecutedExecutorCommandEvent),
     /// Sent when a line of output from an interactive ssh session indicates login is complete.
     /// A line such as "Last login: Wed Oct 30" for example indicates login is complete. This is
-    /// useful for detecting when an ssh session becomes ready for warpification.
+    /// useful for detecting when an ssh session becomes ready for hiveification.
     DetectedEndOfSshLogin(SshLoginStatus),
     InitSubshell(InitSubshellEvent),
     /// Emitted when the user's RC file has been executed in a subshell.
     SourcedRcFileInSubshell(SourcedRcFileInSubshellEvent),
     /// Emitted when the active block's prompt has been updated.
     PromptUpdated,
-    /// Emitted when the honor_ps1 state of the shell is out-of-sync with Warp's settings.
-    /// This can happen in cases such as when the user changes between PS1 and Warp prompt inside
+    /// Emitted when the honor_ps1 state of the shell is out-of-sync with Hive's settings.
+    /// This can happen in cases such as when the user changes between PS1 and Hive prompt inside
     /// of an SSH session (the bindkeys are sent to the SSH session but not the local session, so
     /// they are out-of-sync when the user exits SSH).
     HonorPS1OutOfSync,
@@ -459,7 +459,7 @@ pub enum ModelEvent {
     ExternalShellWidgetSelection(ExternalShellWidgetSelectionValue),
     SelectedTextChanged,
     ShellSpawned(ShellType),
-    CompletionsFinished(Vec<ShellCompletion>, Option<warp_completer::meta::Span>),
+    CompletionsFinished(Vec<ShellCompletion>, Option<hive_completer::meta::Span>),
     ImageReceived {
         image_id: u32,
         image_data: Vec<u8>,

@@ -2,9 +2,9 @@
 use std::collections::HashSet;
 
 use ordered_float::OrderedFloat;
-use warp_search_core::data_source::{Query, QueryFilter, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, ModelHandle, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryFilter, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, ModelHandle, SingletonEntity};
 
 use crate::AgentConversationsModel;
 use crate::ai::agent_conversations_model::{

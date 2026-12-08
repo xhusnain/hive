@@ -7,8 +7,8 @@ use serde_json::{Map, Value};
 use settings::schema::SettingSchemaEntry;
 use settings::{SettingSurfaces, SettingsMode};
 use tempfile::NamedTempFile;
-use warp_core::channel::ChannelState;
-use warp_features::FeatureFlag;
+use hive_core::channel::ChannelState;
+use hive_features::FeatureFlag;
 
 /// Writes the settings schema to a file or prints it to standard output.
 pub fn dump_settings_schema(output_path: Option<&Path>) -> Result<()> {
@@ -47,7 +47,7 @@ fn settings_schema_json(is_flag_enabled: impl Fn(FeatureFlag) -> bool) -> Result
             .as_object_mut()
             .expect("setting schema should be an object")
             .insert(
-                "x-warp-surfaces".to_string(),
+                "x-hive-surfaces".to_string(),
                 Value::Array(setting_surface_names((entry.surfaces_fn)())),
             );
         let default_json = (entry.file_default_value_fn)();

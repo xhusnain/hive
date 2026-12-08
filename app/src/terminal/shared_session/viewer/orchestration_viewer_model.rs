@@ -14,8 +14,8 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::{Entity, EntityId, ModelContext, SingletonEntity};
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::{Entity, EntityId, ModelContext, SingletonEntity};
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent_conversations_model::{AgentConversationsModel, AgentConversationsModelEvent};

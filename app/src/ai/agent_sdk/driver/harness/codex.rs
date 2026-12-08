@@ -14,13 +14,13 @@ use serde_json::{Map, Value};
 use shell_words::quote as shell_quote;
 use tempfile::NamedTempFile;
 use uuid::Uuid;
-use warp_cli::agent::Harness;
-use warp_core::safe_info;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_terminal::model::BlockId;
-use warpui::{ModelHandle, ModelSpawner, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_core::safe_info;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_terminal::model::BlockId;
+use hiveui::{ModelHandle, ModelSpawner, SingletonEntity};
 
 use super::super::terminal::{CommandHandle, TerminalDriver};
 use super::super::{AgentDriver, AgentDriverError};
@@ -55,7 +55,7 @@ pub(crate) struct CodexHarness;
 const CODEX_CLI_FORMAT: &str = "codex_cli";
 /// Slash command Codex's TUI recognises as a graceful shutdown.
 const CODEX_EXIT_COMMAND: &str = "/exit";
-/// Allow the Warp-installed Codex plugin hooks to run in vetted driver sessions
+/// Allow the Hive-installed Codex plugin hooks to run in vetted driver sessions
 /// without requiring an unattended `/hooks` review step.
 const CODEX_BYPASS_HOOK_TRUST_FLAG: &str = "--dangerously-bypass-hook-trust";
 
@@ -206,7 +206,7 @@ impl ThirdPartyHarness for CodexHarness {
 /// `--dangerously-bypass-approvals-and-sandbox` disables both the sandbox and approval
 /// prompts so the agent can run autonomously.
 /// `--dangerously-bypass-hook-trust` allows the orchestration plugin hooks installed by
-/// Warp to run without a manual hook review in unattended driver sessions. Driver setup
+/// Hive to run without a manual hook review in unattended driver sessions. Driver setup
 /// verifies the Codex platform plugin before launching commands with this flag.
 /// `config_overrides` are passed as `-c` options.
 /// `Some(session_id)` indicates that we want to resume that prior session. Unlike claude,
@@ -610,7 +610,7 @@ pub(super) fn prepare_codex_environment_config(
 
 /// Publish configured and eligible bundled skills under
 /// `<harness_working_dir>/.agents/skills`, so Codex sees the same skills
-/// available to the Warp driver.
+/// available to the Hive driver.
 ///
 /// Relative source directories are resolved from the workspace root, matching
 /// Oz. The links are published into the harness working directory because
@@ -621,7 +621,7 @@ pub(super) fn prepare_codex_environment_config(
 /// existing entry with the same name (see
 /// `skill_dirs_publish::publish_skill`), with the conflict-resolution behavior
 /// depending on whether this run is sandboxed (see
-/// `warp_isolation_platform::detect`).
+/// `hive_isolation_platform::detect`).
 pub(super) fn publish_skills_for_codex(
     workspace_root: &Path,
     harness_working_dir: &Path,
@@ -630,7 +630,7 @@ pub(super) fn publish_skills_for_codex(
     harness_support_skills: HarnessSupportSkills,
 ) -> Result<()> {
     let skill_root = harness_working_dir.join(".agents").join("skills");
-    let is_sandbox = warp_isolation_platform::detect().is_some();
+    let is_sandbox = hive_isolation_platform::detect().is_some();
     let published = super::skill_dirs_publish::publish_skills_for_harness(
         &skill_root,
         workspace_root,

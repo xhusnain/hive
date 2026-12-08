@@ -1,10 +1,10 @@
 use std::borrow::Cow;
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warpui_core::keymap::Keystroke;
-use warpui_core::platform::OperatingSystem;
-use warpui_core::prelude::*;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hiveui_core::keymap::Keystroke;
+use hiveui_core::platform::OperatingSystem;
+use hiveui_core::prelude::*;
 
 use crate::Component;
 

@@ -5,7 +5,7 @@
   "model_id": "claude-sonnet",
   "model_params": [],
   "cursor_version": "v0.2026.01.01",
-  "warp_version": "v0.2026.01.01",
+  "hive_version": "v0.2026.01.01",
   "workspace_roots": ["/work/repo"],
   "user_email": "dev@example.com",
   "transcript_path": null,

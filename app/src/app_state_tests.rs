@@ -59,7 +59,7 @@ fn test_code_pane_snapshot_single_tab() {
         }],
         active_tab_index: 0,
         source: Some(CodeSource::FileTree {
-            location: warp_util::local_or_remote_path::LocalOrRemotePath::Local(PathBuf::from(
+            location: hive_util::local_or_remote_path::LocalOrRemotePath::Local(PathBuf::from(
                 "/tmp/test.rs",
             )),
         }),

@@ -1,7 +1,7 @@
 use ai::agent::action::{
     ReviewCommentThread, format_review_comment_thread, group_review_comment_threads,
 };
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::comment::{
     AttachedReviewComment, AttachedReviewCommentTarget, CommentId, CommentOrigin,

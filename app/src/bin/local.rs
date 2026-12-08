@@ -1,9 +1,9 @@
 use anyhow::Result;
-use warp_core::channel::{Channel, ChannelState};
-use warp_features::{DEBUG_FLAGS, DOGFOOD_FLAGS, FeatureFlag, LOCAL_FLAGS, PREVIEW_FLAGS};
+use hive_core::channel::{Channel, ChannelState};
+use hive_features::{DEBUG_FLAGS, DOGFOOD_FLAGS, FeatureFlag, LOCAL_FLAGS, PREVIEW_FLAGS};
 
 fn main() -> Result<()> {
-    let config = warp_channel_config::load_config!("local");
+    let config = hive_channel_config::load_config!("local");
 
     let mut state = ChannelState::new(Channel::Local, config)
         .with_additional_features(DEBUG_FLAGS)
@@ -18,7 +18,7 @@ fn main() -> Result<()> {
 
     ChannelState::set(state);
 
-    warp::run()
+    hive::run()
 }
 
 // If we're not using an external plist, embed the following as the Info.plist.
@@ -31,15 +31,15 @@ embed_plist::embed_info_plist_bytes!(r#"
     <key>CFBundleDevelopmentRegion</key>
     <string>English</string>
     <key>CFBundleDisplayName</key>
-    <string>WarpLocal</string>
+    <string>HiveLocal</string>
     <key>CFBundleExecutable</key>
-    <string>warp</string>
+    <string>hive</string>
     <key>CFBundleIdentifier</key>
-    <string>dev.warp.Warp-Local</string>
+    <string>dev.hive.Hive-Local</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>WarpLocal</string>
+    <string>HiveLocal</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -51,7 +51,7 @@ embed_plist::embed_info_plist_bytes!(r#"
     <key>UIDesignRequiresCompatibility</key>
     <true/>
     <key>CFBundleURLTypes</key>
-    <array><dict><key>CFBundleURLName</key><string>Custom App</string><key>CFBundleURLSchemes</key><array><string>warplocal</string></array></dict></array>
+    <array><dict><key>CFBundleURLName</key><string>Custom App</string><key>CFBundleURLSchemes</key><array><string>hivelocal</string></array></dict></array>
     <key>NSHumanReadableCopyright</key>
     <string>© 2026 Hive contributors</string>
     </dict>

@@ -1,11 +1,11 @@
 //! Provider command for linking third-party services.
 use comfy_table::Cell;
 use serde::Serialize;
-use warp_cli::GlobalOptions;
-use warp_cli::provider::{ProviderCommand, ProviderType};
-use warp_core::channel::ChannelState;
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_cli::GlobalOptions;
+use hive_cli::provider::{ProviderCommand, ProviderType};
+use hive_core::channel::ChannelState;
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::ai::agent_sdk::common::describe_sole_team_error;
 use crate::ai::agent_sdk::output::{self, TableFormat};
@@ -120,7 +120,7 @@ impl ProviderCommandRunner {
     }
 }
 
-impl warpui::Entity for ProviderCommandRunner {
+impl hiveui::Entity for ProviderCommandRunner {
     type Event = ();
 }
 impl SingletonEntity for ProviderCommandRunner {}

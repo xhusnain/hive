@@ -15,11 +15,11 @@ use futures::future::ready;
 #[cfg(not(target_family = "wasm"))]
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::repositories::RepoDetectionSource;
-use warp_core::SessionId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::AppContext;
+use hive_core::SessionId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::AppContext;
 #[cfg(not(target_family = "wasm"))]
-use warpui::SingletonEntity;
+use hiveui::SingletonEntity;
 
 /// Describes whether the active session is local or remote.
 pub enum RepoDetectionSessionType {

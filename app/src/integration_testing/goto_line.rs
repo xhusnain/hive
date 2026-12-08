@@ -1,7 +1,7 @@
 use settings::Setting as _;
-use warp_editor::content::buffer::ToBufferPoint;
-use warpui::integration::AssertionCallback;
-use warpui::{App, SingletonEntity, ViewHandle, WindowId, async_assert, async_assert_eq};
+use hive_editor::content::buffer::ToBufferPoint;
+use hiveui::integration::AssertionCallback;
+use hiveui::{App, SingletonEntity, ViewHandle, WindowId, async_assert, async_assert_eq};
 
 use crate::code::editor::goto_line::view::GoToLineView;
 use crate::code::editor::view::CodeEditorView;

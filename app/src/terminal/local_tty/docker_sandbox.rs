@@ -3,8 +3,8 @@ use std::path::PathBuf;
 
 use futures::FutureExt as _;
 use futures::future::BoxFuture;
-use warp_util::path::{resolve_executable, resolve_executable_in_path};
-use warpui::{AppContext, SingletonEntity as _};
+use hive_util::path::{resolve_executable, resolve_executable_in_path};
+use hiveui::{AppContext, SingletonEntity as _};
 
 use crate::terminal::local_shell::LocalShellState;
 /// Resolves `sbx` using the PATH captured from the user's interactive login

@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use ::remote_server::proto;
-use warp_util::standardized_path::StandardizedPath;
+use hive_util::standardized_path::StandardizedPath;
 
 use crate::code_review::diff_size_limits::{DiffSize, MAX_DIFF_SIZE, UnrenderableReason};
 use crate::code_review::diff_state::{

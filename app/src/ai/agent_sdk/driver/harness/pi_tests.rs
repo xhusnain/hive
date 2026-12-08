@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use cloud_object_models::{HarnessModelConfig, JSONMCPServer};
 use serde_json::{Value, json};
-use warp_cli::agent::{Harness, HarnessTransport};
-use warp_managed_secrets::ManagedSecretValue;
+use hive_cli::agent::{Harness, HarnessTransport};
+use hive_managed_secrets::ManagedSecretValue;
 
 use super::super::{HarnessMcpSettings, ResolvedMCPServers, harness_env_vars};
 use super::{
@@ -460,7 +460,7 @@ fn servers_with_a_stateful_server() -> ResolvedMCPServers {
     }))
     .unwrap();
     let settings = HarnessMcpSettings {
-        forwarded_env_vars: vec!["WARP_API_KEY".to_owned()],
+        forwarded_env_vars: vec!["HIVE_API_KEY".to_owned()],
         tool_timeout: Some(Duration::from_secs(600)),
         run_scoped: true,
         stateful: true,

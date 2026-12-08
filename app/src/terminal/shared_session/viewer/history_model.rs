@@ -1,4 +1,4 @@
-use warpui::Entity;
+use hiveui::Entity;
 
 use crate::terminal::HistoryEntry;
 

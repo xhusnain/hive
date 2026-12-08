@@ -1,7 +1,7 @@
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::App;
-use warpui::platform::WindowStyle;
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::App;
+use hiveui::platform::WindowStyle;
 
 use super::DrivePanel;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
@@ -48,7 +48,7 @@ fn initialize_app(app: &mut App) {
 }
 
 #[test]
-fn test_warp_drive_sections_with_no_team() {
+fn test_hive_drive_sections_with_no_team() {
     App::test(ASSETS, |mut app| async move {
         initialize_app(&mut app);
 

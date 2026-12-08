@@ -1,12 +1,12 @@
 import { buildPayload } from "./payload";
-import { warpNotify } from "./notify";
+import { hiveNotify } from "./notify";
 import { truncate, extractTextFromParts } from "./utils";
 // Must be kept in sync with the "version" field in package.json.
 // NOTE: do not `export` this constant — opencode's legacy plugin loader
 // treats every named export as a plugin function and throws if any export
 // is not a function ("Plugin export is not a function").
 const PLUGIN_VERSION = "0.1.7";
-const NOTIFICATION_TITLE = "warp://cli-agent";
+const NOTIFICATION_TITLE = "hive://cli-agent";
 function buildPermissionPayload(perm, cwd) {
     const toolName = perm.type || "unknown";
     const metadata = perm.metadata || {};
@@ -34,10 +34,10 @@ function buildPermissionPayload(perm, cwd) {
         tool_input: metadata,
     });
 }
-export const WarpPlugin = async ({ client, directory }) => {
+export const HivePlugin = async ({ client, directory }) => {
     // Fire-and-forget the init log: awaiting client.app.log here can deadlock
     // opencode's plugin loader on some versions (e.g. 1.4.8).
-    if (!process.env.WARP_CLI_AGENT_PROTOCOL_VERSION) {
+    if (!process.env.HIVE_CLI_AGENT_PROTOCOL_VERSION) {
         client.app
             .log({
             body: {
@@ -56,7 +56,7 @@ export const WarpPlugin = async ({ client, directory }) => {
         body: {
             service: "opencode-warp",
             level: "info",
-            message: "Warp plugin initialized",
+            message: "Hive plugin initialized",
         },
     })
         .catch((err) => {
@@ -81,10 +81,10 @@ export const WarpPlugin = async ({ client, directory }) => {
             return false;
         }
     }
-    async function maybeWarpNotify(sessionId, body) {
+    async function maybeHiveNotify(sessionId, body) {
         if (await isSubagentSession(sessionId))
             return;
-        warpNotify(NOTIFICATION_TITLE, body);
+        hiveNotify(NOTIFICATION_TITLE, body);
     }
     return {
         event: async ({ event }) => {
@@ -97,7 +97,7 @@ export const WarpPlugin = async ({ client, directory }) => {
                     const body = buildPayload("session_start", info.id, cwd, {
                         plugin_version: PLUGIN_VERSION,
                     });
-                    await maybeWarpNotify(info.id, body);
+                    await maybeHiveNotify(info.id, body);
                     return;
                 }
                 case "session.idle": {
@@ -133,11 +133,11 @@ export const WarpPlugin = async ({ client, directory }) => {
                         response: truncate(response, 200),
                         transcript_path: "",
                     });
-                    await maybeWarpNotify(sessionId, body);
+                    await maybeHiveNotify(sessionId, body);
                     return;
                 }
                 case "permission.updated": {
-                    await maybeWarpNotify(event.properties.sessionID, buildPermissionPayload(event.properties, cwd));
+                    await maybeHiveNotify(event.properties.sessionID, buildPermissionPayload(event.properties, cwd));
                     return;
                 }
                 case "permission.replied": {
@@ -145,14 +145,14 @@ export const WarpPlugin = async ({ client, directory }) => {
                     if (response === "reject")
                         return;
                     const body = buildPayload("permission_replied", sessionID, cwd);
-                    await maybeWarpNotify(sessionID, body);
+                    await maybeHiveNotify(sessionID, body);
                     return;
                 }
                 default: {
                     // permission.asked is listed in the opencode docs but has no SDK type.
                     // Handle it with the same logic as permission.updated.
                     if (event.type === "permission.asked") {
-                        await maybeWarpNotify(event.properties?.sessionID, buildPermissionPayload(event.properties, cwd));
+                        await maybeHiveNotify(event.properties?.sessionID, buildPermissionPayload(event.properties, cwd));
                     }
                 }
             }
@@ -169,10 +169,10 @@ export const WarpPlugin = async ({ client, directory }) => {
             const body = buildPayload("prompt_submit", input.sessionID, cwd, {
                 query: truncate(queryText, 200),
             });
-            await maybeWarpNotify(input.sessionID, body);
+            await maybeHiveNotify(input.sessionID, body);
         },
         // Fires before a tool executes — used to detect the built-in
-        // "question" tool so Warp can notify the user that input is needed.
+        // "question" tool so Hive can notify the user that input is needed.
         "tool.execute.before": async (input) => {
             if (input.tool !== "question")
                 return;
@@ -180,7 +180,7 @@ export const WarpPlugin = async ({ client, directory }) => {
             const body = buildPayload("question_asked", input.sessionID, cwd, {
                 tool_name: input.tool,
             });
-            await maybeWarpNotify(input.sessionID, body);
+            await maybeHiveNotify(input.sessionID, body);
         },
         // Tool completion — fires after every tool call
         "tool.execute.after": async (input) => {
@@ -190,7 +190,7 @@ export const WarpPlugin = async ({ client, directory }) => {
             const body = buildPayload("tool_complete", sessionId, cwd, {
                 tool_name: toolName,
             });
-            await maybeWarpNotify(sessionId, body);
+            await maybeHiveNotify(sessionId, body);
         },
     };
 };

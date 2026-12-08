@@ -1,17 +1,17 @@
 use std::collections::HashMap;
 
 use lazy_static::lazy_static;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::QueryFilter;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::QueryFilter;
+use hiveui::elements::{
     Container, CornerRadius, Flex, Hoverable, MouseStateHandle, ParentElement, Radius, Text, Wrap,
 };
-use warpui::platform::Cursor;
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::platform::Cursor;
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
-use crate::drive::settings::{WarpDriveSettings, WarpDriveSettingsChangedEvent};
+use crate::drive::settings::{HiveDriveSettings, HiveDriveSettingsChangedEvent};
 use crate::search::FilterChipRenderer;
 use crate::settings::{AISettings, AISettingsChangedEvent};
 
@@ -49,8 +49,8 @@ impl CommandSearchZeroStateView {
             }
         });
 
-        ctx.subscribe_to_model(&WarpDriveSettings::handle(ctx), |_, _, event, ctx| {
-            if let WarpDriveSettingsChangedEvent::EnableWarpDrive { .. } = event {
+        ctx.subscribe_to_model(&HiveDriveSettings::handle(ctx), |_, _, event, ctx| {
+            if let HiveDriveSettingsChangedEvent::EnableHiveDrive { .. } = event {
                 ctx.notify();
             }
         });
@@ -180,7 +180,7 @@ impl View for CommandSearchZeroStateView {
         "CommandSearchZeroStateView"
     }
 
-    fn render(&self, app: &AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &AppContext) -> Box<dyn hiveui::Element> {
         let appearance = Appearance::as_ref(app);
 
         let command_search_text = Container::new(
@@ -286,7 +286,7 @@ fn valid_query_filters(app: &AppContext) -> Vec<QueryFilter> {
         filters.push(QueryFilter::PromptHistory);
     }
 
-    if WarpDriveSettings::is_warp_drive_enabled(app) {
+    if HiveDriveSettings::is_hive_drive_enabled(app) {
         filters.push(QueryFilter::Workflows);
         filters.push(QueryFilter::EnvironmentVariables);
     }
@@ -295,7 +295,7 @@ fn valid_query_filters(app: &AppContext) -> Vec<QueryFilter> {
 }
 
 mod styles {
-    use warp_core::ui::appearance::Appearance;
+    use hive_core::ui::appearance::Appearance;
 
     pub const FILTER_CHIP_MARGIN: f32 = 8.;
     pub const FILTER_CHIPS_MARGIN_BOTTOM: f32 = 16.;

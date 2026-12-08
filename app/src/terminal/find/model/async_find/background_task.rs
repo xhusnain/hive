@@ -12,11 +12,11 @@ use futures_lite::future::yield_now;
 use instant::Instant;
 use parking_lot::FairMutex;
 use regex_dfas::{FindConfig, RegexDFAs};
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::grid::Dimensions;
-use warp_terminal::model::grid::grid_handler::GridHandler;
-use warp_terminal::model::index::Point;
-use warpui::{Entity, ModelContext};
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::grid::Dimensions;
+use hive_terminal::model::grid::grid_handler::GridHandler;
+use hive_terminal::model::index::Point;
+use hiveui::{Entity, ModelContext};
 
 use super::work_queue::{FindWorkItem, FindWorkQueue};
 use super::{AbsoluteMatch, AsyncFindConfig, FindTaskMessage};
@@ -38,7 +38,7 @@ pub fn spawn_find_task<E: Entity>(
     queue: FindWorkQueue,
     result_tx: async_channel::Sender<FindTaskMessage>,
     ctx: &mut ModelContext<E>,
-) -> warpui::r#async::SpawnedFutureHandle {
+) -> hiveui::r#async::SpawnedFutureHandle {
     ctx.spawn(
         async move {
             run_find_task_loop(config, terminal_model, queue, result_tx).await;

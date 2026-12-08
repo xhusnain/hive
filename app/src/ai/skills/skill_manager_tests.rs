@@ -6,19 +6,19 @@ use ai::skills::{ParsedSkill, SkillProvider, SkillReference, SkillScope, get_pro
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::{DirectoryWatcher, RepoMetadataModel};
 use tempfile::TempDir;
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-use warp_features::FeatureFlag;
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::remote_path::RemotePath;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::App;
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+use hive_features::FeatureFlag;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::remote_path::RemotePath;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::App;
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
 use crate::settings::AISettings;
-use crate::warp_managed_paths_watcher::WarpManagedPathsWatcher;
+use crate::hive_managed_paths_watcher::HiveManagedPathsWatcher;
 
 // ============================================================================
 // Tests for get_skills_for_working_directory subdirectory scoping
@@ -88,12 +88,12 @@ fn get_skills_for_working_directory_scopes_subdirectory_skills() {
         let repo_handle = app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let skill_manager_handle = app.add_singleton_model(SkillManager::new);
 
         // Register the repo root so get_root_for_path returns Some.
         let canonical_repo =
-            warp_util::standardized_path::StandardizedPath::from_local_canonicalized(&repo)
+            hive_util::standardized_path::StandardizedPath::from_local_canonicalized(&repo)
                 .unwrap();
         repo_handle.update(&mut app, |repos, _ctx| {
             repos.insert_test_repo_root(canonical_repo);
@@ -172,7 +172,7 @@ fn deleting_home_directory_preserves_skills_registered_outside_it() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let home = dirs::home_dir().unwrap();
         let external_path =
@@ -226,7 +226,7 @@ fn cloud_skill_scope_uses_fallback_cwd_and_home_tier_global_skills() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let temp = TempDir::new().unwrap();
         let workspace_dir = dunce::canonicalize(temp.path()).unwrap();
@@ -327,7 +327,7 @@ fn get_skills_for_working_directory_lists_a_home_tier_project_skill_once() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let temp = TempDir::new().unwrap();
         let repo = LocalOrRemotePath::Local(dunce::canonicalize(temp.path()).unwrap());
@@ -389,7 +389,7 @@ fn remote_home_provider_variants_are_available_for_provider_selection() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -442,7 +442,7 @@ fn remote_home_provider_variants_are_scoped_to_the_descriptor_host() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -499,7 +499,7 @@ fn remote_home_skill_replaces_an_overlapping_index_entry() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -585,12 +585,12 @@ fn get_skills_for_working_directory_name_collision_returns_both() {
         let repo_handle = app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let skill_manager_handle = app.add_singleton_model(SkillManager::new);
 
         // Register the repo root so get_root_for_path returns Some.
         let canonical_repo =
-            warp_util::standardized_path::StandardizedPath::from_local_canonicalized(&repo)
+            hive_util::standardized_path::StandardizedPath::from_local_canonicalized(&repo)
                 .unwrap();
         repo_handle.update(&mut app, |repos, _ctx| {
             repos.insert_test_repo_root(canonical_repo);
@@ -689,11 +689,11 @@ fn cloud_environment_skills_always_included() {
         let repo_handle = app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let skill_manager_handle = app.add_singleton_model(SkillManager::new);
 
         let canonical_repo_a =
-            warp_util::standardized_path::StandardizedPath::from_local_canonicalized(&repo_a)
+            hive_util::standardized_path::StandardizedPath::from_local_canonicalized(&repo_a)
                 .unwrap();
         repo_handle.update(&mut app, |repos, _ctx| {
             repos.insert_test_repo_root(canonical_repo_a);
@@ -756,8 +756,8 @@ name: test-skill
 description: Test skill with variables
 ---
 
-Run `{{warp_cli_binary_name}}` to connect to {{warp_server_url}}.
-Use `{{warpctrl_binary_name}}` from {{warpctrl_wrapper_path}}.
+Run `{{hive_cli_binary_name}}` to connect to {{hive_server_url}}.
+Use `{{hivectrl_binary_name}}` from {{hivectrl_wrapper_path}}.
 "#,
     )
     .unwrap();
@@ -772,10 +772,10 @@ Use `{{warpctrl_binary_name}}` from {{warpctrl_wrapper_path}}.
     assert!(skill.content.contains(&format!(
         "Run `{expected_cli}` to connect to {expected_url}."
     )));
-    let expected_warpctrl = ChannelState::channel().warpctrl_command_name();
-    let expected_wrapper = resources_dir.join("bin").join(expected_warpctrl);
+    let expected_hivectrl = ChannelState::channel().hivectrl_command_name();
+    let expected_wrapper = resources_dir.join("bin").join(expected_hivectrl);
     assert!(skill.content.contains(&format!(
-        "Use `{expected_warpctrl}` from {}.",
+        "Use `{expected_hivectrl}` from {}.",
         expected_wrapper.display()
     )));
 }
@@ -825,7 +825,7 @@ fn test_read_bundled_skills_preserves_other_content() {
     let resources_dir = temp_dir.path();
     let skills_dir = resources_dir.join("bundled/skills");
 
-    // Create a test skill with both warp and non-warp variables
+    // Create a test skill with both hive and non-hive variables
     let skill_dir = skills_dir.join("test-skill");
     fs::create_dir_all(&skill_dir).unwrap();
     let skill_file = skill_dir.join("SKILL.md");
@@ -836,7 +836,7 @@ name: test-skill
 description: Test skill with mixed variables
 ---
 
-Use {{other_var}}, {{warp_cli_binary_name}}, and {{skill_dir}} together.
+Use {{other_var}}, {{hive_cli_binary_name}}, and {{skill_dir}} together.
 "#,
     )
     .unwrap();
@@ -890,16 +890,16 @@ fn test_build_bundled_skill_context() {
     let context = build_bundled_skill_context(resources_dir, &skill_dir);
 
     assert_eq!(context.len(), 13);
-    assert!(context.contains_key("warp_server_url"));
-    assert!(context.contains_key("warp_cli_binary_name"));
-    assert!(context.contains_key("warpctrl_binary_name"));
-    assert!(context.contains_key("warpctrl_wrapper_path"));
-    assert!(context.contains_key("warp_url_scheme"));
+    assert!(context.contains_key("hive_server_url"));
+    assert!(context.contains_key("hive_cli_binary_name"));
+    assert!(context.contains_key("hivectrl_binary_name"));
+    assert!(context.contains_key("hivectrl_wrapper_path"));
+    assert!(context.contains_key("hive_url_scheme"));
     assert!(context.contains_key("settings_file_path"));
     assert!(context.contains_key("keybindings_file_path"));
     assert_eq!(
         context.get("gui_settings_file_path").unwrap(),
-        &warp_core::paths::gui_config_local_dir()
+        &hive_core::paths::gui_config_local_dir()
             .map(|path| path.join("settings.toml"))
             .unwrap_or_default()
             .display()
@@ -907,21 +907,21 @@ fn test_build_bundled_skill_context() {
     );
     assert_eq!(
         context.get("tui_settings_file_path").unwrap(),
-        &warp_core::paths::tui_config_local_dir()
+        &hive_core::paths::tui_config_local_dir()
             .join("settings.toml")
             .display()
             .to_string()
     );
     assert_eq!(
         context.get("gui_mcp_config_file_path").unwrap(),
-        &warp_core::paths::gui_mcp_config_file_path()
+        &hive_core::paths::gui_mcp_config_file_path()
             .unwrap_or_default()
             .display()
             .to_string()
     );
     assert_eq!(
         context.get("tui_mcp_config_file_path").unwrap(),
-        &warp_core::paths::tui_mcp_config_file_path()
+        &hive_core::paths::tui_mcp_config_file_path()
             .display()
             .to_string()
     );
@@ -938,27 +938,27 @@ fn test_build_bundled_skill_context() {
     );
 
     assert_eq!(
-        context.get("warp_server_url").unwrap(),
+        context.get("hive_server_url").unwrap(),
         &ChannelState::server_root_url().to_string()
     );
     assert_eq!(
-        context.get("warp_cli_binary_name").unwrap(),
+        context.get("hive_cli_binary_name").unwrap(),
         ChannelState::channel().cli_command_name()
     );
     assert_eq!(
-        context.get("warpctrl_binary_name").unwrap(),
-        ChannelState::channel().warpctrl_command_name()
+        context.get("hivectrl_binary_name").unwrap(),
+        ChannelState::channel().hivectrl_command_name()
     );
     assert_eq!(
-        context.get("warpctrl_wrapper_path").unwrap(),
+        context.get("hivectrl_wrapper_path").unwrap(),
         &resources_dir
             .join("bin")
-            .join(ChannelState::channel().warpctrl_command_name())
+            .join(ChannelState::channel().hivectrl_command_name())
             .display()
             .to_string()
     );
     assert_eq!(
-        context.get("warp_url_scheme").unwrap(),
+        context.get("hive_url_scheme").unwrap(),
         ChannelState::url_scheme()
     );
     assert_eq!(
@@ -982,7 +982,7 @@ fn bundled_test_skill(id: &str, description: &str) -> ParsedSkill {
         path: LocalOrRemotePath::Local(format!("/bundled/skills/{id}/SKILL.md").into()),
         content: format!("# {id}"),
         line_range: None,
-        provider: SkillProvider::Warp,
+        provider: SkillProvider::Hive,
         scope: SkillScope::Bundled,
     }
 }
@@ -1069,13 +1069,13 @@ fn get_skills_for_working_directory_respects_location() {
         path: LocalOrRemotePath::Remote(RemotePath::new(
             same_host_id.clone(),
             StandardizedPath::try_new(
-                "/home/user/.warp/remote-server/bundled_resources/bundled/skills/remote-bundled/SKILL.md",
+                "/home/user/.hive/remote-server/bundled_resources/bundled/skills/remote-bundled/SKILL.md",
             )
             .unwrap(),
         )),
         content: "# remote-bundled".to_string(),
         line_range: None,
-        provider: SkillProvider::Warp,
+        provider: SkillProvider::Hive,
         scope: SkillScope::Bundled,
     };
 
@@ -1102,7 +1102,7 @@ fn get_skills_for_working_directory_respects_location() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let _bundled_skills = FeatureFlag::BundledSkills.override_enabled(true);
 
@@ -1263,16 +1263,16 @@ fn feature_gated_bundled_skill_is_listed_only_when_enabled() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let bundled_skills_guard = FeatureFlag::BundledSkills.override_enabled(true);
-        let warp_control_cli = FeatureFlag::WarpControlCli.override_enabled(false);
+        let hive_control_cli = FeatureFlag::HiveControlCli.override_enabled(false);
 
         handle.update(&mut app, |manager, _| {
             manager.add_bundled_skill_for_testing(
                 "hivectl",
                 bundled_test_skill("hivectl", "Control Hive"),
-                BundledSkillActivation::RequiresFeature(FeatureFlag::WarpControlCli),
+                BundledSkillActivation::RequiresFeature(FeatureFlag::HiveControlCli),
             );
             manager.add_bundled_skill_for_testing(
                 "always",
@@ -1291,8 +1291,8 @@ fn feature_gated_bundled_skill_is_listed_only_when_enabled() {
         assert!(!disabled_names.contains("hivectl"));
         assert!(disabled_names.contains("always"));
 
-        drop(warp_control_cli);
-        let warp_control_cli_enabled = FeatureFlag::WarpControlCli.override_enabled(true);
+        drop(hive_control_cli);
+        let hive_control_cli_enabled = FeatureFlag::HiveControlCli.override_enabled(true);
         let enabled_names = handle.read(&app, |manager, ctx| {
             manager
                 .get_skills_for_working_directory(None, ctx)
@@ -1302,7 +1302,7 @@ fn feature_gated_bundled_skill_is_listed_only_when_enabled() {
         });
         assert!(enabled_names.contains("hivectl"));
         assert!(enabled_names.contains("always"));
-        drop(warp_control_cli_enabled);
+        drop(hive_control_cli_enabled);
         drop(bundled_skills_guard);
     });
 }
@@ -1319,7 +1319,7 @@ fn tui_only_bundled_skill_is_listed_and_resolved_only_in_tui() {
             app.add_singleton_model(|_| DetectedRepositories::default());
             app.add_singleton_model(RepoMetadataModel::new);
             app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-            app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+            app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
             let handle = app.add_singleton_model(SkillManager::new);
             let _bundled_skills = FeatureFlag::BundledSkills.override_enabled(true);
             let reference = SkillReference::BundledSkillId("tui-migrate-setup".to_owned());
@@ -1356,22 +1356,22 @@ fn tui_migration_skill_has_tui_only_activation() {
     ));
 }
 #[test]
-fn warp_control_bundled_skill_activations_track_warp_control_feature() {
+fn hive_control_bundled_skill_activations_track_hive_control_feature() {
     App::test((), |app| async move {
         let settings = app.add_singleton_model(AISettings::new_with_defaults);
-        let warp_control_cli = FeatureFlag::WarpControlCli.override_enabled(false);
+        let hive_control_cli = FeatureFlag::HiveControlCli.override_enabled(false);
         let activations = ["hivectl"]
             .map(|skill_id| activation_for_bundled_skill(skill_id, Path::new("/resources")));
         for activation in &activations {
             assert!(!settings.read(&app, |_, ctx| activation.is_enabled(ctx)));
         }
 
-        drop(warp_control_cli);
-        let warp_control_cli_enabled = FeatureFlag::WarpControlCli.override_enabled(true);
+        drop(hive_control_cli);
+        let hive_control_cli_enabled = FeatureFlag::HiveControlCli.override_enabled(true);
         for activation in &activations {
             assert!(settings.read(&app, |_, ctx| activation.is_enabled(ctx)));
         }
-        drop(warp_control_cli_enabled);
+        drop(hive_control_cli_enabled);
     });
 }
 
@@ -1397,7 +1397,7 @@ fn factory_mcp_bundled_skill_activation_tracks_factory_mcp_feature() {
 }
 
 #[test]
-fn warp_control_direct_read_respects_warp_control_feature() {
+fn hive_control_direct_read_respects_hive_control_feature() {
     let reference = SkillReference::BundledSkillId("hivectl".to_owned());
 
     App::test((), |mut app| async move {
@@ -1406,15 +1406,15 @@ fn warp_control_direct_read_respects_warp_control_feature() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
-        let warp_control_cli = FeatureFlag::WarpControlCli.override_enabled(false);
+        let hive_control_cli = FeatureFlag::HiveControlCli.override_enabled(false);
 
         handle.update(&mut app, |manager, _| {
             manager.add_bundled_skill_for_testing(
                 "hivectl",
                 bundled_test_skill("hivectl", "Control Hive"),
-                BundledSkillActivation::RequiresFeature(FeatureFlag::WarpControlCli),
+                BundledSkillActivation::RequiresFeature(FeatureFlag::HiveControlCli),
             );
         });
 
@@ -1425,12 +1425,12 @@ fn warp_control_direct_read_respects_warp_control_feature() {
             manager.active_skill_by_reference(&reference, ctx).is_none()
         }));
 
-        drop(warp_control_cli);
-        let warp_control_cli_enabled = FeatureFlag::WarpControlCli.override_enabled(true);
+        drop(hive_control_cli);
+        let hive_control_cli_enabled = FeatureFlag::HiveControlCli.override_enabled(true);
         assert!(handle.read(&app, |manager, ctx| {
             manager.active_skill_by_reference(&reference, ctx).is_some()
         }));
-        drop(warp_control_cli_enabled);
+        drop(hive_control_cli_enabled);
     });
 }
 #[test]
@@ -1444,7 +1444,7 @@ fn active_skill_by_reference_resolves_exact_remote_identity() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1476,7 +1476,7 @@ fn active_skill_by_reference_distinguishes_remote_hosts_with_the_same_display_pa
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1507,7 +1507,7 @@ fn active_skill_by_reference_with_origin_returns_typed_lookup_errors() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
         let reference = SkillReference::BundledSkillId("missing".to_string());
 
@@ -1557,7 +1557,7 @@ fn remote_home_skills_are_host_scoped_replaceable_and_path_invokable() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1707,7 +1707,7 @@ fn removing_remote_home_skills_preserves_project_skills_below_home() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         handle.update(&mut app, |manager, _| {
@@ -1747,7 +1747,7 @@ fn make_skill(name: &str, provider_dir: &str) -> ParsedSkill {
         path: path.clone(),
         content: format!("# {name}"),
         line_range: None,
-        provider: get_provider_for_path(&path).unwrap_or(SkillProvider::Warp),
+        provider: get_provider_for_path(&path).unwrap_or(SkillProvider::Hive),
         scope: SkillScope::Project,
     }
 }
@@ -1761,7 +1761,7 @@ fn best_supported_provider_fast_path_returns_deduped_provider() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         let claude_skill = make_skill("deploy", ".claude");
@@ -1787,7 +1787,7 @@ fn best_supported_provider_remaps_to_supported_provider() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         let agents_skill = make_skill("deploy", ".agents");
@@ -1818,7 +1818,7 @@ fn best_supported_provider_falls_back_when_no_match() {
         app.add_singleton_model(|_| DetectedRepositories::default());
         app.add_singleton_model(RepoMetadataModel::new);
         app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-        app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+        app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
         let handle = app.add_singleton_model(SkillManager::new);
 
         let agents_skill = make_skill("deploy", ".agents");

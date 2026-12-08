@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
-use warp_core::ui::appearance::Appearance;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_util::user_input::UserInput;
-use warpui::elements::ScrollbarWidth;
-use warpui::elements::new_scrollable::ScrollableAppearance;
-use warpui::platform::WindowStyle;
-use warpui::{App, TypedActionView, ViewHandle, WindowId};
+use hive_core::ui::appearance::Appearance;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_util::user_input::UserInput;
+use hiveui::elements::ScrollbarWidth;
+use hiveui::elements::new_scrollable::ScrollableAppearance;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, TypedActionView, ViewHandle, WindowId};
 
 use super::{CodeEditorRenderOptions, CodeEditorView, CodeEditorViewAction};
 use crate::AuthStateProvider;

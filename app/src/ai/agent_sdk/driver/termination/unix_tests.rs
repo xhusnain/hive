@@ -14,13 +14,13 @@ use crate::ai::agent_sdk::driver::termination::Interrupt;
 
 /// Set on the re-executed child so it takes the [`signal_lifecycle_child`] path instead
 /// of running the test body again. Its value selects which lifecycle to exercise.
-const SIGNAL_CHILD_ENV: &str = "WARP_AGENT_DRIVER_SIGNAL_CHILD";
+const SIGNAL_CHILD_ENV: &str = "HIVE_AGENT_DRIVER_SIGNAL_CHILD";
 /// Printed by the child once its interrupt watch is armed, so the parent knows when the
 /// first signal can be delivered.
-const READY_MARKER: &str = "warp-signal-test: ready";
+const READY_MARKER: &str = "hive-signal-test: ready";
 /// Printed by the child once it starts (and, for `int-hang`, deliberately stalls) its
 /// shutdown work, so the parent knows when the second signal is meaningful.
-const SHUTDOWN_MARKER: &str = "warp-signal-test: shutdown_started";
+const SHUTDOWN_MARKER: &str = "hive-signal-test: shutdown_started";
 /// How long an `int-hang` child stalls before giving up. Only reached when the parent
 /// fails to deliver the second signal, in which case exiting keeps the test from
 /// leaving an orphaned process behind.
@@ -34,7 +34,7 @@ fn signal_lifecycle_child() -> ! {
         other => panic!("unknown child kind {other}"),
     };
 
-    let background = warpui::r#async::executor::Background::default();
+    let background = hiveui::r#async::executor::Background::default();
     let mut watch = block_on(InterruptWatch::register(&background)).expect("signal watch");
     println!("{READY_MARKER}");
 

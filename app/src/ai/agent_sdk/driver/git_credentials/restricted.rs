@@ -14,14 +14,14 @@ use chrono::{DateTime, TimeDelta, Utc};
 use command::blocking::Command;
 use futures::FutureExt as _;
 use instant::Instant;
-use warp_graphql::ai::PlatformErrorCode;
-use warp_graphql::client::GraphQLError;
-use warp_graphql::queries::task_restricted_git_credentials::{
+use hive_graphql::ai::PlatformErrorCode;
+use hive_graphql::client::GraphQLError;
+use hive_graphql::queries::task_restricted_git_credentials::{
     GitHubCredentialMode, RestrictedTaskGitCredential, RestrictedTaskGitCredentialsOutput,
     TaskGitCredentialProvider,
 };
-use warp_server_client::HttpStatusError;
-use warpui::r#async::Timer;
+use hive_server_client::HttpStatusError;
+use hiveui::r#async::Timer;
 
 use super::{
     GIT_CREDENTIALS_BOOTSTRAP_BACKOFF, GIT_CREDENTIALS_REFRESH_INTERVAL, GITHUB_HOST,
@@ -174,7 +174,7 @@ fn owner_dir(owner: &ManagedStoreOwner) -> Result<PathBuf> {
             format!("standby-{sandbox_id}-{generation}")
         }
     };
-    Ok(home_dir()?.join(".warp").join("github-git").join(component))
+    Ok(home_dir()?.join(".hive").join("github-git").join(component))
 }
 
 fn private_directory(path: &Path) -> Result<()> {
@@ -281,8 +281,8 @@ fn prepare(owner: impl Into<ManagedStoreOwner>) -> Result<PathBuf> {
         "Managed GitHub owner directory already exists: {}",
         directory.display()
     );
-    private_directory(&home.join(".warp"))?;
-    private_directory(&home.join(".warp/github-git"))?;
+    private_directory(&home.join(".hive"))?;
+    private_directory(&home.join(".hive/github-git"))?;
     private_directory(&directory)?;
     private_directory(&directory.join("gh"))?;
     write_store(&directory, "")?;
@@ -458,7 +458,7 @@ async fn fetch(
     TaskGitCredentialsError,
 > {
     ensure_workload_token_available()?;
-    let token = warp_isolation_platform::issue_workload_token(Some(Duration::from_secs(300)))
+    let token = hive_isolation_platform::issue_workload_token(Some(Duration::from_secs(300)))
         .await
         .map_err(|error| TaskGitCredentialsError::Request(error.into()))?
         .token;
@@ -1118,7 +1118,7 @@ pub(crate) fn restricted_child_environment(
     );
     env.insert("GIT_CONFIG_COUNT".into(), "0".into());
     env.insert(
-        "WARP_GITHUB_CREDENTIAL_MODE".into(),
+        "HIVE_GITHUB_CREDENTIAL_MODE".into(),
         "restricted_installation".into(),
     );
     Ok(env)
@@ -1134,7 +1134,7 @@ pub(crate) fn protected_environment_key(key: &str) -> bool {
                 | "GIT_CONFIG_GLOBAL"
                 | "GIT_CONFIG_COUNT"
                 | "GIT_TERMINAL_PROMPT"
-                | "WARP_GITHUB_CREDENTIAL_MODE"
+                | "HIVE_GITHUB_CREDENTIAL_MODE"
         )
 }
 

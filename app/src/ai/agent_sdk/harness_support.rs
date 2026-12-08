@@ -1,4 +1,4 @@
-//! `warp harness-support` CLI dispatch and the singleton model all subcommands run async work on.
+//! `hive harness-support` CLI dispatch and the singleton model all subcommands run async work on.
 //!
 //! Subcommands:
 //! - [`ping`] — fetches the current run by task ID and prints its info.
@@ -14,16 +14,16 @@ use ai_types::AmbientAgentTaskId;
 use anyhow::{Context as _, Result};
 #[cfg(target_os = "linux")]
 use command::blocking::Command;
-use warp_cli::GlobalOptions;
-use warp_cli::agent::OutputFormat;
-use warp_cli::harness_support::{
+use hive_cli::GlobalOptions;
+use hive_cli::agent::OutputFormat;
+use hive_cli::harness_support::{
     FinishTaskArgs, HarnessSupportArgs, HarnessSupportCommand, MediaArtifactLinksArgs,
     NotifyUserArgs, ReportArtifactArgs, ReportArtifactCommand, ReportExternalReferenceArgs,
     ReportShutdownArgs, ScreenshotArtifactArgs, TaskStatus, VideoArtifactArgs, WaitForEventsArgs,
 };
-use warp_features::FeatureFlag;
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelHandle, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelHandle, SingletonEntity};
 
 use super::ambient::is_http_status;
 use super::artifact_upload::{
@@ -363,14 +363,14 @@ fn unavailable_on_server_error(
 ) -> Option<anyhow::Error> {
     is_http_status(err, 404).then(|| {
         anyhow::anyhow!(
-            "{subject} not available: this Warp server answered 404 Not Found, which usually \
+            "{subject} not available: this Hive server answered 404 Not Found, which usually \
              means it predates `harness-support {command}` or has the feature turned off."
         )
     })
 }
 
-const PR_DESCRIPTION_ARTIFACTS_START: &str = "<!-- warp:pr-description-artifacts start -->";
-const PR_DESCRIPTION_ARTIFACTS_END: &str = "<!-- warp:pr-description-artifacts end -->";
+const PR_DESCRIPTION_ARTIFACTS_START: &str = "<!-- hive:pr-description-artifacts start -->";
+const PR_DESCRIPTION_ARTIFACTS_END: &str = "<!-- hive:pr-description-artifacts end -->";
 
 /// Lay out the pull request description content the way Oz runs are told to assemble it from
 /// the native `get_artifacts_for_pull_request_description` result: one outer artifacts block,
@@ -391,7 +391,7 @@ fn render_pr_media_markdown(media: &PullRequestMediaMarkdown) -> String {
         sections.push(plans);
     }
     sections.push(PR_DESCRIPTION_ARTIFACTS_END.to_owned());
-    // warp-server's self-improvement PR validator rejects a description with anything after the
+    // hive-server's self-improvement PR validator rejects a description with anything after the
     // last line of the regressions section, a blank line included, so the output ends on it.
     if !media.regressions_markdown.trim().is_empty() {
         sections.push(media.regressions_markdown.trim_end().to_owned());
@@ -685,7 +685,7 @@ fn report_shutdown(
     Ok(())
 }
 
-/// Results of attempting to infer whether or not the Warp agent process was OOM-killed.
+/// Results of attempting to infer whether or not the Hive agent process was OOM-killed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct OomDetectionResult {
     /// The process exited with status 137, conventionally reserved for the OOM killer.
@@ -806,7 +806,7 @@ fn oom_kill_line_matches_pid(line: &str, pid: u32) -> bool {
 /// Singleton model for running async harness-support operations.
 struct HarnessSupportRunner;
 
-impl warpui::Entity for HarnessSupportRunner {
+impl hiveui::Entity for HarnessSupportRunner {
     type Event = ();
 }
 

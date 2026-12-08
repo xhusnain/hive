@@ -5,7 +5,7 @@ use cloud_objects::cloud_object::{CloudLinkSharing, CloudObjectGuest, ServerObje
 use cloud_objects::drive::sharing::{SharingAccessLevel, Subject, TeamKind, UserKind};
 use cloud_objects::ids::ServerId;
 use serde::{Deserialize, Serialize};
-use warp_server_auth::user_uid::UserUid;
+use hive_server_auth::user_uid::UserUid;
 
 /// Decode a link-sharing setting.
 pub fn decode_link_sharing(

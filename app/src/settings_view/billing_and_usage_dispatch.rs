@@ -4,12 +4,12 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use ::settings::Setting;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::{ChildView, Container, Flex, MouseStateHandle, ParentElement};
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::{ChildView, Container, Flex, MouseStateHandle, ParentElement};
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

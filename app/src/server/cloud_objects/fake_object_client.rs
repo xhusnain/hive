@@ -39,7 +39,7 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{FolderId, GenericStringObjectId, ServerId, ServerIdAndType, SyncId};
-use warp_graphql::object_permissions::AccessLevel;
+use hive_graphql::object_permissions::AccessLevel;
 /// A stateful fake cloud preferences backend.
 #[derive(Clone, Default)]
 pub struct FakeObjectClient {
@@ -345,12 +345,12 @@ impl ObjectClient for FakeObjectClient {
         unimplemented!("FakeObjectClient::give_up_notebook_edit_access")
     }
 
-    async fn get_warp_drive_updates(
+    async fn get_hive_drive_updates(
         &self,
         _message_sender: Sender<ObjectUpdateMessage>,
         _stream_ready_sender: Sender<()>,
     ) -> Result<()> {
-        unimplemented!("FakeObjectClient::get_warp_drive_updates")
+        unimplemented!("FakeObjectClient::get_hive_drive_updates")
     }
 
     async fn fetch_single_cloud_object(&self, _id: ServerId) -> Result<GetCloudObjectResponse> {

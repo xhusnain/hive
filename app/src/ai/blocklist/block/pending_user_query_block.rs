@@ -1,17 +1,17 @@
 use std::sync::Arc;
 
 use parking_lot::RwLock;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::semantic_selection::SemanticSelection;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     ChildView, Container, CrossAxisAlignment, Expanded, Flex, ParentElement, SavePosition,
     SelectableArea, SelectionHandle, Text, get_rich_content_position_id,
 };
-use warpui::fonts::{Properties, Style, Weight};
-use warpui::{
+use hiveui::fonts::{Properties, Style, Weight};
+use hiveui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };

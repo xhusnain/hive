@@ -1,7 +1,7 @@
 //! Turns an envelope into the JSON object Cursor documents for the event: the common fields every
-//! hook receives, then the event's own fields. Values Warp does not know are left out rather than
+//! hook receives, then the event's own fields. Values Hive does not know are left out rather than
 //! invented; the two exceptions are `transcript_path`, which Cursor's schema makes `null`, and
-//! `model_params`, which is an empty list because Warp has no structured model parameters.
+//! `model_params`, which is an empty list because Hive has no structured model parameters.
 
 mod tool_input;
 mod tool_output;
@@ -106,7 +106,7 @@ fn encode_part(
         CursorEvent::Stop => encode_stop(envelope, &mut input),
         CursorEvent::AfterAgentResponse => encode_after_agent_response(envelope, &mut input),
         CursorEvent::AfterAgentThought => encode_after_agent_thought(envelope, &mut input),
-        // Warp does not fire these yet, so there is no payload to encode.
+        // Hive does not fire these yet, so there is no payload to encode.
         CursorEvent::SessionEnd
         | CursorEvent::SubagentStop
         | CursorEvent::BeforeReadFile
@@ -121,7 +121,7 @@ fn encode_part(
 
 /// The fields every Cursor hook receives. `generation_id` is the turn id; until a turn id is
 /// allocated it is the conversation id, a real identifier that is stable for the conversation.
-/// `cursor_version` carries Warp's version because Cursor-format scripts read it; `warp_version`
+/// `cursor_version` carries Hive's version because Cursor-format scripts read it; `hive_version`
 /// says the same thing under its own name.
 fn common_fields(spec: &CursorEventSpec, envelope: &HookEnvelope) -> Map<String, Value> {
     let conversation_id = envelope.conversation_id.to_string();
@@ -139,8 +139,8 @@ fn common_fields(spec: &CursorEventSpec, envelope: &HookEnvelope) -> Map<String,
     }
     fields.insert("model_params".to_owned(), json!([]));
     fields.insert("hook_event_name".to_owned(), json!(spec.name));
-    fields.insert("cursor_version".to_owned(), json!(envelope.warp_version));
-    fields.insert("warp_version".to_owned(), json!(envelope.warp_version));
+    fields.insert("cursor_version".to_owned(), json!(envelope.hive_version));
+    fields.insert("hive_version".to_owned(), json!(envelope.hive_version));
     fields.insert(
         "workspace_roots".to_owned(),
         json!(workspace_roots(envelope)),
@@ -213,7 +213,7 @@ fn encode_session_start(envelope: &HookEnvelope, input: &mut Map<String, Value>)
         json!(envelope.conversation_id.to_string()),
     );
     input.insert("is_background_agent".to_owned(), json!(is_background_agent));
-    // Warp's agent has one mode at conversation creation; Cursor's `ask` and `edit` have no
+    // Hive's agent has one mode at conversation creation; Cursor's `ask` and `edit` have no
     // equivalent.
     input.insert("composer_mode".to_owned(), json!("agent"));
 }
@@ -285,7 +285,7 @@ fn encode_post_tool_use_failure(
     }
 }
 
-/// Cursor's `failure_type` vocabulary is `error`, `timeout`, and `permission_denied`. Warp tools
+/// Cursor's `failure_type` vocabulary is `error`, `timeout`, and `permission_denied`. Hive tools
 /// do not time out, so only the first and last occur.
 fn failure_type(result: &AIAgentActionResultType) -> &'static str {
     let permission_denied = matches!(
@@ -389,8 +389,8 @@ fn encode_before_submit_prompt(envelope: &HookEnvelope, input: &mut Map<String, 
     input.insert("attachments".to_owned(), Value::Array(attachments));
 }
 
-/// Cursor's fields for a subagent about to start, plus Warp's own: the child's name, its harness,
-/// and whether it runs here or as a cloud run. `git_branch` is left out because Warp makes no
+/// Cursor's fields for a subagent about to start, plus Hive's own: the child's name, its harness,
+/// and whether it runs here or as a cloud run. `git_branch` is left out because Hive makes no
 /// branch for a child at launch.
 fn encode_subagent_start(envelope: &HookEnvelope, input: &mut Map<String, Value>) {
     let Some(launch) = subagent_launch(&envelope.payload) else {

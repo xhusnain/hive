@@ -4,10 +4,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use vec1::vec1;
-use warp_features::FeatureFlag;
-use warp_graphql::managed_secrets::ManagedSecret;
-use warp_graphql::queries::task_secrets::ManagedSecretValue as GqlManagedSecretValue;
-use warpui_core::{Entity, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_graphql::managed_secrets::ManagedSecret;
+use hive_graphql::queries::task_secrets::ManagedSecretValue as GqlManagedSecretValue;
+use hiveui_core::{Entity, SingletonEntity};
 
 use crate::ManagedSecretValue;
 use crate::client::{
@@ -17,7 +17,7 @@ use crate::client::{
 use crate::envelope::UploadKey;
 use crate::gcp::{self, GcpWorkloadIdentityFederationError, GcpWorkloadIdentityFederationToken};
 
-/// Singleton model for working with Warp-managed secrets.
+/// Singleton model for working with Hive-managed secrets.
 pub struct ManagedSecretManager<RequestScope> {
     client: Arc<dyn ManagedSecretsClient<RequestScope = RequestScope>>,
     actor_provider: Arc<dyn ActorProvider>,
@@ -98,7 +98,7 @@ where
         let client = self.client.clone();
         let actor_provider = self.actor_provider.clone();
         async move {
-            if !FeatureFlag::WarpManagedSecrets.is_enabled() {
+            if !FeatureFlag::HiveManagedSecrets.is_enabled() {
                 return Err(anyhow::anyhow!("This feature is not enabled"));
             }
 
@@ -145,7 +145,7 @@ where
     ) -> impl Future<Output = anyhow::Result<()>> + use<RequestScope> {
         let client = self.client.clone();
         async move {
-            if !FeatureFlag::WarpManagedSecrets.is_enabled() {
+            if !FeatureFlag::HiveManagedSecrets.is_enabled() {
                 return Err(anyhow::anyhow!("This feature is not enabled"));
             }
 
@@ -167,7 +167,7 @@ where
         let client = self.client.clone();
         let actor_provider = self.actor_provider.clone();
         async move {
-            if !FeatureFlag::WarpManagedSecrets.is_enabled() {
+            if !FeatureFlag::HiveManagedSecrets.is_enabled() {
                 return Err(anyhow::anyhow!("This feature is not enabled"));
             }
 
@@ -221,7 +221,7 @@ where
     pub fn list_harness_auth_secrets(
         &self,
         request_scope: RequestScope,
-        harness: warp_graphql::ai::AgentHarness,
+        harness: hive_graphql::ai::AgentHarness,
     ) -> impl Future<Output = anyhow::Result<Vec<ManagedSecret>>> + use<RequestScope> {
         let client = self.client.clone();
         async move {
@@ -232,7 +232,7 @@ where
         }
     }
 
-    /// Get Warp-managed secrets scoped to the currently-executing task.
+    /// Get Hive-managed secrets scoped to the currently-executing task.
     ///
     /// This will fail if not in an ambient agent.
     pub fn get_task_secrets(
@@ -251,7 +251,7 @@ where
         {
             // We only need the workload token for the duration of the request.
             let workload_token =
-                warp_isolation_platform::issue_workload_token(Some(Duration::from_mins(5))).await?;
+                hive_isolation_platform::issue_workload_token(Some(Duration::from_mins(5))).await?;
             let gql_secrets = client
                 .get_task_secrets(task_id, workload_token.token)
                 .await?;

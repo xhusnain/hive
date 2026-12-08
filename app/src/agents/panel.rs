@@ -8,24 +8,24 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use instant::Instant;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill as ThemeFill;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::elements::ChildView;
-use warpui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill as ThemeFill;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::elements::ChildView;
+use hiveui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
+use hiveui::elements::{
     Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DispatchEventResult, Element, EventHandler, Fill as ElementFill, Flex, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, NewScrollable, Padding, ParentElement,
     Radius, ScrollbarWidth, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

@@ -1,7 +1,7 @@
 //! The "Third party CLI agents" settings page, shown under the Agents umbrella.
 //!
 //! Everything on this page controls third-party coding agents (Claude Code,
-//! Codex, Gemini CLI) rather than Warp's own AI, so its settings are always
+//! Codex, Gemini CLI) rather than Hive's own AI, so its settings are always
 //! interactive regardless of the global AI toggle.
 
 use std::cell::RefCell;
@@ -11,19 +11,19 @@ use enum_iterator::all;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use regex::Regex;
 use settings::{Setting, ToggleableSetting};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     ChildView, Container, CornerRadius, CrossAxisAlignment, Element, Empty, Flex,
     FormattedTextElement, HighlightedHyperlink, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, Shrinkable,
 };
-use warpui::keymap::ContextPredicate;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{
+use hiveui::keymap::ContextPredicate;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{
     Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, id,
 };
 
@@ -360,7 +360,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 context,
                 flags::CLI_AGENT_FOOTER_ENABLED,
             )
-            .with_group(bindings::BindingGroup::WarpAi),
+            .with_group(bindings::BindingGroup::HiveAi),
         ],
         app,
     );
@@ -374,7 +374,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 &(context.clone() & id!(flags::CLI_AGENT_FOOTER_ENABLED)),
                 flags::AUTO_TOGGLE_RICH_INPUT_FLAG,
             )
-            .with_group(bindings::BindingGroup::WarpAi)
+            .with_group(bindings::BindingGroup::HiveAi)
             .with_enabled(|| FeatureFlag::CLIAgentRichInput.is_enabled()),
             ToggleSettingActionPair::new(
                 "auto open Rich Input when a coding agent session starts",
@@ -384,7 +384,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 &(context.clone() & id!(flags::CLI_AGENT_FOOTER_ENABLED)),
                 flags::AUTO_OPEN_RICH_INPUT_ON_CLI_AGENT_START_FLAG,
             )
-            .with_group(bindings::BindingGroup::WarpAi)
+            .with_group(bindings::BindingGroup::HiveAi)
             .with_enabled(|| FeatureFlag::CLIAgentRichInput.is_enabled()),
             ToggleSettingActionPair::new(
                 "auto dismiss Rich Input after prompt submission",
@@ -394,7 +394,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 &(context.clone() & id!(flags::CLI_AGENT_FOOTER_ENABLED)),
                 flags::AUTO_DISMISS_RICH_INPUT_AFTER_SUBMIT_FLAG,
             )
-            .with_group(bindings::BindingGroup::WarpAi)
+            .with_group(bindings::BindingGroup::HiveAi)
             .with_enabled(|| FeatureFlag::CLIAgentRichInput.is_enabled()),
         ],
         app,

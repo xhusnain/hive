@@ -1,12 +1,12 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use warp_core::channel::ChannelState;
-use warp_core::telemetry::testing::MockTelemetryContextProvider;
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
-use warp_server_auth::credentials::Credentials;
-use warp_server_client::auth::UserAuthenticationError;
-use warpui::{App, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::telemetry::testing::MockTelemetryContextProvider;
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hive_server_auth::credentials::Credentials;
+use hive_server_client::auth::UserAuthenticationError;
+use hiveui::{App, SingletonEntity};
 
 use super::telemetry::TuiOnboardingTelemetry;
 use super::{
@@ -65,7 +65,7 @@ fn missing_credentials_and_identity_start_signed_out() {
 #[test]
 fn tags_tui_verification_url_without_losing_existing_query_parameters() {
     let url = tui_verification_url(
-        "https://app.warp.dev/device?user_code=ABCD-EFGH&existing=value#fragment",
+        "https://app.hive.dev/device?user_code=ABCD-EFGH&existing=value#fragment",
         "ABCD-EFGH",
     );
     let url = url::Url::parse(&url).unwrap();
@@ -76,7 +76,7 @@ fn tags_tui_verification_url_without_losing_existing_query_parameters() {
         vec![
             ("user_code".into(), "ABCD-EFGH".into()),
             ("existing".into(), "value".into()),
-            ("source".into(), "warp-agent-cli".into()),
+            ("source".into(), "hive-agent-cli".into()),
         ]
     );
 }
@@ -91,7 +91,7 @@ fn leaves_invalid_verification_url_unchanged() {
 
 #[test]
 fn adds_user_code_when_complete_verification_url_is_unavailable() {
-    let url = tui_verification_url("https://app.warp.dev/device", "ABCD-EFGH");
+    let url = tui_verification_url("https://app.hive.dev/device", "ABCD-EFGH");
     let url = url::Url::parse(&url).unwrap();
 
     assert_eq!(
@@ -207,7 +207,7 @@ fn stores_device_fallback_before_opening_browser() {
 fn opens_only_the_current_retained_url() {
     App::test((), |mut app| async move {
         let browser_url =
-            "https://app.warp.dev/device?user_code=ABCD-EFGH&source=warp-agent-cli".to_owned();
+            "https://app.hive.dev/device?user_code=ABCD-EFGH&source=hive-agent-cli".to_owned();
         app.add_singleton_model({
             let browser_url = browser_url.clone();
             move |_| login_model(TuiLoginPhase::BrowserOpenFailed { browser_url })
@@ -262,7 +262,7 @@ fn post_logout_device_auth_opens_logout_with_device_continuation() {
                         .query_pairs()
                         .find(|(key, _)| key == "source")
                         .map(|(_, value)| value.into_owned()),
-                    Some("warp-agent-cli".to_owned())
+                    Some("hive-agent-cli".to_owned())
                 );
                 assert!(matches!(
                     TuiLoginModel::as_ref(ctx).browser_flow,

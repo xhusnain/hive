@@ -4,7 +4,7 @@
 //! on what they reject a prompt for, so the reading rests on what every agent shares: whether its
 //! connection is still open, and the protocol's code for a session it no longer has. What one
 //! adapter is known to mean by an error refines that reading and never replaces it.
-use warp_cli::agent::Harness;
+use hive_cli::agent::Harness;
 
 use super::connection::RpcError;
 

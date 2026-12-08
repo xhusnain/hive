@@ -40,7 +40,7 @@ fn llm_provider_ciphertext_is_bound_to_its_envelope_type() {
 fn test_import_public_keyset() {
     super::init();
 
-    // A base64-encoded public keyset as returned by warp-server.
+    // A base64-encoded public keyset as returned by hive-server.
     let public_key = "COvInMIBEnAKZAo0dHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUuY3J5cHRvLnRpbmsuSHBrZVB1YmxpY0tleRIqEgYIARABGAIaIHRaibhtYbpEfh2CSpdDPhh/6lCBnfoO3nqBmZ3VQGJyGAMQARjryJzCASAB";
     let upload_key =
         UploadKey::import_public_keyset(public_key).expect("unable to import public keyset");
@@ -171,7 +171,7 @@ fn read_keyset_json(json: &str) -> tink_core::keyset::Handle {
 
 /// Round-trips a `DockerRegistry` secret through the exact AEAD context the Go server
 /// expects (`1:<actor_uid>:<secret_name>:docker_registry`), pinning both the JSON
-/// payload and the context string this repo and warp-server must agree on byte-for-byte.
+/// payload and the context string this repo and hive-server must agree on byte-for-byte.
 /// A regression in either `ManagedSecretType::envelope_name` or the JSON field names
 /// would pass every other test in this crate and only surface as the server rejecting
 /// the ciphertext in production.
@@ -224,7 +224,7 @@ fn test_encrypt_decrypt_docker_registry_context_and_payload() {
 
 /// Round-trips an `AwsEcrCredential` secret through the exact AEAD context the Go server
 /// expects (`1:<actor_uid>:<secret_name>:aws_ecr_credential`), pinning both the JSON
-/// payload and the context string this repo and warp-server must agree on byte-for-byte.
+/// payload and the context string this repo and hive-server must agree on byte-for-byte.
 #[test]
 fn test_encrypt_decrypt_aws_ecr_credential_context_and_payload() {
     super::init();
@@ -241,7 +241,7 @@ fn test_encrypt_decrypt_aws_ecr_credential_context_and_payload() {
     let secret_name = "MY_ECR_CREDENTIAL";
     let secret = ManagedSecretValue::aws_ecr_credential(
         "123456789012.dkr.ecr.us-east-1.amazonaws.com",
-        "arn:aws:iam::123456789012:role/warp-ecr-pull-role",
+        "arn:aws:iam::123456789012:role/hive-ecr-pull-role",
     );
 
     let encrypted = upload_key
@@ -260,7 +260,7 @@ fn test_encrypt_decrypt_aws_ecr_credential_context_and_payload() {
         .expect("failed to decrypt with the expected context");
     assert_eq!(
         decrypted,
-        br#"{"registry_host":"123456789012.dkr.ecr.us-east-1.amazonaws.com","role_arn":"arn:aws:iam::123456789012:role/warp-ecr-pull-role"}"#
+        br#"{"registry_host":"123456789012.dkr.ecr.us-east-1.amazonaws.com","role_arn":"arn:aws:iam::123456789012:role/hive-ecr-pull-role"}"#
     );
 
     // A mismatched context (e.g. the wrong secret type) must fail to decrypt - this is

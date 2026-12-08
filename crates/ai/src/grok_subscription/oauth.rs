@@ -1,5 +1,5 @@
 //! OAuth flow for connecting an xAI / Grok subscription (e.g. SuperGrok) to
-//! Warp, so users can "plug in" their subscription instead of pasting a
+//! Hive, so users can "plug in" their subscription instead of pasting a
 //! pay-as-you-go API key.
 //!
 //! This mirrors the public Grok-CLI desktop OAuth flow: an OAuth 2.0
@@ -226,7 +226,7 @@ fn authorize_url(pkce: &PkceParams) -> String {
         ("code_challenge_method", "S256"),
         ("state", &pkce.state),
         ("plan", "generic"),
-        ("referrer", "warp"),
+        ("referrer", "hive"),
     ];
     let query =
         serde_urlencoded::to_string(params).expect("static OAuth params are always serializable");
@@ -291,8 +291,8 @@ async fn run_oauth_flow(
             // port and shouldn't block a caller that only wants to retry.
             // `send_blocking` is disallowed (no wasm support); block this
             // dedicated thread on the async `send` instead.
-            let _ = warpui_core::r#async::block_on(release_tx.send(()));
-            let _ = warpui_core::r#async::block_on(tx.send(callback));
+            let _ = hiveui_core::r#async::block_on(release_tx.send(()));
+            let _ = hiveui_core::r#async::block_on(tx.send(callback));
         })
         .context("failed to spawn the Grok OAuth callback server thread")?;
 

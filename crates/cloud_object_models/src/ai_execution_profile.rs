@@ -8,8 +8,8 @@ use cloud_objects::ids::GenericStringObjectId;
 use lazy_static::lazy_static;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use warp_core::channel::ChannelState;
-use warp_features::FeatureFlag;
+use hive_core::channel::ChannelState;
+use hive_features::FeatureFlag;
 
 use crate::{JsonModel, JsonSerializer};
 
@@ -384,8 +384,8 @@ pub struct AIExecutionProfile {
 
     pub context_window_limit: Option<u32>,
 
-    /// Whether plans created by the agent should be automatically synced to Warp Drive
-    pub autosync_plans_to_warp_drive: bool,
+    /// Whether plans created by the agent should be automatically synced to Hive Drive
+    pub autosync_plans_to_hive_drive: bool,
 
     /// Whether the agent may use web search when helpful for completing tasks
     pub web_search_enabled: bool,
@@ -414,7 +414,7 @@ impl Default for AIExecutionProfile {
             cli_agent_model: None,
             computer_use_model: None,
             context_window_limit: None,
-            autosync_plans_to_warp_drive: true,
+            autosync_plans_to_hive_drive: true,
             web_search_enabled: true,
         }
     }
@@ -453,7 +453,7 @@ impl AIExecutionProfile {
             cli_agent_model: None,
             computer_use_model: None,
             context_window_limit: None,
-            autosync_plans_to_warp_drive: false,
+            autosync_plans_to_hive_drive: false,
             web_search_enabled: true,
         }
     }
@@ -509,7 +509,7 @@ impl AIExecutionProfile {
             cli_agent_model: None,
             computer_use_model: None,
             context_window_limit: None,
-            autosync_plans_to_warp_drive: FeatureFlag::SyncAmbientPlans.is_enabled(),
+            autosync_plans_to_hive_drive: FeatureFlag::SyncAmbientPlans.is_enabled(),
             web_search_enabled: true,
         }
     }

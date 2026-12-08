@@ -67,12 +67,12 @@ fn snapshot_records_mixed_usage_with_sorted_unique_targets() {
         document["user_request"],
         json!({
             "repos/key/target": {
-                "source": "warp",
+                "source": "hive",
                 "cache_framework": "rust",
                 "mount_target": ["/work/a/target", "/work/z/target"]
             },
             "git-mirrors": {
-                "source": "warp",
+                "source": "hive",
                 "cache_framework": "git",
                 "mount_target": []
             }
@@ -103,7 +103,7 @@ fn snapshot_omits_inherited_usage() {
     let document = read_document(root.path());
     assert_eq!(
         document["user_request"],
-        json!({"git-mirrors": {"source": "warp", "cache_framework": "git", "mount_target": []}})
+        json!({"git-mirrors": {"source": "hive", "cache_framework": "git", "mount_target": []}})
     );
     assert!(document.get("future").is_none());
     assert!(document.get("userRequest").is_none());
@@ -118,7 +118,7 @@ fn malformed_document_is_replaced() {
 
     assert_eq!(
         read_document(root.path())["user_request"],
-        json!({"git-mirrors": {"source": "warp", "cache_framework": "git", "mount_target": []}})
+        json!({"git-mirrors": {"source": "hive", "cache_framework": "git", "mount_target": []}})
     );
 }
 
@@ -146,7 +146,7 @@ fn redundant_relative_components_share_one_normalized_key() {
 
     assert_eq!(
         read_document(root.path())["user_request"],
-        json!({"shared/cache": {"source": "warp", "cache_framework": "rust", "mount_target": ["/work/a", "/work/b"]}})
+        json!({"shared/cache": {"source": "hive", "cache_framework": "rust", "mount_target": ["/work/a", "/work/b"]}})
     );
 }
 
@@ -166,9 +166,9 @@ fn ambiguous_or_empty_modes_omit_framework() {
     assert_eq!(
         read_document(root.path())["user_request"],
         json!({
-            "shared/cache": {"source": "warp", "mount_target": ["/work/a", "/work/z"]},
-            "shared/manual": {"source": "warp", "mount_target": ["/work/manual"]},
-            "shared/mixed": {"source": "warp", "mount_target": ["/work/known", "/work/unknown"]}
+            "shared/cache": {"source": "hive", "mount_target": ["/work/a", "/work/z"]},
+            "shared/manual": {"source": "hive", "mount_target": ["/work/manual"]},
+            "shared/mixed": {"source": "hive", "mount_target": ["/work/known", "/work/unknown"]}
         })
     );
 }
@@ -298,7 +298,7 @@ fn final_symlink_is_replaced_without_changing_its_target() {
     assert_eq!(fs::read(outside.path()).unwrap(), b"unchanged");
     assert_eq!(
         read_document(root.path())["user_request"],
-        json!({"git-mirrors": {"source": "warp", "cache_framework": "git", "mount_target": []}})
+        json!({"git-mirrors": {"source": "hive", "cache_framework": "git", "mount_target": []}})
     );
 }
 
@@ -361,7 +361,7 @@ fn fifo_document_is_replaced_without_opening_it() {
     );
     assert_eq!(
         read_document(root.path())["user_request"],
-        json!({"git-mirrors": {"source": "warp", "cache_framework": "git", "mount_target": []}})
+        json!({"git-mirrors": {"source": "hive", "cache_framework": "git", "mount_target": []}})
     );
 }
 
@@ -429,6 +429,6 @@ fn metadata_directory_escalates_when_cache_root_is_not_writable() {
     );
     assert_eq!(
         read_document(root.path())["user_request"],
-        json!({"git-mirrors": {"source": "warp", "cache_framework": "git", "mount_target": []}})
+        json!({"git-mirrors": {"source": "hive", "cache_framework": "git", "mount_target": []}})
     );
 }

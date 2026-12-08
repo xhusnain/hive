@@ -8,10 +8,10 @@ use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::ServerId;
 use futures::channel::oneshot::{self, Receiver};
 use futures::stream::AbortHandle;
-use warp_errors::{report_error, report_if_error};
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::r#async::{Spawnable, Timer};
-use warpui::{
+use hive_errors::{report_error, report_if_error};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::r#async::{Spawnable, Timer};
+use hiveui::{
     Entity, ModelContext, ModelHandle, RequestState, SingletonEntity, duration_with_jitter,
 };
 

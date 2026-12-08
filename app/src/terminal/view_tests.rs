@@ -18,17 +18,17 @@ use futures::channel::oneshot;
 use input_classifier::InputType;
 use parking_lot::FairMutex;
 use session_sharing_protocol::common::CLIAgentSessionState;
-use warp_cli::agent::Harness;
-use warp_core::cli_agent_protocol::CLI_AGENT_NOTIFICATION_SENTINEL;
-use warp_features::FeatureFlag;
-use warp_server_auth::user_uid::TEST_USER_UID;
-use warp_terminal::model::ansi::{self, BootstrappedValue, InitShellValue, PreexecValue};
-use warp_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START, C0};
-use warp_terminal::model::grid::Dimensions as _;
-use warpui::r#async::FutureExt as _;
-use warpui::notification::UserNotification;
-use warpui::platform::WindowStyle;
-use warpui::{App, EntityIdSet, Presenter, ReadModel, WindowInvalidation};
+use hive_cli::agent::Harness;
+use hive_core::cli_agent_protocol::CLI_AGENT_NOTIFICATION_SENTINEL;
+use hive_features::FeatureFlag;
+use hive_server_auth::user_uid::TEST_USER_UID;
+use hive_terminal::model::ansi::{self, BootstrappedValue, InitShellValue, PreexecValue};
+use hive_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START, C0};
+use hive_terminal::model::grid::Dimensions as _;
+use hiveui::r#async::FutureExt as _;
+use hiveui::notification::UserNotification;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, EntityIdSet, Presenter, ReadModel, WindowInvalidation};
 
 use super::*;
 use crate::ActiveAgentViewsModel;
@@ -64,7 +64,7 @@ use crate::pane_group::{BackingView, TerminalPaneId};
 use crate::server::server_api::ai::SpawnAgentRequest;
 use crate::server::team_scope::RequestTeamScope;
 use crate::settings::import::model::ImportedConfigModel;
-use crate::settings::{AISettings, AppEditorSettings, RightClickBehavior, WarpPromptSeparator};
+use crate::settings::{AISettings, AppEditorSettings, RightClickBehavior, HivePromptSeparator};
 use crate::tab::NewSessionMenuItem;
 use crate::terminal::alt_screen::should_intercept_mouse;
 use crate::terminal::block_list_element::{SnackbarPoint, SnackbarTranslationMode};
@@ -718,7 +718,7 @@ fn focus_reporting_writes_focus_events_in_normal_screen() {
 
         terminal.update(&mut app, |view, ctx| {
             let mut model = view.model.lock();
-            model.simulate_long_running_block("python3 /tmp/warp_focus_test.py", "");
+            model.simulate_long_running_block("python3 /tmp/hive_focus_test.py", "");
             assert!(!model.is_alt_screen_active());
             ansi::Handler::set_mode(&mut *model, ansi::Mode::ReportFocusInOut);
             assert!(model.is_term_mode_set(TermMode::FOCUS_IN_OUT));
@@ -838,7 +838,7 @@ fn block_list_right_click_forwards_to_pty_when_long_running_block_owns_mouse() {
             rerender!();
             app.update(enclose!((presenter) move |ctx| {
                 ctx.simulate_window_event(
-                    warpui::Event::RightMouseDown {
+                    hiveui::Event::RightMouseDown {
                         position,
                         cmd: false,
                         shift: false,
@@ -902,7 +902,7 @@ fn block_list_shift_right_click_opens_context_menu_when_right_click_pastes() {
             let mut model = view.model.lock();
             model.simulate_long_running_block("cmd", "output");
             assert!(!model.is_alt_screen_active());
-            // No mouse reporting is enabled, so Warp -- not the running command -- owns this
+            // No mouse reporting is enabled, so Hive -- not the running command -- owns this
             // right-click regardless of Shift.
             assert!(should_intercept_mouse(&model, false, ctx));
             *view.size_info
@@ -944,7 +944,7 @@ fn block_list_shift_right_click_opens_context_menu_when_right_click_pastes() {
         rerender!();
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::RightMouseDown {
+                hiveui::Event::RightMouseDown {
                     position,
                     cmd: false,
                     shift: true,
@@ -1004,7 +1004,7 @@ fn alt_screen_shift_right_click_opens_context_menu_when_right_click_pastes() {
                 save_cursor_and_clear_screen: true,
             });
             assert!(model.is_alt_screen_active());
-            // No mouse reporting is enabled, so Warp -- not the alt-screen application -- owns
+            // No mouse reporting is enabled, so Hive -- not the alt-screen application -- owns
             // this right-click, with or without Shift.
             assert!(should_intercept_mouse(&model, false, ctx));
             assert!(should_intercept_mouse(&model, true, ctx));
@@ -1045,7 +1045,7 @@ fn alt_screen_shift_right_click_opens_context_menu_when_right_click_pastes() {
         rerender!();
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::RightMouseDown {
+                hiveui::Event::RightMouseDown {
                     position,
                     cmd: false,
                     shift: true,
@@ -1136,7 +1136,7 @@ fn input_shift_right_click_opens_context_menu_when_right_click_pastes() {
         rerender!();
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::RightMouseDown {
+                hiveui::Event::RightMouseDown {
                     position,
                     cmd: false,
                     shift: true,
@@ -1232,7 +1232,7 @@ fn waterfall_background_right_click_honors_right_click_pastes_setting() {
         rerender!();
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::RightMouseDown {
+                hiveui::Event::RightMouseDown {
                     position,
                     cmd: false,
                     shift: false,
@@ -1263,7 +1263,7 @@ fn waterfall_background_right_click_honors_right_click_pastes_setting() {
         rerender!();
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::RightMouseDown {
+                hiveui::Event::RightMouseDown {
                     position,
                     cmd: false,
                     shift: true,
@@ -2269,7 +2269,7 @@ fn updated_conversation_metadata_refreshes_selected_conversation_pane_title() {
         terminal.update(&mut app, |view, ctx| {
             let conversation = AIConversation::new_restored(
                 conversation_id,
-                vec![warp_multi_agent_api::Task {
+                vec![hive_multi_agent_api::Task {
                     id: "root-task".to_string(),
                     messages: vec![],
                     dependencies: None,
@@ -4019,7 +4019,7 @@ fn cmd_enter_from_terminal_without_selected_block_enters_agent_view() {
             .dispatch_keystroke(
                 window_id,
                 &[terminal.id()],
-                &warpui::keymap::Keystroke::parse(keystroke).expect("valid keystroke"),
+                &hiveui::keymap::Keystroke::parse(keystroke).expect("valid keystroke"),
                 false,
             )
             .expect("dispatch should succeed");
@@ -4091,7 +4091,7 @@ fn cmd_enter_from_terminal_with_selected_block_enters_agent_view_with_context() 
             .dispatch_keystroke(
                 window_id,
                 &[terminal.id()],
-                &warpui::keymap::Keystroke::parse(keystroke).expect("valid keystroke"),
+                &hiveui::keymap::Keystroke::parse(keystroke).expect("valid keystroke"),
                 false,
             )
             .expect("dispatch should succeed");
@@ -4163,7 +4163,7 @@ fn cmd_enter_from_active_non_empty_agent_view_requires_confirmation() {
         } else {
             "ctrl-shift-enter"
         };
-        let keystroke = warpui::keymap::Keystroke::parse(keystroke).expect("valid keystroke");
+        let keystroke = hiveui::keymap::Keystroke::parse(keystroke).expect("valid keystroke");
 
         // Flush notifications only after both presses so rendering cannot consume the confirmation window.
         app.update(|ctx| {
@@ -4395,7 +4395,7 @@ fn pending_cloud_mode_query_clears_when_streaming_exchange_becomes_renderable() 
 /// Test clearing of session flag state when terminal is cleared
 #[test]
 fn test_clear_session_flag_state() {
-    use warp_terminal::shell::ShellType;
+    use hive_terminal::shell::ShellType;
 
     use crate::ai::blocklist::SerializedBlockListItem;
     use crate::terminal::ShellHost;
@@ -5016,7 +5016,7 @@ fn test_alt_screen_select_with_sgr_mouse() {
         rerender!(app, presenter, invalidation, size_info);
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::LeftMouseDown {
+                hiveui::Event::LeftMouseDown {
                     position: start_position,
                     modifiers: Default::default(),
                     click_count: 1,
@@ -5029,7 +5029,7 @@ fn test_alt_screen_select_with_sgr_mouse() {
         rerender!(app, presenter, invalidation, size_info);
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::LeftMouseDragged {
+                hiveui::Event::LeftMouseDragged {
                     position: end_position,
                     modifiers: Default::default(),
                 },
@@ -5040,7 +5040,7 @@ fn test_alt_screen_select_with_sgr_mouse() {
         rerender!(app, presenter, invalidation, size_info);
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::LeftMouseUp {
+                hiveui::Event::LeftMouseUp {
                     position: end_position,
                     modifiers: Default::default(),
                 },
@@ -5062,7 +5062,7 @@ fn test_alt_screen_select_with_sgr_mouse() {
         rerender!(app, presenter, invalidation, size_info);
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::LeftMouseDown {
+                hiveui::Event::LeftMouseDown {
                     position: start_position,
                     modifiers: ModifiersState {
                         shift: true,
@@ -5078,7 +5078,7 @@ fn test_alt_screen_select_with_sgr_mouse() {
         rerender!(app, presenter, invalidation, size_info);
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::LeftMouseDragged {
+                hiveui::Event::LeftMouseDragged {
                     position: end_position,
                     modifiers: ModifiersState {
                         shift: true,
@@ -5092,7 +5092,7 @@ fn test_alt_screen_select_with_sgr_mouse() {
         rerender!(app, presenter, invalidation, size_info);
         app.update(enclose!((presenter) move |ctx| {
             ctx.simulate_window_event(
-                warpui::Event::LeftMouseUp {
+                hiveui::Event::LeftMouseUp {
                     position: end_position,
                     modifiers: ModifiersState {
                         shift: true,
@@ -6533,7 +6533,7 @@ fn test_banner_for_incompatible_plugins() {
 
 /// Regression test for #9011: the slow-bootstrap banner used to persist
 /// indefinitely when shell integration never sent the bootstrap signal
-/// (e.g. the user's shell `exec`s into `expect` before Warp's integration
+/// (e.g. the user's shell `exec`s into `expect` before Hive's integration
 /// runs). The auto-dismiss timer scheduled when the banner opens must
 /// eventually close it.
 #[test]
@@ -6687,7 +6687,7 @@ fn test_bash_vim_banner_already_shown() {
                 .set_value(BannerState::Dismissed, ctx);
         });
 
-        // Ensure Warp's vim keybindings are off.
+        // Ensure Hive's vim keybindings are off.
         AppEditorSettings::handle(&app).update(&mut app, |editor_settings, ctx| {
             let _ = editor_settings.vim_mode.set_value(false, ctx);
         });
@@ -6744,7 +6744,7 @@ fn test_bash_vim_banner_on() {
                 .set_value(BannerState::NotDismissed, ctx);
         });
 
-        // Ensure Warp's vim keybindings are off.
+        // Ensure Hive's vim keybindings are off.
         AppEditorSettings::handle(&app).update(&mut app, |editor_settings, ctx| {
             let _ = editor_settings.vim_mode.set_value(false, ctx);
         });
@@ -6800,7 +6800,7 @@ fn test_bash_vim_banner_off() {
                 .set_value(BannerState::NotDismissed, ctx);
         });
 
-        // Ensure Warp's vim keybindings are on.
+        // Ensure Hive's vim keybindings are on.
         AppEditorSettings::handle(&app).update(&mut app, |editor_settings, ctx| {
             let _ = editor_settings.vim_mode.set_value(true, ctx);
         });
@@ -6857,7 +6857,7 @@ fn test_zsh_vim_banner_on() {
                 .set_value(BannerState::NotDismissed, ctx);
         });
 
-        // Ensure Warp's vim keybindings are off.
+        // Ensure Hive's vim keybindings are off.
         AppEditorSettings::handle(&app).update(&mut app, |editor_settings, ctx| {
             let _ = editor_settings.vim_mode.set_value(false, ctx);
         });
@@ -6913,7 +6913,7 @@ fn test_zsh_vim_banner_off() {
                 .set_value(BannerState::NotDismissed, ctx);
         });
 
-        // Ensure Warp's vim keybindings are on.
+        // Ensure Hive's vim keybindings are on.
         AppEditorSettings::handle(&app).update(&mut app, |editor_settings, ctx| {
             let _ = editor_settings.vim_mode.set_value(true, ctx);
         });
@@ -6963,7 +6963,7 @@ fn test_fish_vim_banner_on() {
             view.set_focus_handle(focus_handle, ctx);
         });
 
-        // Ensure Warp's vim keybindings are off.
+        // Ensure Hive's vim keybindings are off.
         AppEditorSettings::handle(&app).update(&mut app, |editor_settings, ctx| {
             let _ = editor_settings.vim_mode.set_value(false, ctx);
         });
@@ -7012,7 +7012,7 @@ fn test_fish_vim_banner_off() {
             view.set_focus_handle(focus_handle, ctx);
         });
 
-        // Ensure Warp's vim keybindings are on.
+        // Ensure Hive's vim keybindings are on.
         AppEditorSettings::handle(&app).update(&mut app, |editor_settings, ctx| {
             let _ = editor_settings.vim_mode.set_value(true, ctx);
         });
@@ -7092,7 +7092,7 @@ fn test_prompt_context_menu_items_for_context_chips() {
                 .update(
                     [ContextChipKind::Time12],
                     false,
-                    WarpPromptSeparator::None,
+                    HivePromptSeparator::None,
                     ctx,
                 )
                 .expect("updating prompt to time chip failed");
@@ -7301,14 +7301,14 @@ fn test_link_at_range_trims_zero_width_spaces() {
         let terminal = add_window_with_terminal(&mut app, None);
 
         // NOTE: this has two zero-width spaces, one after the '(', and one before the ')'
-        let input_url = "(\u{200b}https://warp.dev\u{200b})";
+        let input_url = "(\u{200b}https://hive.dev\u{200b})";
         // NOTE: the final character in this string is a zero-width space
-        let non_escaped_url = "https://warp.dev\u{200b}";
-        let escaped_url = "https://warp.dev";
+        let non_escaped_url = "https://hive.dev\u{200b}";
+        let escaped_url = "https://hive.dev";
 
         terminal.update(&mut app, |view, _ctx| {
             view.model.lock().simulate_block(
-                r"printf '(%bhttps://warp.dev%b)\n' '\U200b' '\U200b'",
+                r"printf '(%bhttps://hive.dev%b)\n' '\U200b' '\U200b'",
                 input_url,
             );
         });
@@ -8438,7 +8438,7 @@ fn ctrl_g_closes_cli_agent_rich_input_when_editor_is_focused() {
             .dispatch_keystroke(
                 window_id,
                 &[terminal.id(), input_id, editor_id],
-                &warpui::keymap::Keystroke::parse("ctrl-g").expect("valid keystroke"),
+                &hiveui::keymap::Keystroke::parse("ctrl-g").expect("valid keystroke"),
                 false,
             )
             .expect("dispatch should succeed");
@@ -8483,7 +8483,7 @@ fn ctrl_g_closes_cli_agent_rich_input_from_terminal_context() {
             .dispatch_keystroke(
                 window_id,
                 &[terminal.id()],
-                &warpui::keymap::Keystroke::parse("ctrl-g").expect("valid keystroke"),
+                &hiveui::keymap::Keystroke::parse("ctrl-g").expect("valid keystroke"),
                 false,
             )
             .expect("dispatch should succeed");
@@ -8521,7 +8521,7 @@ fn ctrl_g_toggles_cli_agent_rich_input_from_terminal_context() {
         let (window_id, terminal) =
             open_cli_agent_rich_input_for_agent_with_window_id(&mut app, CLIAgent::OpenCode);
 
-        let keystroke = warpui::keymap::Keystroke::parse("ctrl-g").expect("valid keystroke");
+        let keystroke = hiveui::keymap::Keystroke::parse("ctrl-g").expect("valid keystroke");
 
         // First close: rich input is open → Ctrl-G should close.
         let handled = app
@@ -8919,7 +8919,7 @@ fn paste_raw_image_clipboard_in_cli_agent_sends_correct_bytes() {
 
                 // Write image-only data to the clipboard (no text, no paths).
                 ctx.clipboard().write(ClipboardContent {
-                    images: Some(vec![warpui::clipboard::ImageData {
+                    images: Some(vec![hiveui::clipboard::ImageData {
                         data: vec![0x89, 0x50, 0x4E, 0x47], // PNG magic bytes
                         mime_type: "image/png".to_string(),
                         filename: None,
@@ -9294,7 +9294,7 @@ fn status_in_progress_auto_opens_rich_input_after_blocked() {
     })
 }
 
-// Regression test for https://github.com/warpdotdev/warp/issues/9059.
+// Regression test for https://github.com/xhusnain/hive/issues/9059.
 // Codex's listener doesn't emit Blocked-state events (it only forwards opaque
 // OSC 9 notifications as Stop), so auto-toggling rich input would trap arrow
 // keys when Codex shows interactive option menus. Auto-toggle must not fire
@@ -9970,7 +9970,7 @@ fn linear_deeplink_does_not_auto_submit_when_already_in_agent_view() {
 
         // First enter fullscreen agent view with no initial prompt. This matches the
         // pre-condition in the issue: the focused terminal is already in fullscreen
-        // agent view when the `warp://linear/work?prompt=...` URI is dispatched.
+        // agent view when the `hive://linear/work?prompt=...` URI is dispatched.
         let original_conversation_id = terminal.update(&mut app, |view, ctx| {
             view.agent_view_controller().update(ctx, |controller, ctx| {
                 controller
@@ -10090,7 +10090,7 @@ fn linear_deeplink_via_default_entrypoint_does_not_auto_submit_in_fullscreen() {
     })
 }
 
-/// Regression test for https://github.com/warpdotdev/warp/issues/11212.
+/// Regression test for https://github.com/xhusnain/hive/issues/11212.
 ///
 /// Closing the find bar must immediately clear find highlights on AI blocks.
 /// AI blocks are separate child views, so unless `close_find_bar` clears find
@@ -10517,7 +10517,7 @@ fn cmd_k_in_agent_view_cancels_in_progress_conversation_and_starts_new_one() {
 
 #[test]
 #[cfg(target_os = "linux")]
-fn copy_forwards_etx_to_pty_on_linux_alt_screen_without_warp_selection() {
+fn copy_forwards_etx_to_pty_on_linux_alt_screen_without_hive_selection() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
 
@@ -10534,7 +10534,7 @@ fn copy_forwards_etx_to_pty_on_linux_alt_screen_without_warp_selection() {
 
         terminal.update(&mut app, |view, ctx| {
             // Enter the alt screen (a fullscreen TUI is in control) and add no
-            // Warp-visible selection of any kind.
+            // Hive-visible selection of any kind.
             {
                 let mut model = view.model.lock();
                 model.set_mode(ansi::Mode::SwapScreen {
@@ -10567,7 +10567,7 @@ fn copy_forwards_etx_to_pty_on_linux_alt_screen_without_warp_selection() {
 }
 
 #[test]
-fn copy_does_not_forward_when_alt_screen_has_warp_selection() {
+fn copy_does_not_forward_when_alt_screen_has_hive_selection() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
 
@@ -10584,7 +10584,7 @@ fn copy_does_not_forward_when_alt_screen_has_warp_selection() {
 
         terminal.update(&mut app, |view, ctx| {
             {
-                // Enter the alt screen and add text the user will select in Warp.
+                // Enter the alt screen and add text the user will select in Hive.
                 let mut model = view.model.lock();
                 model.set_mode(ansi::Mode::SwapScreen {
                     save_cursor_and_clear_screen: true,
@@ -10594,7 +10594,7 @@ fn copy_does_not_forward_when_alt_screen_has_warp_selection() {
                 model.alt_screen_mut().input('h');
             }
 
-            // Make a Warp-owned alt-screen selection (the path that copies today).
+            // Make a Hive-owned alt-screen selection (the path that copies today).
             view.begin_alt_selection(Point::new(0, 0), Side::Left, SelectionType::Simple, ctx);
             view.update_alt_selection(Point::new(0, 2), Side::Left, &Lines::zero(), ctx);
             view.end_alt_selection(ctx);
@@ -10674,18 +10674,18 @@ fn single_general_review_comment(content: &str) -> AgentReviewCommentBatch {
     }
 }
 
-fn set_warp_tui_session(view: &mut TerminalView, ctx: &mut ViewContext<TerminalView>) {
-    view.model.lock().simulate_long_running_block("warp", "");
+fn set_hive_tui_session(view: &mut TerminalView, ctx: &mut ViewContext<TerminalView>) {
+    view.model.lock().simulate_long_running_block("hive", "");
     assert_eq!(
-        CLIAgent::detect("warp", None, None, ctx),
-        Some(CLIAgent::WarpTui)
+        CLIAgent::detect("hive", None, None, ctx),
+        Some(CLIAgent::HiveTui)
     );
 
     CLIAgentSessionsModel::handle(ctx).update(ctx, |sessions, ctx| {
         sessions.set_session(
             view.view_id,
             CLIAgentSession {
-                agent: CLIAgent::WarpTui,
+                agent: CLIAgent::HiveTui,
                 status: CLIAgentSessionStatus::InProgress,
                 session_context: CLIAgentSessionContext::default(),
                 input_state: CLIAgentInputState::Closed,
@@ -10703,7 +10703,7 @@ fn set_warp_tui_session(view: &mut TerminalView, ctx: &mut ViewContext<TerminalV
 }
 
 #[test]
-fn warp_tui_listener_does_not_auto_open_rich_input() {
+fn hive_tui_listener_does_not_auto_open_rich_input() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         AISettings::handle(&app).update(&mut app, |settings, ctx| {
@@ -10716,7 +10716,7 @@ fn warp_tui_listener_does_not_auto_open_rich_input() {
         terminal.update(&mut app, |view, ctx| {
             view.handle_cli_agent_notification(
                 Some(CLI_AGENT_NOTIFICATION_SENTINEL),
-                r#"{"v":1,"agent":"warp-tui","event":"session_start"}"#,
+                r#"{"v":1,"agent":"hive-tui","event":"session_start"}"#,
                 ctx,
             );
         });
@@ -10732,37 +10732,37 @@ fn warp_tui_listener_does_not_auto_open_rich_input() {
     });
 }
 #[test]
-fn active_cli_agent_recognizes_detected_warp_tui_session() {
+fn active_cli_agent_recognizes_detected_hive_tui_session() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         let _hoa_code_review = FeatureFlag::HoaCodeReview.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
         terminal.update(&mut app, |view, ctx| {
-            set_warp_tui_session(view, ctx);
+            set_hive_tui_session(view, ctx);
         });
 
         terminal.read(&app, |view, ctx| {
             assert_eq!(
                 view.active_cli_agent(ctx),
-                Some(CLIAgent::WarpTui),
+                Some(CLIAgent::HiveTui),
                 "Hive TUI should be recognized as a code-review destination while running"
             );
         });
     });
 }
 
-/// `active_cli_agent` must return `None` for the Warp TUI when `HoaCodeReview`
+/// `active_cli_agent` must return `None` for the Hive TUI when `HoaCodeReview`
 /// is disabled, preserving the pre-feature behavior (no review destination).
 #[test]
-fn active_cli_agent_ignores_warp_tui_when_hoa_code_review_disabled() {
+fn active_cli_agent_ignores_hive_tui_when_hoa_code_review_disabled() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         let _hoa_code_review = FeatureFlag::HoaCodeReview.override_enabled(false);
 
         let terminal = add_window_with_terminal(&mut app, None);
         terminal.update(&mut app, |view, ctx| {
-            set_warp_tui_session(view, ctx);
+            set_hive_tui_session(view, ctx);
         });
 
         terminal.read(&app, |view, ctx| {
@@ -10797,10 +10797,10 @@ fn active_cli_agent_ignores_non_tui_long_running_command() {
     });
 }
 
-/// Sending review comments while the Warp TUI is running writes the built prompt
+/// Sending review comments while the Hive TUI is running writes the built prompt
 /// directly to the TUI's PTY rather than the outer rich input.
 #[test]
-fn send_review_comments_to_warp_tui_writes_prompt_to_pty() {
+fn send_review_comments_to_hive_tui_writes_prompt_to_pty() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         let _hoa_code_review = FeatureFlag::HoaCodeReview.override_enabled(true);
@@ -10817,8 +10817,8 @@ fn send_review_comments_to_warp_tui_writes_prompt_to_pty() {
         });
 
         terminal.update(&mut app, |view, ctx| {
-            set_warp_tui_session(view, ctx);
-            assert_eq!(view.active_cli_agent(ctx), Some(CLIAgent::WarpTui));
+            set_hive_tui_session(view, ctx);
+            assert_eq!(view.active_cli_agent(ctx), Some(CLIAgent::HiveTui));
             assert!(!view.is_cli_agent_rich_input_open(ctx));
 
             let review = single_general_review_comment("please fix the off-by-one");
@@ -10827,7 +10827,7 @@ fn send_review_comments_to_warp_tui_writes_prompt_to_pty() {
         });
 
         // The review prompt is written to the PTY in a single write because
-        // Warp TUI sessions do not open the outer rich input.
+        // Hive TUI sessions do not open the outer rich input.
         let writes = pty_writes.borrow();
         assert_eq!(
             writes.len(),

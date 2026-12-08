@@ -15,22 +15,22 @@ use persistence::model::{
     ModelTokenUsage, PRIMARY_AGENT_CATEGORY, PersistedAutoexecuteMode, ToolUsageMetadata,
 };
 use vec1::{Size0Error, Vec1};
-use warp_cli::agent::Harness;
-use warp_core::command::ExitCode;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::WarpTheme;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api::response_event::stream_finished;
-use warp_multi_agent_api::response_event::stream_finished::TokenUsage;
-use warp_multi_agent_api::{self as api};
-use warp_terminal::model::BlockId;
-use warpui::color::ColorU;
-use warpui::{AppContext, EntityId, ModelContext, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_core::command::ExitCode;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::HiveTheme;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_multi_agent_api::response_event::stream_finished;
+use hive_multi_agent_api::response_event::stream_finished::TokenUsage;
+use hive_multi_agent_api::{self as api};
+use hive_terminal::model::BlockId;
+use hiveui::color::ColorU;
+use hiveui::{AppContext, EntityId, ModelContext, SingletonEntity};
 
 use super::api::ServerConversationToken;
 pub use super::conversation_driver::ConversationDriver;
@@ -139,26 +139,26 @@ fn footer_model_token_usage(
     usage_metadata: &stream_finished::ConversationUsageMetadata,
     llm_preferences: &LLMPreferences,
 ) -> Vec<ModelTokenUsage> {
-    // warp + byok rows merge on their server-known model id. Custom endpoint
+    // hive + byok rows merge on their server-known model id. Custom endpoint
     // rows live in a separate bucket keyed by their upstream `config_key` so
-    // they never collide with a warp/byok row that happens to share the same
+    // they never collide with a hive/byok row that happens to share the same
     // resolved alias. The `config_key` itself is not retained on
     // `ModelTokenUsage`; it is translated to an alias up front and only the
     // alias flows downstream (display + shared-session replay).
     let mut standard_usage: HashMap<String, ModelTokenUsage> = HashMap::new();
-    for (model_id, usage) in &usage_metadata.warp_token_usage {
+    for (model_id, usage) in &usage_metadata.hive_token_usage {
         let entry = standard_usage
             .entry(model_id.clone())
             .or_insert_with(|| ModelTokenUsage {
                 model_id: model_id.clone(),
                 ..Default::default()
             });
-        entry.warp_tokens = entry
-            .warp_tokens
+        entry.hive_tokens = entry
+            .hive_tokens
             .saturating_add(narrow_token_count(usage.total_tokens));
         for (category, tokens) in &usage.token_usage_by_category {
             let category_tokens = entry
-                .warp_token_usage_by_category
+                .hive_token_usage_by_category
                 .entry(category.clone())
                 .or_default();
             *category_tokens = category_tokens.saturating_add(narrow_token_count(*tokens));
@@ -441,9 +441,9 @@ pub struct AIConversation {
     local_child_restoration_status: Option<LocalChildRestorationStatus>,
     local_subtree_startup_pending: bool,
 
-    /// Whether the user chose Warp-funded inference for this conversation after a ChatGPT
+    /// Whether the user chose Hive-funded inference for this conversation after a ChatGPT
     /// token-sharing failure. Sticky for the rest of the conversation and inherited by forks.
-    use_warp_credits_instead_of_chatgpt: bool,
+    use_hive_credits_instead_of_chatgpt: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -521,7 +521,7 @@ impl AIConversation {
             task_sync_mode: TaskSyncMode::default(),
             local_child_restoration_status: None,
             local_subtree_startup_pending: false,
-            use_warp_credits_instead_of_chatgpt: false,
+            use_hive_credits_instead_of_chatgpt: false,
         }
     }
 
@@ -658,7 +658,7 @@ impl AIConversation {
             autoexecute_override,
             last_event_sequence,
             pinned,
-            use_warp_credits_instead_of_chatgpt,
+            use_hive_credits_instead_of_chatgpt,
         ) = if let Some(data) = conversation_data {
             let server_conversation_token = data
                 .server_conversation_token
@@ -715,7 +715,7 @@ impl AIConversation {
                 autoexecute_override,
                 data.last_event_sequence,
                 data.pinned,
-                data.use_warp_credits_instead_of_chatgpt,
+                data.use_hive_credits_instead_of_chatgpt,
             )
         } else {
             (
@@ -781,7 +781,7 @@ impl AIConversation {
             remote_run_updated_at: None,
             task_sync_mode: TaskSyncMode::default(),
             local_child_restoration_status: None,
-            use_warp_credits_instead_of_chatgpt,
+            use_hive_credits_instead_of_chatgpt,
             local_subtree_startup_pending: false,
         })
     }
@@ -1406,16 +1406,16 @@ impl AIConversation {
         self.pinned = pinned;
     }
 
-    /// Returns whether requests in this conversation must run on Warp's OpenAI key instead of
+    /// Returns whether requests in this conversation must run on Hive's OpenAI key instead of
     /// the user's ChatGPT subscription.
-    pub fn use_warp_credits_instead_of_chatgpt(&self) -> bool {
-        self.use_warp_credits_instead_of_chatgpt
+    pub fn use_hive_credits_instead_of_chatgpt(&self) -> bool {
+        self.use_hive_credits_instead_of_chatgpt
     }
 
-    /// Switches the rest of this conversation to Warp-funded inference. Callers must follow up
+    /// Switches the rest of this conversation to Hive-funded inference. Callers must follow up
     /// with `write_updated_conversation_state` to push the change to SQLite.
-    pub fn set_use_warp_credits_instead_of_chatgpt(&mut self) {
-        self.use_warp_credits_instead_of_chatgpt = true;
+    pub fn set_use_hive_credits_instead_of_chatgpt(&mut self) {
+        self.use_hive_credits_instead_of_chatgpt = true;
     }
 
     /// Returns true if this conversation was spawned by a parent orchestrator
@@ -1563,11 +1563,11 @@ impl AIConversation {
     ///
     /// This filters the full task list using DFS linearization to determine
     /// which tasks have open subagent tool calls without corresponding results.
-    pub fn compute_active_tasks(&self) -> Vec<warp_multi_agent_api::Task> {
+    pub fn compute_active_tasks(&self) -> Vec<hive_multi_agent_api::Task> {
         use std::collections::HashMap;
 
         let root_task_id = self.get_root_task_id().to_string();
-        let all_tasks: HashMap<&str, &warp_multi_agent_api::Task> = self
+        let all_tasks: HashMap<&str, &hive_multi_agent_api::Task> = self
             .all_tasks()
             .filter_map(|task| {
                 let source = task.source()?;
@@ -1919,7 +1919,7 @@ impl AIConversation {
         });
     }
 
-    /// Updates the notebook_uid for a plan artifact when it's synced to Warp Drive.
+    /// Updates the notebook_uid for a plan artifact when it's synced to Hive Drive.
     pub fn update_plan_notebook_uid(
         &mut self,
         document_uid: AIDocumentId,
@@ -2397,7 +2397,7 @@ impl AIConversation {
     pub fn initialize_output_for_response_stream(
         &mut self,
         stream_id: &ResponseStreamId,
-        init_event: warp_multi_agent_api::response_event::StreamInit,
+        init_event: hive_multi_agent_api::response_event::StreamInit,
         terminal_surface_id: EntityId,
         ctx: &mut ModelContext<BlocklistAIHistoryModel>,
     ) -> Result<(), UpdateConversationError> {
@@ -2925,11 +2925,11 @@ impl AIConversation {
         &mut self,
         response_stream_id: &ResponseStreamId,
         terminal_surface_id: EntityId,
-        action: warp_multi_agent_api::client_action::Action,
+        action: hive_multi_agent_api::client_action::Action,
         skill_path_origin: &SkillPathOrigin,
         ctx: &mut ModelContext<BlocklistAIHistoryModel>,
     ) -> Result<(), UpdateConversationError> {
-        use warp_multi_agent_api::client_action::*;
+        use hive_multi_agent_api::client_action::*;
         match action {
             Action::BeginTransaction(_) => {
                 self.begin_transaction();
@@ -4111,7 +4111,7 @@ impl AIConversation {
                 autoexecute_override: Some(self.autoexecute_override.into()),
                 last_event_sequence: self.last_event_sequence,
                 pinned: self.pinned,
-                use_warp_credits_instead_of_chatgpt: self.use_warp_credits_instead_of_chatgpt,
+                use_hive_credits_instead_of_chatgpt: self.use_hive_credits_instead_of_chatgpt,
             },
         };
         ctx.spawn(
@@ -4549,7 +4549,7 @@ impl AIConversation {
     /// Converts the conversation into a vector of serialized command blocks.
     /// When we open a new tab to restore a conversation in, we need to precompute this serialized list of blocks
     /// to pass into the TerminalModel constructor since command blocks must be created
-    /// before the warp input block to not break bootstrapping.
+    /// before the hive input block to not break bootstrapping.
     /// Only the command blocks are actually created in the terminal model. During restoration in the TerminalView,
     /// AI blocks are inserted relative to the command blocks based on timestamp.
     pub fn to_serialized_blocklist_items(&self) -> Vec<SerializedBlockListItem> {
@@ -4977,7 +4977,7 @@ pub enum AIAgentSerializedBlockFormat {
 /// Describes the format capabilities of a conversation.
 #[derive(Debug, Clone)]
 pub struct AIAgentConversationFormat {
-    /// Whether there is a Warp MAA task list available for this conversation.
+    /// Whether there is a Hive MAA task list available for this conversation.
     pub has_task_list: bool,
     /// The format of the TUI serialized block, if available.
     pub block_snapshot: Option<AIAgentSerializedBlockFormat>,
@@ -5153,7 +5153,7 @@ impl std::fmt::Display for ConversationStatus {
 }
 
 impl ConversationStatus {
-    pub fn render_icon(&self, appearance: &Appearance) -> warpui::elements::Icon {
+    pub fn render_icon(&self, appearance: &Appearance) -> hiveui::elements::Icon {
         match self {
             ConversationStatus::InProgress => in_progress_icon(appearance),
             ConversationStatus::Success => succeeded_icon(appearance),
@@ -5168,7 +5168,7 @@ impl ConversationStatus {
 
     pub fn status_icon_and_color(
         &self,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
         color_style: StatusColorStyle,
     ) -> (Icon, ColorU) {
         match self {

@@ -13,19 +13,19 @@ use cloud_objects::ids::ClientId;
 use mockall::Sequence;
 use regex::Regex;
 use settings::{PrivatePreferences, PublicPreferences};
-use warp_features::FeatureFlag;
-use warp_graphql::billing::{
+use hive_features::FeatureFlag;
+use hive_graphql::billing::{
     BillingMetadata as GqlBillingMetadata, BonusGrantsInfo as GqlBonusGrantsInfo,
     ChargeUnit as GqlChargeUnit, CustomerType as GqlCustomerType,
     DelinquencyStatus as GqlDelinquencyStatus,
     PurchaseAddOnCreditsPolicy as GqlPurchaseAddOnCreditsPolicy, Tier as GqlTier,
 };
-use warp_graphql::queries::get_workspaces_metadata_for_user::{
+use hive_graphql::queries::get_workspaces_metadata_for_user::{
     User as GqlUser, UserProfile as GqlUserProfile, UserPurchasePolicyBillingMetadata,
     UserPurchasePolicyTier,
 };
-use warp_graphql::user::DiscoverableTeamData as GqlDiscoverableTeamData;
-use warp_graphql::workspace::{
+use hive_graphql::user::DiscoverableTeamData as GqlDiscoverableTeamData;
+use hive_graphql::workspace::{
     AddonCreditsSettings as GqlAddonCreditsSettings,
     AdminEnablementSetting as GqlAdminEnablementSetting,
     AdminEnablementSettingInfo as GqlAdminEnablementSettingInfo,
@@ -58,10 +58,10 @@ use warp_graphql::workspace::{
     WriteToPtyAutonomyValue as GqlWriteToPtyAutonomyValue,
     WriteToPtySettingInfo as GqlWriteToPtySettingInfo,
 };
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{AddSingletonModel, App, Element, TypedActionView, View, ViewHandle, WindowId};
-use warpui_extras::user_preferences;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{AddSingletonModel, App, Element, TypedActionView, View, ViewHandle, WindowId};
+use hiveui_extras::user_preferences;
 
 use super::*;
 use crate::ai::blocklist::is_agent_mode_autonomy_allowed;
@@ -278,7 +278,7 @@ fn test_loading_all_spaces_after_switching_from_offline() {
         });
 
         // Spend time waiting for the initial load to finish etc.
-        warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
         // Lets go offline
         NetworkStatus::handle(&app).update(&mut app, |network_status, ctx| {
@@ -291,7 +291,7 @@ fn test_loading_all_spaces_after_switching_from_offline() {
         });
 
         // Spend time waiting for the load to finish etc.
-        warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
         // We also ensure that UserWorkspaces stores a team
         UserWorkspaces::handle(&app).read(&app, |teams, _| {
@@ -556,8 +556,8 @@ fn aws_bedrock_availability_falls_back_to_the_workspace_for_a_multi_team_users_t
     })
 }
 
-const TEST_GCP_AUDIENCE: &str = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/warp-pool/providers/warp-provider";
-const TEST_GCP_SA_EMAIL: &str = "warp-geap@test-project.iam.gserviceaccount.com";
+const TEST_GCP_AUDIENCE: &str = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/hive-pool/providers/hive-provider";
+const TEST_GCP_SA_EMAIL: &str = "hive-geap@test-project.iam.gserviceaccount.com";
 
 fn workspace_with_gemini_enterprise_host(
     team: &Team,
@@ -947,12 +947,12 @@ fn workspace_for_teams(teams: Vec<Team>) -> Workspace {
     workspace
 }
 
-fn team_selection(team: Option<Option<String>>) -> warp_cli::scope::TeamSelection {
-    warp_cli::scope::TeamSelection { team }
+fn team_selection(team: Option<Option<String>>) -> hive_cli::scope::TeamSelection {
+    hive_cli::scope::TeamSelection { team }
 }
 
-fn object_scope(team: Option<Option<String>>, personal: bool) -> warp_cli::scope::ObjectScope {
-    warp_cli::scope::ObjectScope {
+fn object_scope(team: Option<Option<String>>, personal: bool) -> hive_cli::scope::ObjectScope {
+    hive_cli::scope::ObjectScope {
         team_selection: team_selection(team),
         personal,
     }
@@ -1289,24 +1289,24 @@ fn test_window_team_assignment_inherits_from_source_or_default_team() {
 }
 
 #[test]
-fn warp_agent_cli_upgrade_link_is_channel_aware_and_user_bound() {
+fn hive_agent_cli_upgrade_link_is_channel_aware_and_user_bound() {
     let user_uid = UserUid::new("user-123");
 
     assert_eq!(
-        UserWorkspaces::warp_agent_cli_upgrade_link(Some(user_uid)),
+        UserWorkspaces::hive_agent_cli_upgrade_link(Some(user_uid)),
         format!(
-            "{}{STRIPE_SUBSCRIPTION_INTERVAL_PAGE_PREFIX}/user/{user_uid}?source=warp-agent-cli",
+            "{}{STRIPE_SUBSCRIPTION_INTERVAL_PAGE_PREFIX}/user/{user_uid}?source=hive-agent-cli",
             ChannelState::server_root_url(),
         )
     );
 }
 
 #[test]
-fn warp_agent_cli_upgrade_link_uses_channel_aware_fallback_without_a_user() {
+fn hive_agent_cli_upgrade_link_uses_channel_aware_fallback_without_a_user() {
     assert_eq!(
-        UserWorkspaces::warp_agent_cli_upgrade_link(None),
+        UserWorkspaces::hive_agent_cli_upgrade_link(None),
         format!(
-            "{}{STRIPE_SUBSCRIPTION_INTERVAL_PAGE_PREFIX}?source=warp-agent-cli",
+            "{}{STRIPE_SUBSCRIPTION_INTERVAL_PAGE_PREFIX}?source=hive-agent-cli",
             ChannelState::server_root_url().trim_end_matches('/'),
         )
     );
@@ -3336,8 +3336,8 @@ fn test_agent_attribution_default_with_no_workspace() {
 #[test]
 fn test_agent_attribution_resolves_each_windows_own_team() {
     let (mut team_a, mut team_b) = two_teams();
-    team_a.settings.enable_warp_attribution = AdminEnablementSetting::Enable;
-    team_b.settings.enable_warp_attribution = AdminEnablementSetting::Disable;
+    team_a.settings.enable_hive_attribution = AdminEnablementSetting::Enable;
+    team_b.settings.enable_hive_attribution = AdminEnablementSetting::Disable;
     let mut workspace = workspace_for_test(&team_a);
     workspace.teams.push(team_b.clone());
 
@@ -3375,8 +3375,8 @@ fn test_agent_attribution_resolves_each_windows_own_team() {
 #[test]
 fn test_agent_attribution_follows_a_window_reconciled_onto_another_team() {
     let (mut team_a, mut team_b) = two_teams();
-    team_a.settings.enable_warp_attribution = AdminEnablementSetting::Disable;
-    team_b.settings.enable_warp_attribution = AdminEnablementSetting::Enable;
+    team_a.settings.enable_hive_attribution = AdminEnablementSetting::Disable;
+    team_b.settings.enable_hive_attribution = AdminEnablementSetting::Enable;
     let mut workspace = workspace_for_test(&team_a);
     workspace.teams.push(team_b.clone());
 
@@ -3421,7 +3421,7 @@ fn test_agent_attribution_follows_a_window_reconciled_onto_another_team() {
 fn test_agent_attribution_reads_workspace_settings_for_a_teamless_user() {
     let mut workspace = workspace_for_test(&team_for_test());
     workspace.teams.clear();
-    workspace.settings.enable_warp_attribution = AdminEnablementSetting::Disable;
+    workspace.settings.enable_hive_attribution = AdminEnablementSetting::Disable;
 
     App::test((), |mut app| async move {
         initialize_window_team_test_app(&mut app, vec![workspace]);
@@ -3803,7 +3803,7 @@ fn test_purchase_addon_credits_forwards_teamless_team_uid() {
 
         // Give the spawned client call time to run so the mock expectation is
         // exercised before the test ends.
-        warpui::r#async::Timer::after(Duration::from_millis(100)).await;
+        hiveui::r#async::Timer::after(Duration::from_millis(100)).await;
     })
 }
 
@@ -3836,7 +3836,7 @@ fn test_purchase_addon_credits_forwards_team_uid_when_present() {
 
         // Give the spawned client call time to run so the mock expectation is
         // exercised before the test ends.
-        warpui::r#async::Timer::after(Duration::from_millis(100)).await;
+        hiveui::r#async::Timer::after(Duration::from_millis(100)).await;
     })
 }
 
@@ -4020,7 +4020,7 @@ fn test_remove_user_from_team_rejected_emits_error_event_without_updating_worksp
             );
         });
 
-        warpui::r#async::Timer::after(Duration::from_millis(100)).await;
+        hiveui::r#async::Timer::after(Duration::from_millis(100)).await;
 
         let error_message = receiver
             .try_recv()
@@ -4108,7 +4108,7 @@ fn test_remove_user_from_team_success_emits_success_event_and_refreshes_members(
             );
         });
 
-        warpui::r#async::Timer::after(Duration::from_millis(100)).await;
+        hiveui::r#async::Timer::after(Duration::from_millis(100)).await;
 
         receiver
             .try_recv()
@@ -4133,7 +4133,7 @@ fn gql_tier(purchase_policy: Option<GqlPurchaseAddOnCreditsPolicy>) -> GqlTier {
         name: "Free".to_string(),
         description: "Free tier".to_string(),
         charge_unit: GqlChargeUnit::Credits,
-        warp_ai_policy: None,
+        hive_ai_policy: None,
         team_size_policy: None,
         shared_notebooks_policy: None,
         shared_workflows_policy: None,
@@ -4563,9 +4563,9 @@ fn gql_user_with_tier(
         profile: GqlUserProfile {
             uid: "test-user".to_string(),
         },
-        ai_credit_availability: warp_graphql::ai::AICreditAvailability {
+        ai_credit_availability: hive_graphql::ai::AICreditAvailability {
             available: true,
-            denial_reason: warp_graphql::ai::AICreditAvailabilityDenialReason::None,
+            denial_reason: hive_graphql::ai::AICreditAvailabilityDenialReason::None,
             credit_source: None,
         },
         billing_metadata: user_tier.map(|tier| UserPurchasePolicyBillingMetadata { tier }),
@@ -5015,7 +5015,7 @@ fn legacy_cache_migration_yields_a_usable_teamless_catalog() {
     // all available LLMs were solely for Agent Mode. Migrating it must still produce a
     // catalog whose `agent_mode` bucket resolves the cached model -- a "usable teamless
     // catalog" -- not an empty or default one.
-    warpui::App::test((), |mut app| async move {
+    hiveui::App::test((), |mut app| async move {
         app.update(|ctx| {
             ctx.add_singleton_model(|_| {
                 PrivatePreferences::new(

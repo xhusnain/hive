@@ -1,8 +1,8 @@
 use serde::Serialize;
-use warp_core::ui::appearance::Appearance;
-use warpui::Element;
-use warpui::elements::MouseStateHandle;
-use warpui::notification::RequestPermissionsOutcome;
+use hive_core::ui::appearance::Appearance;
+use hiveui::Element;
+use hiveui::elements::MouseStateHandle;
+use hiveui::notification::RequestPermissionsOutcome;
 
 use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerStyle,

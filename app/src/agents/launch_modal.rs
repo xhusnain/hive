@@ -4,19 +4,19 @@
 
 use std::path::PathBuf;
 
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element,
     Expanded, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, Padding, ParentElement,
     Radius, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::FixedBinding;
-use warpui::platform::Cursor;
-use warpui::ui_components::checkbox::Checkbox;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::FixedBinding;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::checkbox::Checkbox;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use crate::agents::launch::{
     LaunchAgent, LaunchRequest, MAX_AGENTS_PER_KIND, MAX_AGENTS_PER_LAUNCH,
@@ -40,7 +40,7 @@ const CLOSE_ICON_SIZE: f32 = 14.;
 const COUNT_WIDTH: f32 = 24.;
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
     app.register_fixed_bindings(vec![FixedBinding::new(
         "escape",
         AgentLaunchModalAction::Cancel,
@@ -312,14 +312,14 @@ impl AgentLaunchModal {
 
         let close_icon = ConstrainedBox::new(
             Icon::X
-                .to_warpui_icon(theme.sub_text_color(theme.background()))
+                .to_hiveui_icon(theme.sub_text_color(theme.background()))
                 .finish(),
         )
         .with_width(CLOSE_ICON_SIZE)
         .with_height(CLOSE_ICON_SIZE)
         .finish();
         let close =
-            warpui::elements::Hoverable::new(self.close_mouse_state.clone(), move |_| close_icon)
+            hiveui::elements::Hoverable::new(self.close_mouse_state.clone(), move |_| close_icon)
                 .on_click(|ctx, _, _| ctx.dispatch_typed_action(ModalAction::Close))
                 .with_cursor(Cursor::PointingHand)
                 .finish();

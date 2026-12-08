@@ -1,6 +1,6 @@
-use warp_search_core::data_source::QueryFilter;
-use warpui::integration::{AssertionCallback, AssertionOutcome};
-use warpui::{App, ViewHandle, WindowId, async_assert};
+use hive_search_core::data_source::QueryFilter;
+use hiveui::integration::{AssertionCallback, AssertionOutcome};
+use hiveui::{App, ViewHandle, WindowId, async_assert};
 
 use crate::integration_testing::view_getters::{command_palette_view, workspace_view};
 use crate::palette::PaletteMode;

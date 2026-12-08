@@ -14,15 +14,15 @@ use futures::future::join_all;
 use itertools::Itertools as _;
 use repo_metadata::local_model::IndexedRepoState;
 use repo_metadata::{RepoMetadataModel, RepositoryIdentifier};
-use warp_cli::agent::Harness;
-use warp_cli::mcp::MCPSpec;
-use warp_cli::skill::SkillSpec;
-use warp_core::safe_info;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_terminal::shell::ShellType;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{Entity, ModelSpawner, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_cli::mcp::MCPSpec;
+use hive_cli::skill::SkillSpec;
+use hive_core::safe_info;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_terminal::shell::ShellType;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{Entity, ModelSpawner, SingletonEntity};
 
 use super::environment::{
     FACTORY_REPO_CLONE_URL_ENV_VAR, FACTORY_REPO_DIR_ENV_VAR,
@@ -686,9 +686,9 @@ pub(crate) async fn register_global_skills(
     }
 }
 
-/// Load skills from the `WARP_SKILL_DIRS` environment variable as personal (home) tier skills.
+/// Load skills from the `HIVE_SKILL_DIRS` environment variable as personal (home) tier skills.
 ///
-/// `WARP_SKILL_DIRS` is a comma-separated list of paths; each entry is itself a skills directory
+/// `HIVE_SKILL_DIRS` is a comma-separated list of paths; each entry is itself a skills directory
 /// whose **direct children** are expected to be skill folders containing `SKILL.md`. Relative
 /// entries are resolved against the host's working directory — not the process's current
 /// working directory, which environment preparation may have changed (e.g. by cd-ing into a
@@ -706,7 +706,7 @@ pub(crate) async fn load_skills_dirs(foreground: &ModelSpawner<AgentDriver>) {
         return;
     }
     log::info!(
-        "WARP_SKILL_DIRS: loading skills from {} directories",
+        "HIVE_SKILL_DIRS: loading skills from {} directories",
         dirs.len()
     );
     let load_result = foreground
@@ -718,9 +718,9 @@ pub(crate) async fn load_skills_dirs(foreground: &ModelSpawner<AgentDriver>) {
                 skills.retain(|skill| names.insert(skill.name.clone()));
             }
             if skills.is_empty() {
-                log::info!("WARP_SKILL_DIRS: no skills found");
+                log::info!("HIVE_SKILL_DIRS: no skills found");
             } else {
-                log::info!("WARP_SKILL_DIRS: loaded {} skill(s)", skills.len());
+                log::info!("HIVE_SKILL_DIRS: loaded {} skill(s)", skills.len());
             }
             SkillManager::handle(ctx).update(ctx, |manager, _| {
                 manager.add_home_tier_skills(skills);
@@ -728,7 +728,7 @@ pub(crate) async fn load_skills_dirs(foreground: &ModelSpawner<AgentDriver>) {
         })
         .await;
     if let Err(err) = load_result {
-        log::warn!("Failed to load WARP_SKILL_DIRS skills: {err}");
+        log::warn!("Failed to load HIVE_SKILL_DIRS skills: {err}");
     }
 }
 
@@ -787,7 +787,7 @@ pub(crate) async fn wait_for_login_shell_path(
         use ai::hooks::{
             DiagnosticSeverity, HookDiagnostic, HookSourceId, HookSourceKind, HookSourceLocation,
         };
-        use warpui::r#async::FutureExt as _;
+        use hiveui::r#async::FutureExt as _;
 
         let capture = foreground
             .spawn(|_, ctx| {

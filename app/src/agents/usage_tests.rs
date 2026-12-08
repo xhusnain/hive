@@ -61,7 +61,7 @@ fn tail_starts_on_a_whole_line() {
 }
 
 /// Reads this machine's newest real Claude transcript and Codex session:
-/// `cargo test -p warp --lib real_files -- --ignored --nocapture`.
+/// `cargo test -p hive --lib real_files -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn real_files() {

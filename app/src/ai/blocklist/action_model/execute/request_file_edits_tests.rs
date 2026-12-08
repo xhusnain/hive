@@ -5,7 +5,7 @@ use ai::diff_validation::{AIRequestedCodeDiff, DiffType};
 use ai_types::TaskId;
 use async_channel::unbounded;
 use futures::FutureExt;
-use warpui::{App, AppContext, EntityId};
+use hiveui::{App, AppContext, EntityId};
 
 use super::*;
 use crate::terminal::model::session::Sessions;

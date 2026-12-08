@@ -8,12 +8,12 @@ use std::sync::Arc;
 
 #[cfg(feature = "local_tty")]
 use settings::Setting as _;
-use warp_terminal::shell::{ShellLaunchData, ShellType};
+use hive_terminal::shell::{ShellLaunchData, ShellType};
 #[cfg(feature = "local_tty")]
-use warp_util::path::file_exists_and_is_executable;
+use hive_util::path::file_exists_and_is_executable;
 #[cfg(feature = "local_tty")]
-use warpui::{AppContext, ModelContext};
-use warpui::{Entity, SingletonEntity};
+use hiveui::{AppContext, ModelContext};
+use hiveui::{Entity, SingletonEntity};
 
 use super::session_settings::{NewSessionShell, StartupShell};
 
@@ -25,7 +25,7 @@ struct LocalConfig {
 }
 
 #[cfg(feature = "local_tty")]
-impl warp_terminal::local_tty::shell::AvailableShell for AvailableShell {
+impl hive_terminal::local_tty::shell::AvailableShell for AvailableShell {
     fn get_valid_shell_path_and_type(&self) -> Option<ShellLaunchData> {
         AvailableShell::get_valid_shell_path_and_type(self)
     }
@@ -36,7 +36,7 @@ impl TryFrom<StartupShell> for LocalConfig {
 
     #[cfg(feature = "local_tty")]
     fn try_from(value: StartupShell) -> Result<Self, Self::Error> {
-        use warp_terminal::local_tty::shell::supported_shell_path_and_type;
+        use hive_terminal::local_tty::shell::supported_shell_path_and_type;
 
         let command = value.shell_command().ok_or(())?;
         let (path, shell_type) = supported_shell_path_and_type(command).ok_or(())?;
@@ -402,7 +402,7 @@ impl TryFrom<&str> for AvailableShell {
     type Error = ();
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
-        use warp_terminal::local_tty::shell::supported_shell_path_and_type;
+        use hive_terminal::local_tty::shell::supported_shell_path_and_type;
         let (path, shell_type) = supported_shell_path_and_type(value).ok_or(())?;
         let command = path
             .file_name()
@@ -470,7 +470,7 @@ impl AvailableShells {
         // to search.
         #[cfg(windows)]
         {
-            use warp_util::path::windows;
+            use hive_util::path::windows;
 
             paths_to_search.extend(windows::powershell_7_install_paths());
             paths_to_search.push(windows::powershell_5_install_path());
@@ -608,7 +608,7 @@ impl AvailableShells {
         value: AvailableShell,
         ctx: &mut ModelContext<Self>,
     ) -> anyhow::Result<()> {
-        use warp_features::FeatureFlag;
+        use hive_features::FeatureFlag;
 
         use super::session_settings::SessionSettings;
         SessionSettings::handle(ctx).update(ctx, |settings, ctx| {
@@ -628,7 +628,7 @@ impl AvailableShells {
         paths_to_search: &[PathBuf],
         fallback_path: Option<&Path>,
     ) -> Vec<AvailableShell> {
-        use warp_features::FeatureFlag;
+        use hive_features::FeatureFlag;
 
         if !FeatureFlag::ShellSelector.is_enabled() {
             return vec![
@@ -726,7 +726,7 @@ impl AvailableShells {
     fn locate_msys2_executables() -> Vec<PathBuf> {
         use std::env;
 
-        use warp_features::FeatureFlag;
+        use hive_features::FeatureFlag;
 
         let mut paths = Vec::new();
 
@@ -927,7 +927,7 @@ impl AvailableShells {
     /// already discovered. Because that discovery supplements the process
     /// `PATH` with well-known install locations (such as `/opt/homebrew/bin`
     /// on macOS), this lookup can find shells that a plain `PATH` search via
-    /// [`AvailableShell::try_from`] would miss when Warp is launched outside
+    /// [`AvailableShell::try_from`] would miss when Hive is launched outside
     /// an interactive shell.
     ///
     /// Comparison is case-sensitive on Unix. On Windows, where file names are
@@ -985,7 +985,7 @@ impl Entity for AvailableShells {
 impl SingletonEntity for AvailableShells {}
 
 #[cfg(feature = "local_tty")]
-pub fn register(app: &mut impl warpui::AddSingletonModel) {
+pub fn register(app: &mut impl hiveui::AddSingletonModel) {
     #[cfg(windows)]
     app.add_singleton_model(super::wsl::WslInfo::new);
     app.add_singleton_model(AvailableShells::new);

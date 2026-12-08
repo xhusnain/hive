@@ -1,11 +1,11 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::builder::UiBuilder;
-use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
-use warpui::elements::{Align, Container, Element, Flex, MouseStateHandle, ParentElement};
-use warpui::keymap::FixedBinding;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::builder::UiBuilder;
+use hiveui::accessibility::{AccessibilityContent, HiveA11yRole};
+use hiveui::elements::{Align, Container, Element, Flex, MouseStateHandle, ParentElement};
+use hiveui::keymap::FixedBinding;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 // Constants for the *tada* emoji rendering
 // Note: Long-term, we should convert this to a SVG, since there's no guarantee the emoji will be
@@ -34,7 +34,7 @@ const BUTTON_MARGIN_BOTTOM: f32 = 14.;
 const ACCESSIBILITY_HELP: &str = "Press enter to open the theme chooser or escape to dismiss.";
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([FixedBinding::new(
         "enter",
@@ -183,7 +183,7 @@ impl View for RewardView {
         Some(AccessibilityContent::new(
             format!("{} {}", TITLE, self.subtitle()),
             ACCESSIBILITY_HELP,
-            WarpA11yRole::WindowRole,
+            HiveA11yRole::WindowRole,
         ))
     }
 

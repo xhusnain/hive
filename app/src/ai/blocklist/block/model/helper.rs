@@ -1,6 +1,6 @@
 use ai::agent::action::AIAgentActionType;
 use ai_types::AIAgentActionId;
-use warpui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use hiveui::{AppContext, EntityId, ModelHandle, SingletonEntity};
 
 use super::AIBlockModel;
 use crate::BlocklistAIHistoryModel;

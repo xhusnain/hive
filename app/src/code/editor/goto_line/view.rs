@@ -1,11 +1,11 @@
 #![cfg_attr(target_family = "wasm", allow(dead_code, unused_imports))]
 
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     Align, Border, ChildView, ConstrainedBox, Container, CornerRadius, DropShadow, Flex,
     ParentElement, Radius, Text,
 };
-use warpui::{
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };

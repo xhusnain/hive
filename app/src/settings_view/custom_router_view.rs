@@ -2,14 +2,14 @@
 use std::path::PathBuf;
 
 use ai::llm_id::LLMId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hiveui::elements::{
     ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment,
     MainAxisSize, ParentElement, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::{AppContext, Element, Entity, SingletonEntity, View, ViewContext, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::{AppContext, Element, Entity, SingletonEntity, View, ViewContext, ViewHandle};
 
 use crate::ai::custom_model_routers::{CustomModelRouter, CustomModelRouting};
 use crate::ai::llms::LLMPreferences;
@@ -186,7 +186,7 @@ impl View for CustomRouterView {
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_child(
                 Container::new(
-                    ConstrainedBox::new(Icon::Dataflow.to_warpui_icon(sub_color).finish())
+                    ConstrainedBox::new(Icon::Dataflow.to_hiveui_icon(sub_color).finish())
                         .with_width(12.)
                         .with_height(12.)
                         .finish(),
@@ -219,10 +219,10 @@ impl View for CustomRouterView {
         )
         .with_background(appearance.theme().surface_2())
         .with_border(
-            warpui::elements::Border::new(1.).with_border_fill(appearance.theme().outline()),
+            hiveui::elements::Border::new(1.).with_border_fill(appearance.theme().outline()),
         )
-        .with_corner_radius(warpui::elements::CornerRadius::with_all(
-            warpui::elements::Radius::Pixels(4.),
+        .with_corner_radius(hiveui::elements::CornerRadius::with_all(
+            hiveui::elements::Radius::Pixels(4.),
         ))
         .with_horizontal_padding(16.)
         .with_vertical_padding(12.)
@@ -231,7 +231,7 @@ impl View for CustomRouterView {
 }
 
 #[cfg(feature = "local_fs")]
-impl warpui::TypedActionView for CustomRouterView {
+impl hiveui::TypedActionView for CustomRouterView {
     type Action = CustomRouterViewAction;
 
     fn handle_action(&mut self, action: &Self::Action, ctx: &mut ViewContext<Self>) {
@@ -250,7 +250,7 @@ impl warpui::TypedActionView for CustomRouterView {
 fn render_targets_row(
     routing: &CustomModelRouting,
     appearance: &Appearance,
-    sub_color: warp_core::ui::theme::Fill,
+    sub_color: hive_core::ui::theme::Fill,
     _is_ai_enabled: bool,
     app: &AppContext,
 ) -> Box<dyn Element> {
@@ -343,7 +343,7 @@ fn render_model_line(
     label: impl Into<String>,
     model_id: impl Into<String>,
     appearance: &Appearance,
-    sub_color: warp_core::ui::theme::Fill,
+    sub_color: hive_core::ui::theme::Fill,
 ) -> Box<dyn Element> {
     Flex::row()
         .with_cross_axis_alignment(CrossAxisAlignment::Center)
@@ -372,7 +372,7 @@ pub fn render_router_error_card(
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let theme = appearance.theme();
-    let error_fill = warp_core::ui::theme::Fill::Solid(theme.ui_error_color());
+    let error_fill = hive_core::ui::theme::Fill::Solid(theme.ui_error_color());
     let sub = theme.sub_text_color(theme.surface_2());
     let file_name = file_name.into();
     let error_message = error_message.into();
@@ -381,7 +381,7 @@ pub fn render_router_error_card(
         .with_cross_axis_alignment(CrossAxisAlignment::Center)
         .with_child(
             Container::new(
-                ConstrainedBox::new(Icon::AlertTriangle.to_warpui_icon(error_fill).finish())
+                ConstrainedBox::new(Icon::AlertTriangle.to_hiveui_icon(error_fill).finish())
                     .with_width(14.)
                     .with_height(14.)
                     .finish(),
@@ -423,9 +423,9 @@ pub fn render_router_error_card(
             .finish(),
     )
     .with_background(theme.surface_2())
-    .with_border(warpui::elements::Border::new(1.).with_border_fill(error_fill))
-    .with_corner_radius(warpui::elements::CornerRadius::with_all(
-        warpui::elements::Radius::Pixels(4.),
+    .with_border(hiveui::elements::Border::new(1.).with_border_fill(error_fill))
+    .with_corner_radius(hiveui::elements::CornerRadius::with_all(
+        hiveui::elements::Radius::Pixels(4.),
     ))
     .with_horizontal_padding(16.)
     .with_vertical_padding(10.)

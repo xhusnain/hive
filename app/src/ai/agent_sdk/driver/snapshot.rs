@@ -10,7 +10,7 @@
 //!
 //! The declarations file is an append-only UTF-8 JSONL file. The Rust pipeline only ever
 //! *reads* it; the sibling bash generator `snapshot-declarations.sh` (shipped in
-//! `warp-agent-docker`) is the primary writer, and operators may hand-edit entries.
+//! `hive-agent-docker`) is the primary writer, and operators may hand-edit entries.
 //!
 //! Each non-empty line is a JSON object with:
 //! - `version`: `1`,
@@ -38,10 +38,10 @@ use futures::future::join_all;
 use tokio::fs::{self as tokio_fs, OpenOptions};
 use tokio::io::AsyncWriteExt as _;
 use tokio::sync::{mpsc, oneshot};
-use warp_core::safe_info;
-use warp_errors::report_error;
-use warpui::r#async::FutureExt as _;
-use warpui::r#async::executor::Background;
+use hive_core::safe_info;
+use hive_errors::report_error;
+use hiveui::r#async::FutureExt as _;
+use hiveui::r#async::executor::Background;
 
 use crate::ai::agent_sdk::retry::with_bounded_retry;
 use crate::server::server_api::ai::{
@@ -62,9 +62,9 @@ const DECLARATION_VERSION: u32 = 1;
 /// Env var override for the declarations file path (useful for tests and operators).
 const DECLARATIONS_PATH_ENV_VAR: &str = "OZ_SNAPSHOT_DECLARATIONS_FILE";
 
-/// Warp-branded name for the same path, set alongside [`DECLARATIONS_PATH_ENV_VAR`] with the
+/// Hive-branded name for the same path, set alongside [`DECLARATIONS_PATH_ENV_VAR`] with the
 /// same value. Only the `OZ_` name is read back.
-const WARP_DECLARATIONS_PATH_ENV_VAR: &str = "WARP_SNAPSHOT_DECLARATIONS_FILE";
+const HIVE_DECLARATIONS_PATH_ENV_VAR: &str = "HIVE_SNAPSHOT_DECLARATIONS_FILE";
 
 /// Env var pointing directly at the declarations-generator script.
 /// Set by `entrypoint.sh` in containerized runs and by `oz-local --docker-dir` in local dev.
@@ -172,7 +172,7 @@ pub(super) async fn run_declarations_script(
     // Setting `current_dir` ensures `$PWD` in the bash script is the workspace even when the
     // driver process's own CWD has drifted (e.g. the macOS startup path does `cd $HOME`).
     // Setting the declarations-file path, under both `OZ_SNAPSHOT_DECLARATIONS_FILE` and
-    // `WARP_SNAPSHOT_DECLARATIONS_FILE`, keeps the script and the upload pipeline in sync on
+    // `HIVE_SNAPSHOT_DECLARATIONS_FILE`, keeps the script and the upload pipeline in sync on
     // which file to read/write.
     let declarations_path = resolve_declarations_path(Some(task_id));
     log::info!(
@@ -185,7 +185,7 @@ pub(super) async fn run_declarations_script(
     command
         .current_dir(working_dir)
         .env(DECLARATIONS_PATH_ENV_VAR, &declarations_path)
-        .env(WARP_DECLARATIONS_PATH_ENV_VAR, &declarations_path);
+        .env(HIVE_DECLARATIONS_PATH_ENV_VAR, &declarations_path);
 
     let output = match command.output().with_timeout(script_timeout).await {
         Ok(Ok(output)) => output,

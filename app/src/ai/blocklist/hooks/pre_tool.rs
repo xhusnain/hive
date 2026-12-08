@@ -8,15 +8,15 @@ use ai::agent::action::{AIAgentActionType, FileEdit};
 use ai::hooks::{
     DispatchOutcome, HookBoundary, HookExecutionHost, HookNotice, HookNoticeKind,
     HookPermissionPolicy, MergedEffects, PermissionDecision, PermissionFloors, RunFacts,
-    WarpPermissionResult,
+    HivePermissionResult,
 };
 use ai::paths::host_native_absolute_path;
 use ai_types::{AIAgentActionId, AIConversationId};
 use cloud_object_models::ActionPermission;
 use futures::FutureExt;
 use futures::future::BoxFuture;
-use warp_util::path::ShellFamily;
-use warpui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use hive_util::path::ShellFamily;
+use hiveui::{AppContext, EntityId, ModelHandle, SingletonEntity};
 
 use super::envelope::{EnvelopeSite, envelope_for_tool_pre};
 use super::{HookRuntime, report_denial};
@@ -340,7 +340,7 @@ pub(crate) fn on_resolved(
 /// appeared.
 pub(crate) fn decide(
     merged: &MergedEffects,
-    warp: WarpPermissionResult,
+    hive: HivePermissionResult,
     floors: PermissionFloors,
     action: &AIAgentAction,
     conversation_id: AIConversationId,
@@ -352,7 +352,7 @@ pub(crate) fn decide(
     };
     let messenger = runtime.messenger();
 
-    let decision = HookPermissionPolicy::compose(merged, warp, &floors, run);
+    let decision = HookPermissionPolicy::compose(merged, hive, &floors, run);
     match &decision {
         PermissionDecision::Deny { reason, cause } => {
             report_denial(conversation_id, &action.id, reason, *cause, merged, ctx);
@@ -374,11 +374,11 @@ pub(crate) fn decide(
     decision
 }
 
-/// The facts behind Warp's own permission answer for `action` that no hook may loosen. An action
-/// Warp auto-executes has nothing to loosen, so it has no floors; neither has any family other
+/// The facts behind Hive's own permission answer for `action` that no hook may loosen. An action
+/// Hive auto-executes has nothing to loosen, so it has no floors; neither has any family other
 /// than the shell, file edit, and MCP ones. The floors are read from the same permission
 /// functions the per-family auto-execute checks call, so a denylist bypass or a sandbox exemption
-/// is applied exactly as Warp applies it. The functions are called again here rather than read
+/// is applied exactly as Hive applies it. The functions are called again here rather than read
 /// from the executor that ran them; where that executor answered before reaching them, the
 /// floors still describe the settings and lists as they stand.
 pub(crate) fn permission_floors(
@@ -469,7 +469,7 @@ pub(crate) fn permission_floors(
 }
 
 /// The floors for a shell command, from `can_autoexecute_command`'s reason. Without a shell type
-/// the command cannot be taken apart for the denylist and Warp does not auto-execute it; the
+/// the command cannot be taken apart for the denylist and Hive does not auto-execute it; the
 /// setting is still a fact.
 #[allow(clippy::too_many_arguments)]
 fn shell_floors(

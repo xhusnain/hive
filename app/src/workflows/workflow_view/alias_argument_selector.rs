@@ -2,11 +2,11 @@ use std::collections::HashMap;
 
 use cloud_object_models::{ArgumentType, EnumVariants};
 use cloud_objects::ids::SyncId;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::editor::NavigationKey;
-use warpui::elements::ChildView;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_editor::editor::NavigationKey;
+use hiveui::elements::ChildView;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };

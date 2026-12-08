@@ -11,14 +11,14 @@ use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::watcher::DirectoryWatcher;
 use tempfile::TempDir;
-use warp_core::SessionId;
-use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-use warp_features::FeatureFlag;
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::remote_path::RemotePath;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::{App, ModelHandle};
+use hive_core::SessionId;
+use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+use hive_features::FeatureFlag;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::remote_path::RemotePath;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::{App, ModelHandle};
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
@@ -29,7 +29,7 @@ use crate::settings::AISettings;
 use crate::terminal::model::session::active_session::ActiveSession;
 use crate::terminal::model::session::{BootstrapSessionType, SessionInfo, Sessions};
 use crate::terminal::model_events::ModelEventDispatcher;
-use crate::warp_managed_paths_watcher::WarpManagedPathsWatcher;
+use crate::hive_managed_paths_watcher::HiveManagedPathsWatcher;
 
 fn initialize_app(app: &mut App) {
     app.add_singleton_model(|ctx| AppExecutionMode::new(ExecutionMode::App, false, ctx));
@@ -38,7 +38,7 @@ fn initialize_app(app: &mut App) {
     app.add_singleton_model(|_| DetectedRepositories::default());
     app.add_singleton_model(RepoMetadataModel::new);
     app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-    app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+    app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
     app.add_singleton_model(SkillManager::new);
 }
 fn add_test_read_skill_executor(app: &mut App) -> ModelHandle<ReadSkillExecutor> {
@@ -58,7 +58,7 @@ fn bundled_skill(name: &str) -> ParsedSkill {
         path: LocalOrRemotePath::Local(PathBuf::from(format!("/bundled/skills/{name}/SKILL.md"))),
         content: format!("# {name}"),
         line_range: None,
-        provider: SkillProvider::Warp,
+        provider: SkillProvider::Hive,
         scope: SkillScope::Bundled,
     }
 }
@@ -155,7 +155,7 @@ fn disconnected_remote_session_does_not_fall_back_to_client_global_bundled_skill
             sessions.register_session_for_test(
                 SessionInfo::new_for_test()
                     .with_id(session_id)
-                    .with_session_type(BootstrapSessionType::WarpifiedRemote),
+                    .with_session_type(BootstrapSessionType::HiveifiedRemote),
             );
         });
         let (_model_events_tx, model_events_rx) = unbounded();
@@ -206,13 +206,13 @@ fn remote_session_reads_remote_bundled_skill_catalog() {
             path: LocalOrRemotePath::Remote(RemotePath::new(
                 host_id.clone(),
                 StandardizedPath::try_new(
-                    "/opt/warp/resources/bundled/skills/host-specific/SKILL.md",
+                    "/opt/hive/resources/bundled/skills/host-specific/SKILL.md",
                 )
                 .unwrap(),
             )),
             content: "remote rendered content".to_string(),
             line_range: None,
-            provider: SkillProvider::Warp,
+            provider: SkillProvider::Hive,
             scope: SkillScope::Bundled,
         };
         SkillManager::handle(&app).update(&mut app, |manager, _ctx| {
@@ -235,7 +235,7 @@ fn remote_session_reads_remote_bundled_skill_catalog() {
             sessions.register_session_for_test(
                 SessionInfo::new_for_test()
                     .with_id(session_id)
-                    .with_session_type(BootstrapSessionType::WarpifiedRemote),
+                    .with_session_type(BootstrapSessionType::HiveifiedRemote),
             );
         });
         let session = sessions
@@ -275,7 +275,7 @@ fn remote_session_reads_remote_bundled_skill_catalog() {
                 )) => {
                     assert_eq!(
                         content.file_name,
-                        "/opt/warp/resources/bundled/skills/host-specific/SKILL.md"
+                        "/opt/hive/resources/bundled/skills/host-specific/SKILL.md"
                     );
                     assert_eq!(
                         content.content,
@@ -332,17 +332,17 @@ fn test_read_skill_executor_reads_enabled_bundled_skill() {
 }
 
 #[test]
-fn test_read_skill_executor_rejects_warp_control_bundled_skills_when_disabled() {
+fn test_read_skill_executor_rejects_hive_control_bundled_skills_when_disabled() {
     App::test((), |mut app| async move {
         initialize_app(&mut app);
         let _bundled_skills = FeatureFlag::BundledSkills.override_enabled(true);
-        let _warp_control_cli = FeatureFlag::WarpControlCli.override_enabled(false);
+        let _hive_control_cli = FeatureFlag::HiveControlCli.override_enabled(false);
         let skill_id = "hivectl";
         SkillManager::handle(&app).update(&mut app, |manager, _ctx| {
             manager.add_bundled_skill_for_testing(
                 skill_id,
                 bundled_skill(skill_id),
-                BundledSkillActivation::RequiresFeature(FeatureFlag::WarpControlCli),
+                BundledSkillActivation::RequiresFeature(FeatureFlag::HiveControlCli),
             );
         });
         let executor_handle = add_test_read_skill_executor(&mut app);

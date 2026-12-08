@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use ai::agent::action::AskUserQuestionType;
 use ai::skills::SkillPathOrigin;
 use ai_types::TaskId;
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::{
     ConversionParams, ConvertAPIMessageToClientOutputMessage, MaybeAIAgentOutputMessage,

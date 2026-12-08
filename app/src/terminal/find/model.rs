@@ -18,10 +18,10 @@ use parking_lot::FairMutex;
 use rich_content::FindableRichContentHandle;
 pub use rich_content::{FindableRichContentView, RichContentMatchId};
 use settings::Setting as _;
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::grid::grid_handler::GridHandler;
-use warp_terminal::model::index::Point;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle};
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::grid::grid_handler::GridHandler;
+use hive_terminal::model::index::Point;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle};
 
 use crate::settings::InputModeSettings;
 use crate::terminal::block_list_element::GridType;

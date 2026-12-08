@@ -1,6 +1,6 @@
 use serde_json::{Map, Value, json};
-use warp_cli::mcp::MCPSpec;
-use warp_features::FeatureFlag;
+use hive_cli::mcp::MCPSpec;
+use hive_features::FeatureFlag;
 
 use super::build_mcp_servers_from_specs;
 
@@ -16,44 +16,44 @@ fn empty_specs_returns_none() {
 }
 
 #[test]
-fn uuid_spec_is_coerced_to_warp_id() {
+fn uuid_spec_is_coerced_to_hive_id() {
     let uuid = uuid::Uuid::parse_str("550e8400-e29b-41d4-a716-446655440000").unwrap();
     let servers = build(vec![MCPSpec::Uuid(uuid)]);
 
     let entry = servers.get(&uuid.to_string()).unwrap();
     assert_eq!(
-        entry["warp_id"].as_str(),
+        entry["hive_id"].as_str(),
         Some("550e8400-e29b-41d4-a716-446655440000")
     );
 }
 
 #[test]
-fn well_known_spec_is_coerced_to_warp_id() {
+fn well_known_spec_is_coerced_to_hive_id() {
     let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
     let servers = build(vec![MCPSpec::WellKnown("linear".to_string())]);
 
     let entry = servers.get("linear").unwrap();
-    assert_eq!(entry["warp_id"].as_str(), Some("linear"));
+    assert_eq!(entry["hive_id"].as_str(), Some("linear"));
 }
 
 #[test]
-fn well_known_warp_id_passes_validation() {
-    // Non-UUID warp_ids resolve via the same managed MCP GraphQL; the server
+fn well_known_hive_id_passes_validation() {
+    // Non-UUID hive_ids resolve via the same managed MCP GraphQL; the server
     // owns the set of recognized ids, so validation accepts any non-empty id.
     let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
-    let spec = json!({ "mcpServers": { "linear": { "warp_id": "linear" } } }).to_string();
+    let spec = json!({ "mcpServers": { "linear": { "hive_id": "linear" } } }).to_string();
     let servers = build(vec![MCPSpec::Json(spec)]);
 
-    assert_eq!(servers["linear"]["warp_id"].as_str(), Some("linear"));
+    assert_eq!(servers["linear"]["hive_id"].as_str(), Some("linear"));
 }
 
 #[test]
-fn non_uuid_warp_id_fails_validation_when_flag_disabled() {
+fn non_uuid_hive_id_fails_validation_when_flag_disabled() {
     let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(false);
-    let spec = json!({ "mcpServers": { "linear": { "warp_id": "linear" } } }).to_string();
+    let spec = json!({ "mcpServers": { "linear": { "hive_id": "linear" } } }).to_string();
     let err = build_mcp_servers_from_specs(&[MCPSpec::Json(spec)]).unwrap_err();
 
-    assert!(err.to_string().contains("field 'warp_id' must be a UUID"));
+    assert!(err.to_string().contains("field 'hive_id' must be a UUID"));
 }
 
 #[test]
@@ -249,19 +249,19 @@ fn validation_rejects_invalid_entries() {
     let err = build_mcp_servers_from_specs(&[MCPSpec::Json(spec)]).unwrap_err();
     assert!(
         err.to_string()
-            .contains("must have exactly one of: 'warp_id', 'command', or 'url'")
+            .contains("must have exactly one of: 'hive_id', 'command', or 'url'")
     );
 
-    // warp_id must be a non-empty string (UUID or, behind WellKnownMcpIds,
+    // hive_id must be a non-empty string (UUID or, behind WellKnownMcpIds,
     // a well-known id — the server owns the set of recognized non-UUID ids).
-    let spec = json!({ "mcpServers": { "bad": { "warp_id": "" } } }).to_string();
+    let spec = json!({ "mcpServers": { "bad": { "hive_id": "" } } }).to_string();
     let err = {
         let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
         build_mcp_servers_from_specs(&[MCPSpec::Json(spec)]).unwrap_err()
     };
     assert!(
         err.to_string()
-            .contains("field 'warp_id' must be non-empty")
+            .contains("field 'hive_id' must be non-empty")
     );
 
     // args must be array.
@@ -342,7 +342,7 @@ fn serializes_mcp_servers_as_object_not_string() {
 
     let server = mcp_servers.get(uuid.to_string()).unwrap();
     assert_eq!(
-        server.get("warp_id").unwrap(),
+        server.get("hive_id").unwrap(),
         &Value::String(uuid.to_string())
     );
 }

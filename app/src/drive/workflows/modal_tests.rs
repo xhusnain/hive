@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use cloud_object_models::{Argument, Workflow};
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::platform::WindowStyle;
-use warpui::{App, SingletonEntity, ViewHandle};
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, SingletonEntity, ViewHandle};
 
 use super::WorkflowModal;
 use crate::UserWorkspaces;

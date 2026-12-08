@@ -142,7 +142,7 @@ fn collect_provider_env_vars_merges_all_providers() {
     );
     let gcp_output = PathBuf::from(executable["output_file"].as_str().unwrap());
     std::fs::write(&gcp_output, "cached-standby-token").unwrap();
-    warpui::r#async::block_on(async {
+    hiveui::r#async::block_on(async {
         for provider in providers {
             provider.cleanup().await.unwrap();
         }

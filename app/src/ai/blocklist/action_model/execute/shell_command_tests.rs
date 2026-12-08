@@ -13,9 +13,9 @@ use async_channel::unbounded;
 use futures::channel::oneshot;
 use futures_lite::future::poll_once;
 use parking_lot::FairMutex;
-use warp_terminal::event::ObservedExitStatus;
-use warp_terminal::model::{BlockId, BlockIndex};
-use warpui::{App, EntityId, ModelHandle};
+use hive_terminal::event::ObservedExitStatus;
+use hive_terminal::model::{BlockId, BlockIndex};
+use hiveui::{App, EntityId, ModelHandle};
 
 use super::{
     ActionResult, AnyActionExecution, BlockSelector, ExecuteActionInput, ShellCommandExecutor,

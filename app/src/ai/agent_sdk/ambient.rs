@@ -1,4 +1,4 @@
-//! Commands to interact with ambient agents on Warp's platform.
+//! Commands to interact with ambient agents on Hive's platform.
 use std::io::Write as _;
 use std::sync::Arc;
 use std::time::Duration;
@@ -11,22 +11,22 @@ use cloud_objects::ids::{ServerId, SyncId};
 use comfy_table::Cell;
 use futures::{StreamExt, future};
 use serde::{Deserialize, Serialize};
-use warp_cli::agent::{Harness, OutputFormat, Prompt, RunCloudArgs};
-use warp_cli::json_filter::JsonOutput;
-use warp_cli::scope::TeamSelection;
-use warp_cli::task::{
+use hive_cli::agent::{Harness, OutputFormat, Prompt, RunCloudArgs};
+use hive_cli::json_filter::JsonOutput;
+use hive_cli::scope::TeamSelection;
+use hive_cli::task::{
     ArtifactTypeArg, ExecutionLocationArg, ListTasksArgs, MessageCommand, MessageDeliveredArgs,
     MessageListArgs, MessageReadArgs, MessageSendArgs, MessageWatchArgs, RunSortByArg,
     RunSourceArg, RunStateArg, TaskGetArgs,
 };
-use warp_cli::{GlobalOptions, SortOrderArg};
-use warp_core::channel::ChannelState;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_client::HttpStatusError;
-use warpui::r#async::{Spawnable, Timer};
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_cli::{GlobalOptions, SortOrderArg};
+use hive_core::channel::ChannelState;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_client::HttpStatusError;
+use hiveui::r#async::{Spawnable, Timer};
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use super::common::{EnvironmentChoice, ResolveConfigurationError, parse_ambient_task_id};
 use crate::ServerApiProvider;
@@ -58,7 +58,7 @@ const HTTP_UNPROCESSABLE_ENTITY: u16 = 422;
 const HTTP_NOT_FOUND: u16 = 404;
 // RFC 7807 problem type sent by the server; must match it exactly, so it is not rebranded.
 const OPERATION_NOT_SUPPORTED_TYPE_URI: &str =
-    "https://docs.warp.dev/errors/operation_not_supported";
+    "https://docs.hive.dev/errors/operation_not_supported";
 
 /// Singleton model that runs async work for ambient agent CLI commands.
 struct AmbientAgentRunner;
@@ -281,8 +281,8 @@ impl AmbientAgentRunner {
         }
 
         let refresh_future = super::common::refresh_workspace_metadata(ctx);
-        let warp_drive_sync_future = super::common::refresh_warp_drive(ctx);
-        let setup_future = future::try_join(refresh_future, warp_drive_sync_future);
+        let hive_drive_sync_future = super::common::refresh_hive_drive(ctx);
+        let setup_future = future::try_join(refresh_future, hive_drive_sync_future);
 
         ctx.spawn(setup_future, move |_runner, setup_result, ctx| {
             if let Err(err) = setup_result {
@@ -648,7 +648,7 @@ impl AmbientAgentRunner {
                             }
                             AmbientAgentEvent::TimedOut => {
                                 let task_id_str = spawned_task_id.as_ref().map_or_else(|| "unknown".to_string(), |id| id.to_string());
-                                println!("Agent session with run ID {task_id_str} is not ready after {}s. Check for a sharing link in the ambient agent management panel. See https://docs.warp.dev/platform/managing-cloud-agents for details.", TASK_STATUS_POLLING_DURATION.as_secs());
+                                println!("Agent session with run ID {task_id_str} is not ready after {}s. Check for a sharing link in the ambient agent management panel. See https://docs.hive.dev/platform/managing-cloud-agents for details.", TASK_STATUS_POLLING_DURATION.as_secs());
                             }
                         },
                         Err(err) => {
@@ -665,7 +665,7 @@ impl AmbientAgentRunner {
                     if should_open
                         && let Some(session_join_info) = session_join_info {
                             let url =
-                                match (super::is_running_in_warp(), session_join_info.session_id) {
+                                match (super::is_running_in_hive(), session_join_info.session_id) {
                                     (true, Some(session_id)) => {
                                         shared_session::join_native_intent(&session_id)
                                     }
@@ -1161,12 +1161,12 @@ fn task_id_from_run_id(run_id: &str) -> Option<AmbientAgentTaskId> {
 }
 
 fn task_id_from_oz_run_id_env() -> anyhow::Result<Option<AmbientAgentTaskId>> {
-    match std::env::var(warp_cli::OZ_RUN_ID_ENV) {
+    match std::env::var(hive_cli::OZ_RUN_ID_ENV) {
         Ok(run_id) => parse_ambient_task_id(&run_id, "Invalid OZ_RUN_ID").map(Some),
         Err(std::env::VarError::NotPresent) => Ok(None),
         Err(std::env::VarError::NotUnicode(_)) => Err(anyhow!(
             "{} is set but is not valid Unicode",
-            warp_cli::OZ_RUN_ID_ENV
+            hive_cli::OZ_RUN_ID_ENV
         )),
     }
 }
@@ -1526,7 +1526,7 @@ pub fn get_run_conversation(ctx: &mut AppContext, run_id: String) -> anyhow::Res
     runner.update(ctx, |runner, ctx| runner.get_run_conversation(run_id, ctx))
 }
 
-/// Normalized Warp conversation JSON, or a raw third-party harness transcript.
+/// Normalized Hive conversation JSON, or a raw third-party harness transcript.
 #[derive(Debug, PartialEq)]
 enum ConversationCliOutput {
     Normalized(serde_json::Value),
@@ -1700,7 +1700,7 @@ impl AmbientAgentRunner {
     }
 }
 
-impl warpui::Entity for AmbientAgentRunner {
+impl hiveui::Entity for AmbientAgentRunner {
     type Event = ();
 }
 

@@ -1,6 +1,6 @@
 use clap::Parser as _;
 #[cfg(feature = "tui")]
-use warp_server_auth::credentials::Credentials;
+use hive_server_auth::credentials::Credentials;
 
 use super::*;
 #[cfg(feature = "tui")]
@@ -49,9 +49,9 @@ fn command_auth_gate_waits_before_executing() {
 
 fn command_line_launch_mode(arguments: &[&str]) -> LaunchMode {
     let args =
-        warp_cli::Args::try_parse_from(std::iter::once("oz").chain(arguments.iter().copied()))
+        hive_cli::Args::try_parse_from(std::iter::once("oz").chain(arguments.iter().copied()))
             .expect("arguments should parse");
-    let Some(warp_cli::Command::CommandLine(command)) = args.command() else {
+    let Some(hive_cli::Command::CommandLine(command)) = args.command() else {
         panic!("expected a CLI command: {arguments:?}");
     };
     LaunchMode::command_line(
@@ -204,8 +204,8 @@ fn tui_uses_distinct_secure_storage_service_name() {
     ));
 
     assert_eq!(
-        launch_mode.secure_storage_service_name("dev.warp.Warp-Dev"),
-        "dev.warp.Warp-Dev.tui"
+        launch_mode.secure_storage_service_name("dev.hive.Hive-Dev"),
+        "dev.hive.Hive-Dev.tui"
     );
 }
 
@@ -217,8 +217,8 @@ fn app_keeps_default_secure_storage_service_name() {
     };
 
     assert_eq!(
-        launch_mode.secure_storage_service_name("dev.warp.Warp-Dev"),
-        "dev.warp.Warp-Dev"
+        launch_mode.secure_storage_service_name("dev.hive.Hive-Dev"),
+        "dev.hive.Hive-Dev"
     );
 }
 

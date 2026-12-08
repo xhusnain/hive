@@ -1,4 +1,4 @@
-use warp_terminal::shell::{ShellName, ShellType};
+use hive_terminal::shell::{ShellName, ShellType};
 
 use super::available_shells::AvailableShell;
 

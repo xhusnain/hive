@@ -2,8 +2,8 @@ use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
 use itertools::Itertools as _;
-use warpui::elements::ChildView;
-use warpui::{
+use hiveui::elements::ChildView;
+use hiveui::{
     Element as _, Entity, SingletonEntity as _, TypedActionView, View, ViewAsRef, ViewContext,
     ViewHandle,
 };
@@ -131,7 +131,7 @@ impl View for EnvVarSelector {
         "EnvVarSelector"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         ChildView::new(&self.dropdown).finish()
     }
 }

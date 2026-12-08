@@ -1,4 +1,4 @@
-use warpui::{App, ViewHandle};
+use hiveui::{App, ViewHandle};
 
 use super::*;
 use crate::terminal::TerminalView;

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use warp_terminal::shell::Shell;
+use hive_terminal::shell::Shell;
 
 use super::{CommandExecutor, CommandOutput, ExecuteCommandOptions};
 

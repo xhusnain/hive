@@ -1,11 +1,11 @@
 use cloud_object_models::EnvVarValue;
-use warp_editor::editor::NavigationKey;
-use warpui::elements::{
+use hive_editor::editor::NavigationKey;
+use hiveui::elements::{
     Align, ConstrainedBox, Container, Flex, ParentElement, SavePosition, Shrinkable, Stack,
 };
-use warpui::fonts::FamilyId;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, ViewContext, ViewHandle};
+use hiveui::fonts::FamilyId;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, ViewContext, ViewHandle};
 
 use crate::Appearance;
 use crate::editor::{

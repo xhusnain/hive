@@ -1,6 +1,6 @@
-use warp_search_core::data_source::QueryFilter;
-use warpui::integration::AssertionCallback;
-use warpui::{async_assert, async_assert_eq};
+use hive_search_core::data_source::QueryFilter;
+use hiveui::integration::AssertionCallback;
+use hiveui::{async_assert, async_assert_eq};
 
 use crate::integration_testing::view_getters::{command_search_view, workspace_view};
 

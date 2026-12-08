@@ -1,5 +1,5 @@
 use ai_types::AmbientAgentTaskId;
-use warp_graphql::ai::AgentTaskState;
+use hive_graphql::ai::AgentTaskState;
 
 use super::{LocalTaskUpdate, LocalTaskUpdateQueue};
 

@@ -2,8 +2,8 @@
 
 use cloud_objects::ids::SyncId;
 use settings::Setting as _;
-use warp_errors::report_if_error;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity as _};
+use hive_errors::report_if_error;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity as _};
 
 use super::CloudAmbientAgentEnvironment;
 use crate::ai::cloud_agent_settings::CloudAgentSettings;
@@ -169,7 +169,7 @@ impl Entity for CloudEnvironmentCatalog {
     type Event = CloudEnvironmentCatalogEvent;
 }
 
-impl warpui::SingletonEntity for CloudEnvironmentCatalog {}
+impl hiveui::SingletonEntity for CloudEnvironmentCatalog {}
 
 pub(crate) fn sort_environments_by_recency(environments: &mut [CloudAmbientAgentEnvironment]) {
     environments.sort_by(|a, b| {

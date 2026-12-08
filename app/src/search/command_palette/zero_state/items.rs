@@ -1,9 +1,9 @@
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::result_renderer::QueryResultRenderer;
-use warpui::elements::{Container, Flex, ParentElement};
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::text::WrappableText;
-use warpui::{AppContext, Element, Entity, ModelContext, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::result_renderer::QueryResultRenderer;
+use hiveui::elements::{Container, Flex, ParentElement};
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::text::WrappableText;
+use hiveui::{AppContext, Element, Entity, ModelContext, SingletonEntity};
 
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::search_bar::SelectionUpdate;

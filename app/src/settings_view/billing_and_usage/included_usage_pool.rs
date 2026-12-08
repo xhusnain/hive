@@ -1,7 +1,7 @@
 use chrono::Local;
-use warp_core::ui::appearance::Appearance;
-use warp_graphql::queries::get_request_limit_info::WorkspaceIncludedUsageInfo;
-use warpui::Element;
+use hive_core::ui::appearance::Appearance;
+use hive_graphql::queries::get_request_limit_info::WorkspaceIncludedUsageInfo;
+use hiveui::Element;
 
 use crate::settings::ai::UsageDisplayUnit;
 use crate::settings_view::billing_and_usage_page_v2::{

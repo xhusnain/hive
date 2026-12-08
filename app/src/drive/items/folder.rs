@@ -1,30 +1,30 @@
 use cloud_object_models::CloudFolder;
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_features::FeatureFlag;
-use warpui::elements::MouseStateHandle;
-use warpui::{AppContext, Element};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_features::FeatureFlag;
+use hiveui::elements::MouseStateHandle;
+use hiveui::{AppContext, Element};
 
-use super::{WarpDriveItem, WarpDriveItemId};
+use super::{HiveDriveItem, HiveDriveItemId};
 use crate::drive::DriveObjectType;
-use crate::drive::cloud_object_styling::warp_drive_icon_color;
+use crate::drive::cloud_object_styling::hive_drive_icon_color;
 use crate::drive::index::DriveIndexAction;
 #[derive(Clone)]
-pub struct WarpDriveFolder {
+pub struct HiveDriveFolder {
     id: CloudObjectTypeAndId,
     folder: CloudFolder,
 }
 
-impl WarpDriveFolder {
+impl HiveDriveFolder {
     pub fn new(id: CloudObjectTypeAndId, folder: CloudFolder) -> Self {
         Self { id, folder }
     }
 }
 
-impl WarpDriveItem for WarpDriveFolder {
+impl HiveDriveItem for HiveDriveFolder {
     fn display_name(&self) -> Option<String> {
         if self.folder.model().name.is_empty() {
             None
@@ -43,14 +43,14 @@ impl WarpDriveItem for WarpDriveFolder {
 
     fn icon(&self, appearance: &Appearance, color: Option<Fill>) -> Option<Box<dyn Element>> {
         let icon_fill =
-            color.unwrap_or(warp_drive_icon_color(appearance, DriveObjectType::Folder).into());
-        let icon = if FeatureFlag::WarpPacks.is_enabled() && self.folder.model().is_warp_pack {
+            color.unwrap_or(hive_drive_icon_color(appearance, DriveObjectType::Folder).into());
+        let icon = if FeatureFlag::HivePacks.is_enabled() && self.folder.model().is_hive_pack {
             Icon::PackageCheck
         } else {
             Icon::from(DriveObjectType::Folder)
         };
 
-        Some(icon.to_warpui_icon(icon_fill).finish())
+        Some(icon.to_hiveui_icon(icon_fill).finish())
     }
 
     fn secondary_icon(&self, _color: Option<Fill>) -> Option<Box<dyn Element>> {
@@ -69,8 +69,8 @@ impl WarpDriveItem for WarpDriveFolder {
         None
     }
 
-    fn warp_drive_id(&self) -> WarpDriveItemId {
-        WarpDriveItemId::Object(self.id)
+    fn hive_drive_id(&self) -> HiveDriveItemId {
+        HiveDriveItemId::Object(self.id)
     }
 
     fn sync_status_icon(
@@ -90,7 +90,7 @@ impl WarpDriveItem for WarpDriveFolder {
         None
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem> {
+    fn clone_box(&self) -> Box<dyn HiveDriveItem> {
         Box::new(self.clone())
     }
 }

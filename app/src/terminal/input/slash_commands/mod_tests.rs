@@ -1,4 +1,4 @@
-use warp_features::FeatureFlag;
+use hive_features::FeatureFlag;
 
 use super::slash_command_is_submitted_as_prompt;
 use crate::search::slash_command_menu::static_commands::{
@@ -180,7 +180,7 @@ fn natural_language_detection_command_is_supported_in_tui() {
 mod windows {
     use std::sync::Arc;
 
-    use warp_terminal::shell::{ShellLaunchData, ShellType};
+    use hive_terminal::shell::{ShellLaunchData, ShellType};
 
     use super::super::*;
     use crate::terminal::model::session::SessionInfo;

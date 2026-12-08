@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use tempfile::tempdir;
-use warpui::r#async::executor::Background;
+use hiveui::r#async::executor::Background;
 
 use super::{LaunchFileWarmup, WarmupStats, read_files};
 use crate::ai::agent_sdk::setup_observability::SetupClientEventReporter;

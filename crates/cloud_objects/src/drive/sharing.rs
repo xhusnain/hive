@@ -2,8 +2,8 @@ use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 use session_sharing_protocol::common::{ProfileData as SessionSharingProfileData, Role};
-use warp_graphql::object_permissions::AccessLevel;
-use warp_server_auth::user_uid::UserUid;
+use hive_graphql::object_permissions::AccessLevel;
+use hive_server_auth::user_uid::UserUid;
 
 use crate::cloud_object::Owner;
 use crate::ids::ServerId;
@@ -132,11 +132,11 @@ pub enum Subject {
     AnyoneWithLink(LinkSharingSubjectType),
 }
 
-/// A kind of user. In all cases, there is an underlying Warp account, but it's represented
+/// A kind of user. In all cases, there is an underlying Hive account, but it's represented
 /// differently in certain cases.
 #[derive(Debug, Clone)]
 pub enum UserKind {
-    /// A Warp user account, tracked in the [`UserProfiles`] model.
+    /// A Hive user account, tracked in the [`UserProfiles`] model.
     Account(UserUid),
     /// A session-sharing participant.
     // TODO(CLD-2283): Remove this once we have Firebase UIDs for shared session participants.

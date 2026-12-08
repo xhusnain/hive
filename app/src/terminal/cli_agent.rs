@@ -12,13 +12,13 @@ use markdown_parser::parse_markdown;
 use pathfinder_color::ColorU;
 use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
-use warp_cli::agent::Harness;
-use warp_completer::parsers::simple::{all_parsed_commands, top_level_command};
-use warp_core::ui::icons::Icon;
-use warp_editor::content::buffer::Buffer;
-use warp_editor::content::markdown::MarkdownStyle;
-use warp_util::path::EscapeChar;
-use warpui::{AppContext, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_completer::parsers::simple::{all_parsed_commands, top_level_command};
+use hive_core::ui::icons::Icon;
+use hive_editor::content::buffer::Buffer;
+use hive_editor::content::markdown::MarkdownStyle;
+use hive_util::path::EscapeChar;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::ai::agent::{AgentReviewCommentBatch, DiffSetHunk};
 use crate::ai::blocklist::CLAUDE_ORANGE;
@@ -27,7 +27,7 @@ use crate::code_review::comments::AttachedReviewCommentTarget;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 /// UID for the Uber team.
-/// See https://warp.metabaseapp.com/dashboard/1454?team_id=46347
+/// See https://hive.metabaseapp.com/dashboard/1454?team_id=46347
 const UBER_TEAM_UID: &str = "BdVbYjy9LRZcZrYBemSfAF";
 
 /// Gemini brand blue color
@@ -187,8 +187,8 @@ pub enum CLIAgent {
     Kiro,
     Muse,
     Aider,
-    /// Warp's own headless TUI.
-    WarpTui,
+    /// Hive's own headless TUI.
+    HiveTui,
     /// Represents an unknown/custom CLI agent matched by user-configured regex patterns.
     Unknown,
 }
@@ -216,7 +216,7 @@ impl CLIAgent {
             CLIAgent::Kiro => "Kiro",
             CLIAgent::Muse => "Muse",
             CLIAgent::Aider => "Aider",
-            CLIAgent::WarpTui => "WarpTui",
+            CLIAgent::HiveTui => "HiveTui",
             CLIAgent::Unknown => "Unknown",
         }
     }
@@ -239,12 +239,12 @@ impl CLIAgent {
             CLIAgent::Hermes => &["hermes"],
             CLIAgent::Vibe => &["vibe", "vibe-acp"],
             CLIAgent::Antigravity => &["agy", "antigravity"],
-            CLIAgent::WarpTui => &[
-                "warp",
-                "warp-preview",
-                "warp-dev",
-                "warp-tui",
-                "warp-tui-oss",
+            CLIAgent::HiveTui => &[
+                "hive",
+                "hive-preview",
+                "hive-dev",
+                "hive-tui",
+                "hive-tui-oss",
                 "run-tui",
             ],
             CLIAgent::Grok => &["grok"],
@@ -276,7 +276,7 @@ impl CLIAgent {
     }
 
     /// Returns the [`CLIAgent`] corresponding to a cloud-agent [`Harness`] when it represents a
-    /// third-party agent. Returns `None` for [`Harness::Oz`] (Warp's built-in harness has no
+    /// third-party agent. Returns `None` for [`Harness::Oz`] (Hive's built-in harness has no
     /// distinct CLI agent identity).
     pub fn from_harness(harness: Harness) -> Option<Self> {
         match harness {
@@ -310,7 +310,7 @@ impl CLIAgent {
             CLIAgent::Kiro => "Kiro CLI",
             CLIAgent::Muse => "Muse Code",
             CLIAgent::Aider => "Aider",
-            CLIAgent::WarpTui => "Hive TUI",
+            CLIAgent::HiveTui => "Hive TUI",
             CLIAgent::Unknown => "CLI Agent",
         }
     }
@@ -341,7 +341,7 @@ impl CLIAgent {
             CLIAgent::Muse => Some(Icon::MuseLogo),
             // No licensed Aider logo is bundled; the brand colour marks it.
             CLIAgent::Aider => None,
-            CLIAgent::WarpTui => Some(Icon::Warp),
+            CLIAgent::HiveTui => Some(Icon::Hive),
             CLIAgent::Unknown => None,
         }
     }
@@ -382,7 +382,7 @@ impl CLIAgent {
                 SkillProvider::Codex,
             ],
             CLIAgent::Aider => &[],
-            CLIAgent::WarpTui => &[],
+            CLIAgent::HiveTui => &[],
             CLIAgent::Unknown => &[],
         }
     }
@@ -415,9 +415,9 @@ impl CLIAgent {
         )
     }
 
-    /// Whether Warp should show its CLI-agent footer for this agent.
+    /// Whether Hive should show its CLI-agent footer for this agent.
     pub(crate) fn supports_cli_agent_footer(&self) -> bool {
-        !matches!(self, CLIAgent::WarpTui)
+        !matches!(self, CLIAgent::HiveTui)
     }
 
     /// Returns the brand color for this CLI agent, or `None` for unknown/custom agents.
@@ -442,7 +442,7 @@ impl CLIAgent {
             CLIAgent::Kiro => Some(KIRO_PURPLE),
             CLIAgent::Muse => Some(MUSE_COLOR),
             CLIAgent::Aider => Some(AIDER_COLOR),
-            CLIAgent::WarpTui => Some(ColorU::black()),
+            CLIAgent::HiveTui => Some(ColorU::black()),
             CLIAgent::Unknown => None,
         }
     }
@@ -490,7 +490,7 @@ impl CLIAgent {
             CLIAgent::Claude => &["auth"],
             CLIAgent::Codex => &["login", "logout"],
             // The ACP bridge uses this executable but receives prompts over a socket, not its PTY.
-            CLIAgent::WarpTui => &["acp-bridge"],
+            CLIAgent::HiveTui => &["acp-bridge"],
             _ => return true,
         };
         let is_non_session_command = match escape_char {

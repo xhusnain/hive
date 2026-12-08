@@ -20,20 +20,20 @@ pub const APPROVAL_UNAVAILABLE_PREFIX: &str =
 pub const DEFERRAL_UNSUPPORTED_DENY_REASON: &str = "An agent hook asked to defer this action for later. \
      Resumable deferral is not supported, so the action was not run.";
 
-/// The facts Warp's own permission check produced for an action, before hooks are consulted.
+/// The facts Hive's own permission check produced for an action, before hooks are consulted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct WarpPermissionResult {
-    /// Warp's per-tool check allows the action without asking.
+pub struct HivePermissionResult {
+    /// Hive's per-tool check allows the action without asking.
     pub can_auto_execute: bool,
     /// The user already approved this action in a confirmation card.
     pub is_user_initiated: bool,
-    /// An autonomous run is executing a shell command, which Warp lets through to a denylist
+    /// An autonomous run is executing a shell command, which Hive lets through to a denylist
     /// check instead of asking.
     pub is_autonomous_shell_exception: bool,
 }
 
-impl WarpPermissionResult {
-    /// What Warp decides on its own, with no hooks involved.
+impl HivePermissionResult {
+    /// What Hive decides on its own, with no hooks involved.
     fn decision_without_hooks(&self) -> PermissionDecision {
         if self.is_user_initiated || self.can_auto_execute || self.is_autonomous_shell_exception {
             PermissionDecision::Execute
@@ -51,7 +51,7 @@ pub struct RunFacts {
     pub is_headless: bool,
 }
 
-/// Limits a hook can never loosen. Each one is a fact Warp's own permission check already
+/// Limits a hook can never loosen. Each one is a fact Hive's own permission check already
 /// established for this action; the policy may add restrictions on top of them but never
 /// removes one.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -89,11 +89,11 @@ pub enum DenyCause {
     RewriteUnsupported,
     /// A hook asked for confirmation on a surface with no one to ask.
     ApprovalUnavailable,
-    /// A hook asked to defer the action, which Warp cannot resume later.
+    /// A hook asked to defer the action, which Hive cannot resume later.
     DeferralUnsupported,
 }
 
-/// What the loop does with an action after hooks and Warp's own check are combined.
+/// What the loop does with an action after hooks and Hive's own check are combined.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PermissionDecision {
     Execute,
@@ -118,18 +118,18 @@ impl PermissionDecision {
     }
 }
 
-/// Composes a merged hook verdict with Warp's own permission result so that hooks can only
-/// tighten what Warp decided.
+/// Composes a merged hook verdict with Hive's own permission result so that hooks can only
+/// tighten what Hive decided.
 pub struct HookPermissionPolicy;
 
 impl HookPermissionPolicy {
     pub fn compose(
         merged: &MergedEffects,
-        warp: WarpPermissionResult,
+        hive: HivePermissionResult,
         floors: &PermissionFloors,
         run: RunFacts,
     ) -> PermissionDecision {
-        let warp_alone = warp.decision_without_hooks();
+        let hive_alone = hive.decision_without_hooks();
         // Before an operation the dispatcher already turns a rewrite request into a denial that
         // names the binding, so effects that came through it never reach this branch. It is a
         // backstop for effects that did not, because a rewrite must never be run as if it had
@@ -151,7 +151,7 @@ impl HookPermissionPolicy {
                     cause: DenyCause::Hook,
                 },
                 HookVerdict::Ask => {
-                    Self::compose_ask(merged, run, warp.is_user_initiated, warp_alone.clone())
+                    Self::compose_ask(merged, run, hive.is_user_initiated, hive_alone.clone())
                 }
                 // The dispatcher already applies each hook's own source settings to a deferral, and
                 // `reduce_effects` never merges one, so effects that came through it never reach
@@ -161,14 +161,14 @@ impl HookPermissionPolicy {
                     reason: default_reason(merged, DEFERRAL_UNSUPPORTED_DENY_REASON),
                     cause: DenyCause::DeferralUnsupported,
                 },
-                HookVerdict::NoOpinion | HookVerdict::Allow => warp_alone.clone(),
+                HookVerdict::NoOpinion | HookVerdict::Allow => hive_alone.clone(),
             }
         };
         // Nothing above loosens, so no floor can be crossed. Bounded loosening, when it comes,
-        // must consult `floors` before weakening `warp_alone` and keep this true whenever one
+        // must consult `floors` before weakening `hive_alone` and keep this true whenever one
         // is set.
         debug_assert!(
-            decision.strictness() >= warp_alone.strictness(),
+            decision.strictness() >= hive_alone.strictness(),
             "a hook verdict loosened Hive's decision (floors: {floors:?})"
         );
         decision
@@ -180,7 +180,7 @@ impl HookPermissionPolicy {
         merged: &MergedEffects,
         run: RunFacts,
         is_user_initiated: bool,
-        warp_alone: PermissionDecision,
+        hive_alone: PermissionDecision,
     ) -> PermissionDecision {
         if run.is_headless {
             let text = match verdict_reason(merged) {
@@ -199,7 +199,7 @@ impl HookPermissionPolicy {
             };
         }
         if is_user_initiated {
-            return warp_alone;
+            return hive_alone;
         }
         PermissionDecision::RequireConfirmation {
             reason: Some(
@@ -221,7 +221,7 @@ fn verdict_reason(merged: &MergedEffects) -> Option<HookReason> {
         .cloned()
 }
 
-/// A Warp-written reason, attributed to the binding whose verdict won.
+/// A Hive-written reason, attributed to the binding whose verdict won.
 fn default_reason(merged: &MergedEffects, text: &str) -> HookReason {
     HookReason {
         text: text.to_owned(),

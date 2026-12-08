@@ -21,13 +21,13 @@ use settings::{
 };
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::platform::OperatingSystem;
-use warpui::platform::keyboard::KeyCode;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel, WeakViewHandle};
+use hive_core::execution_mode::AppExecutionMode;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::platform::OperatingSystem;
+use hiveui::platform::keyboard::KeyCode;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel, WeakViewHandle};
 
 use crate::ai::execution_profiles::ExecutionProfilesConfig;
 use crate::ai::request_usage_model::RequestLimitInfo;
@@ -225,8 +225,8 @@ impl VoiceInputToggleKey {
     /// Converts the voice input toggle key to a Keystroke representation.
     /// Since these are standalone modifier keys, we construct the Keystroke directly
     /// rather than using `parse()` (which always requires a non-modifier key to be included).
-    pub fn keystroke(&self) -> Option<warpui::keymap::Keystroke> {
-        use warpui::keymap::Keystroke;
+    pub fn keystroke(&self) -> Option<hiveui::keymap::Keystroke> {
+        use hiveui::keymap::Keystroke;
 
         let keystroke = match self {
             VoiceInputToggleKey::None => return None,
@@ -569,7 +569,7 @@ settings::macros::implement_setting_for_enum!(
     SyncToCloud::Globally(RespectUserSyncSetting::Yes),
     surface: settings::SettingSurfaces::GUI,
     private: false,
-    toml_path: "agents.warp_agent.other.thinking_display_mode",
+    toml_path: "agents.hive_agent.other.thinking_display_mode",
     description: "Controls how agent thinking traces are displayed after streaming.",
 );
 
@@ -634,11 +634,11 @@ settings::macros::implement_setting_for_enum!(
     SyncToCloud::Globally(RespectUserSyncSetting::Yes),
     surface: settings::SettingSurfaces::GUI,
     private: false,
-    toml_path: "agents.warp_agent.other.orchestration_message_display_mode",
+    toml_path: "agents.hive_agent.other.orchestration_message_display_mode",
     description: "Controls how child-agent messages are displayed.",
 );
 
-/// Which unit the usage entry displays in Warp Agent CLI.
+/// Which unit the usage entry displays in Hive Agent CLI.
 #[derive(
     Default,
     Debug,
@@ -704,7 +704,7 @@ settings::macros::implement_setting_for_enum!(
     SyncToCloud::Globally(RespectUserSyncSetting::Yes),
     surface: settings::SettingSurfaces::GUI,
     private: false,
-    toml_path: "agents.warp_agent.other.usage_display_unit",
+    toml_path: "agents.hive_agent.other.usage_display_unit",
     description: "Which unit the GUI's usage/spend displays show: credits or dollars.",
 );
 
@@ -950,7 +950,7 @@ settings::macros::implement_setting_for_enum!(
     SyncToCloud::Globally(RespectUserSyncSetting::Yes),
     surface: settings::SettingSurfaces::GUI,
     private: false,
-    toml_path: "agents.warp_agent.other.default_prompt_submission_mode",
+    toml_path: "agents.hive_agent.other.default_prompt_submission_mode",
     description: "Default behavior when submitting a new prompt while the agent is still responding.",
     feature_flag: FeatureFlag::QueueSlashCommand,
 );
@@ -1021,7 +1021,7 @@ settings::macros::implement_setting_for_enum!(
     SyncToCloud::Globally(RespectUserSyncSetting::Yes),
     surface: settings::SettingSurfaces::GUI,
     private: false,
-    toml_path: "agents.warp_agent.other.long_running_command_submission_mode",
+    toml_path: "agents.hive_agent.other.long_running_command_submission_mode",
     description: "What happens when a prompt is submitted while an agent controls an agent-requested long-running command.",
     feature_flag: FeatureFlag::QueueSlashCommand,
 );
@@ -1229,7 +1229,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::No),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.is_any_ai_enabled",
+        toml_path: "agents.hive_agent.is_any_ai_enabled",
         description: "Controls whether all AI features are enabled.",
     },
     // This field should not be referenced directly to lookup active AI enablement -- use the
@@ -1241,7 +1241,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::No),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.enabled",
+        toml_path: "agents.hive_agent.active_ai.enabled",
         description: "Controls whether proactive AI features like suggestions are enabled.",
     },
     // This field should not be referenced directly to lookup autodetection enablement -- use the
@@ -1253,7 +1253,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::ALL,
         private: false,
-        toml_path: "agents.warp_agent.input.ai_auto_detection_enabled",
+        toml_path: "agents.hive_agent.input.ai_auto_detection_enabled",
         description: "Controls whether AI automatically detects natural language input.",
     },
     // This field should not be referenced directly -- use the
@@ -1268,7 +1268,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.input.nld_in_terminal_enabled",
+        toml_path: "agents.hive_agent.input.nld_in_terminal_enabled",
         description: "Controls whether natural language detection is enabled in the terminal input.",
     },
     autodetection_command_denylist: AICommandDenylist {
@@ -1278,7 +1278,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.input.ai_command_denylist",
+        toml_path: "agents.hive_agent.input.ai_command_denylist",
         description: "Commands to exclude from AI natural language autodetection.",
     },
     // This field should not be referenced directly to lookup intelligent autosuggestion enablement
@@ -1290,7 +1290,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.intelligent_autosuggestions_enabled",
+        toml_path: "agents.hive_agent.active_ai.intelligent_autosuggestions_enabled",
         description: "Controls whether AI-powered intelligent autosuggestions are enabled.",
     }
     // This field should not be referenced directly to lookup Prompt Suggestions
@@ -1305,7 +1305,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.agent_mode_query_suggestions_enabled",
+        toml_path: "agents.hive_agent.active_ai.agent_mode_query_suggestions_enabled",
         description: "Controls whether prompt suggestions are shown in agent mode.",
     }
 
@@ -1318,7 +1318,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.code_suggestions_enabled",
+        toml_path: "agents.hive_agent.active_ai.code_suggestions_enabled",
         description: "Controls whether AI code suggestions are enabled.",
     }
     // This field should not be referenced directly to lookup natural language autosuggestions
@@ -1331,7 +1331,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.natural_language_autosuggestions_enabled",
+        toml_path: "agents.hive_agent.active_ai.natural_language_autosuggestions_enabled",
         description: "Controls whether ghosted text autosuggestions are shown for AI input queries.",
         feature_flag: FeatureFlag::PredictAMQueries,
     }
@@ -1345,7 +1345,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.shared_block_title_generation_enabled",
+        toml_path: "agents.hive_agent.active_ai.shared_block_title_generation_enabled",
         description: "Controls whether titles are auto-generated when sharing blocks.",
     }
     // This field should not be referenced directly to lookup git operations AI autogen
@@ -1357,7 +1357,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.git_operations_autogen_enabled",
+        toml_path: "agents.hive_agent.active_ai.git_operations_autogen_enabled",
         description: "Controls whether AI auto-generates commit messages and PR title/body in the code review dialogs.",
     }
     // This field should not be referenced directly to lookup Rule Suggestions
@@ -1369,7 +1369,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.active_ai.rule_suggestions_enabled",
+        toml_path: "agents.hive_agent.active_ai.rule_suggestions_enabled",
         description: "Controls whether the agent suggests rules to save after responses.",
         feature_flag: FeatureFlag::SuggestedRules,
     }
@@ -1701,15 +1701,15 @@ define_settings_group!(AISettings, settings: [
         toml_path: "agents.knowledge.rules_enabled",
         description: "Whether the agent uses your saved rules during requests.",
     }
-    // Whether warp drive context should be included in AI requests
-    warp_drive_context_enabled: WarpDriveContextEnabled {
+    // Whether hive drive context should be included in AI requests
+    hive_drive_context_enabled: HiveDriveContextEnabled {
         type: bool,
         default: true,
         supported_platforms: SupportedPlatforms::ALL,
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.knowledge.warp_drive_context_enabled",
+        toml_path: "agents.knowledge.hive_drive_context_enabled",
         description: "Whether Drive context is included in AI requests.",
     }
 
@@ -1825,7 +1825,7 @@ define_settings_group!(AISettings, settings: [
     }
 
     // This is not a user-visible setting - it's merely a one-time flag to track if the
-    // Warp Agent CLI launch modal has been shown to the user.
+    // Hive Agent CLI launch modal has been shown to the user.
     //
     // We model it as a setting so it's only shown once to a given user regardless of the number of
     // devices they use.
@@ -1887,20 +1887,20 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.should_show_oz_updates_in_zero_state",
+        toml_path: "agents.hive_agent.other.should_show_oz_updates_in_zero_state",
         description: "Whether the \"What's new\" section is shown in the agent view.",
     }
 
-    // Whether or not the user has enabled fallback to Warp credits for user-provided models.
-    can_use_warp_credits_for_fallback: CanUseWarpCreditsForFallback {
+    // Whether or not the user has enabled fallback to Hive credits for user-provided models.
+    can_use_hive_credits_for_fallback: CanUseHiveCreditsForFallback {
         type: bool,
         default: false,
         supported_platforms: SupportedPlatforms::ALL,
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::ALL,
         private: false,
-        storage_key: "CanUseWarpCreditsWithByok",
-        toml_path: "cloud_platform.third_party_api_keys.can_use_warp_credits_with_byok",
+        storage_key: "CanUseHiveCreditsWithByok",
+        toml_path: "cloud_platform.third_party_api_keys.can_use_hive_credits_with_byok",
         description: "Whether Hive credits can be used as a fallback for user-provided models.",
     }
 
@@ -1911,7 +1911,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.should_render_use_agent_toolbar_for_user_commands",
+        toml_path: "agents.hive_agent.other.should_render_use_agent_toolbar_for_user_commands",
         description: "Whether to show the \"Use Agent\" footer for terminal commands.",
     }
 
@@ -2042,22 +2042,22 @@ define_settings_group!(AISettings, settings: [
         toml_path: "general.default_tab_config_path",
     }
 
-    // Whether computer use is enabled for cloud agent conversations started from the Warp app.
+    // Whether computer use is enabled for cloud agent conversations started from the Hive app.
     // This setting is only used when the AI autonomy setting is AlwaysAsk or not set.
     cloud_agent_computer_use_enabled: CloudAgentComputerUseEnabled {
         type: bool,
-        default: warp_core::channel::ChannelState::channel().is_dogfood(),
+        default: hive_core::channel::ChannelState::channel().is_dogfood(),
         supported_platforms: SupportedPlatforms::DESKTOP,
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.cloud_agent_computer_use_enabled",
+        toml_path: "agents.hive_agent.other.cloud_agent_computer_use_enabled",
         description: "Whether computer use is enabled for cloud agent conversations.",
     }
 
 
     // Whether file-based MCP servers from third-party AI tools (e.g. Claude, Codex) should
-    // be automatically detected and spawned. Warp-native config files (.warp/.mcp.json) are
+    // be automatically detected and spawned. Hive-native config files (.hive/.mcp.json) are
     // always detected and spawned, regardless of this setting.
     file_based_mcp_enabled: FileBasedMcpEnabled {
         type: bool,
@@ -2096,7 +2096,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.input.include_agent_commands_in_history",
+        toml_path: "agents.hive_agent.input.include_agent_commands_in_history",
         description: "Whether agent-executed commands are included in command history.",
     }
 
@@ -2108,7 +2108,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::ALL,
         private: false,
-        toml_path: "agents.warp_agent.other.auto_approve_bypasses_command_denylist",
+        toml_path: "agents.hive_agent.other.auto_approve_bypasses_command_denylist",
         description: "Whether auto-approve bypasses the command denylist.",
     }
 
@@ -2120,7 +2120,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.show_conversation_history",
+        toml_path: "agents.hive_agent.other.show_conversation_history",
         description: "Whether conversation history appears in the tools panel.",
     }
 
@@ -2133,7 +2133,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.show_agent_notifications",
+        toml_path: "agents.hive_agent.other.show_agent_notifications",
         description: "Whether agent notifications are shown.",
     }
 
@@ -2164,7 +2164,7 @@ define_settings_group!(AISettings, settings: [
 
     // Whether Oz should add attribution (co-author line) to commit messages and PRs.
     // This is the user-level preference; it may be overridden by the window's team's
-    // `enable_warp_attribution` AdminEnablementSetting (see
+    // `enable_hive_attribution` AdminEnablementSetting (see
     // `UserWorkspaces::get_agent_attribution_setting`).
     agent_attribution_enabled: AgentAttributionEnabled {
         type: bool,
@@ -2173,7 +2173,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::No),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.agent_attribution_enabled",
+        toml_path: "agents.hive_agent.other.agent_attribution_enabled",
         description: "Whether the Hive Agent adds an attribution co-author line to commit messages and pull requests it creates.",
     }
 
@@ -2184,7 +2184,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.should_force_disable_cloud_handoff",
+        toml_path: "agents.hive_agent.other.should_force_disable_cloud_handoff",
         description: "Whether to force-disable local-to-cloud handoff.",
     }
 
@@ -2195,7 +2195,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.should_force_disable_ampersand_handoff",
+        toml_path: "agents.hive_agent.other.should_force_disable_ampersand_handoff",
         description: "Whether to force-disable the & prefix for cloud handoff compose mode.",
     }
 
@@ -2206,7 +2206,7 @@ define_settings_group!(AISettings, settings: [
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "agents.warp_agent.other.auto_handoff_on_sleep_enabled",
+        toml_path: "agents.hive_agent.other.auto_handoff_on_sleep_enabled",
         description: "Whether Hive automatically hands off local agent conversations to cloud when the computer is about to sleep.",
     }
 
@@ -2347,48 +2347,48 @@ impl AISettings {
             return None;
         }
         let path = std::path::Path::new(path_str);
-        crate::user_config::WarpConfig::as_ref(app)
+        crate::user_config::HiveConfig::as_ref(app)
             .tab_configs()
             .iter()
             .find(|config| config.source_path.as_deref().is_some_and(|p| p == path))
             .cloned()
     }
 
-    pub fn is_active_ai_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_active_ai_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_any_ai_enabled(app)
             && *self.is_active_ai_enabled_internal
             && AppExecutionMode::as_ref(app).allows_active_ai()
     }
 
-    pub fn is_prompt_suggestions_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_prompt_suggestions_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_active_ai_enabled(app) && *self.prompt_suggestions_enabled_internal
     }
 
-    pub fn is_rule_suggestions_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_rule_suggestions_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_active_ai_enabled(app) && *self.rule_suggestions_enabled_internal
     }
 
-    pub fn is_code_suggestions_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_code_suggestions_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_active_ai_enabled(app) && *self.code_suggestions_enabled_internal
     }
 
-    pub fn is_natural_language_autosuggestions_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_natural_language_autosuggestions_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_active_ai_enabled(app) && *self.natural_language_autosuggestions_enabled_internal
     }
 
-    pub fn is_shared_block_title_generation_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_shared_block_title_generation_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_active_ai_enabled(app) && *self.shared_block_title_generation_enabled_internal
     }
 
-    pub fn is_git_operations_autogen_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_git_operations_autogen_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_active_ai_enabled(app) && *self.git_operations_autogen_enabled_internal
     }
 
-    pub fn is_intelligent_autosuggestions_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_intelligent_autosuggestions_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_active_ai_enabled(app) && *self.intelligent_autosuggestions_enabled_internal
     }
 
-    pub fn is_voice_input_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_voice_input_enabled(&self, app: &hiveui::AppContext) -> bool {
         // Voice input is conditionally-compiled because it requires additional dependencies on some platforms.
         cfg!(feature = "voice_input")
             && self.is_any_ai_enabled(app)
@@ -2405,7 +2405,7 @@ impl AISettings {
     ///
     /// If `FeatureFlag::AgentView` is enabled, this specifically gates NLD enablement in the agent
     /// view only.
-    pub fn is_ai_autodetection_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_ai_autodetection_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_any_ai_enabled(app) && *self.ai_autodetection_enabled_internal
     }
 
@@ -2414,19 +2414,19 @@ impl AISettings {
     /// This is only used when `FeatureFlag::AgentView` is enabled.
     /// If the user has not explicitly set this setting, it defaults to the value of
     /// `ai_autodetection_enabled_internal`.
-    pub fn is_nld_in_terminal_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_nld_in_terminal_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_any_ai_enabled(app) && *self.nld_in_terminal_enabled_internal
     }
 
-    pub fn is_memory_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_memory_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_any_ai_enabled(app) && *self.memory_enabled
     }
 
-    pub fn is_warp_drive_context_enabled(&self, app: &warpui::AppContext) -> bool {
-        self.is_any_ai_enabled(app) && *self.warp_drive_context_enabled
+    pub fn is_hive_drive_context_enabled(&self, app: &hiveui::AppContext) -> bool {
+        self.is_any_ai_enabled(app) && *self.hive_drive_context_enabled
     }
 
-    pub fn is_file_based_mcp_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_file_based_mcp_enabled(&self, app: &hiveui::AppContext) -> bool {
         if !FeatureFlag::FileBasedMcp.is_enabled() || !self.is_any_ai_enabled(app) {
             return false;
         }
@@ -2441,14 +2441,14 @@ impl AISettings {
         *self.file_based_mcp_enabled
     }
 
-    pub fn is_orchestration_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_orchestration_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_any_ai_enabled(app)
     }
 
     /// Returns true when local-to-cloud handoff is effectively enabled.
     /// False when the user/org has disabled it, cloud conversations are off,
     /// or AI is globally off.
-    pub fn is_cloud_handoff_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_cloud_handoff_enabled(&self, app: &hiveui::AppContext) -> bool {
         if !self.is_any_ai_enabled(app) || *self.should_force_disable_cloud_handoff {
             return false;
         }
@@ -2467,11 +2467,11 @@ impl AISettings {
             crate::workspaces::workspace::AdminEnablementSetting::Disable
         )
     }
-    pub fn is_ampersand_handoff_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_ampersand_handoff_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_cloud_handoff_enabled(app) && !*self.should_force_disable_ampersand_handoff
     }
 
-    pub fn is_auto_handoff_on_sleep_enabled(&self, app: &warpui::AppContext) -> bool {
+    pub fn is_auto_handoff_on_sleep_enabled(&self, app: &hiveui::AppContext) -> bool {
         self.is_cloud_handoff_enabled(app)
             && self
                 .auto_handoff_on_sleep_enabled
@@ -2880,7 +2880,7 @@ impl SingletonEntity for CompiledCommandsForCodingAgentToolbar {}
 mod tests;
 
 /// Whether this build is Hive's release channel, which has no built-in AI.
-/// Unit tests keep Warp's AI code paths until that code is deleted (#15).
+/// Unit tests keep Hive's AI code paths until that code is deleted (#15).
 pub fn hive_builtin_ai_removed() -> bool {
-    !cfg!(test) && warp_core::channel::ChannelState::channel() == warp_core::channel::Channel::Oss
+    !cfg!(test) && hive_core::channel::ChannelState::channel() == hive_core::channel::Channel::Oss
 }

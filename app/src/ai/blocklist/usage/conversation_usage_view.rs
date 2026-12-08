@@ -8,19 +8,19 @@ use persistence::model::{
     ContextWindowSegment, ContextWindowSegmentType, FULL_TERMINAL_USE_CATEGORY, ModelTokenUsage,
     PRIMARY_AGENT_CATEGORY, token_usage_category_display_name,
 };
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow,
     Empty, Flex, Hoverable, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Stack, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::text_layout::ClipConfig;
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::text_layout::ClipConfig;
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::ai::blocklist::agent_view::orchestration_pill_bar::{
     render_agent_avatar_disc, render_orchestrator_avatar_disc,
@@ -259,7 +259,7 @@ impl ConversationUsageView {
 
         // Collect from category-based fields
         for model in &self.usage_info.models {
-            for (category, &tokens) in &model.warp_token_usage_by_category {
+            for (category, &tokens) in &model.hive_token_usage_by_category {
                 if tokens > 0 {
                     entries_by_category
                         .entry(category.clone())
@@ -288,7 +288,7 @@ impl ConversationUsageView {
         // Fallback to legacy fields for backwards compatibility
         if entries_by_category.is_empty() {
             for model in &self.usage_info.models {
-                if model.warp_tokens > 0 {
+                if model.hive_tokens > 0 {
                     entries_by_category
                         .entry(PRIMARY_AGENT_CATEGORY.to_string())
                         .or_default()
@@ -472,7 +472,7 @@ impl ConversationUsageView {
 
                 if *is_byok {
                     model_elements.push(
-                        ConstrainedBox::new(Icon::Key.to_warpui_icon(text_color.into()).finish())
+                        ConstrainedBox::new(Icon::Key.to_hiveui_icon(text_color.into()).finish())
                             .with_width(font_size)
                             .with_height(font_size)
                             .finish(),
@@ -1065,7 +1065,7 @@ fn render_toggle_link(
             .with_color(link_color)
             .with_selectable(false)
             .finish();
-        let icon_element = ConstrainedBox::new(icon.to_warpui_icon(link_color.into()).finish())
+        let icon_element = ConstrainedBox::new(icon.to_hiveui_icon(link_color.into()).finish())
             .with_width(icon_size)
             .with_height(icon_size)
             .finish();
@@ -1134,7 +1134,7 @@ fn render_context_window_other_info_icon(
         let icon_color = appearance
             .theme()
             .sub_text_color(appearance.theme().surface_2());
-        let icon = ConstrainedBox::new(Icon::Info.to_warpui_icon(icon_color).finish())
+        let icon = ConstrainedBox::new(Icon::Info.to_hiveui_icon(icon_color).finish())
             .with_width(icon_size)
             .with_height(icon_size)
             .finish();

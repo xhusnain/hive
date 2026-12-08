@@ -7,15 +7,15 @@ use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::{ServerId, SyncId};
 use onboarding::slides::{AgentAutonomy, AgentDevelopmentSettings};
 use onboarding::{SelectedSettings, UICustomizationSettings};
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{App, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{App, SingletonEntity};
 
 use crate::LaunchMode;
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
 use crate::ai::mcp::TemplatableMCPServerManager;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
-use crate::drive::settings::WarpDriveSettings;
+use crate::drive::settings::HiveDriveSettings;
 use crate::network::NetworkStatus;
 use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::sync_queue::SyncQueue;
@@ -214,7 +214,7 @@ fn account_first_settings_enable_agent_for_authenticated_users_and_apply_ui_choi
                 show_conversation_history: false,
                 show_project_explorer: true,
                 show_global_search: false,
-                show_warp_drive: false,
+                show_hive_drive: false,
                 show_code_review_button: true,
             }),
         };
@@ -238,7 +238,7 @@ fn account_first_settings_enable_agent_for_authenticated_users_and_apply_ui_choi
                 assert_eq!(*AISettings::as_ref(ctx).is_any_ai_enabled, expected_ai);
                 assert!(!*TabSettings::as_ref(ctx).use_vertical_tabs);
                 assert!(*TabSettings::as_ref(ctx).show_code_review_button);
-                assert!(!*WarpDriveSettings::as_ref(ctx).enable_warp_drive);
+                assert!(!*HiveDriveSettings::as_ref(ctx).enable_hive_drive);
                 assert!(*CodeSettings::as_ref(ctx).show_project_explorer);
                 assert!(!*CodeSettings::as_ref(ctx).show_global_search);
             });
@@ -376,7 +376,7 @@ fn apply_onboarding_settings_pins_base_model_only_when_explicitly_selected() {
     }
 }
 
-/// Warp's AI features run on a Warp account. For third-party agent intent
+/// Hive's AI features run on a Hive account. For third-party agent intent
 /// (`disable_oz = true`), AI is therefore off when the user skips creating an
 /// account and on once they have one.
 #[test]

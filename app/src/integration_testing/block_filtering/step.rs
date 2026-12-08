@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use warp_terminal::model::BlockIndex;
-use warpui::integration::{AssertionCallback, TestStep};
-use warpui::{async_assert, async_assert_eq};
+use hive_terminal::model::BlockIndex;
+use hiveui::integration::{AssertionCallback, TestStep};
+use hiveui::{async_assert, async_assert_eq};
 
 use crate::integration_testing::step::new_step_with_default_assertions;
 use crate::integration_testing::terminal::util::ExpectedExitStatus;

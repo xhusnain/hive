@@ -7,8 +7,8 @@ use ai::hooks::{
     DenyCause, HookAsker, HookBoundary, HookNoticeKind, HookOnAsk, HookReason, HookVerdict,
 };
 use futures::executor::block_on;
-use warp_core::execution_mode::ExecutionMode;
-use warpui::App;
+use hive_core::execution_mode::ExecutionMode;
+use hiveui::App;
 
 use super::*;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
@@ -601,8 +601,8 @@ fn ask_effects(reason: &str) -> MergedEffects {
     }
 }
 
-fn warp_would_run() -> WarpPermissionResult {
-    WarpPermissionResult {
+fn hive_would_run() -> HivePermissionResult {
+    HivePermissionResult {
         can_auto_execute: true,
         is_user_initiated: false,
         is_autonomous_shell_exception: false,
@@ -634,7 +634,7 @@ fn an_ask_on_an_interactive_surface_requires_confirmation() {
         let decision = app.update(|ctx| {
             decide(
                 &ask_effects("check first"),
-                warp_would_run(),
+                hive_would_run(),
                 PermissionFloors::default(),
                 &action,
                 harness.conversation_id,
@@ -672,7 +672,7 @@ fn a_fail_run_asker_with_someone_to_answer_requires_confirmation_and_ends_nothin
         let decision = app.update(|ctx| {
             decide(
                 &ask,
-                warp_would_run(),
+                hive_would_run(),
                 PermissionFloors::default(),
                 &action,
                 harness.conversation_id,
@@ -703,7 +703,7 @@ fn the_ask_notice_goes_out_once_per_verdict() {
             let decision = app.update(|ctx| {
                 decide(
                     &ask_effects("check first"),
-                    warp_would_run(),
+                    hive_would_run(),
                     PermissionFloors::default(),
                     &action,
                     harness.conversation_id,
@@ -731,7 +731,7 @@ fn an_ask_for_a_local_child_requires_confirmation() {
         let decision = app.update(|ctx| {
             decide(
                 &ask_effects("check first"),
-                warp_would_run(),
+                hive_would_run(),
                 PermissionFloors::default(),
                 &action,
                 child,
@@ -774,7 +774,7 @@ fn an_asker_set_to_fail_the_run_announces_an_unanswerable_ask_and_still_denies()
         let decision = app.update(|ctx| {
             decide(
                 &ask,
-                warp_would_run(),
+                hive_would_run(),
                 PermissionFloors::default(),
                 &action,
                 conversation_id,
@@ -800,7 +800,7 @@ fn an_asker_set_to_fail_the_run_announces_an_unanswerable_ask_and_still_denies()
         app.update(|ctx| {
             decide(
                 &deny,
-                warp_would_run(),
+                hive_would_run(),
                 PermissionFloors::default(),
                 &action,
                 conversation_id,
@@ -854,7 +854,7 @@ mod floors {
     use ai::agent::action::FileEdit;
     use ai::hooks::PermissionFloors;
     use tempfile::TempDir;
-    use warpui::App;
+    use hiveui::App;
 
     use super::*;
     use crate::ai::blocklist::hooks::test_utils::{

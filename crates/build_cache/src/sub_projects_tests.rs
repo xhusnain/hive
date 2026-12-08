@@ -10,7 +10,7 @@ use super::{CargoWorkspace, ModeLocality, classified_mode_locality, mode_localit
 use crate::CacheSetupError;
 
 /// Modes provided by spacectl 0.12.2, the version the cloud agent image installs
-/// (`SPACECTL_VERSION` in warpdotdev/warp-agent-docker's `lib/build-tools.sh`).
+/// (`SPACECTL_VERSION` in xhusnain/hive-agent-docker's `lib/build-tools.sh`).
 const SPACECTL_MODES: &[&str] = &[
     "apt",
     "brew",

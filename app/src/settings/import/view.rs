@@ -1,19 +1,19 @@
 use ::settings::Setting;
 use itertools::Itertools;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::{report_error, report_if_error};
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::{report_error, report_if_error};
+use hiveui::elements::{
     Border, Container, CornerRadius, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::Keystroke;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::radio_buttons::{self, RadioButtonItem, RadioButtonStateHandle};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::Keystroke;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::radio_buttons::{self, RadioButtonItem, RadioButtonStateHandle};
+use hiveui::{
     Element, Entity, ModelContext, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
 
@@ -28,7 +28,7 @@ use crate::terminal::alt_screen_reporting::AltScreenReporting;
 use crate::terminal::keys_settings::KeysSettings;
 use crate::terminal::session_settings::SessionSettings;
 use crate::themes::theme::{CustomTheme, SelectedSystemThemes, ThemeKind};
-use crate::user_config::{self, WarpConfig};
+use crate::user_config::{self, HiveConfig};
 use crate::window_settings::WindowSettings;
 use crate::{GlobalResourceHandlesProvider, TelemetryEvent};
 
@@ -207,7 +207,7 @@ impl SettingsImportView {
         &self,
         appearance: &Appearance,
         name: impl Into<std::borrow::Cow<'static, str>>,
-    ) -> Box<dyn warpui::Element> {
+    ) -> Box<dyn hiveui::Element> {
         let theme = appearance.theme();
         let font_color = theme.disabled_text_color(theme.background());
         let font_family = appearance.monospace_font_family();
@@ -227,8 +227,8 @@ impl SettingsImportView {
     fn render_import_button(
         &self,
         appearance: &Appearance,
-        app: &warpui::AppContext,
-    ) -> Box<dyn warpui::Element> {
+        app: &hiveui::AppContext,
+    ) -> Box<dyn hiveui::Element> {
         let model = ImportedConfigModel::as_ref(app);
         let button = if self
             .radio_button_state
@@ -272,7 +272,7 @@ impl SettingsImportView {
         .finish()
     }
 
-    fn render_reset_button(&self, appearance: &Appearance) -> Box<dyn warpui::Element> {
+    fn render_reset_button(&self, appearance: &Appearance) -> Box<dyn hiveui::Element> {
         appearance
             .ui_builder()
             .button(ButtonVariant::Secondary, self.skip_button_handle.clone())
@@ -301,8 +301,8 @@ impl SettingsImportView {
         appearance: &Appearance,
         setting: &ToggleableSetting,
         idx: usize,
-        app: &warpui::AppContext,
-    ) -> Box<dyn warpui::Element> {
+        app: &hiveui::AppContext,
+    ) -> Box<dyn hiveui::Element> {
         let theme = appearance.theme();
         let font_family = appearance.monospace_font_family();
         let font_color = internal_colors::text_sub(theme, theme.background());
@@ -333,7 +333,7 @@ impl SettingsImportView {
                 )
                 .with_child(Shrinkable::new(1.0, description.finish()).finish())
                 .with_main_axis_size(MainAxisSize::Max)
-                .with_cross_axis_alignment(warpui::elements::CrossAxisAlignment::Center)
+                .with_cross_axis_alignment(hiveui::elements::CrossAxisAlignment::Center)
                 .finish(),
         )
         .finish()
@@ -346,8 +346,8 @@ impl SettingsImportView {
         is_selected: bool,
         hovered: bool,
         idx: usize,
-        app: &warpui::AppContext,
-    ) -> Box<dyn warpui::Element> {
+        app: &hiveui::AppContext,
+    ) -> Box<dyn hiveui::Element> {
         let theme = appearance.theme();
         let font_family = appearance.monospace_font_family();
         let font_color = theme.main_text_color(theme.background());
@@ -379,7 +379,7 @@ impl SettingsImportView {
         }
 
         let config_name_flex = Flex::row()
-            .with_cross_axis_alignment(warpui::elements::CrossAxisAlignment::Center)
+            .with_cross_axis_alignment(hiveui::elements::CrossAxisAlignment::Center)
             .with_children(config_name_text_elements)
             .finish();
 
@@ -451,7 +451,7 @@ impl SettingsImportView {
                 .with_opacity(appearance.theme().settings_import_config_hover_opacity());
 
                 let preference_flex = Flex::row()
-                    .with_cross_axis_alignment(warpui::elements::CrossAxisAlignment::Center)
+                    .with_cross_axis_alignment(hiveui::elements::CrossAxisAlignment::Center)
                     .with_children(preference_text_elements)
                     .finish();
                 Container::new(
@@ -463,7 +463,7 @@ impl SettingsImportView {
                                     .with_child(Shrinkable::new(3.0, config_name_flex).finish())
                                     .with_child(Shrinkable::new(1.0, preference_flex).finish())
                                     .with_cross_axis_alignment(
-                                        warpui::elements::CrossAxisAlignment::Center,
+                                        hiveui::elements::CrossAxisAlignment::Center,
                                     )
                                     .with_main_axis_size(MainAxisSize::Max)
                                     .with_main_axis_alignment(MainAxisAlignment::SpaceBetween)
@@ -506,7 +506,7 @@ impl SettingsImportView {
         appearance: &Appearance,
         settings: &[ToggleableSetting],
         idx: usize,
-        app: &warpui::AppContext,
+        app: &hiveui::AppContext,
     ) -> Box<dyn Element> {
         let mut iter = settings.iter();
         let mut column_holder = Flex::row().with_main_axis_size(MainAxisSize::Max);
@@ -761,7 +761,7 @@ impl SettingsImportView {
     }
 
     fn set_theme(
-        ctx: &mut warpui::ViewContext<Self>,
+        ctx: &mut hiveui::ViewContext<Self>,
         theme_type: ThemeType,
         terminal_name: &String,
     ) {
@@ -789,10 +789,10 @@ impl SettingsImportView {
                     ));
                     report_if_error!(theme_settings.use_system_theme.set_value(true, ctx));
                 });
-                WarpConfig::handle(ctx).update(ctx, |config, ctx| {
+                HiveConfig::handle(ctx).update(ctx, |config, ctx| {
                     config.add_new_theme_to_config(dark_kind, dark, ctx)
                 });
-                WarpConfig::handle(ctx).update(ctx, |config, ctx| {
+                HiveConfig::handle(ctx).update(ctx, |config, ctx| {
                     config.add_new_theme_to_config(light_kind, light, ctx)
                 });
             }
@@ -811,7 +811,7 @@ impl SettingsImportView {
                     );
                     report_if_error!(theme_settings.use_system_theme.set_value(false, ctx));
                 });
-                WarpConfig::handle(ctx).update(ctx, |config, ctx| {
+                HiveConfig::handle(ctx).update(ctx, |config, ctx| {
                     config.add_new_theme_to_config(theme_kind, theme, ctx)
                 });
             }
@@ -877,7 +877,7 @@ impl SettingsImportView {
         );
     }
 
-    pub(crate) fn interrupt_block(&mut self, ctx: &mut warpui::ViewContext<Self>) {
+    pub(crate) fn interrupt_block(&mut self, ctx: &mut hiveui::ViewContext<Self>) {
         self.state = State::Completed { imported_idx: None };
         ctx.notify();
     }
@@ -926,7 +926,7 @@ impl View for SettingsImportView {
         "SettingsImportView"
     }
 
-    fn render(&self, app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         let appearance = Appearance::as_ref(app);
         let font_family = appearance.monospace_font_family();
         let font_size = appearance.monospace_font_size();
@@ -1088,7 +1088,7 @@ impl TypedActionView for SettingsImportView {
 
                 // Handle should_import within the model.
 
-                // set_preferences should not fail because it is writing directly to Warp's preferences.
+                // set_preferences should not fail because it is writing directly to Hive's preferences.
                 self.set_preferences(ctx, terminal_type_and_profile);
 
                 // write_theme can fail because we write themes in a separate directory.

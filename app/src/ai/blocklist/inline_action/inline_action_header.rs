@@ -2,17 +2,17 @@ use std::borrow::Cow;
 use std::rc::Rc;
 
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult,
     EventHandler, Expanded, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Shrinkable, SizeConstraintCondition,
     SizeConstraintSwitch, Text,
 };
-use warpui::fonts::FamilyId;
-use warpui::platform::Cursor;
-use warpui::{AppContext, Element, EventContext, SingletonEntity};
+use hiveui::fonts::FamilyId;
+use hiveui::platform::Cursor;
+use hiveui::{AppContext, Element, EventContext, SingletonEntity};
 
 use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
 use crate::view_components::compactible_action_button::{
@@ -111,7 +111,7 @@ pub struct HeaderConfig {
     pub font_family: FamilyId,
     /// Whether to parse the title as markdown when rendering.
     pub use_markdown: bool,
-    pub icon: Option<warpui::elements::Icon>,
+    pub icon: Option<hiveui::elements::Icon>,
     pub badge: Option<String>,
     pub interaction_mode: Option<InteractionMode>,
     pub is_text_selectable: bool,
@@ -146,7 +146,7 @@ impl HeaderConfig {
         self
     }
 
-    pub fn with_icon(mut self, icon: warpui::elements::Icon) -> Self {
+    pub fn with_icon(mut self, icon: hiveui::elements::Icon) -> Self {
         self.icon = Some(icon);
         self
     }

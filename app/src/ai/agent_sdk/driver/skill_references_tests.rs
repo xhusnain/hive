@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 use tempfile::TempDir;
-use warp_cli::agent::{RepositoryForge, RepositoryHeadRef};
-use warpui::App;
+use hive_cli::agent::{RepositoryForge, RepositoryHeadRef};
+use hiveui::App;
 
 use super::super::AgentDriverOptions;
 use super::super::environment_checkout_protocol::{CheckoutFailureKind, CheckoutOutcome};
@@ -214,7 +214,7 @@ fn entries_resolve_by_name_path_and_glob_and_excludes_apply_last() {
             Source::Skills(&[
                 "",
                 ".claude/skills/safe",
-                ".warp/skills/safe",
+                ".hive/skills/safe",
                 "tools/notes",
                 "web/buttons",
                 "web/forms",
@@ -234,7 +234,7 @@ fn entries_resolve_by_name_path_and_glob_and_excludes_apply_last() {
     assert_eq!(
         loaded(file),
         [
-            ".warp/skills/safe",
+            ".hive/skills/safe",
             "tools/notes",
             "web/buttons",
             ".claude/skills/old-a",

@@ -1,5 +1,5 @@
 use ai_types::AIConversationId;
-use warpui::{EntityId, WindowId};
+use hiveui::{EntityId, WindowId};
 
 use crate::ai::conversation_navigation::ConversationNavigationData;
 

@@ -22,27 +22,27 @@ use cloud_objects::ids::ServerId;
 pub use index::DriveIndexVariant;
 pub use panel::{DrivePanel, DrivePanelEvent};
 use serde::{Deserialize, Serialize};
-use warp_core::ui::icons::Icon;
-use warp_core::user_preferences::GetUserPreferences as _;
-use warpui::AppContext;
+use hive_core::ui::icons::Icon;
+use hive_core::user_preferences::GetUserPreferences as _;
+use hiveui::AppContext;
 
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::view::{CloudViewModel, UpdateTimestamp};
 type SortByComparator<'a> = dyn FnMut(&&dyn CloudObject, &&dyn CloudObject) -> Ordering + 'a;
 
 #[derive(Debug, Clone, Eq, PartialEq, Default)]
-pub struct OpenWarpDriveObjectSettings {
-    /// The folder that should be focused in the Warp Drive when the object is opened.
+pub struct OpenHiveDriveObjectSettings {
+    /// The folder that should be focused in the Hive Drive when the object is opened.
     pub focused_folder_id: Option<ServerId>,
     /// The email of the user to invite to the object, if the object is being opened via the request access flow.
     pub invitee_email: Option<String>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq)]
-pub struct OpenWarpDriveObjectArgs {
+pub struct OpenHiveDriveObjectArgs {
     pub object_type: ObjectType,
     pub server_id: ServerId,
-    pub settings: OpenWarpDriveObjectSettings,
+    pub settings: OpenHiveDriveObjectSettings,
 }
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -114,7 +114,7 @@ pub fn write_has_auto_opened_welcome_folder_to_user_defaults(app: &mut AppContex
         .write_value(settings::HAS_AUTO_OPENED_WELCOME_FOLDER, true.to_string());
 }
 
-/// Enum used for sorting elements in the Warp Drive Index (and potentially other places).
+/// Enum used for sorting elements in the Hive Drive Index (and potentially other places).
 /// In the future it can be used to add other options (like, by name or by author), and exposed to
 /// users in the index.
 #[derive(

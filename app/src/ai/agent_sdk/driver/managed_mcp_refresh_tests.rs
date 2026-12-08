@@ -14,19 +14,19 @@ use futures::task::LocalSpawnExt as _;
 use http::StatusCode;
 use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
 use uuid::Uuid;
-use warp_graphql::client::GraphQLError;
-use warp_graphql::mutations::create_managed_mcp_client_config::{
+use hive_graphql::client::GraphQLError;
+use hive_graphql::mutations::create_managed_mcp_client_config::{
     CreateManagedMcpClientConfigOutput, ManagedMcpTransportKind,
 };
-use warp_graphql::response_context::ResponseContext;
-use warp_server_client::graphql_helpers::AUTH_REJECTED_MESSAGE;
+use hive_graphql::response_context::ResponseContext;
+use hive_server_client::graphql_helpers::AUTH_REJECTED_MESSAGE;
 
 use super::*;
 use crate::server::server_api::managed_mcp::{
     ManagedMcpClientConfigRejected, MockManagedMcpClient,
 };
 
-const WARP_ID: &str = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0";
+const HIVE_ID: &str = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0";
 const EXPIRED_CHALLENGE: &str =
     r#"Bearer error="invalid_token", error_description="proxy_token_expired""#;
 const STALE_CHALLENGE: &str =
@@ -100,7 +100,7 @@ fn lease(expires_at: DateTime<Utc>) -> ManagedMcpLease {
     ManagedMcpLease {
         installation_id: Uuid::from_u128(1),
         server_name: "Linear".to_owned(),
-        warp_id: WARP_ID.to_owned(),
+        hive_id: HIVE_ID.to_owned(),
         header_name: "Authorization".to_owned(),
         credential: ManagedMcpCredential {
             header_value: "Bearer first".to_owned(),
@@ -146,7 +146,7 @@ fn client_answering(
     client
         .expect_create_managed_mcp_client_config()
         .returning(move |uid| {
-            assert_eq!(uid, WARP_ID);
+            assert_eq!(uid, HIVE_ID);
             counted.fetch_add(1, Ordering::SeqCst);
             results
                 .lock()

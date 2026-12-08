@@ -1,5 +1,5 @@
-use warpui::clipboard::ClipboardContent;
-use warpui::integration::TestStep;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::integration::TestStep;
 
 use super::assert_clipboard_contains_string;
 

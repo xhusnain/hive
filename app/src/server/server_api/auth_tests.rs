@@ -1,5 +1,5 @@
 use anyhow::Result;
-use warp_server_auth::credentials::{FirebaseToken, RefreshToken};
+use hive_server_auth::credentials::{FirebaseToken, RefreshToken};
 
 #[cfg(feature = "skip_login")]
 use crate::server::server_api::ServerApi;
@@ -28,12 +28,12 @@ fn test_firebase_token_urls() -> Result<()> {
     );
 
     assert_eq!(
-        custom_token.proxy_url("https://staging.warp.dev", "api_key"),
-        "https://staging.warp.dev/proxy/customToken?key=api_key"
+        custom_token.proxy_url("https://staging.hive.dev", "api_key"),
+        "https://staging.hive.dev/proxy/customToken?key=api_key"
     );
     assert_eq!(
-        refresh_token.proxy_url("https://staging.warp.dev", "api_key"),
-        "https://staging.warp.dev/proxy/token?key=api_key"
+        refresh_token.proxy_url("https://staging.hive.dev", "api_key"),
+        "https://staging.hive.dev/proxy/token?key=api_key"
     );
     Ok(())
 }

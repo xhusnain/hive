@@ -7,7 +7,7 @@ mod aws_bedrock_login;
 mod aws_cli_not_installed;
 mod notifications_discovery;
 mod notifications_error;
-mod open_in_warp;
+mod open_in_hive;
 mod passive_code_diff;
 pub(crate) mod prompt_suggestions;
 mod session_state;
@@ -21,27 +21,27 @@ pub use aws_bedrock_login::*;
 pub use aws_cli_not_installed::*;
 pub use notifications_discovery::*;
 pub use notifications_error::*;
-pub use open_in_warp::*;
+pub use open_in_hive::*;
 pub use passive_code_diff::*;
 use pathfinder_color::ColorU;
 pub use session_state::*;
 pub use shared_sessions::*;
 pub use shell_process_terminated::*;
 pub use vim_mode::*;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_core::ui::color::{ContrastingColor, Opacity, coloru_with_opacity};
-use warp_core::ui::icons::Icon as UiIcon;
-use warpui::Element;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_core::ui::color::{ContrastingColor, Opacity, coloru_with_opacity};
+use hive_core::ui::icons::Icon as UiIcon;
+use hiveui::Element;
+use hiveui::elements::{
     Align, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Icon,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, SavePosition,
     Shrinkable, Text,
 };
-use warpui::fonts::{FamilyId, Properties, Weight};
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::fonts::{FamilyId, Properties, Weight};
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 
 pub use self::prompt_suggestions::*;
 use crate::terminal::view::TerminalAction;
@@ -174,7 +174,7 @@ fn render_inline_block_list_banner(
     let theme = appearance.theme();
     let title_font_size = appearance.ui_font_size() + 1.;
     let button_text_size = title_font_size;
-    let hover_background_fill = warpui::elements::Fill::from(
+    let hover_background_fill = hiveui::elements::Fill::from(
         theme
             .active_ui_text_color()
             .with_opacity(INLINE_BANNER_BUTTON_HOVER_OPACITY),
@@ -370,12 +370,12 @@ fn render_inline_block_list_banner(
             theme
                 .accent()
                 .with_opacity(40)
-                .blend(&warp_core::ui::theme::Fill::Solid(ColorU::new(
+                .blend(&hive_core::ui::theme::Fill::Solid(ColorU::new(
                     0, 0, 0, 153,
                 )))
         }
         InlineBannerStyle::VeryLowPriority => {
-            warp_core::ui::theme::Fill::Solid(ColorU::new(0, 0, 0, 51))
+            hive_core::ui::theme::Fill::Solid(ColorU::new(0, 0, 0, 51))
         }
     };
     Container::new(Clipped::new(banner.finish()).finish())
@@ -400,7 +400,7 @@ fn render_inline_banner_text_button(
             font_color: Some(coloru_with_opacity(button_info.text_color, text_opacity)),
             font_family_id: button_info.font.family,
             font_weight: button_info.font.weight,
-            border_color: Some(warpui::elements::Fill::Solid(coloru_with_opacity(
+            border_color: Some(hiveui::elements::Fill::Solid(coloru_with_opacity(
                 button_info.text_color,
                 text_opacity,
             ))),

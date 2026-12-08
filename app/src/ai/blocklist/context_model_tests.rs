@@ -9,12 +9,12 @@ use ai_types::AIConversationId;
 use parking_lot::FairMutex;
 #[cfg(feature = "local_fs")]
 use repo_metadata::DirectoryWatcher;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::BlockId;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::BlockId;
 #[cfg(feature = "local_fs")]
-use warp_util::standardized_path::StandardizedPath;
-use warpui::r#async::executor::Background;
-use warpui::{App, EntityId, ModelHandle, SingletonEntity};
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::r#async::executor::Background;
+use hiveui::{App, EntityId, ModelHandle, SingletonEntity};
 
 use super::{BlocklistAIContextModel, PendingAttachment, PendingFile};
 use crate::ai::agent::{AIAgentContext, ImageContext};
@@ -64,7 +64,7 @@ struct TestConversationSelection {
 impl TestConversationSelection {
     fn new(
         terminal_surface_id: EntityId,
-        _: &mut warpui::ModelContext<Box<dyn ConversationSelection>>,
+        _: &mut hiveui::ModelContext<Box<dyn ConversationSelection>>,
     ) -> Self {
         Self {
             terminal_surface_id,
@@ -77,22 +77,22 @@ impl AgentConversationListPolicy for TestConversationSelection {
     fn classify_entry(
         &self,
         _: &AgentConversationEntry,
-        _: &warpui::AppContext,
+        _: &hiveui::AppContext,
     ) -> AgentConversationListEntryState {
         AgentConversationListEntryState::Unavailable
     }
 }
 
 impl ConversationSelection for TestConversationSelection {
-    fn selected_conversation_id(&self, _: &warpui::AppContext) -> Option<AIConversationId> {
+    fn selected_conversation_id(&self, _: &hiveui::AppContext) -> Option<AIConversationId> {
         self.selected_conversation_id
     }
 
-    fn is_conversation_active(&self, _: &warpui::AppContext) -> bool {
+    fn is_conversation_active(&self, _: &hiveui::AppContext) -> bool {
         self.selected_conversation_id.is_some()
     }
 
-    fn is_conversation_fullscreen(&self, _: &warpui::AppContext) -> bool {
+    fn is_conversation_fullscreen(&self, _: &hiveui::AppContext) -> bool {
         self.selected_conversation_id.is_some()
     }
 
@@ -100,7 +100,7 @@ impl ConversationSelection for TestConversationSelection {
         &mut self,
         conversation_id: AIConversationId,
         _: AgentViewEntryOrigin,
-        ctx: &mut warpui::ModelContext<Box<dyn ConversationSelection>>,
+        ctx: &mut hiveui::ModelContext<Box<dyn ConversationSelection>>,
     ) {
         if self.selected_conversation_id != Some(conversation_id) {
             self.selected_conversation_id = Some(conversation_id);
@@ -111,7 +111,7 @@ impl ConversationSelection for TestConversationSelection {
     fn select_new_conversation(
         &mut self,
         _: AgentViewEntryOrigin,
-        ctx: &mut warpui::ModelContext<Box<dyn ConversationSelection>>,
+        ctx: &mut hiveui::ModelContext<Box<dyn ConversationSelection>>,
     ) {
         if self.selected_conversation_id.take().is_some() {
             ctx.emit(ConversationSelectionEvent::Changed);
@@ -121,7 +121,7 @@ impl ConversationSelection for TestConversationSelection {
     fn try_start_new_conversation(
         &mut self,
         _: AgentViewEntryOrigin,
-        ctx: &mut warpui::ModelContext<Box<dyn ConversationSelection>>,
+        ctx: &mut hiveui::ModelContext<Box<dyn ConversationSelection>>,
     ) -> Result<AIConversationId, EnterAgentViewError> {
         let conversation_id = BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
             history.start_new_conversation(self.terminal_surface_id, false, false, false, ctx)
@@ -132,7 +132,7 @@ impl ConversationSelection for TestConversationSelection {
 
     fn pending_query_autoexecute_override(
         &self,
-        app: &warpui::AppContext,
+        app: &hiveui::AppContext,
     ) -> crate::ai::agent::conversation::AIConversationAutoexecuteMode {
         self.selected_conversation_id
             .as_ref()
@@ -145,7 +145,7 @@ impl ConversationSelection for TestConversationSelection {
 
     fn toggle_pending_query_autoexecute(
         &mut self,
-        ctx: &mut warpui::ModelContext<Box<dyn ConversationSelection>>,
+        ctx: &mut hiveui::ModelContext<Box<dyn ConversationSelection>>,
     ) {
         if let Some(conversation_id) = self.selected_conversation_id {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
@@ -161,7 +161,7 @@ impl ConversationSelection for TestConversationSelection {
     fn handle_history_event(
         &mut self,
         _: &BlocklistAIHistoryEvent,
-        _: &mut warpui::ModelContext<Box<dyn ConversationSelection>>,
+        _: &mut hiveui::ModelContext<Box<dyn ConversationSelection>>,
     ) {
     }
 }
@@ -189,8 +189,8 @@ fn repository_context_reads_github_repo_model() {
         github_repo_model.update(&mut app, |model, ctx| {
             model.set_repository_info_for_test(
                 Some(RepositoryInfo {
-                    name: "warp-internal".to_owned(),
-                    owner: Some("warpdotdev".to_owned()),
+                    name: "hive-internal".to_owned(),
+                    owner: Some("xhusnain".to_owned()),
                     host: Some("github.com".to_owned()),
                 }),
                 ctx,
@@ -205,8 +205,8 @@ fn repository_context_reads_github_repo_model() {
             assert_eq!(
                 model.repository_context(ctx),
                 Some(AIAgentContext::Repository {
-                    name: "warp-internal".to_owned(),
-                    owner: Some("warpdotdev".to_owned()),
+                    name: "hive-internal".to_owned(),
+                    owner: Some("xhusnain".to_owned()),
                     host: Some("github.com".to_owned()),
                 })
             );
@@ -383,16 +383,16 @@ fn has_locking_attachment_is_false_with_only_pending_block_id() {
 #[test]
 fn repository_context_from_repository_info_converts_to_agent_context() {
     let repository_info = RepositoryInfo {
-        name: "warp-internal".to_owned(),
-        owner: Some("warpdotdev".to_owned()),
+        name: "hive-internal".to_owned(),
+        owner: Some("xhusnain".to_owned()),
         host: Some("github.com".to_owned()),
     };
 
     assert_eq!(
         BlocklistAIContextModel::repository_context_from_repository_info(&repository_info),
         AIAgentContext::Repository {
-            name: "warp-internal".to_owned(),
-            owner: Some("warpdotdev".to_owned()),
+            name: "hive-internal".to_owned(),
+            owner: Some("xhusnain".to_owned()),
             host: Some("github.com".to_owned()),
         }
     );
@@ -402,7 +402,7 @@ fn repository_context_from_repository_info_converts_to_agent_context() {
 fn pull_request_context_from_pr_info_includes_url() {
     let pr_info = PrInfo {
         number: 123,
-        url: "https://github.com/warpdotdev/warp/pull/123".to_owned(),
+        url: "https://github.com/xhusnain/hive/pull/123".to_owned(),
         state: "OPEN".to_owned(),
         draft: true,
         base_branch: "main".to_owned(),
@@ -415,7 +415,7 @@ fn pull_request_context_from_pr_info_includes_url() {
             state: "OPEN".to_owned(),
             draft: true,
             base_branch: "main".to_owned(),
-            url: "https://github.com/warpdotdev/warp/pull/123".to_owned(),
+            url: "https://github.com/xhusnain/hive/pull/123".to_owned(),
         })
     );
 }
@@ -424,7 +424,7 @@ fn pull_request_context_from_pr_info_includes_url() {
 fn pull_request_context_from_pr_info_rejects_numbers_that_do_not_fit_agent_context() {
     let pr_info = PrInfo {
         number: i32::MAX as u64 + 1,
-        url: "https://github.com/warpdotdev/warp/pull/2147483648".to_owned(),
+        url: "https://github.com/xhusnain/hive/pull/2147483648".to_owned(),
         state: "OPEN".to_owned(),
         draft: false,
         base_branch: "main".to_owned(),
@@ -460,7 +460,7 @@ fn pull_request_context_reads_github_repo_model() {
             model.set_pr_info_for_test(
                 Some(PrInfo {
                     number: 123,
-                    url: "https://github.com/warpdotdev/warp/pull/123".to_owned(),
+                    url: "https://github.com/xhusnain/hive/pull/123".to_owned(),
                     state: "OPEN".to_owned(),
                     draft: false,
                     base_branch: "main".to_owned(),
@@ -481,7 +481,7 @@ fn pull_request_context_reads_github_repo_model() {
                     state: "OPEN".to_owned(),
                     draft: false,
                     base_branch: "main".to_owned(),
-                    url: "https://github.com/warpdotdev/warp/pull/123".to_owned(),
+                    url: "https://github.com/xhusnain/hive/pull/123".to_owned(),
                 })
             );
         });

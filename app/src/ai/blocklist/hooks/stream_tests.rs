@@ -2,13 +2,13 @@ use std::sync::Arc;
 
 use ai::hooks::test_util::{test_binding, test_source_id};
 use ai::hooks::{HookBoundary, HookPayload};
-use warp_multi_agent_api::client_action::{
+use hive_multi_agent_api::client_action::{
     AddMessagesToTask, AppendToMessageContent, UpdateTaskMessage,
 };
-use warp_multi_agent_api::message::tool_call::{Server, Tool};
-use warp_multi_agent_api::message::{AgentOutput, AgentReasoning, ToolCall};
-use warp_multi_agent_api::response_event;
-use warpui::App;
+use hive_multi_agent_api::message::tool_call::{Server, Tool};
+use hive_multi_agent_api::message::{AgentOutput, AgentReasoning, ToolCall};
+use hive_multi_agent_api::response_event;
+use hiveui::App;
 
 use super::*;
 use crate::ai::blocklist::hooks::test_utils::{

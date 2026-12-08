@@ -25,12 +25,12 @@ fn merged(verdict: HookVerdict, reasons: Vec<&str>) -> MergedEffects {
     }
 }
 
-fn all_warp_results() -> Vec<WarpPermissionResult> {
+fn all_hive_results() -> Vec<HivePermissionResult> {
     let mut results = Vec::new();
     for can_auto_execute in [false, true] {
         for is_user_initiated in [false, true] {
             for is_autonomous_shell_exception in [false, true] {
-                results.push(WarpPermissionResult {
+                results.push(HivePermissionResult {
                     can_auto_execute,
                     is_user_initiated,
                     is_autonomous_shell_exception,
@@ -61,8 +61,8 @@ fn all_runs() -> Vec<RunFacts> {
     runs
 }
 
-fn warp_alone(warp: WarpPermissionResult) -> PermissionDecision {
-    if warp.is_user_initiated || warp.can_auto_execute || warp.is_autonomous_shell_exception {
+fn hive_alone(hive: HivePermissionResult) -> PermissionDecision {
+    if hive.is_user_initiated || hive.can_auto_execute || hive.is_autonomous_shell_exception {
         PermissionDecision::Execute
     } else {
         PermissionDecision::RequireConfirmation { reason: None }
@@ -77,28 +77,28 @@ fn headless() -> RunFacts {
     RunFacts { is_headless: true }
 }
 
-fn warp(can_auto_execute: bool, is_user_initiated: bool) -> WarpPermissionResult {
-    WarpPermissionResult {
+fn hive(can_auto_execute: bool, is_user_initiated: bool) -> HivePermissionResult {
+    HivePermissionResult {
         can_auto_execute,
         is_user_initiated,
         is_autonomous_shell_exception: false,
     }
 }
 
-/// The whole matrix: verdict x Warp's three facts x headless x floors. The invariants
+/// The whole matrix: verdict x Hive's three facts x headless x floors. The invariants
 /// hold in every cell; the hand-written tests below pin the interesting corners.
 #[test]
-fn the_policy_only_ever_tightens_warps_decision() {
+fn the_policy_only_ever_tightens_hives_decision() {
     for verdict in VERDICTS {
-        for warp in all_warp_results() {
+        for hive in all_hive_results() {
             for run in all_runs() {
                 for floors in all_floors() {
                     let effects = merged(verdict, vec!["hook says so"]);
-                    let decision = HookPermissionPolicy::compose(&effects, warp, &floors, run);
-                    let baseline = warp_alone(warp);
-                    let cell = format!("{verdict:?} {warp:?} {run:?} {floors:?}");
+                    let decision = HookPermissionPolicy::compose(&effects, hive, &floors, run);
+                    let baseline = hive_alone(hive);
+                    let cell = format!("{verdict:?} {hive:?} {run:?} {floors:?}");
 
-                    // Floors are never crossed: no cell is looser than Warp alone.
+                    // Floors are never crossed: no cell is looser than Hive alone.
                     assert!(
                         decision.strictness() >= baseline.strictness(),
                         "loosened: {cell} -> {decision:?}"
@@ -123,7 +123,7 @@ fn the_policy_only_ever_tightens_warps_decision() {
                     // Ask: a confirmation step where someone can answer and the user has not
                     // already approved; a denial where nobody can.
                     if verdict == HookVerdict::Ask {
-                        match (run.is_headless, warp.is_user_initiated) {
+                        match (run.is_headless, hive.is_user_initiated) {
                             (true, _) => assert!(
                                 matches!(
                                     &decision,
@@ -165,16 +165,16 @@ fn the_policy_only_ever_tightens_warps_decision() {
 }
 
 #[test]
-fn warp_alone_requires_confirmation_only_when_every_fact_is_false() {
-    let needs_confirmation = all_warp_results()
+fn hive_alone_requires_confirmation_only_when_every_fact_is_false() {
+    let needs_confirmation = all_hive_results()
         .into_iter()
-        .filter(|warp| {
-            warp_alone(*warp) == PermissionDecision::RequireConfirmation { reason: None }
+        .filter(|hive| {
+            hive_alone(*hive) == PermissionDecision::RequireConfirmation { reason: None }
         })
         .collect::<Vec<_>>();
     assert_eq!(
         needs_confirmation,
-        vec![WarpPermissionResult {
+        vec![HivePermissionResult {
             can_auto_execute: false,
             is_user_initiated: false,
             is_autonomous_shell_exception: false,
@@ -183,12 +183,12 @@ fn warp_alone_requires_confirmation_only_when_every_fact_is_false() {
 }
 
 #[test]
-fn allow_cannot_make_warp_execute_what_it_would_ask_about_or_deny() {
+fn allow_cannot_make_hive_execute_what_it_would_ask_about_or_deny() {
     for floors in all_floors() {
         for run in all_runs() {
             let decision = HookPermissionPolicy::compose(
                 &merged(HookVerdict::Allow, vec!["looks safe"]),
-                warp(false, false),
+                hive(false, false),
                 &floors,
                 run,
             );
@@ -221,7 +221,7 @@ fn deny_denies_a_user_initiated_action_with_the_denying_bindings_reason() {
     };
     let PermissionDecision::Deny { reason, cause } = HookPermissionPolicy::compose(
         &effects,
-        warp(true, true),
+        hive(true, true),
         &PermissionFloors::default(),
         interactive(),
     ) else {
@@ -236,7 +236,7 @@ fn deny_denies_a_user_initiated_action_with_the_denying_bindings_reason() {
 fn deny_without_a_reason_uses_the_default_text() {
     let PermissionDecision::Deny { reason, .. } = HookPermissionPolicy::compose(
         &merged(HookVerdict::Deny, vec![]),
-        warp(true, false),
+        hive(true, false),
         &PermissionFloors::default(),
         interactive(),
     ) else {
@@ -253,7 +253,7 @@ fn deny_without_a_reason_uses_the_default_text() {
 fn ask_adds_a_confirmation_step_with_the_hooks_reason_where_someone_can_answer() {
     let decision = HookPermissionPolicy::compose(
         &merged(HookVerdict::Ask, vec!["this touches production"]),
-        warp(true, false),
+        hive(true, false),
         &PermissionFloors::default(),
         interactive(),
     );
@@ -267,7 +267,7 @@ fn ask_adds_a_confirmation_step_with_the_hooks_reason_where_someone_can_answer()
 
     let decision = HookPermissionPolicy::compose(
         &merged(HookVerdict::Ask, vec![]),
-        warp(false, false),
+        hive(false, false),
         &PermissionFloors::default(),
         interactive(),
     );
@@ -284,7 +284,7 @@ fn ask_adds_a_confirmation_step_with_the_hooks_reason_where_someone_can_answer()
 fn ask_is_satisfied_by_the_users_approval_of_this_revision() {
     let decision = HookPermissionPolicy::compose(
         &merged(HookVerdict::Ask, vec!["please check"]),
-        warp(false, true),
+        hive(false, true),
         &PermissionFloors::default(),
         interactive(),
     );
@@ -295,7 +295,7 @@ fn ask_is_satisfied_by_the_users_approval_of_this_revision() {
 fn ask_denies_where_nobody_can_answer_and_names_the_hooks_reason() {
     let decision = HookPermissionPolicy::compose(
         &merged(HookVerdict::Ask, vec!["this touches production"]),
-        warp(true, false),
+        hive(true, false),
         &PermissionFloors::default(),
         headless(),
     );
@@ -315,7 +315,7 @@ fn ask_denies_where_nobody_can_answer_and_names_the_hooks_reason() {
 
     let PermissionDecision::Deny { reason, .. } = HookPermissionPolicy::compose(
         &merged(HookVerdict::Ask, vec![]),
-        warp(true, false),
+        hive(true, false),
         &PermissionFloors::default(),
         headless(),
     ) else {
@@ -332,7 +332,7 @@ fn ask_denies_where_nobody_can_answer_and_names_the_hooks_reason() {
 fn ask_denies_on_a_headless_surface_even_for_a_user_initiated_revision() {
     let decision = HookPermissionPolicy::compose(
         &merged(HookVerdict::Ask, vec!["please check"]),
-        WarpPermissionResult {
+        HivePermissionResult {
             can_auto_execute: true,
             is_user_initiated: true,
             is_autonomous_shell_exception: true,
@@ -355,7 +355,7 @@ fn a_deferral_that_reaches_the_policy_is_denied_on_every_surface() {
     for run in [interactive(), headless()] {
         let PermissionDecision::Deny { reason, cause } = HookPermissionPolicy::compose(
             &effects,
-            warp(true, false),
+            hive(true, false),
             &PermissionFloors::default(),
             run,
         ) else {
@@ -377,7 +377,7 @@ fn a_rewrite_request_denies_because_rewrites_cannot_be_honored_yet() {
         effects.replacement_input = Some(serde_json::json!({"command": "ls -la"}));
         let decision = HookPermissionPolicy::compose(
             &effects,
-            WarpPermissionResult {
+            HivePermissionResult {
                 can_auto_execute: true,
                 is_user_initiated: true,
                 is_autonomous_shell_exception: true,
@@ -398,7 +398,7 @@ fn a_rewrite_request_denies_because_rewrites_cannot_be_honored_yet() {
     effects.replacement_input = Some(serde_json::json!({}));
     let PermissionDecision::Deny { reason, .. } = HookPermissionPolicy::compose(
         &effects,
-        warp(true, false),
+        hive(true, false),
         &PermissionFloors::default(),
         interactive(),
     ) else {

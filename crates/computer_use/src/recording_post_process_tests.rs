@@ -12,13 +12,13 @@ use crate::RecordingError;
 #[cfg(any(linux, windows))]
 #[test]
 fn keeps_subtitle_directory_characters_out_of_filtergraph() {
-    let path = Path::new("runner's temp").join("warp-recording-overlay-123.ass");
+    let path = Path::new("runner's temp").join("hive-recording-overlay-123.ass");
     let (directory, filter) = subtitles_filter_context(&path).unwrap();
 
     assert_eq!(directory, Path::new("runner's temp"));
     assert_eq!(
         filter,
-        "subtitles=filename='warp-recording-overlay-123.ass'"
+        "subtitles=filename='hive-recording-overlay-123.ass'"
     );
 }
 
@@ -35,11 +35,11 @@ async fn burns_subtitles_from_directory_with_filter_special_characters() {
     }
 
     let root = std::env::temp_dir()
-        .join(format!("warp-overlay-test-{}", uuid::Uuid::new_v4()))
+        .join(format!("hive-overlay-test-{}", uuid::Uuid::new_v4()))
         .join("runner's temp");
     std::fs::create_dir_all(&root).unwrap();
     let input = root.join("cut.mp4");
-    let ass = root.join("warp-recording-overlay-123.ass");
+    let ass = root.join("hive-recording-overlay-123.ass");
     let source = Command::new("ffmpeg")
         .args([
             "-y",
@@ -98,7 +98,7 @@ async fn appends_fading_end_card_after_retained_footage() {
         return;
     }
 
-    let root = std::env::temp_dir().join(format!("warp-end-card-test-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("hive-end-card-test-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&root).unwrap();
     for (name, dimensions, source_duration, start, finish, retained_frames) in [
         ("trimmed", (640, 360), 4.0, 1.0, 1.5, 35),

@@ -1,10 +1,10 @@
 use ai_types::AIConversationId;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::keymap::Keystroke;
-use warpui::{EntityId, SingletonEntity, ViewContext};
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::keymap::Keystroke;
+use hiveui::{EntityId, SingletonEntity, ViewContext};
 
 use crate::TelemetryEvent;
 use crate::ai::blocklist::BlocklistAIHistoryModel;

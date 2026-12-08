@@ -27,15 +27,15 @@ use session_sharing_protocol::viewer::{
     DownstreamMessage, InitPayload, RoleUpdatedReason, SessionEndedReason, UpstreamMessage,
     ViewerRemovedReason,
 };
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
-use warp_server_auth::user_uid::UserUid;
-use warp_server_client::auth::AuthClient;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::BlockId;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::{
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hive_server_auth::user_uid::UserUid;
+use hive_server_client::auth::AuthClient;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::BlockId;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::{
     Entity, ModelContext, ModelHandle, RequestState, RetryOption, SingletonEntity, WeakViewHandle,
 };
 use websocket::{Message, Sink, Stream, WebsocketMessage as _};
@@ -224,7 +224,7 @@ impl Network {
         let session_id = SessionId::new();
         let viewer_id = ParticipantId::new();
         let viewer_firebase_uid = UserUid::new("mock_firebase_uid");
-        let active_prompt = ActivePrompt::WarpPrompt("test warp prompt".to_owned());
+        let active_prompt = ActivePrompt::HivePrompt("test hive prompt".to_owned());
 
         let model = Network {
             session_id,
@@ -928,7 +928,7 @@ impl Network {
             server_conversation_token,
             prompt,
             attachments,
-            // Viewer-typed prompts carry only text and attachments; warp-server fills this in for
+            // Viewer-typed prompts carry only text and attachments; hive-server fills this in for
             // the follow-ups it injects.
             user_query_b64: None,
         };

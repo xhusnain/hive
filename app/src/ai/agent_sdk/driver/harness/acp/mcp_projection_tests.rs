@@ -1,6 +1,6 @@
 use serde_json::json;
 use uuid::Uuid;
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::super::protocol::ToolCallFields;
 use super::{KnownMcpServer, KnownMcpServers, outcome};
@@ -10,10 +10,10 @@ fn known(servers: &[(&str, Option<&str>)]) -> KnownMcpServers {
         servers
             .iter()
             .enumerate()
-            .map(|(index, (name, warp_id))| KnownMcpServer {
+            .map(|(index, (name, hive_id))| KnownMcpServer {
                 name: (*name).to_owned(),
                 installation_id: Uuid::from_u128(index as u128 + 1),
-                warp_id: warp_id.map(str::to_owned),
+                hive_id: hive_id.map(str::to_owned),
             })
             .collect(),
     )
@@ -91,15 +91,15 @@ fn the_longest_server_prefix_wins_for_direct_tools() {
 /// server's name.
 #[test]
 fn a_hyphenated_server_name_resolves_from_a_direct_tool() {
-    let known = known(&[("warp-computer-use", None)]);
+    let known = known(&[("hive-computer-use", None)]);
     let resolved = known
         .recognize(&call(json!({
             "toolCallId": "1",
-            "title": "warp-computer-use_report_screenshot",
+            "title": "hive-computer-use_report_screenshot",
             "kind": "other"
         })))
         .expect("resolves");
-    assert_eq!(resolved.server.name, "warp-computer-use");
+    assert_eq!(resolved.server.name, "hive-computer-use");
     assert_eq!(resolved.tool, "report_screenshot");
 }
 
@@ -118,7 +118,7 @@ fn a_dotted_server_name_resolves_from_a_dotted_title() {
 }
 
 #[test]
-fn identity_carries_the_name_and_the_warp_side_id() {
+fn identity_carries_the_name_and_the_hive_side_id() {
     let known = known(&[
         ("slack", Some("slack")),
         ("ops", Some("0c6d4d1e-3b8b-4d2f-9f0e-6b1c2b3d4e5f")),

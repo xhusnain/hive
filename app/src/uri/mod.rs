@@ -17,23 +17,23 @@ use cloud_objects::ids::ServerId;
 use itertools::Itertools;
 use session_sharing_protocol::common::SessionId;
 use url::Url;
-use warp_core::channel::ChannelState;
-use warp_core::{safe_info, send_telemetry_from_app_ctx};
+use hive_core::channel::ChannelState;
+use hive_core::{safe_info, send_telemetry_from_app_ctx};
 #[cfg(not(target_family = "wasm"))]
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_util::file_type::is_markdown_file;
-use warp_util::path::LineAndColumnArg;
-use warpui::notification::UserNotification;
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, EntityId, SingletonEntity as _, TypedActionView, ViewHandle, WindowId};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_util::file_type::is_markdown_file;
+use hive_util::path::LineAndColumnArg;
+use hiveui::notification::UserNotification;
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, EntityId, SingletonEntity as _, TypedActionView, ViewHandle, WindowId};
 
 use self::docker::open_docker_container;
 use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::ambient_agents::github_auth_notifier::GitHubAuthNotifier;
 use crate::ai::chatgpt_subscription::{CHATGPT_LINK_URI_HOST, ChatGPTSubscriptionModel};
-use crate::drive::{OpenWarpDriveObjectArgs, OpenWarpDriveObjectSettings};
+use crate::drive::{OpenHiveDriveObjectArgs, OpenHiveDriveObjectSettings};
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::linear::{LinearAction, LinearIssueWork};
 use crate::root_view::{
@@ -47,7 +47,7 @@ use crate::settings_view::{
 use crate::tab_configs::TabConfig;
 use crate::user_config::{load_launch_configs, load_tab_configs, tab_configs_dir};
 use crate::util::openable_file_type::{
-    is_file_openable_in_warp, is_runnable_shell_script, renders_in_warp_notebook_viewer,
+    is_file_openable_in_hive, is_runnable_shell_script, renders_in_hive_notebook_viewer,
     starts_with_shebang,
 };
 use crate::view_components::DismissibleToast;
@@ -68,14 +68,14 @@ pub struct OpenMCPSettingsArgs {
     pub autoinstall: Option<String>,
 }
 
-/// Args for the `warp://settings` deeplink family, dispatched to the
+/// Args for the `hive://settings` deeplink family, dispatched to the
 /// `root_view:open_settings_in_{existing,new}_window` actions.
 pub enum OpenSettingsArgs {
-    /// `warp://settings` — open a settings tab on the default page.
+    /// `hive://settings` — open a settings tab on the default page.
     Default,
-    /// `warp://settings?q=<query>` — open settings with the search bar pre-filled.
+    /// `hive://settings?q=<query>` — open settings with the search bar pre-filled.
     Search { query: String },
-    /// `warp://settings?widget=<widget_id>` — open settings scrolled to a widget.
+    /// `hive://settings?widget=<widget_id>` — open settings scrolled to a widget.
     Widget {
         page: SettingsSection,
         widget_id: &'static str,
@@ -106,13 +106,13 @@ pub enum UriHost {
     Action,
     /// A host prefix for all actions that involve launch configurations
     Launch,
-    /// Supports joining shared sessions via a warp:// URI.
+    /// Supports joining shared sessions via a hive:// URI.
     SharedSession,
-    /// Supports viewing AI conversations via a warp:// URI.
+    /// Supports viewing AI conversations via a hive:// URI.
     Conversation,
     /// Supports WD object actions
     Drive,
-    /// Supports opening warp's settings panel via URI
+    /// Supports opening hive's settings panel via URI
     Settings,
     /// A host prefix for a general-purpose home/landing page. Unlike other intent URIs, the home
     /// page behavior may change over time and vary from platform to platform.
@@ -253,7 +253,7 @@ impl UriHost {
             }
             UriHost::SharedSession => {
                 // We expect the uri to have the ID of the session to join as the last segment.
-                // e.g. warp://shared_session/{id}
+                // e.g. hive://shared_session/{id}
                 let session_id = url
                     .path_segments()
                     .into_iter()
@@ -285,7 +285,7 @@ impl UriHost {
             }
             UriHost::Conversation => {
                 // We expect the uri to have the conversation ID as the last segment.
-                // e.g. warp://conversation/{conversation_id}
+                // e.g. hive://conversation/{conversation_id}
                 let conversation_id: Option<ServerConversationToken> = url
                     .path_segments()
                     .into_iter()
@@ -319,7 +319,7 @@ impl UriHost {
             }
             UriHost::Drive => {
                 // We expect the uri to have the ID of the object we are trying to open and the object_type.
-                // e.g. warp://drive/{object_type}?id={UID}
+                // e.g. hive://drive/{object_type}?id={UID}
                 // For folder links, we expect an additional query parameter primary_object_id which refers to the id object
                 // that should be opened
                 // When the user is directed here via the request access flow, we expect an additional query parameter invitee_email
@@ -347,10 +347,10 @@ impl UriHost {
                         ctx.root_view_id(window_id)
                             .map(|view_id| (window_id, view_id))
                     });
-                    let args = OpenWarpDriveObjectArgs {
+                    let args = OpenHiveDriveObjectArgs {
                         object_type,
                         server_id,
-                        settings: OpenWarpDriveObjectSettings {
+                        settings: OpenHiveDriveObjectSettings {
                             focused_folder_id,
                             invitee_email,
                         },
@@ -359,7 +359,7 @@ impl UriHost {
                     if let Some((primary_window_id, root_view_id)) = primary_window_and_view {
                         // `args` may contain user-identifiable fields
                         // (e.g. `invitee_email`), so avoid writing the full
-                        // debug representation to `warp.log` on non-dogfood
+                        // debug representation to `hive.log` on non-dogfood
                         // release channels.
                         safe_info!(
                             safe: (
@@ -384,18 +384,18 @@ impl UriHost {
             }
             UriHost::Settings => {
                 // We support opening different settings pages through URI:
-                // - warp://settings - opens a settings tab on the default page
-                // - warp://settings?q={query} - opens settings with the search bar pre-filled
-                // - warp://settings?widget={widget_id} - opens settings scrolled to a widget
-                // - warp://settings/teams?invite={email} - opens team settings with invite modal
-                // - warp://settings/billing_and_usage - opens billing and usage settings page
-                // - warp://settings/environments - opens environments settings page
-                // - warp://settings/mcp - opens MCP servers settings page
-                // - warp://settings/platform - opens platform settings page
-                // - warp://settings/appearance - opens appearance settings page (themes, fonts, etc.)
-                // - warp://settings/warp_agent - opens the Warp Agent settings page (inference / API keys)
+                // - hive://settings - opens a settings tab on the default page
+                // - hive://settings?q={query} - opens settings with the search bar pre-filled
+                // - hive://settings?widget={widget_id} - opens settings scrolled to a widget
+                // - hive://settings/teams?invite={email} - opens team settings with invite modal
+                // - hive://settings/billing_and_usage - opens billing and usage settings page
+                // - hive://settings/environments - opens environments settings page
+                // - hive://settings/mcp - opens MCP servers settings page
+                // - hive://settings/platform - opens platform settings page
+                // - hive://settings/appearance - opens appearance settings page (themes, fonts, etc.)
+                // - hive://settings/hive_agent - opens the Hive Agent settings page (inference / API keys)
                 let query_string: HashMap<_, _> = url.query_pairs().collect();
-                // A bare `warp://settings` (or a trailing slash) yields an empty path
+                // A bare `hive://settings` (or a trailing slash) yields an empty path
                 // segment; treat that as "no sub-page" so the query-param routing below
                 // handles it.
                 let settings_sub_page: Option<String> = url
@@ -439,7 +439,7 @@ impl UriHost {
                         }
                     }
                     Some("mcp") => {
-                        // warp://settings/mcp?autoinstall=<name> auto-installs a gallery MCP server.
+                        // hive://settings/mcp?autoinstall=<name> auto-installs a gallery MCP server.
                         // The value is matched case-insensitively against gallery titles.
                         let autoinstall = query_string.get("autoinstall").map(|v| v.to_string());
                         let args = OpenMCPSettingsArgs { autoinstall };
@@ -454,7 +454,7 @@ impl UriHost {
                     // No special sub-page: route the bare host, the `q` (search) and
                     // `widget` (scroll-to) query params, and the simple section
                     // sub-pages (e.g. billing_and_usage, platform, appearance,
-                    // warp_agent) resolved via `settings_section_for_simple_subpage`.
+                    // hive_agent) resolved via `settings_section_for_simple_subpage`.
                     maybe_simple_subpage => {
                         let simple_section =
                             maybe_simple_subpage.and_then(settings_section_for_simple_subpage);
@@ -498,7 +498,7 @@ impl UriHost {
                                 ctx,
                             );
                         } else if maybe_simple_subpage.is_none() {
-                            // Bare `warp://settings` opens the default settings page.
+                            // Bare `hive://settings` opens the default settings page.
                             let args = OpenSettingsArgs::Default;
                             dispatch_action_in_new_or_existing_window(
                                 primary_window_id,
@@ -810,13 +810,13 @@ fn find_matching_config_name<'a>(
         .find(|&config| config.name.to_lowercase() == target_name_lower)
 }
 
-/// Handles `warp://tab_config/<name>` deeplinks.
+/// Handles `hive://tab_config/<name>` deeplinks.
 ///
 /// Resolution rules:
 /// - `<name>` is matched case-insensitively against each tab config's file
-///   stem, so both `warp://tab_config/my_tab` and
-///   `warp://tab_config/my_tab.toml` work.
-/// - When `?new_window=true` (or no Warp window is open) the tab config opens
+///   stem, so both `hive://tab_config/my_tab` and
+///   `hive://tab_config/my_tab.toml` work.
+/// - When `?new_window=true` (or no Hive window is open) the tab config opens
 ///   in a brand-new window. Otherwise it opens as a new tab in the active
 ///   window.
 fn handle_tab_config_uri(primary_window_id: Option<WindowId>, url: &Url, ctx: &mut AppContext) {
@@ -1320,7 +1320,7 @@ fn get_primary_window(
 enum OpenFileAction {
     /// Open in the notebook viewer pane (Markdown, or Jupyter when enabled).
     Notebook,
-    /// Open in Warp's code/text editor pane.
+    /// Open in Hive's code/text editor pane.
     Editor,
     /// Open a session at the parent directory and queue the file as the pending command,
     /// or just open a session at the directory path if `path` is a directory.
@@ -1331,19 +1331,19 @@ enum OpenFileAction {
 /// standing up a full `AppContext`.
 ///
 /// The Markdown Viewer preference is passed in because macOS can hand Markdown
-/// file URLs to Warp via the file type registration in `Info.plist`. Since Warp
+/// file URLs to Hive via the file type registration in `Info.plist`. Since Hive
 /// cannot easily update that registration when the user toggles the viewer
 /// preference, the URI handler must check the preference before routing a
-/// Markdown file to the in-Warp notebook viewer. Other notebook viewer formats,
+/// Markdown file to the in-Hive notebook viewer. Other notebook viewer formats,
 /// such as Jupyter notebooks, are controlled by their own routing checks.
 fn classify_open_file_action(path: &Path, prefer_markdown_viewer: bool) -> OpenFileAction {
-    if renders_in_warp_notebook_viewer(path) && (!is_markdown_file(path) || prefer_markdown_viewer)
+    if renders_in_hive_notebook_viewer(path) && (!is_markdown_file(path) || prefer_markdown_viewer)
     {
         OpenFileAction::Notebook
     } else if is_runnable_shell_script(path) {
         OpenFileAction::ExecuteInSession
     } else if path.is_file()
-        && (is_file_openable_in_warp(path).is_some() || starts_with_shebang(path))
+        && (is_file_openable_in_hive(path).is_some() || starts_with_shebang(path))
     {
         OpenFileAction::Editor
     } else {
@@ -1353,7 +1353,7 @@ fn classify_open_file_action(path: &Path, prefer_markdown_viewer: bool) -> OpenF
 
 #[cfg(feature = "local_fs")]
 fn can_open_file_editor_path(path: &Path) -> bool {
-    path.is_file() && is_file_openable_in_warp(path).is_some()
+    path.is_file() && is_file_openable_in_hive(path).is_some()
 }
 
 /// Handle an incoming `file://` URL.
@@ -1396,11 +1396,11 @@ fn open_file(window_id: Option<WindowId>, path: PathBuf, ctx: &mut AppContext) {
             use crate::code::editor_management::CodeSource;
             use crate::root_view::{NewWorkspaceSource, open_new_with_workspace_source};
             use crate::util::file::external_editor::EditorSettings;
-            use crate::util::openable_file_type::resolve_file_target_to_open_in_warp;
+            use crate::util::openable_file_type::resolve_file_target_to_open_in_hive;
 
-            // Open text/code files in Warp's code editor, respecting the user's layout preference.
+            // Open text/code files in Hive's code editor, respecting the user's layout preference.
             let editor_settings = EditorSettings::as_ref(ctx);
-            let target = resolve_file_target_to_open_in_warp(&path, editor_settings, None);
+            let target = resolve_file_target_to_open_in_hive(&path, editor_settings, None);
 
             let window_id = if let Some((wid, _)) = primary_window_and_view {
                 wid
@@ -1484,7 +1484,7 @@ fn open_file_editor(
         use crate::code::editor_management::CodeSource;
         use crate::root_view::{NewWorkspaceSource, open_new_with_workspace_source};
         use crate::util::file::external_editor::EditorSettings;
-        use crate::util::openable_file_type::resolve_file_target_to_open_in_warp;
+        use crate::util::openable_file_type::resolve_file_target_to_open_in_hive;
 
         if !can_open_file_editor_path(&path) {
             log::warn!("open_file_editor action rejected non-openable path: {path:?}");
@@ -1492,7 +1492,7 @@ fn open_file_editor(
         }
 
         let editor_settings = EditorSettings::as_ref(ctx);
-        let target = resolve_file_target_to_open_in_warp(&path, editor_settings, None);
+        let target = resolve_file_target_to_open_in_hive(&path, editor_settings, None);
 
         let window_id = if let Some((wid, _)) = primary_window_id.and_then(|window_id| {
             ctx.root_view_id(window_id)
@@ -1697,14 +1697,14 @@ fn dispatch_action_in_new_or_existing_window<T: 'static>(
 fn settings_section_for_simple_subpage(subpage: &str) -> Option<SettingsSection> {
     match subpage {
         "billing_and_usage" => Some(SettingsSection::BillingAndUsage),
-        "platform" => Some(SettingsSection::WarpCloudAgentAPIKeys),
+        "platform" => Some(SettingsSection::HiveCloudAgentAPIKeys),
         "appearance" => Some(SettingsSection::Appearance),
-        "warp_agent" => Some(SettingsSection::WarpAgent),
+        "hive_agent" => Some(SettingsSection::HiveAgent),
         "profile" => Some(SettingsSection::Account),
         "terminal" | "features" => Some(SettingsSection::Features),
         "keyboard" | "keybindings" => Some(SettingsSection::Keybindings),
         "editor" => Some(SettingsSection::EditorAndCodeReview),
-        "shell_integration" => Some(SettingsSection::Warpify),
+        "shell_integration" => Some(SettingsSection::Hiveify),
         "agents" => Some(SettingsSection::Agents),
         "updates" => Some(SettingsSection::Updates),
         "about" => Some(SettingsSection::About),

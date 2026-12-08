@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use cloud_object_models::UserProfileWithUID;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{Entity, SingletonEntity};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{Entity, SingletonEntity};
 
 pub enum UserProfilesEvent {}
 

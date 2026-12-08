@@ -1,4 +1,4 @@
-use warpui::EntityId;
+use hiveui::EntityId;
 
 use super::WorkspaceAction;
 use crate::pane_group::TerminalPaneId;

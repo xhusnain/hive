@@ -1,5 +1,5 @@
 use ai_types::AIConversationId;
-use warpui::EntityId;
+use hiveui::EntityId;
 
 use super::*;
 use crate::terminal::CLIAgent;

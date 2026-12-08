@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::scalars::Time;
 use crate::workspace::UgcCollectionEnablementSetting;
@@ -118,7 +118,7 @@ pub struct Tier {
     pub name: String,
     pub description: String,
     pub charge_unit: ChargeUnit,
-    pub warp_ai_policy: Option<WarpAiPolicy>,
+    pub hive_ai_policy: Option<HiveAiPolicy>,
     pub team_size_policy: Option<TeamSizePolicy>,
     pub shared_notebooks_policy: Option<SharedNotebooksPolicy>,
     pub shared_workflows_policy: Option<SharedWorkflowsPolicy>,
@@ -171,7 +171,7 @@ pub struct TeamSizePolicy {
 }
 
 #[derive(cynic::QueryFragment, Debug, Clone)]
-pub struct WarpAiPolicy {
+pub struct HiveAiPolicy {
     pub limit: i32,
     pub is_code_suggestions_toggleable: bool,
     pub is_prompt_suggestions_toggleable: bool,

@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use mockall::predicate::eq;
-use warp_server_client::HttpStatusError;
+use hive_server_client::HttpStatusError;
 
 use super::*;
 use crate::server::server_api::ai::{

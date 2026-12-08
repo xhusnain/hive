@@ -1,6 +1,6 @@
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::App;
-use warpui::platform::WindowStyle;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::App;
+use hiveui::platform::WindowStyle;
 
 use super::*;
 use crate::auth::auth_manager::AuthManager;

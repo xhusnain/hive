@@ -1,5 +1,5 @@
 use serde_json::json;
-use warp_terminal::model::BlockId;
+use hive_terminal::model::BlockId;
 
 use super::*;
 use crate::agent::action::{
@@ -405,7 +405,7 @@ fn a_binding_never_matches_an_envelope_of_another_boundary() {
 }
 
 #[test]
-fn events_warp_does_not_fire_yet_never_match_even_on_their_boundary() {
+fn events_hive_does_not_fire_yet_never_match_even_on_their_boundary() {
     let edit = tool_result(
         AIAgentActionType::RequestFileEdits {
             file_edits: Vec::new(),

@@ -1,0 +1,54 @@
+[package]
+name = "hive_completer"
+authors = ["Hive contributors"]
+version = "0.1.0"
+edition = "2024"
+description = "Hive completions engine"
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+async-recursion.workspace = true
+async-trait.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+dirs.workspace = true
+futures.workspace = true
+fuzzy_match.workspace = true
+getset.workspace = true
+instant.workspace = true
+itertools.workspace = true
+lazy_static.workspace = true
+log.workspace = true
+memo-map.workspace = true
+regex.workspace = true
+serde.workspace = true
+smol_str.workspace = true
+string-offset.workspace = true
+thiserror.workspace = true
+hive_cli.workspace = true
+hive_features.workspace = true
+hive_core.workspace = true
+hiveui_core.workspace = true
+hive_util.workspace = true
+typed-path.workspace = true
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+# For wasm, we don't use the feature "embed-signatures".
+hive-command-signatures = {workspace = true}
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+command = { path = "../command" }
+hive-command-signatures = {workspace = true, features = ["embed-signatures"]}
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+command = { path = "../command", features = ["test-util"] }
+
+[dev-dependencies]
+anyhow.workspace = true
+# Enable the `test-util` feature for our own package when running tests.
+hive_completer = { path = ".", features = ["test-util"] }
+
+[features]
+# Enables utilities for testing.
+test-util = []

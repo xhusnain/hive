@@ -7,11 +7,11 @@ use std::time::Duration;
 use anyhow::Context as _;
 use cloud_object_models::GcpProviderConfig;
 use command::r#async::Command;
-use warp_core::{safe_info, safe_warn};
-use warp_managed_secrets::{GcpCredentials, GcpFederationConfig};
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::r#async::FutureExt as _;
-use warpui::{ModelSpawner, SingletonEntity as _};
+use hive_core::{safe_info, safe_warn};
+use hive_managed_secrets::{GcpCredentials, GcpFederationConfig};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::r#async::FutureExt as _;
+use hiveui::{ModelSpawner, SingletonEntity as _};
 
 use super::super::terminal::TerminalDriver;
 use super::{CloudProvider, CloudProviderSetupError, Result};
@@ -133,14 +133,14 @@ impl CloudProvider for GcpCloudProvider {
                 .await
                 .map_err(|error| CloudProviderSetupError::new(Self::PROVIDER_NAME, error))?
             {
-                command.env("WARP_API_KEY", api_key);
+                command.env("HIVE_API_KEY", api_key);
             }
             if let Some(run_id) = &self.run_id {
-                command.env(warp_cli::OZ_RUN_ID_ENV, run_id);
-                command.env(warp_cli::WARP_RUN_ID_ENV, run_id);
+                command.env(hive_cli::OZ_RUN_ID_ENV, run_id);
+                command.env(hive_cli::HIVE_RUN_ID_ENV, run_id);
             } else {
-                command.env_remove(warp_cli::OZ_RUN_ID_ENV);
-                command.env_remove(warp_cli::WARP_RUN_ID_ENV);
+                command.env_remove(hive_cli::OZ_RUN_ID_ENV);
+                command.env_remove(hive_cli::HIVE_RUN_ID_ENV);
             }
             command
                 // Ensure `gcloud` is allowed to invoke the executable-sourced credential

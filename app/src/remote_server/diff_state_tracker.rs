@@ -11,9 +11,9 @@ use std::sync::Arc;
 
 use ::remote_server::protocol::RequestId;
 use itertools::Itertools;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle};
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle};
 
 use super::server_model::ConnectionId;
 use crate::code_review::diff_state::{

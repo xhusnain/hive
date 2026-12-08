@@ -13,14 +13,14 @@ fn vars_file_uses_workspace_root_instead_of_a_repository_directory() {
                 root.path().as_os_str().to_owned(),
             )]),
         ),
-        root.path().join(".warp.vars")
+        root.path().join(".hive.vars")
     );
     assert_eq!(
         file_path(
             &repository,
             &HashMap::from([(OsString::from("OZ_WORKSPACE_ROOT"), OsString::new())]),
         ),
-        repository.join(".warp.vars")
+        repository.join(".hive.vars")
     );
 }
 
@@ -79,8 +79,8 @@ fn windows_keys_use_last_write_and_paths_deduplicate_without_case() {
 #[test]
 #[cfg(unix)]
 fn cold_setup_metadata_precedes_setup_and_file_values_reach_mcp_processes() {
-    use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-    use warpui::{App, SingletonEntity as _};
+    use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+    use hiveui::{App, SingletonEntity as _};
 
     use super::super::AgentDriverOptions;
     use super::super::terminal::TerminalDriver;
@@ -103,7 +103,7 @@ fn cold_setup_metadata_precedes_setup_and_file_values_reach_mcp_processes() {
         let (_, config) = super::super::split_run_options(AgentDriverOptions {
             working_dir: root.path().into(),
             environment_variables: HashMap::from([
-                ("WARP_METADATA_NAME".into(), "cold-run".into()),
+                ("HIVE_METADATA_NAME".into(), "cold-run".into()),
                 (
                     "OZ_WORKSPACE_ROOT".into(),
                     root.path().to_string_lossy().into_owned(),
@@ -159,7 +159,7 @@ fn cold_setup_metadata_precedes_setup_and_file_values_reach_mcp_processes() {
         let path = driver.read(&app, |driver, _| {
             PathBuf::from(&driver.resolved_env_vars[OsStr::new(VARS_FILE_ENV)])
         });
-        assert_eq!(path, root.path().join(".warp.vars"));
+        assert_eq!(path, root.path().join(".hive.vars"));
         assert!(
             std::fs::read_to_string(&path)
                 .unwrap()
@@ -180,7 +180,7 @@ fn cold_setup_metadata_precedes_setup_and_file_values_reach_mcp_processes() {
                 "command": "sh",
                 "args": [
                     "-c",
-                    "printf '%s\\n%s\\n%s' \"$CUSTOM_VALUE\" \"$WARP_VARS_FILE\" \"$HOME\" > \"$1\"",
+                    "printf '%s\\n%s\\n%s' \"$CUSTOM_VALUE\" \"$HIVE_VARS_FILE\" \"$HOME\" > \"$1\"",
                     "sh",
                     output_path,
                 ]
@@ -209,7 +209,7 @@ fn cold_setup_metadata_precedes_setup_and_file_values_reach_mcp_processes() {
                     manager.get_server_error_message(uuid).map(str::to_owned)
                 })
             );
-            warpui::r#async::Timer::after(Duration::from_millis(10)).await;
+            hiveui::r#async::Timer::after(Duration::from_millis(10)).await;
         }
         TemplatableMCPServerManager::handle(&app).update(&mut app, |manager, ctx| {
             manager.shutdown_server(uuid, ctx);
@@ -253,7 +253,7 @@ fn first_separator_determines_the_entry_format() {
 #[cfg(windows)]
 fn cold_powershell_assignments_preserve_unicode_and_literal_metacharacters() {
     let root = tempfile::tempdir().unwrap();
-    let path = root.path().join(".warp.vars");
+    let path = root.path().join(".hive.vars");
     std::fs::write(
         &path,
         "\u{feff}VALUE=’$(exit 41); ‘`exit 42` \"quoted\" = literal\r\n",
@@ -308,8 +308,8 @@ fn heredocs_preserve_blank_lines_and_comment_contents() {
 fn rejects_malformed_and_reserved_entries_without_losing_valid_entries() {
     let values = parse(
         "1BAD=value\nBAD-KEY=value\n=empty\nno assignment\nNULL=a\0b\n\
-         WARP_API_KEY=blocked\nOZ_RUN_ID=blocked\nWARP_METADATA_NAME=forged\n\
-         WARP_OTHER<<END\ninert\nEND\nGOOD=value\nUNFINISHED<<END\nunterminated\n",
+         HIVE_API_KEY=blocked\nOZ_RUN_ID=blocked\nHIVE_METADATA_NAME=forged\n\
+         HIVE_OTHER<<END\ninert\nEND\nGOOD=value\nUNFINISHED<<END\nunterminated\n",
         &HashMap::new(),
     );
 
@@ -362,18 +362,18 @@ fn path_entries_prepend_and_deduplicate_without_dropping_existing_paths() {
 #[test]
 fn metadata_is_available_before_setup_and_user_entries_remain_untrusted() {
     let root = tempfile::tempdir().unwrap();
-    std::fs::write(root.path().join(".warp.vars"), "STALE_VALUE=untrusted\n").unwrap();
+    std::fs::write(root.path().join(".hive.vars"), "STALE_VALUE=untrusted\n").unwrap();
     let mut vars = SetupVars::create(
-        &root.path().join(".warp.vars"),
-        HashMap::from([("WARP_METADATA_NAME".into(), "first\nsecond".into())]),
+        &root.path().join(".hive.vars"),
+        HashMap::from([("HIVE_METADATA_NAME".into(), "first\nsecond".into())]),
     )
     .unwrap();
     let contents = std::fs::read_to_string(&vars.path).unwrap();
-    assert!(contents.contains("WARP_METADATA_NAME<<"));
+    assert!(contents.contains("HIVE_METADATA_NAME<<"));
     assert!(contents.contains("\nfirst\nsecond\n"));
     writeln!(
         open_vars_file(&vars.path).unwrap(),
-        "FOO=setup\nWARP_METADATA_NAME=forged"
+        "FOO=setup\nHIVE_METADATA_NAME=forged"
     )
     .unwrap();
 
@@ -396,7 +396,7 @@ fn recreating_vars_file_does_not_modify_link_targets() {
     use std::os::unix::fs::symlink;
 
     let root = tempfile::tempdir().unwrap();
-    let path = root.path().join(".warp.vars");
+    let path = root.path().join(".hive.vars");
     let target = root.path().join("target");
     std::fs::write(&target, "untouched").unwrap();
     symlink(&target, &path).unwrap();
@@ -414,7 +414,7 @@ fn recreating_vars_file_does_not_modify_link_targets() {
 
 #[test]
 fn initialization_uses_exported_path_and_disables_persistence_if_creation_fails() {
-    use warpui::App;
+    use hiveui::App;
 
     use super::super::AgentDriverOptions;
     use super::super::terminal::TerminalDriver;
@@ -444,12 +444,12 @@ fn initialization_uses_exported_path_and_disables_persistence_if_creation_fails(
             .await
             .unwrap();
         assert!(exported.is_file());
-        assert!(!root.path().join(".warp.vars").exists());
+        assert!(!root.path().join(".hive.vars").exists());
 
         driver.update(&mut app, |driver, _| {
             Arc::make_mut(&mut driver.resolved_env_vars).insert(
                 VARS_FILE_ENV.into(),
-                root.path().join("missing/.warp.vars").into_os_string(),
+                root.path().join("missing/.hive.vars").into_os_string(),
             );
         });
         AgentDriver::initialize_setup_vars(&foreground, false)
@@ -464,7 +464,7 @@ fn initialization_uses_exported_path_and_disables_persistence_if_creation_fails(
 
 #[test]
 fn standby_values_survive_assignment_and_metadata_is_written_without_rereading() {
-    use warpui::App;
+    use hiveui::App;
 
     use super::super::AgentDriverOptions;
     use super::super::terminal::TerminalDriver;
@@ -473,7 +473,7 @@ fn standby_values_survive_assignment_and_metadata_is_written_without_rereading()
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         let root = tempfile::tempdir().unwrap();
-        let mut vars = SetupVars::create(&root.path().join(".warp.vars"), HashMap::new()).unwrap();
+        let mut vars = SetupVars::create(&root.path().join(".hive.vars"), HashMap::new()).unwrap();
         let worker_key = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
         assert!(std::env::var_os(worker_key).is_some());
         writeln!(
@@ -484,7 +484,7 @@ fn standby_values_survive_assignment_and_metadata_is_written_without_rereading()
         vars.read();
         let runtime = HashMap::from([
             ("RUN_VALUE".into(), "assigned".into()),
-            ("WARP_METADATA_NAME".into(), "assigned-metadata".into()),
+            ("HIVE_METADATA_NAME".into(), "assigned-metadata".into()),
             (
                 "OZ_WORKSPACE_ROOT".into(),
                 root.path().to_string_lossy().into_owned(),
@@ -502,7 +502,7 @@ fn standby_values_survive_assignment_and_metadata_is_written_without_rereading()
             environment_variables: runtime.clone(),
             secrets: HashMap::from([(
                 "SECRET_VALUE".into(),
-                warp_managed_secrets::ManagedSecretValue::raw_value("managed"),
+                hive_managed_secrets::ManagedSecretValue::raw_value("managed"),
             )]),
             ..Default::default()
         })
@@ -534,13 +534,13 @@ fn standby_values_survive_assignment_and_metadata_is_written_without_rereading()
             );
             assert_eq!(mcp["RUN_VALUE"], "assigned");
             assert!(!mcp.contains_key("SECRET_VALUE"));
-            assert_eq!(mcp["WARP_METADATA_NAME"], "assigned-metadata");
+            assert_eq!(mcp["HIVE_METADATA_NAME"], "assigned-metadata");
             assert_eq!(
                 PathBuf::from(&mcp[VARS_FILE_ENV]),
-                root.path().join(".warp.vars")
+                root.path().join(".hive.vars")
             );
         });
-        let contents = std::fs::read_to_string(root.path().join(".warp.vars")).unwrap();
+        let contents = std::fs::read_to_string(root.path().join(".hive.vars")).unwrap();
         assert!(contents.contains("\nassigned-metadata\n"));
     });
 }

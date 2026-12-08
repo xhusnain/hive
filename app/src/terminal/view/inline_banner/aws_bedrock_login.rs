@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::Element;
-use warpui::elements::MouseStateHandle;
+use hive_core::ui::appearance::Appearance;
+use hiveui::Element;
+use hiveui::elements::MouseStateHandle;
 
 use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerIcon,
@@ -63,7 +63,7 @@ pub fn render_aws_bedrock_login_banner(
     });
 
     // Use sub_text_color for description to differentiate from title
-    let description_text = warpui::elements::Text::new(
+    let description_text = hiveui::elements::Text::new(
         "Your Hive admin has enabled AWS Bedrock for your team.",
         appearance.ui_font_family(),
         appearance.monospace_font_size() - 2.,
@@ -80,7 +80,7 @@ pub fn render_aws_bedrock_login_banner(
             buttons,
             close_button: Some(close_button),
             header_icon: Some(InlineBannerIcon {
-                asset_path: warp_core::ui::icons::Icon::Cloud.into(),
+                asset_path: hive_core::ui::icons::Icon::Cloud.into(),
                 aspect_ratio: 1.0,
                 color_override: None,
             }),

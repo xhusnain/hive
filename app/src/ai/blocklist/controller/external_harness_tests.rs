@@ -4,19 +4,19 @@ use ai_types::AIAgentActionId;
 use persistence::model::AgentConversationData;
 use session_sharing_protocol::common::{AgentAttachment, ProfileData};
 use uuid::Uuid;
-use warp_multi_agent_api::client_action::{AddMessagesToTask, CreateTask, UpdateTaskMessage};
-use warp_multi_agent_api::message::tool_call::{CallMcpTool, RunShellCommand, Tool};
-use warp_multi_agent_api::message::tool_call_result::Result as ToolResult;
-use warp_multi_agent_api::message::{
+use hive_multi_agent_api::client_action::{AddMessagesToTask, CreateTask, UpdateTaskMessage};
+use hive_multi_agent_api::message::tool_call::{CallMcpTool, RunShellCommand, Tool};
+use hive_multi_agent_api::message::tool_call_result::Result as ToolResult;
+use hive_multi_agent_api::message::{
     AgentOutput, Message as MessageKind, ToolCall, ToolCallResult, UserQuery,
 };
-use warp_multi_agent_api::response_event::{StreamFinished, stream_finished};
-use warp_multi_agent_api::{
+use hive_multi_agent_api::response_event::{StreamFinished, stream_finished};
+use hive_multi_agent_api::{
     self as api, ClientAction, Message, QueryAuthor, ResponseEvent, RunShellCommandResult,
     ShellCommandFinished, Task, client_action, query_author, response_event,
     run_shell_command_result,
 };
-use warpui::{App, AppContext};
+use hiveui::{App, AppContext};
 
 use super::*;
 use crate::ai::agent::api::serde_json_to_prost;
@@ -199,7 +199,7 @@ fn shared_session_injections_go_to_the_prompt_sink_instead_of_the_queue() {
             terminal.ai_controller().update(ctx, |controller, ctx| {
                 let id = controller.bind_native_prompt_conversation(None, ctx);
                 controller.set_external_harness_prompt_sink(sink, ctx);
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "follow-up".into(),
                     None,
                     vec![AgentAttachment::PlainText {
@@ -250,7 +250,7 @@ fn injections_queued_before_the_sink_exists_are_relayed_when_it_is_installed() {
             terminal.ai_controller().update(ctx, |controller, ctx| {
                 let id = controller.bind_native_prompt_conversation(None, ctx);
                 let author = QueryAuthor {
-                    principal: Some(query_author::Principal::User(api::WarpUser {
+                    principal: Some(query_author::Principal::User(api::HiveUser {
                         uid: "viewer-uid".to_owned(),
                         email: "viewer@example.com".to_owned(),
                         team_uid: String::new(),
@@ -260,7 +260,7 @@ fn injections_queued_before_the_sink_exists_are_relayed_when_it_is_installed() {
                 let base = BaseUserQuery::from_proto(api::request::input::UserQuery {
                     author: Some(author.clone()),
                     origin: Some(api::UserQueryOrigin {
-                        variant: Some(api::user_query_origin::Variant::WarpClient(
+                        variant: Some(api::user_query_origin::Variant::HiveClient(
                             Default::default(),
                         )),
                     }),
@@ -273,7 +273,7 @@ fn injections_queued_before_the_sink_exists_are_relayed_when_it_is_installed() {
                 let second_author = second_base.to_proto().author;
                 let participant_id = ParticipantId::new();
                 let second_participant_id = ParticipantId::new();
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "first".into(),
                     None,
                     vec![AgentAttachment::PlainText {
@@ -283,7 +283,7 @@ fn injections_queued_before_the_sink_exists_are_relayed_when_it_is_installed() {
                     Some(base.clone()),
                     ctx,
                 );
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "second".into(),
                     None,
                     vec![AgentAttachment::PlainText {
@@ -293,7 +293,7 @@ fn injections_queued_before_the_sink_exists_are_relayed_when_it_is_installed() {
                     Some(second_base),
                     ctx,
                 );
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "unknown sender".into(),
                     None,
                     vec![],

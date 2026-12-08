@@ -6,15 +6,15 @@ use ai_types::{AIConversationId, AmbientAgentTaskId};
 use cloud_objects::ids::{ServerId, SyncId};
 use pathfinder_geometry::rect::RectF;
 use serde::{Deserialize, Serialize};
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_terminal::shell::ShellLaunchData;
-use warpui::platform::FullscreenState;
-use warpui::{AppContext, SingletonEntity as _};
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_terminal::shell::ShellLaunchData;
+use hiveui::platform::FullscreenState;
+use hiveui::{AppContext, SingletonEntity as _};
 
 use crate::ai::agent_conversations_model::AgentManagementFilters;
 use crate::ai::blocklist::{InputConfig, SerializedBlockListItem};
 use crate::code::editor_management::CodeSource;
-use crate::drive::OpenWarpDriveObjectSettings;
+use crate::drive::OpenHiveDriveObjectSettings;
 use crate::root_view::quake_mode_window_id;
 use crate::settings_view::SettingsSection;
 use crate::settings_view::environments_page::EnvironmentsPage;
@@ -49,9 +49,9 @@ pub struct WindowSnapshot {
     pub fullscreen_state: FullscreenState,
     pub quake_mode: bool,
     pub universal_search_width: Option<f32>,
-    pub warp_ai_width: Option<f32>,
+    pub hive_ai_width: Option<f32>,
     pub voltron_width: Option<f32>,
-    pub warp_drive_index_width: Option<f32>,
+    pub hive_drive_index_width: Option<f32>,
     pub left_panel_open: bool,
     pub vertical_tabs_panel_open: bool,
     pub left_panel_width: Option<f32>,
@@ -229,7 +229,7 @@ pub enum NotebookPaneSnapshot {
         ///    server ID.
         notebook_id: Option<SyncId>,
         // Settings for the notebook pane when it's opened (such as a folder to focus upon opening)
-        settings: OpenWarpDriveObjectSettings,
+        settings: OpenHiveDriveObjectSettings,
     },
     LocalFileNotebook {
         /// The path to the local file that was open in this pane. This may be `None` if
@@ -268,7 +268,7 @@ pub enum WorkflowPaneSnapshot {
     CloudWorkflow {
         workflow_id: Option<SyncId>,
         // Settings for the workflow pane when it's opened (such as a folder to focus upon opening)
-        settings: OpenWarpDriveObjectSettings,
+        settings: OpenHiveDriveObjectSettings,
     },
 }
 
@@ -312,7 +312,7 @@ pub enum LeftPanelDisplayedTab {
     Agents,
     FileTree,
     GlobalSearch,
-    WarpDrive,
+    HiveDrive,
     ConversationListView,
 }
 
@@ -322,7 +322,7 @@ impl From<ToolPanelView> for LeftPanelDisplayedTab {
             ToolPanelView::Agents => LeftPanelDisplayedTab::Agents,
             ToolPanelView::ProjectExplorer => LeftPanelDisplayedTab::FileTree,
             ToolPanelView::GlobalSearch { .. } => LeftPanelDisplayedTab::GlobalSearch,
-            ToolPanelView::WarpDrive => LeftPanelDisplayedTab::WarpDrive,
+            ToolPanelView::HiveDrive => LeftPanelDisplayedTab::HiveDrive,
             ToolPanelView::ConversationListView => LeftPanelDisplayedTab::ConversationListView,
         }
     }

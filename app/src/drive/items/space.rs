@@ -1,27 +1,27 @@
 use cloud_objects::cloud_object::CloudObjectMetadata;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warpui::Element;
-use warpui::elements::MouseStateHandle;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hiveui::Element;
+use hiveui::elements::MouseStateHandle;
 
-use super::{WarpDriveItem, WarpDriveItemId};
+use super::{HiveDriveItem, HiveDriveItemId};
 use crate::cloud_object::Space;
 use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
 
 #[derive(Clone)]
-pub struct WarpDriveSpace {
+pub struct HiveDriveSpace {
     space: Space,
 }
 
-impl WarpDriveSpace {
+impl HiveDriveSpace {
     #[allow(dead_code)]
     pub fn new(space: Space) -> Self {
         Self { space }
     }
 }
 
-impl WarpDriveItem for WarpDriveSpace {
+impl HiveDriveItem for HiveDriveSpace {
     fn display_name(&self) -> Option<String> {
         None
     }
@@ -46,8 +46,8 @@ impl WarpDriveItem for WarpDriveSpace {
         None
     }
 
-    fn warp_drive_id(&self) -> WarpDriveItemId {
-        WarpDriveItemId::Space(self.space)
+    fn hive_drive_id(&self) -> HiveDriveItemId {
+        HiveDriveItemId::Space(self.space)
     }
 
     fn sync_status_icon(
@@ -59,11 +59,11 @@ impl WarpDriveItem for WarpDriveSpace {
         None
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem> {
+    fn clone_box(&self) -> Box<dyn HiveDriveItem> {
         Box::new(self.clone())
     }
 
-    fn action_summary(&self, _app: &warpui::AppContext) -> Option<String> {
+    fn action_summary(&self, _app: &hiveui::AppContext) -> Option<String> {
         None
     }
 }

@@ -4,10 +4,10 @@ use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use chrono::{DateTime, Local, TimeZone as _};
 use serde::{Deserialize, Serialize};
 use serde_bytes_repr::{ByteFmtDeserializer, ByteFmtSerializer};
-use warp_core::SessionId;
-use warp_core::command::ExitCode;
-use warp_terminal::model::BlockId;
-use warp_terminal::util::extensions::TrimStringExt;
+use hive_core::SessionId;
+use hive_core::command::ExitCode;
+use hive_terminal::model::BlockId;
+use hive_terminal::util::extensions::TrimStringExt;
 
 use super::AgentInteractionMetadata;
 use crate::ai::blocklist::block::cli_controller::LongRunningCommandControlState;
@@ -189,7 +189,7 @@ pub struct SerializedBlock {
 
     pub shell_host: Option<ShellHost>,
 
-    /// JSON-serialized representation of the Warp prompt snapshot (Context Chips). Note that this
+    /// JSON-serialized representation of the Hive prompt snapshot (Context Chips). Note that this
     /// is different from PS1 and RPROMPT1
     pub prompt_snapshot: Option<String>,
 

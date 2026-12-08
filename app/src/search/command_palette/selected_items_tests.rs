@@ -1,5 +1,5 @@
 use itertools::Itertools;
-use warpui::keymap::BindingId;
+use hiveui::keymap::BindingId;
 
 use super::*;
 

@@ -1,13 +1,13 @@
 use cloud_objects::ids::ServerId;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_error;
-use warp_server_auth::user_uid::UserUid;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_error;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::elements::{
     Align, Container, CrossAxisAlignment, Flex, MouseStateHandle, ParentElement, Text,
 };
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 pub struct TransferOwnershipConfirmationModal {
     cancel_mouse_state: MouseStateHandle,

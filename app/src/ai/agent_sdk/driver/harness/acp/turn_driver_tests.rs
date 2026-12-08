@@ -8,11 +8,11 @@ use futures::future::join;
 use futures::io::{AsyncBufReadExt as _, AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader};
 use serde_json::{Value, json};
 use session_sharing_protocol::common::AgentAttachment;
-use warp_multi_agent_api::client_action::Action;
-use warp_multi_agent_api::message::Message as MessageKind;
-use warp_multi_agent_api::response_event::StreamInit;
-use warp_multi_agent_api::{QueryAuthor, WarpUser, query_author};
-use warpui::r#async::executor::Background;
+use hive_multi_agent_api::client_action::Action;
+use hive_multi_agent_api::message::Message as MessageKind;
+use hive_multi_agent_api::response_event::StreamInit;
+use hive_multi_agent_api::{QueryAuthor, HiveUser, query_author};
+use hiveui::r#async::executor::Background;
 
 use super::super::connection::AgentRequestHandler;
 use super::super::mcp_projection::KnownMcpServers;
@@ -2259,9 +2259,9 @@ fn opening_inbox_batch_runs_on_the_initial_stream_without_an_idle_boundary() {
 fn opening_batch_preserves_attachments_and_authorship_across_preparation() {
     let (driver, mut mapper, mut fixture) = start_default();
     let author_b = ParticipantId::new();
-    let base = BaseUserQuery::from_proto(warp_multi_agent_api::request::input::UserQuery {
+    let base = BaseUserQuery::from_proto(hive_multi_agent_api::request::input::UserQuery {
         author: Some(QueryAuthor {
-            principal: Some(query_author::Principal::User(WarpUser {
+            principal: Some(query_author::Principal::User(HiveUser {
                 uid: "author-B".to_owned(),
                 ..Default::default()
             })),

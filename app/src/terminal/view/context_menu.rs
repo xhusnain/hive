@@ -1,5 +1,5 @@
 use ai_types::AIConversationId;
-use warpui::{SingletonEntity, UpdateView};
+use hiveui::{SingletonEntity, UpdateView};
 
 use super::{
     AIAgentExchangeId, AgentModeRewindEntrypoint, AppContext, BlocklistAIHistoryModel,

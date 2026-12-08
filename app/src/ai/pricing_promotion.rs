@@ -2,10 +2,10 @@ use std::collections::HashSet;
 
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use warp_core::user_preferences::GetUserPreferences;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_core::send_telemetry_from_ctx;
+use hive_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use hive_core::user_preferences::GetUserPreferences;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::pricing::{PricingInfoModel, PricingInfoModelEvent};
 
@@ -163,7 +163,7 @@ impl TelemetryEvent for PricingPromotionTelemetryEvent {
     }
 
     fn event_descs() -> impl Iterator<Item = Box<dyn TelemetryEventDesc>> {
-        warp_core::telemetry::enum_events::<Self>()
+        hive_core::telemetry::enum_events::<Self>()
     }
 }
 
@@ -189,7 +189,7 @@ impl TelemetryEventDesc for PricingPromotionTelemetryEventDiscriminants {
     }
 }
 
-warp_core::register_telemetry_event!(PricingPromotionTelemetryEvent);
+hive_core::register_telemetry_event!(PricingPromotionTelemetryEvent);
 
 #[cfg(test)]
 #[path = "pricing_promotion_tests.rs"]

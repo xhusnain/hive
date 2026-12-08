@@ -1,9 +1,9 @@
 use ui_components::Component;
-use warp_core::ui::appearance::Appearance;
-use warpui_core::elements::Empty;
-use warpui_core::keymap::macros::*;
-use warpui_core::keymap::{FixedBinding, Keystroke};
-use warpui_core::{
+use hive_core::ui::appearance::Appearance;
+use hiveui_core::elements::Empty;
+use hiveui_core::keymap::macros::*;
+use hiveui_core::keymap::{FixedBinding, Keystroke};
+use hiveui_core::{
     AppContext, Element, Entity, EventContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext,
 };

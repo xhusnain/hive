@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use warp_errors::report_error;
-use warp_graphql::scalars::Time;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hive_graphql::scalars::Time;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::server::server_api::ServerApiProvider;
 use crate::server::server_api::ai::AIClient;
@@ -12,7 +12,7 @@ const PAGE_SIZE: i32 = 20;
 
 pub struct UsageHistoryModel {
     ai_client: Arc<dyn AIClient>,
-    entries: Vec<warp_graphql::queries::get_conversation_usage::ConversationUsage>,
+    entries: Vec<hive_graphql::queries::get_conversation_usage::ConversationUsage>,
     is_loading: bool,
     // Whether the server indicated that there may be more entries to load.
     has_more_entries: bool,
@@ -35,7 +35,7 @@ impl UsageHistoryModel {
         }
     }
 
-    pub fn entries(&self) -> &[warp_graphql::queries::get_conversation_usage::ConversationUsage] {
+    pub fn entries(&self) -> &[hive_graphql::queries::get_conversation_usage::ConversationUsage] {
         &self.entries
     }
 

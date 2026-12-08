@@ -2,7 +2,7 @@
 //!
 //! Hive tracks what each agent in a terminal is doing (working, waiting for
 //! permission, asking a question, done, failed, and the tool it is running)
-//! from structured OSC 777 `warp://cli-agent` events. Agents only send those
+//! from structured OSC 777 `hive://cli-agent` events. Agents only send those
 //! events through hooks or plugins, so Hive brings its own, without changing
 //! the user's agent settings:
 //!
@@ -12,7 +12,7 @@
 //!   which adds Hive's hooks for that one session:
 //!   - Claude Code: `--settings <hooks file>` (merged with the user's hooks).
 //!   - Copilot CLI: `--plugin-dir <Hive's plugin>` with hooks.
-//!   - OpenCode: `OPENCODE_CONFIG` naming an extra config that loads Warp's
+//!   - OpenCode: `OPENCODE_CONFIG` naming an extra config that loads Hive's
 //!     MIT-licensed status plugin (resources/agent-hooks/opencode).
 //!   - Aider: `--notifications-command`, run whenever Aider waits for the user.
 //! - Gemini CLI only reads hooks from the user's own settings or extensions,
@@ -20,7 +20,7 @@
 //!   (plugin_manager/gemini.rs). Its hooks do nothing outside Hive.
 //! - Each hook runs `hive --agent-hook <agent> [event]`, handled by
 //!   [`run_hook_if_requested`] before the app starts. It reads the hook's JSON
-//!   from stdin, turns it into a `warp://cli-agent` event and writes it to the
+//!   from stdin, turns it into a `hive://cli-agent` event and writes it to the
 //!   terminal, where the normal CLI agent pipeline picks it up.
 //! - Codex reports its own status (OSC 7501), so it needs no wrapper.
 
@@ -28,7 +28,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use warp_core::cli_agent_protocol::{CLI_AGENT_NOTIFICATION_SENTINEL, CLIAgentNotification};
+use hive_core::cli_agent_protocol::{CLI_AGENT_NOTIFICATION_SENTINEL, CLIAgentNotification};
 
 /// First argument that switches the `hive` executable into hook mode.
 pub const AGENT_HOOK_ARG: &str = "--agent-hook";
@@ -52,7 +52,7 @@ const MAX_PREVIEW_CHARS: usize = 160;
 /// which only loses the tool input preview.
 const MAX_STDIN_BYTES: u64 = 8 * 1024 * 1024;
 
-/// Whether Hive's own hooks cover this agent, so the Warp plugin is not needed.
+/// Whether Hive's own hooks cover this agent, so the Hive plugin is not needed.
 pub fn covers_agent(agent: crate::terminal::CLIAgent) -> bool {
     use crate::terminal::CLIAgent;
     matches!(
@@ -81,11 +81,11 @@ pub fn is_hive_hooks_version(version: Option<&str>) -> bool {
 
 /// The folder holding the agent wrappers and hook settings.
 pub fn hooks_dir() -> PathBuf {
-    warp_core::paths::data_dir().join("agent-hooks")
+    hive_core::paths::data_dir().join("agent-hooks")
 }
 
 // The wrappers go in `hooks_dir()/bin`, which the terminal puts first on
-// `PATH` (`HIVE_AGENT_SHIMS`, set in warp_terminal's local_tty).
+// `PATH` (`HIVE_AGENT_SHIMS`, set in hive_terminal's local_tty).
 
 /// Runs the hook processor when the executable was started as
 /// `hive --agent-hook <agent>`. Returns `None` for a normal launch.
@@ -567,8 +567,8 @@ case "$1" in
   -v|--version|-h|--help|mcp|config|update|upgrade|install|doctor|plugin|plugins|setup-token|migrate-installer|auth|login|logout)
     exec "$real" "$@" ;;
 esac
-# Hive's hooks report this session; keep Warp's plugin quiet so events aren't doubled.
-unset WARP_CLI_AGENT_PROTOCOL_VERSION
+# Hive's hooks report this session; keep Hive's plugin quiet so events aren't doubled.
+unset HIVE_CLI_AGENT_PROTOCOL_VERSION
 exec "$real" --settings "$hooks_dir/claude-settings.json" "$@"
 "#;
 
@@ -583,7 +583,7 @@ esac
 exec "$real" "$@"
 "#;
 
-/// OpenCode loads Warp's status plugin for this session through an extra
+/// OpenCode loads Hive's status plugin for this session through an extra
 /// config file, which OpenCode merges with the user's own.
 const OPENCODE_SHIM_BODY: &str = r#"if [ -z "$OPENCODE_CONFIG" ]; then
   case "$("$real" --version 2>/dev/null)" in

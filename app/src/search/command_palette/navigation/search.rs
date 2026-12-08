@@ -2,9 +2,9 @@ use std::ops::Range;
 
 use fuzzy_match::match_indices_case_insensitive;
 use itertools::Itertools;
-use warp_search_core::data_source::QueryResult;
-use warp_search_core::mixer::SyncDataSource;
-use warpui::{AppContext, ModelHandle};
+use hive_search_core::data_source::QueryResult;
+use hive_search_core::mixer::SyncDataSource;
+use hiveui::{AppContext, ModelHandle};
 
 use crate::pane_group::PaneId;
 use crate::search::command_palette::navigation::DataSource;
@@ -247,10 +247,10 @@ mod full_text_searcher {
     use std::collections::HashMap;
 
     use itertools::Itertools;
-    use warp_search_core::data_source::QueryResult;
-    use warp_search_core::define_search_schema;
-    use warp_search_core::searcher::{DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR};
-    use warpui::{AppContext, ModelHandle};
+    use hive_search_core::data_source::QueryResult;
+    use hive_search_core::define_search_schema;
+    use hive_search_core::searcher::{DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR};
+    use hiveui::{AppContext, ModelHandle};
 
     use crate::pane_group::PaneId;
     use crate::search::command_palette::navigation::search::{

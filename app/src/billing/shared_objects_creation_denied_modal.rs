@@ -1,14 +1,14 @@
 use std::default::Default;
 
 use cloud_objects::ids::ServerId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warpui::fonts::Weight;
-use warpui::keymap::FixedBinding;
-use warpui::presenter::ChildView;
-use warpui::ui_components::components::{Coords, UiComponentStyles};
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hiveui::fonts::Weight;
+use hiveui::keymap::FixedBinding;
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::components::{Coords, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -16,7 +16,7 @@ use super::shared_objects_creation_denied_body::{
     SharedObjectsCreationDeniedBody, SharedObjectsCreationDeniedBodyEvent,
 };
 use crate::drive::DriveObjectType;
-use crate::drive::cloud_object_styling::warp_drive_icon_color;
+use crate::drive::cloud_object_styling::hive_drive_icon_color;
 use crate::modal::{Modal, ModalEvent};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::workspaces::workspace::CustomerType;
@@ -39,7 +39,7 @@ pub enum SharedObjectsCreationDeniedModalEvent {
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([FixedBinding::new(
         "escape",
@@ -132,14 +132,14 @@ impl SharedObjectsCreationDeniedModal {
         let (icon, icon_color) = match object_type {
             DriveObjectType::Notebook { is_ai_document } => (
                 Some(Icon::Notebook),
-                Some(Fill::Solid(warp_drive_icon_color(
+                Some(Fill::Solid(hive_drive_icon_color(
                     appearance,
                     DriveObjectType::Notebook { is_ai_document },
                 ))),
             ),
             DriveObjectType::Workflow => (
                 Some(Icon::Workflow),
-                Some(Fill::Solid(warp_drive_icon_color(
+                Some(Fill::Solid(hive_drive_icon_color(
                     appearance,
                     DriveObjectType::Workflow,
                 ))),

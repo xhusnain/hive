@@ -84,8 +84,8 @@ pub(super) async fn request_with_origin(
         .write_all(
             format!(
                 "GET /path?q=preserved HTTP/1.1\r\nHost: ingress.invalid\r\n\
-                 X-Warp-Preview-ID: {}\r\n\
-                 X-Warp-Preview-Port: {app_port}\r\n{origin}{extra}\r\n",
+                 X-Hive-Preview-ID: {}\r\n\
+                 X-Hive-Preview-Port: {app_port}\r\n{origin}{extra}\r\n",
                 preview(app_port).id
             )
             .as_bytes(),
@@ -108,7 +108,7 @@ async fn request_with_identity(
         .write_all(
             format!(
                 "GET /path?q=preserved HTTP/1.1\r\nHost: ingress.invalid\r\n\
-                 X-Warp-Preview-ID: {id}\r\nX-Warp-Preview-Port: {route_port}\r\n{extra}\r\n"
+                 X-Hive-Preview-ID: {id}\r\nX-Hive-Preview-Port: {route_port}\r\n{extra}\r\n"
             )
             .as_bytes(),
         )
@@ -222,7 +222,7 @@ async fn normalizes_host_and_forwarded_headers_without_rewriting_application_cre
     let mut proxy = Proxy::bind(0, Ports::new(vec![app_port])).await.unwrap();
     let port = proxy.port();
     let mut stream = request(port, app_port,
-        "Connection: close, x-remove-me\r\nX-Remove-Me: hidden\r\nAuthorization: Bearer application\r\nCookie: __session=secret; app=visible; __Host-warp_preview_ingress=secret\r\nX-Nsc-Other: secret\r\nX-Warp-Preview-Authorization: secret\r\nX-Forwarded-Host: preview.example\r\nX-Forwarded-Proto: https\r\nX-Forwarded-Port: 443\r\n").await;
+        "Connection: close, x-remove-me\r\nX-Remove-Me: hidden\r\nAuthorization: Bearer application\r\nCookie: __session=secret; app=visible; __Host-hive_preview_ingress=secret\r\nX-Nsc-Other: secret\r\nX-Hive-Preview-Authorization: secret\r\nX-Forwarded-Host: preview.example\r\nX-Forwarded-Proto: https\r\nX-Forwarded-Port: 443\r\n").await;
     let mut response = String::new();
     stream.read_to_string(&mut response).await.unwrap();
     assert!(response.starts_with("HTTP/1.1 200"));
@@ -241,7 +241,7 @@ async fn normalizes_host_and_forwarded_headers_without_rewriting_application_cre
         "secret",
         "x-remove-me",
         "x-nsc-",
-        "x-warp-preview-",
+        "x-hive-preview-",
         "preview.example",
     ] {
         assert!(!response.contains(absent), "{absent}: {response}");
@@ -264,7 +264,7 @@ async fn translates_same_origin_uuid_post_and_rejects_foreign_origin() {
         .write_all(
             format!(
                 "POST /submit HTTP/1.1\r\nHost: ingress.invalid\r\n\
-                 X-Warp-Preview-ID: {id}\r\nX-Warp-Preview-Port: {app_port}\r\n\
+                 X-Hive-Preview-ID: {id}\r\nX-Hive-Preview-Port: {app_port}\r\n\
                  Origin: {public_origin}\r\nX-Connections-HMR: 1\r\n\
                  Content-Length: {}\r\nConnection: close\r\n\r\n",
                 body.len()
@@ -324,7 +324,7 @@ async fn translates_destination_origin_and_normalizes_forwarded_headers() {
     ] {
         assert!(response.contains(expected), "{expected}: {response}");
     }
-    for absent in ["\"forwarded\"", "x-original-url", "x-warp-preview-"] {
+    for absent in ["\"forwarded\"", "x-original-url", "x-hive-preview-"] {
         assert!(!response.contains(absent), "{absent}: {response}");
     }
     assert!(response.contains("\"x-forwarded-for\": \"spoofed\""));
@@ -338,7 +338,7 @@ async fn translates_destination_origin_and_normalizes_forwarded_headers() {
     let (_, app_request) = response_without_origin.split_once("\r\n\r\n").unwrap();
     assert!(!app_request.contains("\"origin\""), "{app_request}");
     assert!(response_without_origin.starts_with("HTTP/1.1 200"));
-    assert!(!response_without_origin.contains("x-warp-preview-"));
+    assert!(!response_without_origin.contains("x-hive-preview-"));
 
     proxy.shutdown().await;
     target_task.abort();
@@ -380,28 +380,28 @@ async fn rejects_missing_ambiguous_or_unknown_preview_identity() {
     let id = preview(app_port).id;
     let preview_origin = preview(app_port).origin;
     let cases = [
-        format!("X-Warp-Preview-Port: {app_port}\r\n"),
-        format!("X-Warp-Preview-ID: invalid\r\nX-Warp-Preview-Port: {app_port}\r\n"),
+        format!("X-Hive-Preview-Port: {app_port}\r\n"),
+        format!("X-Hive-Preview-ID: invalid\r\nX-Hive-Preview-Port: {app_port}\r\n"),
         format!(
-            "X-Warp-Preview-ID: {}\r\n\
-             X-Warp-Preview-Port: {app_port}\r\nOrigin: {preview_origin}\r\n",
+            "X-Hive-Preview-ID: {}\r\n\
+             X-Hive-Preview-Port: {app_port}\r\nOrigin: {preview_origin}\r\n",
             Uuid::nil()
         ),
         format!(
-            "X-Warp-Preview-ID: {id}\r\n\
-             X-Warp-Preview-ID: {id}\r\nX-Warp-Preview-Port: {app_port}\r\n"
+            "X-Hive-Preview-ID: {id}\r\n\
+             X-Hive-Preview-ID: {id}\r\nX-Hive-Preview-Port: {app_port}\r\n"
         ),
         format!(
-            "X-Warp-Preview-ID: {id}\r\n\
-             X-Warp-Preview-Port: {app_port}\r\nOrigin: null\r\n"
+            "X-Hive-Preview-ID: {id}\r\n\
+             X-Hive-Preview-Port: {app_port}\r\nOrigin: null\r\n"
         ),
         format!(
-            "X-Warp-Preview-ID: {id}\r\n\
-             X-Warp-Preview-Port: {app_port}\r\nOrigin: https://unknown.example\r\n"
+            "X-Hive-Preview-ID: {id}\r\n\
+             X-Hive-Preview-Port: {app_port}\r\nOrigin: https://unknown.example\r\n"
         ),
         format!(
-            "X-Warp-Preview-ID: {id}\r\n\
-             X-Warp-Preview-Port: {app_port}\r\nOrigin: {preview_origin}\r\n\
+            "X-Hive-Preview-ID: {id}\r\n\
+             X-Hive-Preview-Port: {app_port}\r\nOrigin: {preview_origin}\r\n\
              Origin: {preview_origin}\r\n"
         ),
     ];
@@ -476,7 +476,7 @@ async fn rejects_arbitrary_destination_requests() {
         stream
             .write_all(
                 format!(
-                    "{target} HTTP/1.1\r\nHost: ingress.invalid\r\nX-Warp-Preview-ID: {id}\r\nX-Warp-Preview-Port: 12345\r\n\r\n"
+                    "{target} HTTP/1.1\r\nHost: ingress.invalid\r\nX-Hive-Preview-ID: {id}\r\nX-Hive-Preview-Port: 12345\r\n\r\n"
                 )
                 .as_bytes(),
             )
@@ -580,7 +580,7 @@ async fn rejects_missing_invalid_and_control_ports() {
         let port_header = if destination.is_empty() {
             String::new()
         } else {
-            format!("X-Warp-Preview-Port: {destination}\r\n")
+            format!("X-Hive-Preview-Port: {destination}\r\n")
         };
         stream
             .write_all(
@@ -686,7 +686,7 @@ async fn copies_upgraded_frames_after_http_reuse_and_closes_on_driver_shutdown()
     let response = headers(&mut stream).await;
     assert!(response.starts_with("HTTP/1.1 101"), "{response}");
     assert!(response.contains("sec-websocket-protocol: vite-hmr"));
-    assert!(!response.contains("x-warp-preview-"));
+    assert!(!response.contains("x-hive-preview-"));
     stream
         .write_all(&[0x81, 0x82, 1, 2, 3, 4, b'h' ^ 1, b'i' ^ 2])
         .await
@@ -784,7 +784,7 @@ fn preserves_non_ascii_cookie_bytes_while_removing_reserved_cookies() {
     headers.insert(
         http::header::COOKIE,
         HeaderValue::from_bytes(
-            b"app_session=abc123; display_name=Jos\xc3\xa9; __session=secret; __Host-warp_preview_ingress=secret",
+            b"app_session=abc123; display_name=Jos\xc3\xa9; __session=secret; __Host-hive_preview_ingress=secret",
         )
         .unwrap(),
     );

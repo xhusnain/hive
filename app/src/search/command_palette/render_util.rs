@@ -1,13 +1,13 @@
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::ContrastingColor;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::Element;
-use warpui::elements::{Align, ConstrainedBox, Container, Empty};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::ContrastingColor;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::Element;
+use hiveui::elements::{Align, ConstrainedBox, Container, Empty};
 
 /// Helper function to render an icon for any search item within the command palette with consistent
 /// styling.
@@ -26,7 +26,7 @@ pub fn render_search_item_icon(
         background_color.into_solid(),
         MinimumAllowedContrast::NonText,
     );
-    let icon_element = icon.to_warpui_icon(Fill::Solid(icon_color)).finish();
+    let icon_element = icon.to_hiveui_icon(Fill::Solid(icon_color)).finish();
     render_search_item_icon_inner(appearance, icon_element)
 }
 
@@ -50,5 +50,5 @@ fn render_search_item_icon_inner(
 }
 
 pub mod colors {
-    pub const WARP_AI: u32 = 0xF3B911FF;
+    pub const HIVE_AI: u32 = 0xF3B911FF;
 }

@@ -1,6 +1,6 @@
 use ai_types::AIConversationId;
 use uuid::Uuid;
-use warpui::{App, EntityId, ModelHandle};
+use hiveui::{App, EntityId, ModelHandle};
 
 use super::*;
 use crate::ai::agent::conversation::ConversationStatus;

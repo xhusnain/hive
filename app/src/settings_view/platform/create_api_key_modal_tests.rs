@@ -1,8 +1,8 @@
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_client::auth::AgentIdentity;
-use warpui::App;
-use warpui::platform::WindowStyle;
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_client::auth::AgentIdentity;
+use hiveui::App;
+use hiveui::platform::WindowStyle;
 
 use super::{ApiKeyType, CreateApiKeyModal};
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;

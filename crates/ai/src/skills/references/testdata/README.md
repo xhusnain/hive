@@ -1,7 +1,7 @@
 # Skill reference parser cases
 
 `cases.yaml` is the parity contract between the Go parser
-(`logic/factoryfile/skill_reference.go`) and the Rust parser in the `warp`
+(`logic/factoryfile/skill_reference.go`) and the Rust parser in the `hive`
 client: both run every case, and every error kind appears in at least one.
 Edit this directory here first, then copy it to the client verbatim. The
 parsing rules themselves live in PRODUCT.md (P3–P9, P18) and the parsers.

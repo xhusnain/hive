@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf, absolute};
 use anyhow::{Context as _, Result, anyhow, bail};
 use serde::Deserialize;
 use typed_path::{WindowsComponent, WindowsPath};
-use warp_cli::agent::Harness;
-use warp_util::path::file_exists_and_is_executable;
+use hive_cli::agent::Harness;
+use hive_util::path::file_exists_and_is_executable;
 
 use super::super::super::{AgentDriverError, HarnessSetupStage};
 use super::super::ThirdPartyHarness;
@@ -14,8 +14,8 @@ use super::super::codex::CodexHarness;
 use super::super::gemini::GeminiHarness;
 use super::launch::AcpLaunchSpec;
 
-const SIDECAR_ENV: &str = "WARP_HARNESS_SIDECAR";
-const MANIFEST_FILE: &str = "warp-harness.json";
+const SIDECAR_ENV: &str = "HIVE_HARNESS_SIDECAR";
+const MANIFEST_FILE: &str = "hive-harness.json";
 
 /// Unknown top-level sections are ignored so a sidecar can add ones for other transports
 /// without breaking clients that only know about ACP; the sections consumed here are strict.
@@ -36,7 +36,7 @@ struct Auth {
     runtime_error_patterns: Vec<String>,
 }
 
-/// How to launch and check a harness over ACP: either what its sidecar's `warp-harness.json`
+/// How to launch and check a harness over ACP: either what its sidecar's `hive-harness.json`
 /// declares, with the program resolved under the sidecar, or the built-in defaults used when
 /// there is no sidecar and the adapter is expected on `PATH`. Anything that depends on the
 /// sidecar's own layout is the launched program's business, not the client's.
@@ -225,7 +225,7 @@ fn default_adapter(
     Some(match harness {
         // The launcher the macOS and Windows agent packages put on `PATH` pins the adapter
         // version, so it wins over a globally installed copy of the upstream npm package. (The
-        // Linux sidecar hides the difference behind its `warp-acp` wrapper.)
+        // Linux sidecar hides the difference behind its `hive-acp` wrapper.)
         Harness::Claude => (
             DefaultAdapter {
                 preferred: "claude-code-acp",

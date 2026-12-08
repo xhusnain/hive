@@ -26,31 +26,31 @@ use toolbar_item::AgentToolbarItemKind;
 use voice_input::{
     StartListeningError, VoiceInputLifecycle, VoiceInputLifecycleState, VoiceSessionResult,
 };
-use warp_cli::agent::Harness;
-use warp_core::context_flag::ContextFlag;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::ContrastingColor;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{AnsiColorIdentifier, Fill};
+use hive_cli::agent::Harness;
+use hive_core::context_flag::ContextFlag;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::ContrastingColor;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{AnsiColorIdentifier, Fill};
 #[cfg(any(not(target_family = "wasm"), feature = "voice_input"))]
-use warp_errors::report_error;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
+use hive_errors::report_error;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
 #[cfg(not(target_family = "wasm"))]
-use warp_terminal::shell::ShellLaunchData;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::elements::{
+use hive_terminal::shell::ShellLaunchData;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::elements::{
     ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DispatchEventResult, Element, Empty, EventHandler, Flex, MainAxisAlignment, MainAxisSize,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, SavePosition,
     Shrinkable, Stack, Wrap, WrapFill, WrapFillEntireRun,
 };
-use warpui::{
+use hiveui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -1181,7 +1181,7 @@ impl AgentInputFooter {
     fn select_cli_file(&mut self, ctx: &mut ViewContext<Self>) {
         let window_id = ctx.window_id();
         let view_id = ctx.view_id();
-        let file_picker_config = warpui::platform::FilePickerConfiguration::new();
+        let file_picker_config = hiveui::platform::FilePickerConfiguration::new();
 
         ctx.open_file_picker(
             move |result, ctx| match result {
@@ -1417,7 +1417,7 @@ impl AgentInputFooter {
             // executor so it runs inside the container and targets the
             // container's shell / package layout. A common use case will be
             // running a 3p harness (e.g. Claude Code) inside a sandbox and
-            // needing the Warp plugin to integrate with it.
+            // needing the Hive plugin to integrate with it.
             Some(ShellLaunchData::DockerSandbox { .. }) => return false,
         };
 
@@ -1731,7 +1731,7 @@ impl AgentInputFooter {
                 .unwrap_or_else(|| appearance.theme().foreground().into_solid());
             left_buttons.add_child(
                 Container::new(
-                    ConstrainedBox::new(icon.to_warpui_icon(Fill::Solid(icon_color)).finish())
+                    ConstrainedBox::new(icon.to_hiveui_icon(Fill::Solid(icon_color)).finish())
                         .with_width(cli_icon_size)
                         .with_height(cli_icon_size)
                         .finish(),
@@ -1920,8 +1920,8 @@ impl AgentInputFooter {
         // For key-based toggling, validate the key state against current voice state.
         if let voice_input::VoiceInputToggledFrom::Key { state } = source {
             match (self.cli_voice_input_lifecycle.state(), state) {
-                (VoiceInputLifecycleState::Idle, warpui::event::KeyState::Released) => return,
-                (VoiceInputLifecycleState::Listening, warpui::event::KeyState::Pressed) => return,
+                (VoiceInputLifecycleState::Idle, hiveui::event::KeyState::Released) => return,
+                (VoiceInputLifecycleState::Listening, hiveui::event::KeyState::Pressed) => return,
                 _ => {}
             }
         }
@@ -2143,7 +2143,7 @@ impl AgentInputFooter {
         let is_force_enabled = is_in_cloud_context(&terminal_model);
         drop(terminal_model);
 
-        // Read directly from the conversation, same data source as the warping
+        // Read directly from the conversation, same data source as the hiveing
         // indicator footer's auto-approve chip.
         let is_active = BlocklistAIHistoryModel::as_ref(ctx)
             .active_conversation(self.terminal_view_id)
@@ -2421,8 +2421,8 @@ impl AgentInputFooter {
                             OffsetPositioning::offset_from_save_position_element(
                                 USAGE_BUTTON_SAVE_POSITION_ID,
                                 vec2f(0., 4.),
-                                warpui::elements::PositionedElementOffsetBounds::WindowByPosition,
-                                warpui::elements::PositionedElementAnchor::BottomRight,
+                                hiveui::elements::PositionedElementOffsetBounds::WindowByPosition,
+                                hiveui::elements::PositionedElementAnchor::BottomRight,
                                 ChildAnchor::TopRight,
                             )
                         }
@@ -2430,8 +2430,8 @@ impl AgentInputFooter {
                             OffsetPositioning::offset_from_save_position_element(
                                 USAGE_BUTTON_SAVE_POSITION_ID,
                                 vec2f(0., -4.),
-                                warpui::elements::PositionedElementOffsetBounds::WindowByPosition,
-                                warpui::elements::PositionedElementAnchor::TopRight,
+                                hiveui::elements::PositionedElementOffsetBounds::WindowByPosition,
+                                hiveui::elements::PositionedElementAnchor::TopRight,
                                 ChildAnchor::BottomRight,
                             )
                         }
@@ -2534,7 +2534,7 @@ impl View for AgentInputFooter {
         "AgentViewFooter"
     }
 
-    fn render(&self, app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         if self.should_render_cloud_mode_v2(app) {
             return self.render_cloud_mode_v2_footer(app);
         }
@@ -2687,7 +2687,7 @@ pub enum AgentInputFooterAction {
 impl TypedActionView for AgentInputFooter {
     type Action = AgentInputFooterAction;
 
-    fn handle_action(&mut self, action: &Self::Action, ctx: &mut warpui::ViewContext<Self>) {
+    fn handle_action(&mut self, action: &Self::Action, ctx: &mut hiveui::ViewContext<Self>) {
         match action {
             #[cfg(feature = "voice_input")]
             AgentInputFooterAction::ToggleVoiceInput => {
@@ -2991,10 +2991,10 @@ impl ActionButtonTheme for AgentInputButtonTheme {
         true
     }
 
-    fn font_properties(&self) -> Option<warpui::fonts::Properties> {
-        if warp_features::FeatureFlag::CloudModeInputV2.is_enabled() {
-            Some(warpui::fonts::Properties {
-                weight: warpui::fonts::Weight::Semibold,
+    fn font_properties(&self) -> Option<hiveui::fonts::Properties> {
+        if hive_features::FeatureFlag::CloudModeInputV2.is_enabled() {
+            Some(hiveui::fonts::Properties {
+                weight: hiveui::fonts::Weight::Semibold,
                 ..Default::default()
             })
         } else {
@@ -3061,7 +3061,7 @@ impl ActionButtonTheme for ActiveMicButtonTheme {
         true
     }
 
-    fn font_properties(&self) -> Option<warpui::fonts::Properties> {
+    fn font_properties(&self) -> Option<hiveui::fonts::Properties> {
         AgentInputButtonTheme.font_properties()
     }
 }
@@ -3103,10 +3103,10 @@ impl ActionButtonTheme for InstallPluginButtonTheme {
 /// Returns the log file path on success, or `None` if writing failed.
 #[cfg(not(target_family = "wasm"))]
 async fn write_install_log(agent: CLIAgent, err: &PluginInstallError) -> Option<PathBuf> {
-    let log_path = env::temp_dir().join("warp-plugin-install.log");
+    let log_path = env::temp_dir().join("hive-plugin-install.log");
     let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC");
     let contents = format!(
-        "Warp plugin installation — {agent:?}\n\
+        "Hive plugin installation — {agent:?}\n\
          {now}\n\
          \n\
          {log}",

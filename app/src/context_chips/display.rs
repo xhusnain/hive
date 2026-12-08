@@ -2,12 +2,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ai::document::{AIDocumentId, AIDocumentVersion};
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     ChildView, Clipped, Container, CrossAxisAlignment, Element, Flex, MainAxisAlignment,
     MainAxisSize, ParentElement, Wrap,
 };
-use warpui::{
+use hiveui::{
     AppContext, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity, TypedActionView,
     View, ViewContext, ViewHandle,
 };

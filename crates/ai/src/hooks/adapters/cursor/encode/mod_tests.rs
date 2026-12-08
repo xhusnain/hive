@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use chrono::{Local, TimeZone};
 use serde_json::{Value, json};
-use warp_terminal::event::ObservedExitStatus;
-use warp_terminal::model::BlockId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_terminal::event::ObservedExitStatus;
+use hive_terminal::model::BlockId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::*;
 use crate::agent::FileLocations;
@@ -213,7 +213,7 @@ fn unknown_common_fields_are_absent_or_null_rather_than_invented() {
 }
 
 #[test]
-fn cursor_version_and_warp_version_both_carry_warps_version() {
+fn cursor_version_and_hive_version_both_carry_hives_version() {
     let input = encode(
         CursorEvent::Stop,
         HookPayload::TurnStop {
@@ -222,7 +222,7 @@ fn cursor_version_and_warp_version_both_carry_warps_version() {
         },
     );
     assert_eq!(input["cursor_version"], "v0.2026.01.01");
-    assert_eq!(input["warp_version"], "v0.2026.01.01");
+    assert_eq!(input["hive_version"], "v0.2026.01.01");
     assert_eq!(input["status"], "error");
     assert_eq!(input["loop_count"], 2);
     assert_eq!(
@@ -634,7 +634,7 @@ fn tool_output_summarizes_binary_content_and_keeps_text() {
 }
 
 #[test]
-fn events_warp_does_not_fire_encode_only_the_common_fields() {
+fn events_hive_does_not_fire_encode_only_the_common_fields() {
     let input = encode(
         CursorEvent::SessionEnd,
         HookPayload::SessionStart {
@@ -660,7 +660,7 @@ fn events_warp_does_not_fire_encode_only_the_common_fields() {
             "model_params",
             "transcript_path",
             "user_email",
-            "warp_version",
+            "hive_version",
             "workspace_roots",
         ]
     );

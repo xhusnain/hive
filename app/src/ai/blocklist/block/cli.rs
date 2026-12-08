@@ -12,21 +12,21 @@ use parking_lot::{FairMutex, RwLock};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use settings::Setting as _;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::content::buffer::InitialBufferState;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockId;
-use warp_terminal::shell::ShellLaunchData;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::new_scrollable::SingleAxisConfig;
-use warpui::elements::{
+use hive_core::semantic_selection::SemanticSelection;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::content::buffer::InitialBufferState;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockId;
+use hive_terminal::shell::ShellLaunchData;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::new_scrollable::SingleAxisConfig;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, ClippedScrollStateHandle, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, DragBarSide, DropShadow, Empty, Expanded, Fill, Flex,
     FormattedTextElement, Highlight, HighlightedHyperlink, Hoverable, MainAxisAlignment,
@@ -35,11 +35,11 @@ use warpui::elements::{
     ResizableStateHandle, SavePosition, SelectableArea, SelectionHandle, Shrinkable,
     SizeConstraintCondition, SizeConstraintSwitch, Stack, Text, resizable_state_handle,
 };
-use warpui::fonts::{Properties, Style, Weight};
-use warpui::keymap::{EditableBinding, Keystroke};
-use warpui::platform::{Cursor, OperatingSystem};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::{Properties, Style, Weight};
+use hiveui::keymap::{EditableBinding, Keystroke};
+use hiveui::platform::{Cursor, OperatingSystem};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -131,8 +131,8 @@ const HAS_PENDING_NON_TRANSFER_CONTROL_ACTION_CONTEXT_KEY: &str =
 const BLOCKED_ACTION_MESSAGE_FOR_TRANSFER_CONTROL: &str = "Agent is asking you to take control.";
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::FixedBinding;
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::FixedBinding;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([
         FixedBinding::new(
@@ -969,7 +969,7 @@ impl View for CLISubagentView {
         "CLISubagentView"
     }
 
-    fn render(&self, app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         let terminal_model = self.terminal_model.lock();
         let Some(block) = terminal_model.block_list().block_with_id(&self.block_id) else {
             return Empty::new().finish();
@@ -1209,10 +1209,10 @@ impl View for CLISubagentView {
             // opt out so developers still see every transport failure aggressively.
             if !error.should_suppress_during_recovery() {
                 output_border = Border::all(1.).with_border_color(theme.ui_error_color());
-                let conversation_uses_warp_credits_instead_of_chatgpt = self
+                let conversation_uses_hive_credits_instead_of_chatgpt = self
                     .model
                     .conversation(app)
-                    .is_some_and(|conversation| conversation.use_warp_credits_instead_of_chatgpt());
+                    .is_some_and(|conversation| conversation.use_hive_credits_instead_of_chatgpt());
                 output_items.add_child(render_failed_output(
                     FailedOutputProps {
                         error,
@@ -1226,7 +1226,7 @@ impl View for CLISubagentView {
                         // The CLI subagent block cannot resume the conversation itself; the
                         // user takes over instead.
                         chatgpt_subscription_actions: None,
-                        conversation_uses_warp_credits_instead_of_chatgpt,
+                        conversation_uses_hive_credits_instead_of_chatgpt,
                         icon_right_margin: AVATAR_RIGHT_MARGIN,
                     },
                     app,
@@ -1451,7 +1451,7 @@ impl View for CLISubagentView {
             .finish()
     }
 
-    fn keymap_context(&self, app: &AppContext) -> warpui::keymap::Context {
+    fn keymap_context(&self, app: &AppContext) -> hiveui::keymap::Context {
         let mut context = Self::default_keymap_context();
 
         let terminal_model = self.terminal_model.lock();
@@ -1628,7 +1628,7 @@ fn render_action(action: AIAgentActionType, app: &AppContext) -> Option<Box<dyn 
 
     let icon = Container::new(
         ConstrainedBox::new(
-            warpui::elements::Icon::new(icon.into(), internal_colors::neutral_5(theme)).finish(),
+            hiveui::elements::Icon::new(icon.into(), internal_colors::neutral_5(theme)).finish(),
         )
         .with_width(icon_size(app))
         .with_height(icon_size(app))
@@ -1670,7 +1670,7 @@ fn render_web_search(query: Option<String>, app: &AppContext) -> Box<dyn Element
 
     let icon = Container::new(
         ConstrainedBox::new(
-            warpui::elements::Icon::new(Icon::Search.into(), internal_colors::neutral_5(theme))
+            hiveui::elements::Icon::new(Icon::Search.into(), internal_colors::neutral_5(theme))
                 .finish(),
         )
         .with_width(icon_size(app))
@@ -1903,7 +1903,7 @@ fn render_permissions_speedbump(
     .with_hyperlink_font_color(internal_colors::accent_fg_strong(theme).into())
     .register_default_click_handlers(|_, ctx, _| {
         ctx.dispatch_typed_action(WorkspaceAction::ShowSettingsPage(
-            SettingsSection::WarpAgent,
+            SettingsSection::HiveAgent,
         ));
     })
     .finish();

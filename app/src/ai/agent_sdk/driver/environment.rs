@@ -14,16 +14,16 @@ use futures::channel::oneshot;
 use futures::future::{Either, join_all, select};
 use instant::Instant;
 use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
-use warp_cli::agent::{
+use hive_cli::agent::{
     RepositoryForge, RepositoryHeadRef, RepositoryIdentity, RepositoryPreparationOverride,
 };
-use warp_completer::completer::CommandExitStatus;
-use warp_core::command::ExitCode;
-use warp_core::{safe_info, safe_warn};
-use warp_terminal::model::BlockId;
-use warp_terminal::shell::{ShellType, shell_escape_single_quotes};
-use warpui::r#async::{FutureExt, Timer};
-use warpui::{ModelContext, ModelSpawner, SingletonEntity};
+use hive_completer::completer::CommandExitStatus;
+use hive_core::command::ExitCode;
+use hive_core::{safe_info, safe_warn};
+use hive_terminal::model::BlockId;
+use hive_terminal::shell::{ShellType, shell_escape_single_quotes};
+use hiveui::r#async::{FutureExt, Timer};
+use hiveui::{ModelContext, ModelSpawner, SingletonEntity};
 
 #[cfg(feature = "local_fs")]
 use super::cache_setup;
@@ -248,7 +248,7 @@ pub(crate) struct WorkspaceConfiguration {
     pub source_repos: Vec<SourceRepo>,
     pub deferred_repos: Vec<ResolvedRepository>,
     pub setup_commands: Vec<String>,
-    /// Overrides `WARP_SKILL_DIRS` when present, including an empty list.
+    /// Overrides `HIVE_SKILL_DIRS` when present, including an empty list.
     pub factory_skill_dirs: Option<Vec<PathBuf>>,
     /// The server-provided Factory definition folders within `factory_skill_dirs`, before
     /// configured-skill folders are merged in. Only these are scanned for skill reference files.
@@ -587,12 +587,12 @@ pub(crate) fn merge_repos_deduped(
 
 /// Environment variable carrying the authenticated remote URL of a Factory's
 /// definition repository. Dispatch attaches it only to runs that execute as a
-/// Factory agent whose Factory definition lives in a Warp-managed repository.
-pub(crate) const FACTORY_REPO_CLONE_URL_ENV_VAR: &str = "WARP_FACTORY_REPO_CLONE_URL";
+/// Factory agent whose Factory definition lives in a Hive-managed repository.
+pub(crate) const FACTORY_REPO_CLONE_URL_ENV_VAR: &str = "HIVE_FACTORY_REPO_CLONE_URL";
 
 /// Environment variable carrying the directory, relative to the working
 /// directory, that the Factory definition repository is cloned into.
-pub(crate) const FACTORY_REPO_DIR_ENV_VAR: &str = "WARP_FACTORY_REPO_DIR";
+pub(crate) const FACTORY_REPO_DIR_ENV_VAR: &str = "HIVE_FACTORY_REPO_DIR";
 
 /// Prepends the setup command that clones a Factory's definition repository
 /// when the dispatch attached the clone variables to this run, so the checkout
@@ -855,7 +855,7 @@ async fn prepare_environment_impl(
     // command, or anything else run above) has claimed it yet. This runs
     // after setup commands specifically so a customer's own git identity
     // config always wins: repo-local config always beats `--global` config
-    // regardless of write order, so applying Warp's own fallback any earlier
+    // regardless of write order, so applying Hive's own fallback any earlier
     // would permanently shadow a later customer override. Runs even if a
     // setup command failed, so whatever happens next (e.g. a failure-linger
     // session) still has a usable identity for every repo.

@@ -1,8 +1,8 @@
 use ai::skills::SkillReference;
-use warp_search_core::data_source::Query;
-use warp_search_core::mixer::{SearchMixer, SearchMixerEvent};
-use warpui::elements::ChildView;
-use warpui::{Element, Entity, EntityId, ModelHandle, View, ViewContext, ViewHandle};
+use hive_search_core::data_source::Query;
+use hive_search_core::mixer::{SearchMixer, SearchMixerEvent};
+use hiveui::elements::ChildView;
+use hiveui::{Element, Entity, EntityId, ModelHandle, View, ViewContext, ViewHandle};
 
 use crate::ai::blocklist::agent_view::AgentViewController;
 use crate::terminal::input::buffer_model::{InputBufferModel, InputBufferUpdateEvent};
@@ -175,7 +175,7 @@ impl View for InlineSkillSelectorView {
         "InlineSkillSelectorView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
         ChildView::new(&self.menu_view).finish()
     }
 }

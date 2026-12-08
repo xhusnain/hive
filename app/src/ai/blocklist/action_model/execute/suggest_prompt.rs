@@ -4,8 +4,8 @@ use ai_types::{AIAgentActionId, AIConversationId};
 use futures::FutureExt;
 use futures::channel::oneshot;
 use futures::future::BoxFuture;
-use warp_features::FeatureFlag;
-use warpui::{Entity, ModelContext};
+use hive_features::FeatureFlag;
+use hiveui::{Entity, ModelContext};
 
 use crate::ai::agent::AIAgentAction;
 use crate::ai::blocklist::action_model::execute::{

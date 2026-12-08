@@ -26,40 +26,40 @@ use driver::git_credentials::restricted::{CredentialStoreGuard, ManagedStoreOwne
 pub(crate) use driver::harness::{ClaudeHarness, task_env_vars, validate_cli_installed};
 use telemetry::CliTelemetryEvent;
 use tracing::Instrument as _;
-use warp_cli::agent::{
+use hive_cli::agent::{
     AgentCommand, AgentProfileCommand, Harness, HarnessTransport, OutputFormat, Prompt,
     RunAgentArgs,
 };
-use warp_cli::api_key::ApiKeyCommand;
-use warp_cli::artifact::ArtifactCommand;
-use warp_cli::environment::{EnvironmentCommand, ImageCommand};
-use warp_cli::federate::FederateCommand;
-use warp_cli::harness_support::{HarnessSupportCommand, ReportArtifactCommand, TaskStatus};
-use warp_cli::integration::IntegrationCommand;
-use warp_cli::mcp::{MCPCommand, MCPSpec};
-use warp_cli::memory_store::{MemoryCommand, MemoryStoreCommand};
-use warp_cli::model::ModelCommand;
-use warp_cli::provider::ProviderCommand;
-use warp_cli::runner::RunnerCommand;
-use warp_cli::schedule::ScheduleSubcommand;
-use warp_cli::secret::SecretCommand;
-use warp_cli::share::ShareRequest;
-use warp_cli::skill::SkillSpec;
-use warp_cli::task::{MessageCommand, TaskCommand};
-use warp_cli::{CliCommand, GlobalOptions, OZ_HARNESS_ENV};
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_graphql::object_permissions::OwnerType;
-use warp_graphql::queries::execution_config::ExecutionConfiguration;
-use warp_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
-use warp_isolation_platform::IsolationPlatformError;
+use hive_cli::api_key::ApiKeyCommand;
+use hive_cli::artifact::ArtifactCommand;
+use hive_cli::environment::{EnvironmentCommand, ImageCommand};
+use hive_cli::federate::FederateCommand;
+use hive_cli::harness_support::{HarnessSupportCommand, ReportArtifactCommand, TaskStatus};
+use hive_cli::integration::IntegrationCommand;
+use hive_cli::mcp::{MCPCommand, MCPSpec};
+use hive_cli::memory_store::{MemoryCommand, MemoryStoreCommand};
+use hive_cli::model::ModelCommand;
+use hive_cli::provider::ProviderCommand;
+use hive_cli::runner::RunnerCommand;
+use hive_cli::schedule::ScheduleSubcommand;
+use hive_cli::secret::SecretCommand;
+use hive_cli::share::ShareRequest;
+use hive_cli::skill::SkillSpec;
+use hive_cli::task::{MessageCommand, TaskCommand};
+use hive_cli::{CliCommand, GlobalOptions, OZ_HARNESS_ENV};
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_graphql::object_permissions::OwnerType;
+use hive_graphql::queries::execution_config::ExecutionConfiguration;
+use hive_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
+use hive_isolation_platform::IsolationPlatformError;
 #[cfg(not(target_family = "wasm"))]
-use warp_logging::log_file_path;
-use warp_managed_secrets::{ManagedSecretValue, convert_task_secrets};
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_client::iap::{IapManager, IapManagerEvent};
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, Entity, ModelSpawner, SingletonEntity};
+use hive_logging::log_file_path;
+use hive_managed_secrets::{ManagedSecretValue, convert_task_secrets};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_client::iap::{IapManager, IapManagerEvent};
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, Entity, ModelSpawner, SingletonEntity};
 
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::api::convert_conversation::{
@@ -197,7 +197,7 @@ async fn configure_bedrock_oidc_credentials<E: Entity>(
 }
 
 pub(crate) fn run_environment_checkout(
-    args: &warp_cli::environment_checkout::EnvironmentCheckoutArgs,
+    args: &hive_cli::environment_checkout::EnvironmentCheckoutArgs,
 ) -> anyhow::Result<()> {
     #[cfg(feature = "local_fs")]
     {
@@ -212,7 +212,7 @@ pub(crate) fn run_environment_checkout(
     }
 }
 
-/// Run a Warp CLI command.
+/// Run a Hive CLI command.
 #[tracing::instrument(name = "agent_sdk::run", skip_all, err, fields(tags.cloud_agent = true))]
 pub fn run(
     ctx: &mut AppContext,
@@ -274,7 +274,7 @@ fn dispatch_command(
             schedule::run(ctx, global_options, schedule_cmd)
         }
         CliCommand::Secret(secret_cmd) => {
-            if !FeatureFlag::WarpManagedSecrets.is_enabled() {
+            if !FeatureFlag::HiveManagedSecrets.is_enabled() {
                 return Err(anyhow::anyhow!("invalid value 'secret'"));
             }
             secret::run(ctx, global_options, secret_cmd)
@@ -617,7 +617,7 @@ fn build_server_side_task(
 }
 
 /// Names the variable whose non-empty value marks a Factory run.
-const FACTORY_ID_ENV: &str = "WARP_FACTORY_ID";
+const FACTORY_ID_ENV: &str = "HIVE_FACTORY_ID";
 
 fn factory_repository_contract(
     task_id: Option<AmbientAgentTaskId>,
@@ -807,11 +807,11 @@ fn log_factory_experimental_config(
     experimental: Option<&serde_json::Map<String, serde_json::Value>>,
 ) {
     match experimental {
-        Some(values) => warp_core::safe_info!(
+        Some(values) => hive_core::safe_info!(
             safe: ("factory_experimental_config state=read_uninterpreted key_count={}", values.len()),
             full: ("factory_experimental_config state=read_uninterpreted key_count={}", values.len())
         ),
-        None => warp_core::safe_info!(
+        None => hive_core::safe_info!(
             safe: ("factory_experimental_config state=absent key_count=0"),
             full: ("factory_experimental_config state=absent key_count=0")
         ),
@@ -881,7 +881,7 @@ fn run_task(
                 ));
             }
             match conv_cmd {
-                warp_cli::task::ConversationCommand::Get(args) => {
+                hive_cli::task::ConversationCommand::Get(args) => {
                     ambient::get_conversation(ctx, args.conversation_id)
                 }
             }
@@ -900,11 +900,11 @@ struct ExecutionTaskData {
     attachments: anyhow::Result<Vec<TaskAttachment>>,
 }
 
-impl warpui::Entity for AgentDriverRunner {
+impl hiveui::Entity for AgentDriverRunner {
     type Event = ();
 }
 
-impl warpui::SingletonEntity for AgentDriverRunner {}
+impl hiveui::SingletonEntity for AgentDriverRunner {}
 
 fn resolve_agent_driver_team_scope(
     args: &RunAgentArgs,
@@ -980,18 +980,18 @@ impl AgentDriverRunner {
                     .map_err(AgentDriverError::ConfigBuildFailed)?
             };
 
-            // Wait for Warp Drive to sync before building the task config, since
+            // Wait for Hive Drive to sync before building the task config, since
             // prompt resolution (SavedPrompt -> workflow lookup) and environment
             // resolution (CloudAmbientAgentEnvironment lookup) depend on it.
             setup_events
-                .record_result(SetupStep::WarpDriveSync, async {
+                .record_result(SetupStep::HiveDriveSync, async {
                     if foreground
-                        .spawn(|_, ctx| common::refresh_warp_drive(ctx))
+                        .spawn(|_, ctx| common::refresh_hive_drive(ctx))
                         .await?
                         .await
                         .is_err()
                     {
-                        return Err(AgentDriverError::WarpDriveSyncFailed);
+                        return Err(AgentDriverError::HiveDriveSyncFailed);
                     }
                     Ok(())
                 })
@@ -1226,7 +1226,7 @@ impl AgentDriverRunner {
             std::env::var_os(FACTORY_ID_ENV),
         );
         let (workload_token, no_isolation) =
-            match warp_isolation_platform::issue_workload_token(Some(Duration::from_mins(5))).await
+            match hive_isolation_platform::issue_workload_token(Some(Duration::from_mins(5))).await
             {
                 Ok(token) => (token.token, false),
                 Err(IsolationPlatformError::NoIsolationPlatformDetected) => (String::new(), true),
@@ -1247,7 +1247,7 @@ impl AgentDriverRunner {
             },
             retry::is_transient_graphql_or_http_error,
             |delay| async move {
-                warpui::r#async::Timer::after(delay).await;
+                hiveui::r#async::Timer::after(delay).await;
             },
             |attempts_made| match attempts_made {
                 0 => Some(Duration::from_millis(250)),
@@ -1288,7 +1288,7 @@ impl AgentDriverRunner {
                 async move {
                     driver::git_credentials::ensure_workload_token_available()?;
 
-                    let workload_token = warp_isolation_platform::issue_workload_token(Some(
+                    let workload_token = hive_isolation_platform::issue_workload_token(Some(
                         std::time::Duration::from_secs(5 * 60),
                     ))
                     .await
@@ -1308,7 +1308,7 @@ impl AgentDriverRunner {
             },
             driver::git_credentials::is_retryable,
             |delay| async move {
-                warpui::r#async::Timer::after(delay).await;
+                hiveui::r#async::Timer::after(delay).await;
             },
             |attempts_made| {
                 driver::git_credentials::GIT_CREDENTIALS_BOOTSTRAP_BACKOFF
@@ -1361,7 +1361,7 @@ impl AgentDriverRunner {
         // server fetch below — other forges (GitLab, Azure DevOps) get their
         // credentials exclusively from the server.
         let git_credentials_configured_with_gh =
-            warp_isolation_platform::detect().is_none() && configure_git_credentials_with_github;
+            hive_isolation_platform::detect().is_none() && configure_git_credentials_with_github;
         if git_credentials_configured_with_gh {
             foreground
                 .spawn(|_, _| {
@@ -1519,7 +1519,7 @@ impl AgentDriverRunner {
                 )
             });
         let github_credential_mode = driver::git_credentials::credential_mode(
-            std::env::var("WARP_GITHUB_CREDENTIAL_MODE").ok().as_deref(),
+            std::env::var("HIVE_GITHUB_CREDENTIAL_MODE").ok().as_deref(),
         )
         .map_err(AgentDriverError::ConfigBuildFailed)?;
         if let Some(task_id_str) = args.task_id.as_ref() {
@@ -1749,7 +1749,7 @@ impl AgentDriverRunner {
     }
 
     /// Creates a new task on the server for this agent run, sets the task ID on the driver
-    /// options, and updates the Server API provider so that all subsequent requests to warp-server
+    /// options, and updates the Server API provider so that all subsequent requests to hive-server
     /// contain this new task ID.
     async fn initialize_new_task(
         foreground: &ModelSpawner<Self>,
@@ -1798,7 +1798,7 @@ impl AgentDriverRunner {
         driver_options.task_id = Some(task_id);
         driver_options.github_credential_mode = mode;
         if servers.values().any(|server| {
-            server.get("warp_id").and_then(serde_json::Value::as_str) == Some("github")
+            server.get("hive_id").and_then(serde_json::Value::as_str) == Some("github")
         }) {
             driver_options.strict_mcp_startup = true;
         }
@@ -2092,12 +2092,12 @@ impl AgentDriverRunner {
         let harness_name = harness.to_string();
         let _ = foreground
             .spawn(move |_, ctx| {
-                use warp_core::telemetry::TelemetryEvent as _;
+                use hive_core::telemetry::TelemetryEvent as _;
                 let event = driver::harness::ThirdPartyHarnessTelemetryEvent::TransportFallback {
                     harness: harness_name,
                     reason: reason.as_str(),
                 };
-                warp_core::send_telemetry_from_app_ctx!(event, ctx);
+                hive_core::send_telemetry_from_app_ctx!(event, ctx);
             })
             .await;
     }
@@ -2351,7 +2351,7 @@ fn launch_command(
         return dispatch_command(ctx, command, global_options);
     }
 
-    let cli_name = warp_cli::binary_name().unwrap_or_else(|| "warp".to_string());
+    let cli_name = hive_cli::binary_name().unwrap_or_else(|| "hive".to_string());
     authenticate_then_execute(
         global_options.api_key.clone(),
         &format!("Please log in again with `{cli_name} login` to continue."),
@@ -2375,8 +2375,8 @@ pub fn authenticate_then_execute(
         return Err(anyhow::anyhow!("You are not logged in. {}", login_hint));
     };
 
-    // On staging the warp-server is fronted by IAP, so establish an IAP token
-    // before *any* warp-server request.
+    // On staging the hive-server is fronted by IAP, so establish an IAP token
+    // before *any* hive-server request.
     let iap = IapManager::handle(ctx);
     if !iap.as_ref(ctx).is_enabled() || iap.as_ref(ctx).has_valid_token() {
         authenticate_and_execute(
@@ -2417,7 +2417,7 @@ pub fn authenticate_then_execute(
                 handled = true;
                 execute = None;
                 report_fatal_error(
-                    anyhow::anyhow!("Timed out establishing IAP access to warp-server."),
+                    anyhow::anyhow!("Timed out establishing IAP access to hive-server."),
                     ctx,
                 );
             }
@@ -2461,7 +2461,7 @@ fn authenticate_and_execute(
                 execute_once = None;
                 let auth_state = AuthStateProvider::handle(ctx).as_ref(ctx).get();
                 let message = if auth_state.is_api_key_authenticated() {
-                    "Your API key is invalid. Please provide a valid key via '--api-key' or the WARP_API_KEY environment variable.".to_string()
+                    "Your API key is invalid. Please provide a valid key via '--api-key' or the HIVE_API_KEY environment variable.".to_string()
                 } else {
                     format!("Your credentials are invalid. {} If it appears that you are already logged in, log out and log in again.", login_hint)
                 };
@@ -2485,9 +2485,9 @@ fn authenticate_and_execute(
     });
 }
 
-/// Check if we're running within Warp (for example, if this is an invocation of the Warp CLI
-/// within a Warp terminal session).
-pub fn is_running_in_warp() -> bool {
+/// Check if we're running within Hive (for example, if this is an invocation of the Hive CLI
+/// within a Hive terminal session).
+pub fn is_running_in_hive() -> bool {
     std::env::var("TERM_PROGRAM")
         .map(|v| v == "Hive")
         .unwrap_or(false)

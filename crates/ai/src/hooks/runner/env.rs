@@ -8,54 +8,54 @@ use std::path::PathBuf;
 
 use crate::hooks::model::{HOOK_PROTOCOL_VERSION, HookFormat};
 
-/// Variables Warp's own process may carry that a hook must not inherit: every Warp-owned
-/// credential Warp reads from its own environment (the CLI API key, the workload token a cloud
+/// Variables Hive's own process may carry that a hook must not inherit: every Hive-owned
+/// credential Hive reads from its own environment (the CLI API key, the workload token a cloud
 /// run uses to fetch its secrets and git-host credentials, and the tracing token); the credentials
 /// the server puts in a cloud agent's launch environment (a staging access token, the factory
 /// definition repository's clone URL, which can embed a token, and the GitHub token issued for the
 /// agent), because a factory's hooks get none of the run's credentials; and the session identity
-/// and shell-bootstrap switches an enclosing Warp terminal exports to the shells it starts
-/// (present when Warp itself was launched from inside a Warp tab). A Warp-owned credential Warp
+/// and shell-bootstrap switches an enclosing Hive terminal exports to the shells it starts
+/// (present when Hive itself was launched from inside a Hive tab). A Hive-owned credential Hive
 /// learns to read from its environment belongs here; third-party keys a worker injected
 /// (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) pass through, as they do to the agent's own shell.
 pub const HOST_SCRUB_LIST: &[&str] = &[
-    "WARP_API_KEY",
-    "WARP_WORKLOAD_TOKEN",
-    "WARP_CLOUD_AGENT_OTLP_TOKEN",
-    "WARP_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT",
-    "WARP_STAGING_IAP_BOOTSTRAP_JWT",
-    "WARP_FACTORY_REPO_CLONE_URL",
+    "HIVE_API_KEY",
+    "HIVE_WORKLOAD_TOKEN",
+    "HIVE_CLOUD_AGENT_OTLP_TOKEN",
+    "HIVE_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT",
+    "HIVE_STAGING_IAP_BOOTSTRAP_JWT",
+    "HIVE_FACTORY_REPO_CLONE_URL",
     "GITHUB_PERSONAL_ACCESS_TOKEN",
-    "WARP_IS_LOCAL_SHELL_SESSION",
-    "WARP_HONOR_PS1",
-    "WARP_USE_SSH_WRAPPER",
-    "WARP_SSH_REUSE_CONTROL_MASTER",
-    "WARP_SHELL_DEBUG_MODE",
-    "WARP_PROMPT_NODE_VERSION_ENABLED",
-    "WARP_PATH_APPEND",
-    "WARP_INITIAL_WORKING_DIR",
-    "WARP_INITIAL_HISTFILESIZE",
-    "WARP_INITIAL_HISTSIZE",
-    "WARP_TERMINAL_SESSION_UUID",
-    "WARP_FOCUS_URL",
-    "WARP_CLIENT_VERSION",
-    "WARP_CLI_AGENT_PROTOCOL_VERSION",
+    "HIVE_IS_LOCAL_SHELL_SESSION",
+    "HIVE_HONOR_PS1",
+    "HIVE_USE_SSH_WRAPPER",
+    "HIVE_SSH_REUSE_CONTROL_MASTER",
+    "HIVE_SHELL_DEBUG_MODE",
+    "HIVE_PROMPT_NODE_VERSION_ENABLED",
+    "HIVE_PATH_APPEND",
+    "HIVE_INITIAL_WORKING_DIR",
+    "HIVE_INITIAL_HISTFILESIZE",
+    "HIVE_INITIAL_HISTSIZE",
+    "HIVE_TERMINAL_SESSION_UUID",
+    "HIVE_FOCUS_URL",
+    "HIVE_CLIENT_VERSION",
+    "HIVE_CLI_AGENT_PROTOCOL_VERSION",
     "SSH_SOCKET_DIR",
 ];
 
-/// Name prefixes removed from the host environment. `WARP_METADATA_*` is where a worker injects
+/// Name prefixes removed from the host environment. `HIVE_METADATA_*` is where a worker injects
 /// run metadata, which managed secrets can be stored under.
-pub const HOST_SCRUB_PREFIXES: &[&str] = &["WARP_METADATA_"];
+pub const HOST_SCRUB_PREFIXES: &[&str] = &["HIVE_METADATA_"];
 
-/// Variables only Warp sets. They are removed from the host environment, dropped from the
-/// hook-session environment, and written last, so a hook sees Warp's own value or nothing.
+/// Variables only Hive sets. They are removed from the host environment, dropped from the
+/// hook-session environment, and written last, so a hook sees Hive's own value or nothing.
 pub const PROTECTED_NAMES: &[&str] = &[
-    "WARP_PROJECT_DIR",
-    "WARP_VERSION",
-    "WARP_HOOK_PROTOCOL_VERSION",
-    "WARP_RUN_ID",
-    "WARP_USER_EMAIL",
-    "WARP_CODE_REMOTE",
+    "HIVE_PROJECT_DIR",
+    "HIVE_VERSION",
+    "HIVE_HOOK_PROTOCOL_VERSION",
+    "HIVE_RUN_ID",
+    "HIVE_USER_EMAIL",
+    "HIVE_CODE_REMOTE",
     "CURSOR_PROJECT_DIR",
     "CURSOR_VERSION",
     "CURSOR_USER_EMAIL",
@@ -83,7 +83,7 @@ pub struct HookIdentity {
     /// The format of the hook's source. Vendor aliases follow it, not where the file lives.
     pub format: HookFormat,
     pub project_dir: PathBuf,
-    pub warp_version: String,
+    pub hive_version: String,
     pub run_id: Option<String>,
     pub user_email: Option<String>,
     /// Whether the run's workspace is remote from the user's machine.
@@ -124,7 +124,7 @@ pub fn host_environment(runner: &RunnerEnvironment) -> Vec<(OsString, OsString)>
         put("PATH", path.clone());
     }
     put(
-        "WARP_HOOK_PROTOCOL_VERSION",
+        "HIVE_HOOK_PROTOCOL_VERSION",
         runner.protocol_version.to_string().into(),
     );
     variables
@@ -151,26 +151,26 @@ pub fn invocation_environment(
     }
 
     let project_dir = hook.project_dir.clone().into_os_string();
-    put("WARP_PROJECT_DIR", project_dir.clone());
-    put("WARP_VERSION", hook.warp_version.clone().into());
+    put("HIVE_PROJECT_DIR", project_dir.clone());
+    put("HIVE_VERSION", hook.hive_version.clone().into());
     put(
-        "WARP_HOOK_PROTOCOL_VERSION",
+        "HIVE_HOOK_PROTOCOL_VERSION",
         HOOK_PROTOCOL_VERSION.to_string().into(),
     );
     if let Some(run_id) = &hook.run_id {
-        put("WARP_RUN_ID", run_id.into());
+        put("HIVE_RUN_ID", run_id.into());
     }
     if let Some(email) = &hook.user_email {
-        put("WARP_USER_EMAIL", email.into());
+        put("HIVE_USER_EMAIL", email.into());
     }
     if hook.remote {
-        put("WARP_CODE_REMOTE", "true".into());
+        put("HIVE_CODE_REMOTE", "true".into());
     }
 
     match hook.format {
         HookFormat::Cursor => {
             put("CURSOR_PROJECT_DIR", project_dir.clone());
-            put("CURSOR_VERSION", hook.warp_version.clone().into());
+            put("CURSOR_VERSION", hook.hive_version.clone().into());
             if let Some(email) = &hook.user_email {
                 put("CURSOR_USER_EMAIL", email.into());
             }

@@ -1,6 +1,6 @@
 use ai::llm_id::LLMId;
 use url::Url;
-use warpui::App;
+use hiveui::App;
 
 use super::*;
 use crate::ai::llms::{AvailableLLMs, LLMInfo, LLMPreferences, ModelsByFeature};
@@ -20,7 +20,7 @@ fn team_request_scope() -> RequestTeamScope {
     RequestTeamScope::from_scope(&TeamContextForOperation::new_for_test(7.into()))
 }
 
-fn add_model(app: &mut App) -> warpui::ModelHandle<AmbientAgentViewModel> {
+fn add_model(app: &mut App) -> hiveui::ModelHandle<AmbientAgentViewModel> {
     let terminal_view = add_window_with_terminal(app, None);
     let terminal_view_id = terminal_view.id();
     app.add_model(|ctx| {
@@ -65,7 +65,7 @@ fn record_ambient_execution_ended_clears_active_session_and_enables_followup() {
 }
 
 fn install_default_agent_mode_model(
-    model: &warpui::ModelHandle<AmbientAgentViewModel>,
+    model: &hiveui::ModelHandle<AmbientAgentViewModel>,
     app: &mut App,
     info: LLMInfo,
 ) {
@@ -403,7 +403,7 @@ fn github_auth_url_for_initial_run_includes_focus_cloud_mode_next() {
                 anyhow::Error::new(ClientError {
                     error: "auth required".to_string(),
                     auth_url: Some(
-                        "https://example.com/oauth/connect/github?scheme=warpdev".to_string(),
+                        "https://example.com/oauth/connect/github?scheme=hivedev".to_string(),
                     ),
                 }),
                 ctx,
@@ -420,7 +420,7 @@ fn github_auth_url_for_initial_run_includes_focus_cloud_mode_next() {
                 .map(|(_, value)| value.into_owned());
             assert_eq!(
                 next,
-                Some("warpdev://action/focus_cloud_mode?source=cloud_setup".to_string())
+                Some("hivedev://action/focus_cloud_mode?source=cloud_setup".to_string())
             );
         });
     });

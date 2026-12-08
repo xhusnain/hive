@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use settings::Setting as _;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warpui::units::{IntoPixels, Pixels};
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hiveui::units::{IntoPixels, Pixels};
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
 
 use super::styles::{HEADER_BORDER, HEADER_ROW_HEIGHT};
 use crate::ai::blocklist::agent_view::AgentViewController;

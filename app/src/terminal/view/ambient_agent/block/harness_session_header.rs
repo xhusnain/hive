@@ -1,14 +1,14 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_terminal::model::BlockId;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_terminal::model::BlockId;
+use hiveui::elements::{
     ConstrainedBox, CrossAxisAlignment, Flex, Hoverable, MainAxisSize, ParentElement, Shrinkable,
     Text,
 };
-use warpui::platform::Cursor;
-use warpui::prelude::{Container, MouseStateHandle};
-use warpui::text_layout::ClipConfig;
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::platform::Cursor;
+use hiveui::prelude::{Container, MouseStateHandle};
+use hiveui::text_layout::ClipConfig;
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::terminal::CLIAgent;
 use crate::terminal::view::PADDING_LEFT;
@@ -87,7 +87,7 @@ impl View for HarnessSessionHeader {
                 Container::new(
                     ConstrainedBox::new(
                         chevron_icon
-                            .to_warpui_icon(theme.sub_text_color(theme.background()))
+                            .to_hiveui_icon(theme.sub_text_color(theme.background()))
                             .finish(),
                     )
                     .with_width(CHEVRON_SIZE)

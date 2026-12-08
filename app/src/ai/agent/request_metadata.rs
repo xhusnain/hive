@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use chrono::{DateTime, Local};
 use persistence::model::ChargedUsageTotals;
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::api::convert_conversation::proto_timestamp_to_local_datetime;
 

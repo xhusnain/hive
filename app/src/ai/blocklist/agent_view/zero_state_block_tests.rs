@@ -1,14 +1,14 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use warp_core::command::ExitCode;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::BlockId;
-use warp_terminal::model::ansi::{
+use hive_core::command::ExitCode;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::BlockId;
+use hive_terminal::model::ansi::{
     CommandFinishedValue, CompletionMetadata, Handler, InitShellValue, PreexecValue,
     PromptMetadata, SSHValue,
 };
-use warpui::r#async::executor::Background;
+use hiveui::r#async::executor::Background;
 
 use super::{
     ambient_credits_banner_label, display_working_directory, format_session_location,
@@ -42,7 +42,7 @@ fn prebootstrap_terminal_with_startup_path(startup_path: &str) -> TerminalModel 
 
 /// Advances a pre-bootstrap terminal through a single bootstrapping command so the block lifecycle
 /// coordinator reaches `AwaitingPrecmd`. The completing command moves the bootstrap stage from
-/// `WarpInput` to `ScriptExecution` without finishing bootstrap, so the terminal stays
+/// `HiveInput` to `ScriptExecution` without finishing bootstrap, so the terminal stays
 /// pre-bootstrap (the startup-path fallback remains in effect) while a following prompt-only precmd
 /// is accepted and applied to the fresh active block.
 fn advance_prebootstrap_to_script_execution(terminal: &mut TerminalModel) {

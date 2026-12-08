@@ -522,14 +522,14 @@ fn snapshot_2x2_grid() {
 #[test]
 fn snapshot_non_terminal_leaf_replaced_with_terminal() {
     use crate::app_state::NotebookPaneSnapshot;
-    use crate::drive::OpenWarpDriveObjectSettings;
+    use crate::drive::OpenHiveDriveObjectSettings;
 
     let notebook_leaf = PaneNodeSnapshot::Leaf(LeafSnapshot {
         is_focused: false,
         custom_vertical_tabs_title: None,
         contents: LeafContents::Notebook(NotebookPaneSnapshot::CloudNotebook {
             notebook_id: None,
-            settings: OpenWarpDriveObjectSettings::default(),
+            settings: OpenHiveDriveObjectSettings::default(),
         }),
     });
     let snapshot = PaneNodeSnapshot::Branch(BranchSnapshot {
@@ -557,13 +557,13 @@ fn snapshot_preserves_custom_title_and_color() {
     let config = tab_config_from_pane_snapshot(
         &snapshot,
         Some("My Project".to_string()),
-        Some(warp_core::ui::theme::AnsiColorIdentifier::Blue),
+        Some(hive_core::ui::theme::AnsiColorIdentifier::Blue),
     );
 
     assert_eq!(config.title.as_deref(), Some("My Project"));
     assert_eq!(
         config.color,
-        Some(warp_core::ui::theme::AnsiColorIdentifier::Blue)
+        Some(hive_core::ui::theme::AnsiColorIdentifier::Blue)
     );
 }
 

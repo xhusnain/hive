@@ -2,7 +2,7 @@
 //! validation, and catalog providers shared by the GUI orchestration
 //! controls and the TUI orchestration card.
 //!
-//! Nothing in this module may depend on `warpui::elements` or any other
+//! Nothing in this module may depend on `hiveui::elements` or any other
 //! GUI rendering types; it only reads/writes app singletons through
 //! `AppContext`.
 
@@ -20,7 +20,7 @@ pub use providers::ORCHESTRATION_ENV_NONE_LABEL;
 #[cfg_attr(not(feature = "tui"), allow(unused_imports))]
 pub use providers::resolve_default_environment_id;
 pub use providers::{
-    ORCHESTRATION_WARP_WORKER_HOST, persist_environment_selection, persist_host_selection,
+    ORCHESTRATION_HIVE_WORKER_HOST, persist_environment_selection, persist_host_selection,
     resolve_auth_secret_selection_for_harness, resolve_default_host_slug,
 };
 pub(crate) use providers::{

@@ -1,12 +1,12 @@
 //! This module defines CellGlyphCache, a struct which manages the caching of glyph values for cells
-//! when rendering Grids within Warp.
+//! when rendering Grids within Hive.
 use std::collections::HashMap;
 
-use warpui::PaintContext;
-use warpui::elements::DEFAULT_LINE_HEIGHT_RATIO;
-use warpui::fonts::{Cache as FontCache, FamilyId, FontId, GlyphId, Properties};
-use warpui::platform::LineStyle;
-use warpui::text_layout::{DEFAULT_TOP_BOTTOM_RATIO, StyleAndFont};
+use hiveui::PaintContext;
+use hiveui::elements::DEFAULT_LINE_HEIGHT_RATIO;
+use hiveui::fonts::{Cache as FontCache, FamilyId, FontId, GlyphId, Properties};
+use hiveui::platform::LineStyle;
+use hiveui::text_layout::{DEFAULT_TOP_BOTTOM_RATIO, StyleAndFont};
 
 /// Stores cached glyph values for characters/strings. Note that we normally only need to look up
 /// characters - we only look up strings in the case of zerowidth characters (which act as modifiers

@@ -11,8 +11,8 @@ use ::remote_server::protocol::RequestId;
 use ai::project_context::model::ProjectContextModel;
 use lsp::LspManagerModel;
 use prost::Message;
-use warp_files::FileModel;
-use warpui::{App, ModelHandle};
+use hive_files::FileModel;
+use hiveui::{App, ModelHandle};
 
 use super::ServerModel;
 use crate::code::global_buffer_model::GlobalBufferModel;

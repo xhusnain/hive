@@ -1,8 +1,8 @@
 use futures::executor::block_on;
 use mockito::{Matcher, Server};
-use warp_core::channel::ChannelState;
-use warp_server_client::HttpStatusError;
-use warp_server_client::base_client::{AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER};
+use hive_core::channel::ChannelState;
+use hive_server_client::HttpStatusError;
+use hive_server_client::base_client::{AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER};
 
 use super::{HarnessSupportClient, MediaArtifactLink, MediaArtifactLinks, ServerApi};
 use crate::ai::artifacts::Artifact;
@@ -13,8 +13,8 @@ fn media_artifact_links_returns_the_server_json_including_unknown_fields() {
         "artifacts": [{
             "kind": "IMAGE",
             "description": "Login page after submit",
-            "view_link": "https://app.warp.dev/artifacts/a1",
-            "embed_url": "https://app.warp.dev/api/v1/artifacts/a1/download",
+            "view_link": "https://app.hive.dev/artifacts/a1",
+            "embed_url": "https://app.hive.dev/api/v1/artifacts/a1/download",
             "added_by_a_newer_server": true
         }]
     });
@@ -74,7 +74,7 @@ fn media_artifact_links_deserialize_without_optional_fields() {
         "artifacts": [{
             "kind": "VIDEO",
             "description": "Checkout flow",
-            "view_link": "https://app.warp.dev/artifacts/v1"
+            "view_link": "https://app.hive.dev/artifacts/v1"
         }]
     }))
     .unwrap();
@@ -85,7 +85,7 @@ fn media_artifact_links_deserialize_without_optional_fields() {
             artifacts: vec![MediaArtifactLink {
                 kind: "VIDEO".to_string(),
                 description: "Checkout flow".to_string(),
-                view_link: "https://app.warp.dev/artifacts/v1".to_string(),
+                view_link: "https://app.hive.dev/artifacts/v1".to_string(),
                 embed_url: None,
                 thumbnail_url: None,
             }],
@@ -151,7 +151,7 @@ fn transcript_download_resolves_url_with_requested_task_scope() {
             .mock("GET", "/transcript")
             .match_header(AMBIENT_WORKLOAD_TOKEN_HEADER, Matcher::Missing)
             .match_header(CLOUD_AGENT_ID_HEADER, Matcher::Missing)
-            .match_header("x-warp-os-category", Matcher::Missing)
+            .match_header("x-hive-os-category", Matcher::Missing)
             .with_status(200)
             .with_body("raw transcript")
             .create();
@@ -206,7 +206,7 @@ fn upload_target_deserializes_null_headers_and_fields_as_empty() {
 }
 
 /// Each `kind` here is a discriminator from the `UploadFieldValue` schema in
-/// warp-server's `public_api/openapi.yaml`. A mismatch fails the whole target,
+/// hive-server's `public_api/openapi.yaml`. A mismatch fails the whole target,
 /// so every presigned POST upload would break.
 #[test]
 fn upload_field_value_deserializes_every_server_kind() {
@@ -239,7 +239,7 @@ fn upload_field_value_deserializes_every_server_kind() {
 }
 
 /// A reported screenshot carries the artifact UID returned by the screenshot-upload-target
-/// endpoint, matching warp-server's `ReportScreenshotArtifactRequest` schema.
+/// endpoint, matching hive-server's `ReportScreenshotArtifactRequest` schema.
 #[test]
 fn screenshot_artifact_serializes_to_expected_wire_format() {
     let artifact = Artifact::Screenshot {
@@ -268,20 +268,20 @@ fn pull_request_media_markdown_deserializes_with_defaults() {
     use super::{PlanArtifactLink, PullRequestMediaMarkdown};
 
     let media: PullRequestMediaMarkdown = serde_json::from_value(serde_json::json!({
-        "conversation_link": "https://app.warp.dev/conversations/conv-1",
-        "run_link": "https://app.warp.dev/runs/run-1",
-        "plan_artifacts": [{"title": "Plan", "link": "https://app.warp.dev/drive/notebook/nb-1"}],
+        "conversation_link": "https://app.hive.dev/conversations/conv-1",
+        "run_link": "https://app.hive.dev/runs/run-1",
+        "plan_artifacts": [{"title": "Plan", "link": "https://app.hive.dev/drive/notebook/nb-1"}],
         "screenshot_markdown": "<!-- oz:computer-use-screenshots start -->\n<!-- oz:computer-use-screenshots end -->"
     }))
     .unwrap();
     assert_eq!(
         media,
         PullRequestMediaMarkdown {
-            conversation_link: "https://app.warp.dev/conversations/conv-1".to_string(),
-            run_link: "https://app.warp.dev/runs/run-1".to_string(),
+            conversation_link: "https://app.hive.dev/conversations/conv-1".to_string(),
+            run_link: "https://app.hive.dev/runs/run-1".to_string(),
             plan_artifacts: vec![PlanArtifactLink {
                 title: "Plan".to_string(),
-                link: "https://app.warp.dev/drive/notebook/nb-1".to_string(),
+                link: "https://app.hive.dev/drive/notebook/nb-1".to_string(),
             }],
             screenshot_markdown:
                 "<!-- oz:computer-use-screenshots start -->\n<!-- oz:computer-use-screenshots end -->"
@@ -345,7 +345,7 @@ fn report_shutdown_abnormal_serializes_exit_code() {
 fn external_reference_artifact_serializes_to_expected_wire_format() {
     let artifact = Artifact::ExternalReference {
         reference_type: "LINEAR_ISSUE".to_string(),
-        url: "https://linear.app/warpdotdev/issue/REMOTE-2253".to_string(),
+        url: "https://linear.app/xhusnain/issue/REMOTE-2253".to_string(),
         title: None,
         metadata: None,
     };
@@ -356,7 +356,7 @@ fn external_reference_artifact_serializes_to_expected_wire_format() {
             "artifact_type": "EXTERNAL_REFERENCE",
             "data": {
                 "reference_type": "LINEAR_ISSUE",
-                "url": "https://linear.app/warpdotdev/issue/REMOTE-2253"
+                "url": "https://linear.app/xhusnain/issue/REMOTE-2253"
             }
         })
     );
@@ -367,7 +367,7 @@ fn external_reference_artifact_serializes_to_expected_wire_format() {
 fn external_reference_artifact_includes_optional_title_and_metadata() {
     let artifact = Artifact::ExternalReference {
         reference_type: "GITHUB_PR".to_string(),
-        url: "https://github.com/warpdotdev/warp/pull/1".to_string(),
+        url: "https://github.com/xhusnain/hive/pull/1".to_string(),
         title: Some("My pull request".to_string()),
         metadata: Some(serde_json::json!({"key": "val"})),
     };
@@ -378,7 +378,7 @@ fn external_reference_artifact_includes_optional_title_and_metadata() {
             "artifact_type": "EXTERNAL_REFERENCE",
             "data": {
                 "reference_type": "GITHUB_PR",
-                "url": "https://github.com/warpdotdev/warp/pull/1",
+                "url": "https://github.com/xhusnain/hive/pull/1",
                 "title": "My pull request",
                 "metadata": {"key": "val"}
             }
@@ -392,7 +392,7 @@ fn external_reference_artifact_includes_optional_title_and_metadata() {
 fn external_reference_artifact_round_trips() {
     let artifact = Artifact::ExternalReference {
         reference_type: "LINEAR_ISSUE".to_string(),
-        url: "https://linear.app/warpdotdev/issue/REMOTE-2253".to_string(),
+        url: "https://linear.app/xhusnain/issue/REMOTE-2253".to_string(),
         title: Some("Add report-external-reference CLI subcommand".to_string()),
         metadata: Some(serde_json::json!({"estimate": "S"})),
     };
@@ -430,8 +430,8 @@ fn report_shutdown_abnormal_serializes_with_error() {
 
 #[test]
 fn report_transport_input_maps_the_transport_and_optional_reason() {
-    use warp_cli::agent::HarnessTransport;
-    use warp_graphql::mutations::report_harness_transport::{
+    use hive_cli::agent::HarnessTransport;
+    use hive_graphql::mutations::report_harness_transport::{
         HarnessTransport as GraphQLHarnessTransport, HarnessTransportFallbackReason,
     };
 

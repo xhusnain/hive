@@ -8,8 +8,8 @@ use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use command::r#async::Command;
 use parking_lot::Mutex;
-use warp_core::safe_warn;
-use warp_terminal::shell::{Shell, ShellType};
+use hive_core::safe_warn;
+use hive_terminal::shell::{Shell, ShellType};
 
 use super::{CommandExecutor, CommandOutput, ExecuteCommandOptions};
 
@@ -297,7 +297,7 @@ impl LocalCommandExecutor {
 
         // This sets then environment variables, including the PATH var.
         // We need to run the command with the PATH var set because if the
-        // user opened Warp through a parent process that didn't have the PATH var set
+        // user opened Hive through a parent process that didn't have the PATH var set
         // (i.e. outside of a shell, for example opening the app via Finder),
         // the subshell won't inherit the PATH var, but we need the PATH var
         // to reference executables we might run as part of generators.

@@ -7,7 +7,7 @@ use ai::hooks::{
 use ai_types::{AIAgentActionId, AIConversationId};
 use cloud_object_models::CodeForge;
 use serde_json::Value;
-use warp_cli::agent::OutputFormat;
+use hive_cli::agent::OutputFormat;
 
 use super::*;
 

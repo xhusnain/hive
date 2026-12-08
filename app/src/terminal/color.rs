@@ -1,9 +1,9 @@
 use std::fmt;
 use std::ops::{Index, IndexMut};
 
-use warp_core::ui::theme::{AnsiColors, WarpTheme};
-use warp_terminal::model::ansi::color_index;
-use warpui::color::ColorU;
+use hive_core::ui::theme::{AnsiColors, HiveTheme};
+use hive_terminal::model::ansi::color_index;
+use hiveui::color::ColorU;
 
 pub const COUNT: usize = 269;
 
@@ -42,8 +42,8 @@ impl Colors {
     }
 }
 
-impl From<WarpTheme> for Colors {
-    fn from(theme: WarpTheme) -> Self {
+impl From<HiveTheme> for Colors {
+    fn from(theme: HiveTheme) -> Self {
         let colors = theme.terminal_colors();
         Colors::new(
             PrimaryColors::new(

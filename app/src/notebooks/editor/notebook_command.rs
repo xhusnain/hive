@@ -15,36 +15,36 @@ use syntect::highlighting::{self, Theme, ThemeSet};
 use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
 use ui_components::lightbox::{LightboxImage, LightboxImageSource};
-use warp_completer::signatures::CommandRegistry;
-use warp_completer::util::parse_current_commands_and_tokens;
-use warp_completer::{ParsedTokenData, ParsedTokensSnapshot};
-use warp_core::r#async::debounce;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::ContrastingColor;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
-use warp_editor::content::anchor::Anchor;
-use warp_editor::content::buffer::{Buffer, BufferEvent, EditOrigin};
-use warp_editor::content::mermaid_diagram::mermaid_asset_source;
-use warp_editor::content::selection_model::BufferSelectionModel;
-use warp_editor::content::text::{
+use hive_completer::signatures::CommandRegistry;
+use hive_completer::util::parse_current_commands_and_tokens;
+use hive_completer::{ParsedTokenData, ParsedTokensSnapshot};
+use hive_core::r#async::debounce;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::ContrastingColor;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
+use hive_editor::content::anchor::Anchor;
+use hive_editor::content::buffer::{Buffer, BufferEvent, EditOrigin};
+use hive_editor::content::mermaid_diagram::mermaid_asset_source;
+use hive_editor::content::selection_model::BufferSelectionModel;
+use hive_editor::content::text::{
     BlockType, BufferBlockStyle, CODE_BLOCK_DEFAULT_DISPLAY_LANG, CODE_BLOCK_SHELL_DISPLAY_LANG,
     CodeBlockType,
 };
-use warp_editor::editor::RunnableCommandModel;
-use warp_features::FeatureFlag;
-use warp_util::user_input::UserInput;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::elements::{
+use hive_editor::editor::RunnableCommandModel;
+use hive_features::FeatureFlag;
+use hive_util::user_input::UserInput;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::elements::{
     Align, Border, Container, CornerRadius, CrossAxisAlignment, Empty, Flex, MainAxisAlignment,
     MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::Properties;
-use warpui::platform::Cursor;
-use warpui::presenter::ChildView;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Properties;
+use hiveui::platform::Cursor;
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, AssetProvider as _, Element, Entity, ModelAsRef, ModelContext, ModelHandle,
     SingletonEntity, ViewHandle, WeakModelHandle, WindowId,
 };
@@ -648,7 +648,7 @@ impl RunnableCommandModel for NotebookCommand {
                         appearance.ui_font_size(),
                     )
                     .with_style(Properties {
-                        weight: warpui::fonts::Weight::Light,
+                        weight: hiveui::fonts::Weight::Light,
                         ..Default::default()
                     })
                     .with_color(

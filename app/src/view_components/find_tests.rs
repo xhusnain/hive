@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::App;
-use warpui::platform::WindowStyle;
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::App;
+use hiveui::platform::WindowStyle;
 
 use super::{Find, FindDirection, FindEvent, FindModel};
 use crate::server::server_api::team::MockTeamClient;
@@ -17,7 +17,7 @@ use crate::workspaces::user_workspaces::UserWorkspaces;
 
 struct MockFindModel;
 
-impl warpui::Entity for MockFindModel {
+impl hiveui::Entity for MockFindModel {
     type Event = FindEvent;
 }
 
@@ -28,7 +28,7 @@ impl FindModel for MockFindModel {
     fn match_count(&self) -> usize {
         0
     }
-    fn default_find_direction(&self, _app: &warpui::AppContext) -> FindDirection {
+    fn default_find_direction(&self, _app: &hiveui::AppContext) -> FindDirection {
         FindDirection::Down
     }
 }

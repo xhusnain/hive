@@ -5,7 +5,7 @@ use cloud_object_models::{
     TemplatableMCPServer, TemplateVariable, TransportType,
 };
 use serde_json;
-use warp_managed_secrets::ManagedSecretValue;
+use hive_managed_secrets::ManagedSecretValue;
 
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
@@ -16,12 +16,12 @@ use crate::ai::mcp::{
 };
 
 #[test]
-fn mcp_provider_from_file_path_recognizes_warp_home_path() {
-    if let Some(warp_home_mcp_config_file_path) = warp_core::paths::warp_home_mcp_config_file_path()
+fn mcp_provider_from_file_path_recognizes_hive_home_path() {
+    if let Some(hive_home_mcp_config_file_path) = hive_core::paths::hive_home_mcp_config_file_path()
     {
         assert_eq!(
-            mcp_provider_from_file_path(&warp_home_mcp_config_file_path),
-            Some(MCPProvider::Warp)
+            mcp_provider_from_file_path(&hive_home_mcp_config_file_path),
+            Some(MCPProvider::Hive)
         );
     }
 }

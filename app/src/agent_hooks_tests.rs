@@ -362,7 +362,7 @@ fn install_writes_every_wrapper_and_config() {
 }
 
 /// Writes the wrappers into `$HIVE_E2E_HOOKS_DIR`, for trying them with real
-/// agents: `HIVE_E2E_HOOKS_DIR=/tmp/h cargo test -p warp --lib e2e_install -- --ignored`.
+/// agents: `HIVE_E2E_HOOKS_DIR=/tmp/h cargo test -p hive --lib e2e_install -- --ignored`.
 #[test]
 #[ignore]
 fn e2e_install() {

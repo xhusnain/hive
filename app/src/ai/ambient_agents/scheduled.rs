@@ -10,8 +10,8 @@ use cloud_objects::ids::{ClientId, SyncId};
 use futures::FutureExt;
 use futures::channel::oneshot;
 use serde_json::{Map, Value};
-use warp_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::cloud_object::CloudObjectLookup as _;
 use crate::cloud_object::model::generic_string_model::StringModel;
@@ -106,7 +106,7 @@ pub struct UpdateScheduleParams {
     pub skill_spec: Option<Option<String>>,
     /// The new worker host for the scheduled agent.
     /// If not provided, the worker host will not be updated.
-    /// Setting to "warp" or empty string reverts to Warp-hosted.
+    /// Setting to "hive" or empty string reverts to Hive-hosted.
     pub worker_host: Option<String>,
 }
 
@@ -139,7 +139,7 @@ impl ScheduledAgentManager {
         &self,
         schedule_id: SyncId,
         app: &AppContext,
-    ) -> impl warpui::r#async::Spawnable<Output = anyhow::Result<Option<ScheduledAgentHistory>>> + use<>
+    ) -> impl hiveui::r#async::Spawnable<Output = anyhow::Result<Option<ScheduledAgentHistory>>> + use<>
     {
         let ai_client = ServerApiProvider::as_ref(app).get_ai_client();
 

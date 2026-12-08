@@ -12,7 +12,7 @@
 //! arm change; the table test below enforces every surface agrees.
 use ai_types::AIConversationId;
 use chrono::Utc;
-use warp_cli::agent::Harness;
+use hive_cli::agent::Harness;
 
 use super::{
     CLISessionInputs, TerminalIconInputs, agent_conversation_entry_icon_variant,
@@ -74,7 +74,7 @@ impl AgentIconFields {
 enum CanonicalRunState {
     /// Plain terminal, no conversation, no agent activity.
     PlainTerminal,
-    /// Local Warp-native (Oz) conversation, in-progress.
+    /// Local Hive-native (Oz) conversation, in-progress.
     LocalOzInProgress,
     /// Cloud-mode Oz run, in-progress.
     CloudOzInProgress,

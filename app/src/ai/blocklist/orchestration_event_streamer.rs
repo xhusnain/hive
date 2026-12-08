@@ -7,10 +7,10 @@ use anyhow::anyhow;
 use async_trait::async_trait;
 use futures::channel::mpsc;
 use uuid::Uuid;
-use warp_cli::agent::Harness;
-use warp_multi_agent_api as api;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::{
+use hive_cli::agent::Harness;
+use hive_multi_agent_api as api;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::{
     Entity, EntityId, GetSingletonModelHandle, ModelContext, SingletonEntity, UpdateModel,
 };
 
@@ -1132,7 +1132,7 @@ impl OrchestrationEventStreamer {
     fn should_register_parent_on_wait(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         !self.is_remote_run_view(conversation_id, ctx)
             && !self.is_parent_agent_conversation(conversation_id, ctx)
@@ -1713,7 +1713,7 @@ impl OrchestrationEventStreamer {
     fn ensure_self_run_id_watched(
         &mut self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         let (run_id, is_child) = {
             let history = BlocklistAIHistoryModel::as_ref(ctx);
@@ -2077,7 +2077,7 @@ impl OrchestrationEventStreamer {
     fn self_run_id(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> Option<String> {
         BlocklistAIHistoryModel::as_ref(ctx)
             .conversation(&conversation_id)
@@ -2089,7 +2089,7 @@ impl OrchestrationEventStreamer {
     fn is_parent_agent_conversation(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         let Some(stream) = self.streams.get(&conversation_id) else {
             return false;
@@ -2116,7 +2116,7 @@ impl OrchestrationEventStreamer {
     fn is_remote_run_view(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         BlocklistAIHistoryModel::as_ref(ctx)
             .conversation(&conversation_id)
@@ -2131,7 +2131,7 @@ impl OrchestrationEventStreamer {
     fn owns_turn_lifecycle(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         BlocklistAIHistoryModel::as_ref(ctx)
             .conversation(&conversation_id)
@@ -2141,7 +2141,7 @@ impl OrchestrationEventStreamer {
     fn should_skip_sse_for_dormant_local_claude_child(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         let Some(conversation) =
             BlocklistAIHistoryModel::as_ref(ctx).conversation(&conversation_id)
@@ -2166,7 +2166,7 @@ impl OrchestrationEventStreamer {
     /// this process (an open agent view or an agent_sdk driver) AND the
     /// conversation has a real role to consume events for. Passive views
     /// of agent runs hosted elsewhere are excluded regardless of state.
-    fn is_eligible(&self, conversation_id: AIConversationId, ctx: &warpui::AppContext) -> bool {
+    fn is_eligible(&self, conversation_id: AIConversationId, ctx: &hiveui::AppContext) -> bool {
         if BlocklistAIHistoryModel::as_ref(ctx)
             .conversation(&conversation_id)
             .is_some_and(|conversation| !conversation.is_local_child_execution_ready())
@@ -2198,7 +2198,7 @@ impl OrchestrationEventStreamer {
     fn is_dormant_claude_wake_listener_eligible(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         self.has_active_consumer(conversation_id)
             && !self.is_remote_run_view(conversation_id, ctx)
@@ -2222,7 +2222,7 @@ impl OrchestrationEventStreamer {
     fn desired_sse_filter(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> DesiredSseFilter {
         if self.is_parent_agent_conversation(conversation_id, ctx) {
             // A parent always has self_run_id by the time it has children
@@ -2514,7 +2514,7 @@ impl OrchestrationEventStreamer {
     fn stream_filter_stale(
         &self,
         conversation_id: AIConversationId,
-        ctx: &warpui::AppContext,
+        ctx: &hiveui::AppContext,
     ) -> bool {
         let Some(stream) = self.streams.get(&conversation_id) else {
             return false;
@@ -2664,7 +2664,7 @@ impl OrchestrationEventStreamer {
             log::info!(
                 "[orch-external-harness] Not queueing {} message(s) and {} lifecycle event(s) \
                  for conversation {conversation_id:?}: an external harness drives its turns, \
-                 so they cannot be injected into Warp's agent loop",
+                 so they cannot be injected into Hive's agent loop",
                 messages.len(),
                 lifecycle_events.len()
             );

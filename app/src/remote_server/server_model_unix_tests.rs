@@ -9,7 +9,7 @@ use async_io::Timer;
 use instant::Instant;
 use nix::sys::signal::kill;
 use nix::unistd::Pid;
-use warp_core::SessionId;
+use hive_core::SessionId;
 
 use super::*;
 

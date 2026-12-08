@@ -1,10 +1,10 @@
 import path from "path";
 const PLUGIN_MAX_PROTOCOL_VERSION = 1;
 function negotiateProtocolVersion() {
-    const warpVersion = parseInt(process.env.WARP_CLI_AGENT_PROTOCOL_VERSION || "1", 10);
-    if (isNaN(warpVersion))
+    const hiveVersion = parseInt(process.env.HIVE_CLI_AGENT_PROTOCOL_VERSION || "1", 10);
+    if (isNaN(hiveVersion))
         return PLUGIN_MAX_PROTOCOL_VERSION;
-    return Math.min(warpVersion, PLUGIN_MAX_PROTOCOL_VERSION);
+    return Math.min(hiveVersion, PLUGIN_MAX_PROTOCOL_VERSION);
 }
 function buildPayload(event, sessionId, cwd, extraFields = {}) {
     const base = {

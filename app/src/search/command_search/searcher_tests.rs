@@ -6,21 +6,21 @@ use chrono::Local;
 use cloud_object_models::Workflow;
 use itertools::Itertools;
 use ordered_float::OrderedFloat;
-use warp_core::SessionId;
-use warp_core::command::ExitCode;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryFilter, QueryResult};
-use warp_search_core::item::SearchItem;
-use warp_search_core::mixer::{
+use hive_core::SessionId;
+use hive_core::command::ExitCode;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryFilter, QueryResult};
+use hive_search_core::item::SearchItem;
+use hive_search_core::mixer::{
     AddAsyncSourceOptions, AsyncDataSource, DataSourceRunErrorWrapper, SyncDataSource,
 };
-use warp_search_core::result_renderer::ItemHighlightState;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::r#async::Timer;
-use warpui::elements::Empty;
-use warpui::{App, AppContext, Element, SingletonEntity};
-use warpui_core::r#async::BoxFuture;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::r#async::Timer;
+use hiveui::elements::Empty;
+use hiveui::{App, AppContext, Element, SingletonEntity};
+use hiveui_core::r#async::BoxFuture;
 
 use super::*;
 use crate::ai::blocklist::AIQueryHistoryOutputStatus;
@@ -920,7 +920,7 @@ fn test_history_search_disabled_flag_scores_raw_skim_with_no_priors() {
 
         let mut old_entry = HistoryEntry::command_only(command.clone());
         old_entry.start_ts = Some(Local::now() - chrono::Duration::days(365));
-        old_entry.exit_code = Some(warp_core::command::ExitCode::from(1));
+        old_entry.exit_code = Some(hive_core::command::ExitCode::from(1));
 
         let mixer = app.add_model(|_| CommandSearchMixer::new());
         mixer.update(&mut app, |mixer, ctx| {

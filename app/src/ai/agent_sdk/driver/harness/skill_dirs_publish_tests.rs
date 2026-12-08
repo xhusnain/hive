@@ -79,7 +79,7 @@ fn required_deferred_skill_preserves_conflicting_targets_in_sandbox_and_fails_ou
         );
         assert!(
             !skill_root
-                .join("warp-factory-deferred-repositories")
+                .join("hive-factory-deferred-repositories")
                 .exists()
         );
 
@@ -249,7 +249,7 @@ fn publish_skill_is_a_noop_when_the_target_already_points_at_our_source() {
     assert_eq!(fs::read_link(&target).unwrap(), skill_dir);
     // No backup or alternate name was ever created for a clean no-op.
     assert!(!skill_root.path().join("github.backup").exists());
-    assert!(!skill_root.path().join("warp-github").exists());
+    assert!(!skill_root.path().join("hive-github").exists());
 }
 
 #[test]
@@ -297,7 +297,7 @@ fn publish_skill_outside_a_sandbox_leaves_a_foreign_symlink_untouched_and_uses_a
 
     // The foreign symlink at the real name is completely untouched.
     assert_eq!(fs::read_link(&target).unwrap(), old_skill_dir);
-    let alt_target = skill_root.path().join("warp-github");
+    let alt_target = skill_root.path().join("hive-github");
     assert_eq!(published, alt_target);
     assert_eq!(fs::read_link(&alt_target).unwrap(), new_skill_dir);
 }
@@ -309,7 +309,7 @@ fn publish_skill_outside_a_sandbox_does_not_publish_when_the_alternate_name_is_a
     let unrelated_skill_dir = write_skill(source_root.path(), "unrelated");
     let skill_dir = write_skill(source_root.path(), "github");
     let target = skill_root.path().join("github");
-    let alt_target = skill_root.path().join("warp-github");
+    let alt_target = skill_root.path().join("hive-github");
     create_symlink(&unrelated_skill_dir, &target).unwrap();
     create_symlink(&unrelated_skill_dir, &alt_target).unwrap();
 
@@ -333,7 +333,7 @@ fn publish_skill_outside_a_sandbox_is_a_noop_when_the_alternate_name_already_poi
     let skill_root = TempDir::new().unwrap();
     let skill_dir = write_skill(source_root.path(), "github");
     let target = skill_root.path().join("github");
-    let alt_target = skill_root.path().join("warp-github");
+    let alt_target = skill_root.path().join("hive-github");
     fs::create_dir_all(&target).unwrap();
     fs::write(target.join("real-file.txt"), "do not touch me").unwrap();
     create_symlink(&skill_dir, &alt_target).unwrap();
@@ -428,8 +428,8 @@ fn publish_skill_outside_a_sandbox_leaves_a_conflicting_real_directory_untouched
         "do not touch me"
     );
     assert!(!skill_root.path().join("github.backup").exists());
-    // The skill was published under the `warp-` alternate name instead.
-    let alt_target = skill_root.path().join("warp-github");
+    // The skill was published under the `hive-` alternate name instead.
+    let alt_target = skill_root.path().join("hive-github");
     assert_eq!(published, alt_target);
     assert_eq!(fs::read_link(&alt_target).unwrap(), skill_dir);
 }
@@ -440,7 +440,7 @@ fn publish_skill_outside_a_sandbox_does_not_publish_when_the_alternate_name_also
     let skill_root = TempDir::new().unwrap();
     let skill_dir = write_skill(source_root.path(), "github");
     let target = skill_root.path().join("github");
-    let alt_target = skill_root.path().join("warp-github");
+    let alt_target = skill_root.path().join("hive-github");
     fs::create_dir_all(&target).unwrap();
     fs::write(target.join("real-file.txt"), "do not touch me").unwrap();
     fs::create_dir_all(&alt_target).unwrap();
@@ -616,17 +616,17 @@ fn additional_factory_mcp_skill_publishes_to_native_harness_roots_idempotently()
 }
 
 #[test]
-fn warp_skill_source_wins_over_bundled_factory_mcp_with_the_same_name() {
+fn hive_skill_source_wins_over_bundled_factory_mcp_with_the_same_name() {
     let root = TempDir::new().unwrap();
-    let warp_skills = root.path().join("warp-skills");
+    let hive_skills = root.path().join("hive-skills");
     let bundled_skills = root.path().join("resources/bundled/skills");
-    fs::create_dir_all(&warp_skills).unwrap();
+    fs::create_dir_all(&hive_skills).unwrap();
     fs::create_dir_all(&bundled_skills).unwrap();
-    let configured_skill = write_skill(&warp_skills, "factory-mcp");
+    let configured_skill = write_skill(&hive_skills, "factory-mcp");
     let bundled = write_skill(&bundled_skills, "factory-mcp");
     let skill_root = root.path().join(".claude/skills");
 
-    let configured_skill_dirs = skill_dirs_from_source_dirs([warp_skills]);
+    let configured_skill_dirs = skill_dirs_from_source_dirs([hive_skills]);
     publish_skill_dirs(
         &skill_root,
         configured_skill_dirs.iter().chain([&bundled]),

@@ -1,6 +1,6 @@
 use std::fmt;
 
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use super::object::{Container, Space};
 use crate::scalars::Time;

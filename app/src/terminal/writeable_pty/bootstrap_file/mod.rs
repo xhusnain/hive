@@ -3,7 +3,7 @@
 mod imp;
 
 pub use imp::TempBootstrapFile;
-use warp_terminal::shell::ShellType;
+use hive_terminal::shell::ShellType;
 
 use crate::terminal::model::session::{BootstrapSessionType, SessionInfo};
 

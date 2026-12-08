@@ -4,20 +4,20 @@
 use chrono::{DateTime, Local};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::Opacity;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::Opacity;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, ChildAnchor, Container, CornerRadius, DispatchEventResult, DropShadow, EventHandler,
     Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentAnchor, ParentElement, Radius,
     Shrinkable, Wrap,
 };
-use warpui::fonts::{Properties, Style, Weight};
-use warpui::ui_components::chip::Chip;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::fonts::{Properties, Style, Weight};
+use hiveui::ui_components::chip::Chip;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use super::common::{FindContext, render_query_text, render_user_avatar};
 use crate::ai::blocklist::AttachmentType;
@@ -164,7 +164,7 @@ pub(crate) fn render_query(
     }
 
     Flex::row()
-        .with_cross_axis_alignment(warpui::elements::CrossAxisAlignment::Start)
+        .with_cross_axis_alignment(hiveui::elements::CrossAxisAlignment::Start)
         .with_child(avatar)
         .with_child(Shrinkable::new(1., query.finish()).finish())
         .finish()
@@ -201,7 +201,7 @@ fn render_attachments(
                 ..Default::default()
             },
         )
-        .with_icon(icon.to_warpui_icon(
+        .with_icon(icon.to_hiveui_icon(
             internal_colors::text_sub(appearance.theme(), appearance.theme().background()).into(),
         ))
         .build()

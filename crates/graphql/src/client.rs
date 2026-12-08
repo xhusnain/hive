@@ -6,9 +6,9 @@ use instant::Duration;
 use reqwest::header::CONTENT_TYPE;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use warp_core::channel::ChannelState;
-use warp_core::operating_system_info::OperatingSystemInfo;
-use warp_errors::{ErrorExt, register_error};
+use hive_core::channel::ChannelState;
+use hive_core::operating_system_info::OperatingSystemInfo;
+use hive_errors::{ErrorExt, register_error};
 
 use crate::error::{UserFacingError, UserFacingErrorInterface};
 use crate::request_context::{ClientContext, OsContext, RequestContext};
@@ -37,7 +37,7 @@ pub trait Operation<QF> {
 }
 
 /// The various errors we could encounter when making a GraphQL request to
-/// warp-server.
+/// hive-server.
 #[derive(Debug, thiserror::Error)]
 pub enum GraphQLError {
     /// Encountered an error while sending the request.
@@ -74,8 +74,8 @@ impl ErrorExt for GraphQLError {
 }
 register_error!(GraphQLError);
 
-/// Response header warp-server sets when it rejects an anonymous session that is no longer valid.
-const ANONYMOUS_SESSION_REJECTED_HEADER: &str = "X-Warp-Anonymous-Session-Rejected";
+/// Response header hive-server sets when it rejects an anonymous session that is no longer valid.
+const ANONYMOUS_SESSION_REJECTED_HEADER: &str = "X-Hive-Anonymous-Session-Rejected";
 
 fn is_anonymous_session_rejection(status: StatusCode, headers: &HeaderMap) -> bool {
     status == StatusCode::UNAUTHORIZED
@@ -133,7 +133,7 @@ where
         req = req.timeout(timeout);
     }
     for (header, value) in options.headers {
-        if header.eq_ignore_ascii_case("X-Warp-Ambient-Workload-Token")
+        if header.eq_ignore_ascii_case("X-Hive-Ambient-Workload-Token")
             && let Ok(mut sensitive_value) = HeaderValue::from_str(&value)
         {
             sensitive_value.set_sensitive(true);

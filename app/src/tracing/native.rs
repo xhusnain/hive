@@ -66,8 +66,8 @@ use tracing::subscriber;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::layer::SubscriberExt as _;
 use url::{Host, Url};
-use warp_core::channel::ChannelState;
-use warpui::AppContext;
+use hive_core::channel::ChannelState;
+use hiveui::AppContext;
 
 use super::Initialization;
 use super::child_process::ChildProcessTracingConfig;
@@ -82,7 +82,7 @@ use crate::tracing::install_no_subscriber;
 /// spans we don't care about (e.g.: ones from dependencies).
 const CLOUD_AGENT_MARKER: &str = "tags.cloud_agent";
 /// The environment variable used to configure the cloud agent OTLP endpoint.
-const CLOUD_AGENT_OTLP_ENDPOINT: &str = "WARP_CLOUD_AGENT_OTLP_ENDPOINT";
+const CLOUD_AGENT_OTLP_ENDPOINT: &str = "HIVE_CLOUD_AGENT_OTLP_ENDPOINT";
 /// The environment variable used to configure the OTel service name.
 const OTEL_SERVICE_NAME: &str = "OTEL_SERVICE_NAME";
 /// The minimum interval between local export failure diagnostics.
@@ -179,7 +179,7 @@ fn init_exporter(
 
     let active_spans = ActiveSpanRegistry::default();
     let tracer =
-        ShutdownAwareTracer::new(provider.tracer("warp-cloud-agent"), active_spans.clone());
+        ShutdownAwareTracer::new(provider.tracer("hive-cloud-agent"), active_spans.clone());
     let subscriber = tracing_subscriber::registry()
         .with(env_filter)
         .with(tracing_opentelemetry::layer().with_tracer(tracer));
@@ -197,7 +197,7 @@ fn init_exporter(
 ///
 /// A batch exporter keeps network export off instrumentation call sites. The provider is retained
 /// by [`Initialization`] so application termination can explicitly shut it down after attempting
-/// to end registered active spans. Exported resources include Warp's version and channel alongside
+/// to end registered active spans. Exported resources include Hive's version and channel alongside
 /// standard environment-detected OpenTelemetry attributes, with [`OTEL_SERVICE_NAME`] taking
 /// precedence over the default service name. The exporter is built once with a dynamic HTTP client
 /// so credential refresh can update requests without reconstructing provider state.
@@ -215,13 +215,13 @@ fn build_provider(
         .context("Failed to build the OTLP span exporter")?;
 
     let resource = Resource::builder_empty()
-        .with_service_name("warp-cloud-agent")
+        .with_service_name("hive-cloud-agent")
         .with_attribute(KeyValue::new(
             "service.version",
             ChannelState::app_version().unwrap_or("<no tag>"),
         ))
         .with_attribute(KeyValue::new(
-            "warp.channel",
+            "hive.channel",
             ChannelState::channel().to_string(),
         ))
         .with_detector(Box::new(TelemetryResourceDetector))

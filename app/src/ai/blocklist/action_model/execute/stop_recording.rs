@@ -8,10 +8,10 @@ use computer_use::RecordingFinalizeReason as FinalizeReason;
 use futures::FutureExt;
 use futures::future::BoxFuture;
 #[cfg(not(target_family = "wasm"))]
-use warp_core::send_telemetry_from_ctx;
+use hive_core::send_telemetry_from_ctx;
 #[cfg(not(target_family = "wasm"))]
-use warpui::SingletonEntity;
-use warpui::{Entity, ModelContext};
+use hiveui::SingletonEntity;
+use hiveui::{Entity, ModelContext};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 #[cfg(not(target_family = "wasm"))]

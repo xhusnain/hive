@@ -46,11 +46,11 @@ integration_tests! {
     // Tests zsh-specific behavior.
     test_auto_title,
     // Tests zsh-specific behavior.
-    test_warp_auto_title_disabled,
+    test_hive_auto_title_disabled,
     // Tests bash-specific behavior.
-    test_warp_honors_user_title_bash,
+    test_hive_honors_user_title_bash,
     // Tests zsh-specific behavior.
-    test_warp_honors_user_title_zsh,
+    test_hive_honors_user_title_zsh,
     // Tests OSC 7 updates the block's working directory on bash and zsh.
     test_osc7_updates_current_working_directory,
     // Tests shell-specific "autocd" behavior.
@@ -114,8 +114,8 @@ integration_tests! {
     test_copy_prompt_from_input_honor_ps1_enabled,
     test_copy_block_command_and_output_honor_ps1_disabled,
     test_copy_block_command_and_output_honor_ps1_enabled,
-    // Tests zsh-specific right-prompt behavior in Warp prompt mode.
-    test_warp_prompt_unsets_zsh_rprompt,
+    // Tests zsh-specific right-prompt behavior in Hive prompt mode.
+    test_hive_prompt_unsets_zsh_rprompt,
 
     // Disabled due to flakiness on CI.
     #[ignore]

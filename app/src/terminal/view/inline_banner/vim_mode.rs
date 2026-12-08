@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::Element;
-use warpui::elements::MouseStateHandle;
+use hive_core::ui::appearance::Appearance;
+use hiveui::Element;
+use hiveui::elements::MouseStateHandle;
 
 use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerStyle,

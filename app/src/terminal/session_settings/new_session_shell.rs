@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
-use warp_util::path::ShellFamily;
-use warpui::platform::OperatingSystem;
+use hive_util::path::ShellFamily;
+use hiveui::platform::OperatingSystem;
 
 #[derive(
     Debug,

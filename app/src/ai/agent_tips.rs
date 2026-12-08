@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
 use markdown_parser::FormattedTextFragment;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::keymap::Keystroke;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::keymap::Keystroke;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::palette::PaletteMode;
@@ -72,7 +72,7 @@ pub trait AITip: Clone {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AgentTipKind {
     CodebaseContext,
-    WarpDrive,
+    HiveDrive,
     General,
     Mcp,
     SlashCommands,
@@ -122,8 +122,8 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             description: "Store reusable workflows, notebooks, and prompts in your".to_string(),
             link: Some("https://github.com/xhusnain/hive#readme".to_string()),
             binding_name: None,
-            action: Some(WorkspaceAction::OpenWarpDrive),
-            kind: AgentTipKind::WarpDrive,
+            action: Some(WorkspaceAction::OpenHiveDrive),
+            kind: AgentTipKind::HiveDrive,
         },
         AgentTip {
             description: "Enter a new prompt to redirect the agent while it's running.".to_string(),
@@ -221,7 +221,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             link: None,
             binding_name: None,
             action: None,
-            kind: AgentTipKind::WarpDrive,
+            kind: AgentTipKind::HiveDrive,
         },
         AgentTip {
             description: "`/add-rule` to create a global agent rule.".to_string(),
@@ -308,7 +308,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "`/init` to generate a `WARP.md` file and define project rules for the agent.".to_string(),
+            description: "`/init` to generate a `HIVE.md` file and define project rules for the agent.".to_string(),
             link: Some("https://github.com/xhusnain/hive#readme".to_string()),
             binding_name: None,
             action: None,
@@ -439,7 +439,7 @@ impl WorkspaceAction {
     pub fn display_text(&self) -> Option<String> {
         match self {
             WorkspaceAction::OpenPalette { .. } => Some("Open palette".to_string()),
-            WorkspaceAction::OpenWarpDrive => Some("Drive.".to_string()),
+            WorkspaceAction::OpenHiveDrive => Some("Drive.".to_string()),
             WorkspaceAction::ToggleRightPanel => Some("Show diff view".to_string()),
             _ => None,
         }

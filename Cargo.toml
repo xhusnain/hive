@@ -16,14 +16,14 @@ default-members = [
   "crates/graphql",
   "crates/markdown_parser",
   "crates/sum_tree",
-  "crates/warpui",
-  "crates/warp_completer",
-  "crates/warp_terminal",
-  "crates/warp_util",
+  "crates/hiveui",
+  "crates/hive_completer",
+  "crates/hive_terminal",
+  "crates/hive_util",
 ]
 
 [workspace.package]
-authors = ["Warp Team <dev@warp.dev>"]
+authors = ["Hive contributors"]
 license = "AGPL-3.0-only"
 publish = false
 
@@ -80,33 +80,33 @@ ui_components = { path = "crates/ui_components" }
 vim = { path = "crates/vim" }
 virtual-fs = { path = "crates/virtual_fs" }
 voice_input = { path = "crates/voice_input" }
-warp = { path = "app" }
-warp_assets = { path = "crates/warp_assets" }
-warp_channel_config = { path = "crates/warp_channel_config" }
-warp_cli = { path = "crates/warp_cli" }
-warp_completer = { path = "crates/warp_completer" }
-warp_core = { path = "crates/warp_core" }
-warp_editor = { path = "crates/editor" }
-warp_errors = { path = "crates/warp_errors" }
-warp_features = { path = "crates/warp_features" }
-warp_files = { path = "crates/warp_files" }
-warp_graphql = { path = "crates/graphql" }
-warp_graphql_schema = { path = "crates/warp_graphql_schema" }
-warp_harness_usage = { path = "crates/warp_harness_usage" }
-warp_isolation_platform = { path = "crates/isolation_platform" }
-warp_logging = { path = "crates/warp_logging" }
-warp_managed_secrets = { path = "crates/managed_secrets" }
-warp_multi_agent_client = { path = "crates/warp_multi_agent_client" }
-warp_ripgrep = { path = "crates/warp_ripgrep" }
-warp_search_core = { path = "crates/warp_search_core" }
-warp_server_auth = { path = "crates/warp_server_auth" }
-warp_server_client = { path = "crates/warp_server_client" }
-warp_terminal = { path = "crates/warp_terminal" }
-warp_util = { path = "crates/warp_util" }
-warp_web_event_bus = { path = "crates/warp_web_event_bus" }
-warpui = { path = "crates/warpui" }
-warpui_core = { path = "crates/warpui_core" }
-warpui_extras = { path = "crates/warpui_extras", default-features = false }
+hive = { path = "app" }
+hive_assets = { path = "crates/hive_assets" }
+hive_channel_config = { path = "crates/hive_channel_config" }
+hive_cli = { path = "crates/hive_cli" }
+hive_completer = { path = "crates/hive_completer" }
+hive_core = { path = "crates/hive_core" }
+hive_editor = { path = "crates/editor" }
+hive_errors = { path = "crates/hive_errors" }
+hive_features = { path = "crates/hive_features" }
+hive_files = { path = "crates/hive_files" }
+hive_graphql = { path = "crates/graphql" }
+hive_graphql_schema = { path = "crates/hive_graphql_schema" }
+hive_harness_usage = { path = "crates/hive_harness_usage" }
+hive_isolation_platform = { path = "crates/isolation_platform" }
+hive_logging = { path = "crates/hive_logging" }
+hive_managed_secrets = { path = "crates/managed_secrets" }
+hive_multi_agent_client = { path = "crates/hive_multi_agent_client" }
+hive_ripgrep = { path = "crates/hive_ripgrep" }
+hive_search_core = { path = "crates/hive_search_core" }
+hive_server_auth = { path = "crates/hive_server_auth" }
+hive_server_client = { path = "crates/hive_server_client" }
+hive_terminal = { path = "crates/hive_terminal" }
+hive_util = { path = "crates/hive_util" }
+hive_web_event_bus = { path = "crates/hive_web_event_bus" }
+hiveui = { path = "crates/hiveui" }
+hiveui_core = { path = "crates/hiveui_core" }
+hiveui_extras = { path = "crates/hiveui_extras", default-features = false }
 watcher = { path = "crates/watcher" }
 websocket = { path = "crates/websocket" }
 
@@ -266,7 +266,7 @@ resvg = "0.47.0"
 rust-embed = { version = "8.7.0", features = ["include-exclude"] }
 rustc-hash = "2.1.1"
 # The provider and post-quantum preference are named explicitly, not left to
-# rustls's default features, so Warp's TLS connections always lead with the
+# rustls's default features, so Hive's TLS connections always lead with the
 # hybrid post-quantum key exchange (X25519MLKEM768).
 rustls = { version = "0.23.39", features = ["aws_lc_rs", "prefer-post-quantum"] }
 schemars = { version = "1", features = ["chrono04"] }
@@ -277,7 +277,7 @@ serde_json = { version = "1.0", features = ["raw_value"] }
 serde_urlencoded = "0.7"
 serde_with = "^3.21"
 serde_yaml = "0.8"
-session-sharing-protocol = { git = "https://github.com/warpdotdev/session-sharing-protocol.git", rev = "f86afe16e65a56ecb9c062c961fcd91167192e9f" }
+session-sharing-protocol = { path = "crates/session_sharing_protocol" }
 similar = { version = "2.7", features = ["inline"] }
 simplelog = "0.12.2"
 smallvec = "1.6.1"
@@ -344,8 +344,8 @@ vec1 = { version = "1.8.0", features = ["serde"] }
 version-compare = "0.1"
 vte = { git = "https://github.com/warpdotdev/vte.git", rev = "4b399c87b63ba88f45709edaa6383fc519f6c900", default-features = false }
 walkdir = "2"
-warp-workflows = { git = "https://github.com/warpdotdev/workflows", rev = "793a98ddda6ef19682aed66364faebd2829f0e01" }
-warp_multi_agent_api = { git = "https://github.com/warpdotdev/warp-proto-apis.git", rev = "c70916a6c1b491a5a430b1e9ae839ed14b30b99d" }
+hive-workflows = { package = "warp-workflows", git = "https://github.com/warpdotdev/workflows", rev = "793a98ddda6ef19682aed66364faebd2829f0e01" }
+hive_multi_agent_api = { path = "crates/hive_multi_agent_api" }
 wasm-bindgen = "0.2.89"
 wasm-bindgen-futures = "0.4.42"
 web-sys = { version = "0.3.69", features = [
@@ -390,7 +390,7 @@ dirs = "6.0.0"
 rayon = "1.10.0"
 sha2 = "0.10"
 shellexpand = "3.1.1"
-warp-command-signatures = { git = "https://github.com/warpdotdev/command-signatures.git", rev = "48fd7aa5b7b4d99f5db57d1c5a25c47c05567fcf", default-features = false }
+hive-command-signatures = { package = "warp-command-signatures", git = "https://github.com/warpdotdev/command-signatures.git", rev = "48fd7aa5b7b4d99f5db57d1c5a25c47c05567fcf", default-features = false }
 winit = { git = "https://github.com/warpdotdev/winit.git", rev = "14db95a686387211d57cf2afd1d908b2d82a20fe" }
 x11rb = "0.13.0"
 mockito = "1.7.0"
@@ -444,7 +444,7 @@ split-debuginfo = "unpacked"
 
 [profile.dev.package]
 # Improve the performance of core terminal logic.
-warp_terminal.opt-level = 3
+hive_terminal.opt-level = 3
 # Minimize the runtime overhead of CPU profiling at the cost of a small
 # increase in compile time for this crate.
 backtrace.opt-level = 3
@@ -579,10 +579,3 @@ tink-hybrid = { git = "https://github.com/warpdotdev/tink-rust", rev = "54b9ac9a
 tikv-jemallocator = { git = "https://github.com/warpdotdev/jemallocator.git", rev = "2ee30bfdf7059223b54810e4ea6c666f0a379e0b" }
 tikv-jemalloc-sys = { git = "https://github.com/warpdotdev/jemallocator.git", rev = "2ee30bfdf7059223b54810e4ea6c666f0a379e0b" }
 
-[patch."https://github.com/warpdotdev/warp-proto-apis.git"]
-# Uncomment for local development of warp-proto-apis
-# warp_multi_agent_api = { path = "../warp-proto-apis/apis/multi_agent/v1/gen/rust" }
-
-[patch."https://github.com/warpdotdev/session-sharing-protocol.git"]
-# Uncomment for local development of session-sharing-protocol
-# session-sharing-protocol = { path = "../session-sharing-protocol" }

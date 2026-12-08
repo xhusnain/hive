@@ -10,21 +10,21 @@ use session_sharing_protocol::common::{
 use session_sharing_protocol::sharer::{RoleUpdateReason, SessionEndedReason, SessionSourceType};
 use session_sharing_protocol::viewer::RoleUpdatedReason;
 use settings::Setting as _;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::user_uid::UserUid;
-use warp_terminal::model::index::Point;
-use warpui::r#async::Timer;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::MouseStateHandle;
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::UiComponent;
-use warpui::units::IntoLines;
-use warpui::{AppContext, Element, ModelHandle, SingletonEntity, ViewContext};
+use hive_core::semantic_selection::SemanticSelection;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::user_uid::UserUid;
+use hive_terminal::model::index::Point;
+use hiveui::r#async::Timer;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::MouseStateHandle;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::units::IntoLines;
+use hiveui::{AppContext, Element, ModelHandle, SingletonEntity, ViewContext};
 
 use super::adapter::{Adapter, Kind, Participant};
 use super::cloud_conversation_continuation::{
@@ -1235,7 +1235,7 @@ impl TerminalView {
                 for viewer in active_viewers {
                     if let Some(existing_viewer) = shared_session.viewers().get(viewer.id()) {
                         // A change to the viewer's ACL may have originated from
-                        // warp-server, so we need to update the avatar's role.
+                        // hive-server, so we need to update the avatar's role.
                         existing_viewer.avatar.update(ctx, |avatar, ctx| {
                             if avatar.role() != viewer.role {
                                 avatar.set_role(viewer.role);

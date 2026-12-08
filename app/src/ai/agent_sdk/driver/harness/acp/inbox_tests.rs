@@ -6,8 +6,8 @@ fn startup_drains_batches_only_after_acceptance_without_blocking_followups() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     use serde_json::json;
-    use warp_core::channel::ChannelState;
-    use warpui::{App, SingletonEntity};
+    use hive_core::channel::ChannelState;
+    use hiveui::{App, SingletonEntity};
 
     use crate::server::server_api::ServerApiProvider;
     use crate::test_util::terminal::initialize_app_for_terminal_view;

@@ -1,7 +1,7 @@
 //! Tips for cloud mode loading screen.
 
-use warpui::AppContext;
-use warpui::keymap::Keystroke;
+use hiveui::AppContext;
+use hiveui::keymap::Keystroke;
 
 use crate::ai::agent_tips::AITip;
 
@@ -74,7 +74,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Run agents from GitHub Actions using the `oz-agent-action`.",
-            Some("https://github.com/warpdotdev/oz-agent-action"),
+            Some("https://github.com/xhusnain/oz-agent-action"),
         ),
         CloudModeTip::new(
             "Call the Oz REST API to trigger agents from any backend service or internal tool.",

@@ -11,12 +11,12 @@ use anyhow::{Context, anyhow};
 use cloud_objects::drive::CloudObjectTypeAndId;
 #[cfg(feature = "local_fs")]
 use futures::AsyncWriteExt;
-use warp_core::safe_warn;
-use warp_util::path::ShellFamily;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::platform::file_picker::FilePickerError;
-use warpui::platform::{FilePickerConfiguration, OperatingSystem};
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity, WindowId};
+use hive_core::safe_warn;
+use hive_util::path::ShellFamily;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::platform::file_picker::FilePickerError;
+use hiveui::platform::{FilePickerConfiguration, OperatingSystem};
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity, WindowId};
 
 use crate::cloud_object::Space;
 use crate::cloud_object::model::persistence::CloudModel;
@@ -29,7 +29,7 @@ use crate::{
     workspace::WorkspaceAction,
 };
 
-/// Singleton model for exporting from Warp Drive.
+/// Singleton model for exporting from Hive Drive.
 pub struct ExportManager {
     exports: HashMap<ExportId, Export>,
 }
@@ -52,7 +52,7 @@ pub enum ExportEvent {
     Completed { id: ExportId, path: PathBuf },
 }
 
-/// A single Warp Drive export.
+/// A single Hive Drive export.
 struct Export {
     /// The ID of the window that started this export, for showing toasts.
     window_id: WindowId,
@@ -360,7 +360,7 @@ impl ExportManager {
         ctx: &mut ModelContext<Self>,
     ) {
         let id = *export.key();
-        // Don't send the error to Sentry, since it likely includes a user file path and their Warp
+        // Don't send the error to Sentry, since it likely includes a user file path and their Hive
         // Drive object name. Also don't report this as an error, since the most likely failure
         // reason is an I/O issue on the user's machine (like being out of disk space, or exporting
         // to a directory they can't write to).

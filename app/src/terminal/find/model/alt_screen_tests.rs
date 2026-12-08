@@ -1,4 +1,4 @@
-use warp_terminal::model::index::Point;
+use hive_terminal::model::index::Point;
 
 use crate::terminal::TerminalModel;
 use crate::terminal::find::model::FindOptions;

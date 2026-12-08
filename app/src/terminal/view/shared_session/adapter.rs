@@ -7,11 +7,11 @@ use chrono::{DateTime, Local};
 use markdown_parser::FormattedTextFragment;
 use session_sharing_protocol::common::{ParticipantId, ParticipantList, Role, SessionId};
 use session_sharing_protocol::sharer::SessionSourceType;
-use warp_core::ui::icons::Icon;
-use warp_features::FeatureFlag;
-use warp_server_auth::user_uid::UserUid;
-use warpui::elements::MouseStateHandle;
-use warpui::{AppContext, Element, ModelHandle, ViewContext, ViewHandle};
+use hive_core::ui::icons::Icon;
+use hive_features::FeatureFlag;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::elements::MouseStateHandle;
+use hiveui::{AppContext, Element, ModelHandle, ViewContext, ViewHandle};
 
 use super::sharer::Sharer;
 use super::viewer::Viewer;

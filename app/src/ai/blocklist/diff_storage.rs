@@ -28,9 +28,9 @@ use ai::agent::action_result::{
 use futures::FutureExt;
 use futures::future::{BoxFuture, join_all};
 use itertools::Itertools;
-use warp_editor::multiline::AnyMultilineString;
-use warp_util::file::FileSaveError;
-use warpui::AppContext;
+use hive_editor::multiline::AnyMultilineString;
+use hive_util::file::FileSaveError;
+use hiveui::AppContext;
 
 use crate::ai::blocklist::diff_types::{DiffSessionType, FileDiff};
 use crate::code::DiffResult;

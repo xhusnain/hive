@@ -244,7 +244,7 @@ mod unix {
         write_script(
             dir.path(),
             "hook.sh",
-            r#"printf '%s\n%s\n%s\n%s\n%s\n' "$PWD" "$PATH" "$HOME" "$WARP_HOOK_PROTOCOL_VERSION" "$HOOK_TEST_VAR""#,
+            r#"printf '%s\n%s\n%s\n%s\n%s\n' "$PWD" "$PATH" "$HOME" "$HIVE_HOOK_PROTOCOL_VERSION" "$HOOK_TEST_VAR""#,
         );
         let runner = CommandHookRunner::new(
             Arc::new(|| Some(OsString::from("/custom/bin"))),
@@ -259,7 +259,7 @@ mod unix {
             ),
             // The runner's own protected variable cannot be replaced by a raw invocation entry.
             (
-                OsString::from("WARP_HOOK_PROTOCOL_VERSION"),
+                OsString::from("HIVE_HOOK_PROTOCOL_VERSION"),
                 OsString::from("99"),
             ),
         ];
@@ -308,14 +308,14 @@ mod unix {
         write_script(
             dir.path(),
             "hook.sh",
-            r#"printf '%s\n%s\n%s\n%s\n' "$WARP_PROJECT_DIR" "$CURSOR_PROJECT_DIR" "$CLAUDE_PROJECT_DIR" "$CURSOR_VERSION""#,
+            r#"printf '%s\n%s\n%s\n%s\n' "$HIVE_PROJECT_DIR" "$CURSOR_PROJECT_DIR" "$CLAUDE_PROJECT_DIR" "$CURSOR_VERSION""#,
         );
         let mut invocation = invocation(dir.path(), "./hook.sh", b"{}", Duration::from_secs(10));
         invocation.env = invocation_environment(
             &HookIdentity {
                 format: HookFormat::Cursor,
                 project_dir: PathBuf::from("/work/repo"),
-                warp_version: "v0.2026.01.01".to_owned(),
+                hive_version: "v0.2026.01.01".to_owned(),
                 run_id: None,
                 user_email: None,
                 remote: false,

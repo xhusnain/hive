@@ -1,9 +1,9 @@
 use cloud_object_models::{AIFact, CloudAIFactModel};
 use cloud_objects::ids::GenericStringObjectId;
 use fuzzy_match::FuzzyMatchResult;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, SingletonEntity};
 
 use super::search_item::RuleSearchItem;
 use crate::cloud_object::CloudObject;

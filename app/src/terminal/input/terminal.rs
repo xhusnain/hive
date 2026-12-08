@@ -1,12 +1,12 @@
 use ::settings::Setting;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, Clipped, Container, DropTarget, Element, Flex, Hoverable, ParentElement, SavePosition,
     Stack,
 };
-use warpui::presenter::ChildView;
-use warpui::{AppContext, SingletonEntity};
+use hiveui::presenter::ChildView;
+use hiveui::{AppContext, SingletonEntity};
 
 use super::common::{
     add_command_xray_overlay, add_input_suggestions_overlays, add_voltron_overlay,
@@ -292,9 +292,9 @@ impl Input {
 
 pub mod styles {
     use pathfinder_color::ColorU;
-    use warp_core::ui::theme::WarpTheme;
+    use hive_core::ui::theme::HiveTheme;
 
-    pub fn default_border_color(theme: &WarpTheme) -> ColorU {
+    pub fn default_border_color(theme: &HiveTheme) -> ColorU {
         theme.outline().into()
     }
 }

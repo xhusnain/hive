@@ -4,13 +4,13 @@
 use std::path::Path;
 
 use secret_redaction::SecretLevel;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, Container, CornerRadius, Flex, MouseStateHandle, ParentElement, Radius, Text,
 };
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, EventContext, SingletonEntity};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, EventContext, SingletonEntity};
 
 use crate::settings::PrivacySettings;
 
@@ -237,29 +237,29 @@ where
 /// Returns whether "Open in Hive" should be offered for the given file path.
 ///
 /// This checks:
-/// - Whether Warp is already the default editor (skip if so)
-/// - Whether this file is openable in Warp (skips binary files and directories)
-/// - Whether the file renders in Warp's notebook viewer, which is reached via a
+/// - Whether Hive is already the default editor (skip if so)
+/// - Whether this file is openable in Hive (skips binary files and directories)
+/// - Whether the file renders in Hive's notebook viewer, which is reached via a
 ///   different affordance (skips Markdown and, when enabled, Jupyter notebooks)
 #[cfg(feature = "local_fs")]
-pub fn should_show_open_in_warp_link(path: &Path, app: &AppContext) -> bool {
-    use warp_util::file_type::is_binary_file;
-    use warpui::SingletonEntity;
+pub fn should_show_open_in_hive_link(path: &Path, app: &AppContext) -> bool {
+    use hive_util::file_type::is_binary_file;
+    use hiveui::SingletonEntity;
 
-    use crate::notebooks::file::renders_in_warp_notebook_viewer;
+    use crate::notebooks::file::renders_in_hive_notebook_viewer;
     use crate::util::file::external_editor::EditorSettings;
     use crate::util::file::external_editor::settings::EditorChoice;
 
     let settings = EditorSettings::as_ref(app);
 
-    if matches!(*settings.open_file_editor, EditorChoice::Warp) {
+    if matches!(*settings.open_file_editor, EditorChoice::Hive) {
         return false;
     }
 
-    !renders_in_warp_notebook_viewer(path) && !is_binary_file(path) && !path.is_dir()
+    !renders_in_hive_notebook_viewer(path) && !is_binary_file(path) && !path.is_dir()
 }
 
 #[cfg(not(feature = "local_fs"))]
-pub fn should_show_open_in_warp_link(_path: &std::path::Path, _app: &AppContext) -> bool {
+pub fn should_show_open_in_hive_link(_path: &std::path::Path, _app: &AppContext) -> bool {
     false
 }

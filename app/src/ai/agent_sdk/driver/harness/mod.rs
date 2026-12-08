@@ -13,24 +13,24 @@ use async_trait::async_trait;
 use cloud_object_models::{HarnessModelConfig, JSONMCPServer};
 use tempfile::{NamedTempFile, TempDir};
 use uuid::Uuid;
-use warp_cli::agent::{Harness, HarnessTransport};
-use warp_cli::{
+use hive_cli::agent::{Harness, HarnessTransport};
+use hive_cli::{
     OZ_CLI_ENV, OZ_HARNESS_ENV, OZ_PARENT_RUN_ID_ENV, OZ_RUN_ID_ENV, SERVER_ROOT_URL_OVERRIDE_ENV,
-    SESSION_SHARING_SERVER_URL_OVERRIDE_ENV, WARP_CLI_ENV, WARP_HARNESS_ENV,
-    WARP_PARENT_RUN_ID_ENV, WARP_RUN_ID_ENV, WS_SERVER_URL_OVERRIDE_ENV,
+    SESSION_SHARING_SERVER_URL_OVERRIDE_ENV, HIVE_CLI_ENV, HIVE_HARNESS_ENV,
+    HIVE_PARENT_RUN_ID_ENV, HIVE_RUN_ID_ENV, WS_SERVER_URL_OVERRIDE_ENV,
 };
-use warp_core::channel::ChannelState;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_terminal::model::BlockId;
-use warp_util::path::resolve_executable;
-use warpui::{ModelHandle, ModelSpawner, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_terminal::model::BlockId;
+use hive_util::path::resolve_executable;
+use hiveui::{ModelHandle, ModelSpawner, SingletonEntity};
 
 use super::terminal::{CommandHandle, TerminalDriver};
 use super::{
     AgentDriver, AgentDriverError, HarnessSetupStage,
     LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV, LEGACY_OZ_PARENT_STATE_ROOT_ENV,
     OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
-    WARP_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, WARP_MESSAGE_LISTENER_STATE_ROOT_ENV,
+    HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV,
 };
 use crate::ai::agent::BaseUserQuery;
 use crate::ai::agent::api::ServerConversationToken;
@@ -160,9 +160,9 @@ pub(super) async fn fetch_transcript_bytes(
 pub(crate) struct ResolvedMCPServers {
     /// The config each harness writes into its native format.
     pub(crate) configs: HashMap<String, JSONMCPServer>,
-    /// The `warp_id` of each server resolved from a managed MCP server or a well-known
-    /// integration, with the semantics of `MCPServerConfig.warp_id`.
-    pub(crate) warp_ids: HashMap<String, String>,
+    /// The `hive_id` of each server resolved from a managed MCP server or a well-known
+    /// integration, with the semantics of `MCPServerConfig.hive_id`.
+    pub(crate) hive_ids: HashMap<String, String>,
     /// The installation id of each server, which the native conversation records as
     /// `CallMCPTool.server_id`.
     pub(crate) installation_ids: HashMap<String, Uuid>,
@@ -247,7 +247,7 @@ pub(crate) trait ThirdPartyHarness: Send + Sync {
     /// Whether this harness must verify its Oz platform plugin before launch.
     /// Codex opts into this because its unattended launch command bypasses hook
     /// trust globally, so we should fail setup instead of running without the
-    /// Warp-installed orchestration hooks at the required version.
+    /// Hive-installed orchestration hooks at the required version.
     fn requires_verified_platform_plugin(&self) -> bool {
         false
     }
@@ -409,7 +409,7 @@ pub(crate) fn renders_natively(harness: Harness, transport: HarnessTransport) ->
 
 /// The transport a third-party harness is always driven over, regardless of the transport
 /// option a run was dispatched with: Pi has no interactive CLI mode, so it only runs over ACP.
-/// `None` for a harness whose transport the option selects. Oz is Warp's own loop and has no
+/// `None` for a harness whose transport the option selects. Oz is Hive's own loop and has no
 /// transport at all, so it is `None` too; [`harness_kind`] never consults the option for it.
 pub(crate) fn fixed_transport(harness: Harness) -> Option<HarnessTransport> {
     match harness {
@@ -431,7 +431,7 @@ pub(crate) fn harness_kind(
     harness: Harness,
     transport: HarnessTransport,
 ) -> Result<HarnessKind, AgentDriverError> {
-    // The transport only selects how a third-party harness is driven; Oz is Warp's own loop,
+    // The transport only selects how a third-party harness is driven; Oz is Hive's own loop,
     // so it does not consult it, and a harness with a fixed transport ignores it.
     if harness == Harness::Oz {
         return Ok(HarnessKind::Oz);
@@ -643,8 +643,8 @@ fn insert_non_empty_task_env_var(
 
 /// Writes `value` under every name in `keys`.
 ///
-/// Gives a variable both its `OZ_` and its `WARP_` name from a single value, so the two cannot
-/// carry different ones. `task_env_vars_mirror_every_oz_var_to_a_warp_name` fails if a name is
+/// Gives a variable both its `OZ_` and its `HIVE_` name from a single value, so the two cannot
+/// carry different ones. `task_env_vars_mirror_every_oz_var_to_a_hive_name` fails if a name is
 /// listed here under only one of the two spellings.
 ///
 /// Takes `AsRef<OsStr>` rather than `&str` so a path-valued variable stays byte-exact: `OZ_CLI`
@@ -675,13 +675,13 @@ fn task_env_vars_for_harness_name(
     parent_run_id: Option<&str>,
     selected_harness: Harness,
 ) -> HashMap<OsString, OsString> {
-    // Sized for the OZ_/WARP_ pairs written below.
+    // Sized for the OZ_/HIVE_ pairs written below.
     let mut env_vars = HashMap::with_capacity(14);
 
     if let Some(id) = task_id {
         insert_task_env_var_names(
             &mut env_vars,
-            &[OZ_RUN_ID_ENV, WARP_RUN_ID_ENV],
+            &[OZ_RUN_ID_ENV, HIVE_RUN_ID_ENV],
             id.to_string(),
         );
     }
@@ -689,19 +689,19 @@ fn task_env_vars_for_harness_name(
     if let Some(parent_run_id) = parent_run_id.filter(|id| !id.is_empty()) {
         insert_task_env_var_names(
             &mut env_vars,
-            &[OZ_PARENT_RUN_ID_ENV, WARP_PARENT_RUN_ID_ENV],
+            &[OZ_PARENT_RUN_ID_ENV, HIVE_PARENT_RUN_ID_ENV],
             parent_run_id,
         );
     }
 
     let cli_path = std::env::current_exe()
         .unwrap_or_else(|_| ChannelState::channel().cli_command_name().into());
-    insert_task_env_var_names(&mut env_vars, &[OZ_CLI_ENV, WARP_CLI_ENV], &cli_path);
+    insert_task_env_var_names(&mut env_vars, &[OZ_CLI_ENV, HIVE_CLI_ENV], &cli_path);
     // The harness name is only consumed by child orchestration telemetry when the child
     // CLI emits `run message *` events.
     insert_task_env_var_names(
         &mut env_vars,
-        &[OZ_HARNESS_ENV, WARP_HARNESS_ENV],
+        &[OZ_HARNESS_ENV, HIVE_HARNESS_ENV],
         selected_harness.to_string(),
     );
     if selected_harness == Harness::Claude && task_id.is_some() {
@@ -709,7 +709,7 @@ fn task_env_vars_for_harness_name(
             &mut env_vars,
             &[
                 OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
-                WARP_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
+                HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
                 LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV,
             ],
             "1",
@@ -719,7 +719,7 @@ fn task_env_vars_for_harness_name(
                 &mut env_vars,
                 &[
                     OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
-                    WARP_MESSAGE_LISTENER_STATE_ROOT_ENV,
+                    HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV,
                     LEGACY_OZ_PARENT_STATE_ROOT_ENV,
                 ],
                 &state_root,
@@ -756,7 +756,7 @@ fn task_env_vars_for_harness_name(
 /// Drops every name under which the externally-managed-listener signal is injected.
 ///
 /// The list must stay in step with the one `task_env_vars_for_harness_name` writes: leaving
-/// one name behind would tell the Claude plugin that Warp owns the listener when it does not.
+/// one name behind would tell the Claude plugin that Hive owns the listener when it does not.
 /// `prepare_local_wake_command_rehydrates_transcript_with_self_managed_listener` asserts none
 /// of them survive.
 pub(crate) fn remove_claude_externally_managed_listener_env_vars(
@@ -764,7 +764,7 @@ pub(crate) fn remove_claude_externally_managed_listener_env_vars(
 ) {
     for env_name in [
         OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
-        WARP_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
+        HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
         LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV,
     ] {
         env_vars.remove(OsStr::new(env_name));

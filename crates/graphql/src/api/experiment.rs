@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 #[derive(cynic::Enum, Clone, Debug)]
 pub enum Experiment {
     AgentModeAnalyticsControl,
@@ -55,8 +55,8 @@ pub enum Experiment {
     SplitCreditCostExperiment,
     WindowsLaunchControl,
     WindowsLaunchExperiment,
-    TmuxSshWarpificationControl,
-    TmuxSshWarpificationExperiment,
+    TmuxSshHiveificationControl,
+    TmuxSshHiveificationExperiment,
     UsageBasedPricingControl,
     UsageBasedPricingExperiment,
     CodebaseContextExperiment,

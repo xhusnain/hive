@@ -5,8 +5,8 @@ use std::ops::Range;
 use anyhow::{Result, anyhow};
 use string_offset::CharOffset;
 use sum_tree::{self, Cursor, Dimension, SeekBias, SumTree};
-use warpui::text_layout::TextStyle;
-use warpui::{AppContext, ModelHandle};
+use hiveui::text_layout::TextStyle;
+use hiveui::{AppContext, ModelHandle};
 
 use super::super::buffer::{AnchorRangeExt, TextSummary};
 use super::buffer::StylizedChar;

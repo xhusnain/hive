@@ -3,19 +3,19 @@ use std::sync::Arc;
 use enclose::enclose;
 use itertools::Itertools as _;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warp_graphql::billing::AddonCreditsOption;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hive_graphql::billing::AddonCreditsOption;
+use hiveui::elements::{
     Border, ChildView, Container, CrossAxisAlignment, Empty, Flex, HighlightedHyperlink,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Text,
 };
-use warpui::fonts::Weight;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent as _, UiComponentStyles};
-use warpui::{AppContext, Element, Entity, SingletonEntity as _, View, ViewContext, ViewHandle};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent as _, UiComponentStyles};
+use hiveui::{AppContext, Element, Entity, SingletonEntity as _, View, ViewContext, ViewHandle};
 
 use crate::ai::blocklist::view_util::usage_display_unit;
 use crate::menu::MenuItemFields;
@@ -237,7 +237,7 @@ impl EnableAutoReloadModalBody {
                 "https://github.com/xhusnain/hive/issues",
             ),
         ];
-        let explanation_text = warpui::elements::FormattedTextElement::new(
+        let explanation_text = hiveui::elements::FormattedTextElement::new(
             FormattedText::new([FormattedTextLine::Line(explanation_fragments)]),
             appearance.ui_font_size(),
             appearance.ui_font_family(),
@@ -248,10 +248,10 @@ impl EnableAutoReloadModalBody {
         .with_hyperlink_font_color(theme.accent().into_solid())
         .register_default_click_handlers_with_action_support(|hyperlink_lens, _event, ctx| {
             match hyperlink_lens {
-                warpui::elements::HyperlinkLens::Url(url) => {
+                hiveui::elements::HyperlinkLens::Url(url) => {
                     ctx.open_url(url);
                 }
-                warpui::elements::HyperlinkLens::Action(_action_ref) => {}
+                hiveui::elements::HyperlinkLens::Action(_action_ref) => {}
             }
         })
         .finish();
@@ -385,7 +385,7 @@ pub enum Action {
     Enable,
 }
 
-impl warpui::TypedActionView for EnableAutoReloadModalBody {
+impl hiveui::TypedActionView for EnableAutoReloadModalBody {
     type Action = Action;
 
     fn handle_action(&mut self, action: &Self::Action, ctx: &mut ViewContext<Self>) {
@@ -505,7 +505,7 @@ impl Entity for EnableAutoReloadModal {
     type Event = EnableAutoReloadModalEvent;
 }
 
-impl warpui::TypedActionView for EnableAutoReloadModal {
+impl hiveui::TypedActionView for EnableAutoReloadModal {
     type Action = ();
 }
 

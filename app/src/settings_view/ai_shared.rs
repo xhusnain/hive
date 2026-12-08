@@ -12,16 +12,16 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use settings::Setting;
-use warp_core::context_flag::ContextFlag;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::context_flag::ContextFlag;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     ChildView, Container, Element, Fill, Flex, MouseStateHandle, ParentElement,
 };
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{Action, AppContext, SingletonEntity, View, ViewContext, ViewHandle};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{Action, AppContext, SingletonEntity, View, ViewContext, ViewHandle};
 
 use super::SettingsAction;
 use super::settings_page::{
@@ -51,7 +51,7 @@ pub fn update_editor_interaction_state<V: View>(
     })
 }
 
-/// The "Toolbar layout" chip editor. Shared by the Warp Agent toolbar and the
+/// The "Toolbar layout" chip editor. Shared by the Hive Agent toolbar and the
 /// third-party coding agent toolbar, which are separate settings backed by the
 /// same editor view.
 pub fn render_toolbar_layout_editor(
@@ -211,9 +211,9 @@ pub fn render_ai_feature_switch(
 }
 
 pub mod styles {
-    use warp_core::ui::appearance::Appearance;
-    use warp_core::ui::theme::Fill;
-    use warpui::{AppContext, SingletonEntity};
+    use hive_core::ui::appearance::Appearance;
+    use hive_core::ui::theme::Fill;
+    use hiveui::{AppContext, SingletonEntity};
 
     /// Negative margin applied to description text so it appears closer to the main settings option
     /// text.

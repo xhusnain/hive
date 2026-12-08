@@ -3,12 +3,12 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use anyhow::anyhow;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::credentials::{Credentials, LoginToken, RefreshToken};
-use warp_server_auth::user::{FirebaseAuthTokens, TEST_USER_UID, User};
-use warp_server_auth::user_uid::UserUid;
-use warp_server_client::auth::{MockAuthClient, UserAuthenticationError};
-use warpui::{App, SingletonEntity};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::credentials::{Credentials, LoginToken, RefreshToken};
+use hive_server_auth::user::{FirebaseAuthTokens, TEST_USER_UID, User};
+use hive_server_auth::user_uid::UserUid;
+use hive_server_client::auth::{MockAuthClient, UserAuthenticationError};
+use hiveui::{App, SingletonEntity};
 
 use super::{AuthManager, AuthManagerEvent, request_device_code_with_timeout};
 use crate::ServerApiProvider;
@@ -39,7 +39,7 @@ fn track_invalid_state_failures(app: &mut App) -> Arc<AtomicBool> {
 }
 
 /// After a logged-in user successfully completes auth, pressing the browser's
-/// "Take me to Warp" button a second time should silently drop the stale
+/// "Take me to Hive" button a second time should silently drop the stale
 /// redirect rather than surface an `InvalidStateParameter` error.
 #[test]
 fn test_duplicate_redirect_for_logged_in_user_is_silently_ignored() {
@@ -133,7 +133,7 @@ fn pending_api_key_failure_leaves_auth_state_logged_out() {
         assert!(auth_state.user_id().is_none());
         assert!(!auth_state.is_logged_in());
 
-        warpui::r#async::Timer::after(Duration::from_millis(100)).await;
+        hiveui::r#async::Timer::after(Duration::from_millis(100)).await;
 
         assert!(saw_auth_failure.load(Ordering::Relaxed));
         assert!(auth_state.credentials().is_none());
@@ -285,7 +285,7 @@ fn test_log_out_clears_pending_auth_state() {
         // routes to `PersistedUser::remove_from_secure_storage`. That requires
         // a `SecureStorage` singleton, so register a no-op one for this test.
         app.update(|ctx| {
-            warpui_extras::secure_storage::register_noop("warp_test", ctx);
+            hiveui_extras::secure_storage::register_noop("hive_test", ctx);
         });
 
         AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {

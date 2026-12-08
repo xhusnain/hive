@@ -202,7 +202,7 @@ fn usage_entries(
             (
                 path,
                 CachePathUsage {
-                    source: "warp".to_owned(),
+                    source: "hive".to_owned(),
                     cache_framework: framework,
                     mount_target: targets.into_iter().collect(),
                 },

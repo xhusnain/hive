@@ -1,7 +1,7 @@
 use ai::LLMId;
-use warp_core::telemetry::testing::MockTelemetryContextProvider;
-use warp_features::FeatureFlag;
-use warpui_core::{App, Entity, ModelHandle};
+use hive_core::telemetry::testing::MockTelemetryContextProvider;
+use hive_features::FeatureFlag;
+use hiveui_core::{App, Entity, ModelHandle};
 
 use crate::OnboardingIntention;
 use crate::model::{
@@ -284,7 +284,7 @@ fn account_first_path_uses_agent_ui_defaults() {
             assert!(ui.show_conversation_history);
             assert!(ui.show_project_explorer);
             assert!(ui.show_global_search);
-            assert!(ui.show_warp_drive);
+            assert!(ui.show_hive_drive);
             assert!(ui.show_code_review_button);
         });
     });
@@ -301,7 +301,7 @@ fn agent_path_routes_through_ai_setup() {
         model.update(&mut app, |model, ctx| model.next(ctx));
         assert_eq!(step(&app, &model), OnboardingStep::AiSetup);
 
-        // The default AI setup choice is the Warp agent.
+        // The default AI setup choice is the Hive agent.
         model.update(&mut app, |model, ctx| model.next(ctx));
         assert_eq!(step(&app, &model), OnboardingStep::Agent);
         model.update(&mut app, |model, ctx| model.next(ctx));
@@ -471,7 +471,7 @@ fn agent_intent_keeps_ai_enabled_for_any_setup_choice() {
     App::test((), |mut app| async move {
         let model = add_test_model(&mut app);
 
-        // Default agent intention + "Use Warp Agent" enables AI.
+        // Default agent intention + "Use Hive Agent" enables AI.
         model.read(&app, |model, _| assert!(model.settings().is_ai_enabled()));
 
         // "Use third party agents" still keeps AI enabled: agent intent always
@@ -481,9 +481,9 @@ fn agent_intent_keeps_ai_enabled_for_any_setup_choice() {
         });
         model.read(&app, |model, _| assert!(model.settings().is_ai_enabled()));
 
-        // Switching back to Warp Agent also keeps AI enabled.
+        // Switching back to Hive Agent also keeps AI enabled.
         model.update(&mut app, |model, ctx| {
-            model.set_ai_setup_choice(AiSetupChoice::WarpAgent, ctx)
+            model.set_ai_setup_choice(AiSetupChoice::HiveAgent, ctx)
         });
         model.read(&app, |model, _| assert!(model.settings().is_ai_enabled()));
     });
@@ -519,7 +519,7 @@ fn progress_reports_v3_positions_for_agent_path() {
     App::test((), |mut app| async move {
         let model = add_test_model(&mut app);
 
-        // Warp Agent path: Intention → AiSetup → Agent → AiAccess → Customize → ThemePicker.
+        // Hive Agent path: Intention → AiSetup → Agent → AiAccess → Customize → ThemePicker.
         let cases = [
             (OnboardingStep::Intention, (0, 6)),
             (OnboardingStep::AiSetup, (1, 6)),
@@ -545,7 +545,7 @@ fn progress_reports_v3_positions_for_third_party_path() {
         });
 
         // Third-party path has no "Choose how to access AI" step, so it is one
-        // dot shorter than the Warp Agent path.
+        // dot shorter than the Hive Agent path.
         let cases = [
             (OnboardingStep::Intention, (0, 5)),
             (OnboardingStep::AiSetup, (1, 5)),

@@ -1,7 +1,7 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warpui::platform::WindowStyle;
-use warpui::{App, View};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, View};
 
 use super::{CompactDropdown, CompactDropdownItem};
 use crate::menu::MenuVariant;

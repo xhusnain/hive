@@ -38,18 +38,18 @@ fn a_source_from_a_worker_directory_runs_from_that_directory() {
     let source = ExplicitHookSource::from_directory(
         HookFormat::Cursor,
         &HookDirectory::Worker {
-            directory: PathBuf::from("/etc/acme/warp-hooks"),
+            directory: PathBuf::from("/etc/acme/hive-hooks"),
         },
         HookSourceKind::FactoryWide,
         HookSourcePolicy::default(),
     );
     assert_eq!(
         source.config_file,
-        PathBuf::from("/etc/acme/warp-hooks/hooks.json")
+        PathBuf::from("/etc/acme/hive-hooks/hooks.json")
     );
     assert_eq!(
         source.working_directory,
-        PathBuf::from("/etc/acme/warp-hooks")
+        PathBuf::from("/etc/acme/hive-hooks")
     );
     assert_eq!(source.project_dir, None);
 }

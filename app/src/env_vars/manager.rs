@@ -3,8 +3,8 @@ use std::collections::hash_map::Entry;
 
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::ids::SyncId;
-use warp_core::safe_warn;
-use warpui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakViewHandle};
+use hive_core::safe_warn;
+use hiveui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakViewHandle};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::env_vars::view::env_var_collection::EnvVarCollectionView;

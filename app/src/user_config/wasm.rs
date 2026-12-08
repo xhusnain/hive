@@ -1,23 +1,23 @@
 use std::path::Path;
 
 use cloud_object_models::Workflow;
-use warpui::ModelContext;
+use hiveui::ModelContext;
 
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::tab_configs::{TabConfig, TabConfigError};
-use crate::themes::theme::WarpThemeConfig;
+use crate::themes::theme::HiveThemeConfig;
 
-impl super::WarpConfig {
+impl super::HiveConfig {
     pub fn new(_ctx: &mut ModelContext<Self>) -> Self {
         Self {
-            theme_config: WarpThemeConfig::new(),
+            theme_config: HiveThemeConfig::new(),
             ..Default::default()
         }
     }
 }
 
 /// Loads all themes relative to the `workflow_path`.
-pub fn load_theme_configs(_theme_path: &Path) -> WarpThemeConfig {
+pub fn load_theme_configs(_theme_path: &Path) -> HiveThemeConfig {
     // There's no local filesystem for wasm, so we'll never be able to retrieve
     // themes from any path.
     Default::default()

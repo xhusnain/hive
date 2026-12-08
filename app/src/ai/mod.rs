@@ -1,5 +1,5 @@
 //! This module should houses all horizontal/cross-cutting AI functionality throughout
-//! Warp (including Agent Mode).
+//! Hive (including Agent Mode).
 pub(crate) mod active_agent_views_model;
 pub(crate) mod agent;
 pub(crate) mod agent_conversations_model;
@@ -61,7 +61,7 @@ pub(crate) mod voice;
 pub use agent_tips::*;
 pub use credit_availability::*;
 pub use request_usage_model::*;
-use warpui::AppContext;
+use hiveui::AppContext;
 #[cfg(not(target_family = "wasm"))]
 pub mod agent_sdk;
 pub mod cloud_agent_config;

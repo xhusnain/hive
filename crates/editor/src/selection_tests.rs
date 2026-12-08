@@ -4,11 +4,11 @@ use serde_yaml::Value;
 use string_offset::CharOffset;
 use sum_tree::SumTree;
 use vec1::vec1;
-use warp_features::FeatureFlag;
-use warpui_core::assets::asset_cache::AssetSource;
-use warpui_core::text::word_boundaries::WordBoundariesPolicy;
-use warpui_core::units::IntoPixels;
-use warpui_core::{App, ModelAsRef};
+use hive_features::FeatureFlag;
+use hiveui_core::assets::asset_cache::AssetSource;
+use hiveui_core::text::word_boundaries::WordBoundariesPolicy;
+use hiveui_core::units::IntoPixels;
+use hiveui_core::{App, ModelAsRef};
 
 use super::{SelectionModel, TextDirection, TextUnit};
 use crate::content::buffer::tests::TestEmbeddedItem;
@@ -34,7 +34,7 @@ impl SelectionModel {
 
 fn selection_model_with_rendered_mermaid(
     app: &mut App,
-) -> warpui_core::ModelHandle<SelectionModel> {
+) -> hiveui_core::ModelHandle<SelectionModel> {
     app.add_model(|ctx| {
         let buffer = ctx.add_model(|_| Buffer::new(Box::new(|_, _| IndentBehavior::Ignore)));
         let buffer_selection = ctx.add_model(|_| BufferSelectionModel::new(buffer.clone()));
@@ -351,10 +351,10 @@ fn test_word_and_line_boundary_movement_with_block_item() {
             buffer.update(ctx, |buffer, ctx| {
                 *buffer = Buffer::from_markdown(
                     r#"text
-```warp-embedded-object
+```hive-embedded-object
 id: workflow-123
 ```
-```warp-embedded-object
+```hive-embedded-object
 id: workflow-123
 type: workflow
 author: kevin

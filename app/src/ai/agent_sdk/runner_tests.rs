@@ -2,14 +2,14 @@ use std::sync::Arc;
 
 use chrono::Utc;
 use cloud_objects::ids::ServerId;
-use warp_cli::agent::OutputFormat;
-use warp_cli::runner::{RunnerMacosVersionArg, UpdateRunnerArgs};
-use warp_cli::scope::{ObjectScope, TeamSelection};
-use warp_graphql::object::{Space, SpaceType};
-use warp_graphql::queries::get_runners::{
+use hive_cli::agent::OutputFormat;
+use hive_cli::runner::{RunnerMacosVersionArg, UpdateRunnerArgs};
+use hive_cli::scope::{ObjectScope, TeamSelection};
+use hive_graphql::object::{Space, SpaceType};
+use hive_graphql::queries::get_runners::{
     MacOsConfig, Runner, RunnerConfig, RunnerMacOsVersion, RunnerOs,
 };
-use warpui::App;
+use hiveui::App;
 
 use super::{
     RunnerArch, RunnerArchArg, RunnerOsArg, build_update_input, confirm_delete, execute_update,

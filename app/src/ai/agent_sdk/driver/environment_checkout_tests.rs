@@ -17,9 +17,9 @@ use opentelemetry_sdk::error::OTelSdkResult;
 use opentelemetry_sdk::trace::{SdkTracerProvider, SpanData, SpanExporter};
 use tempfile::TempDir;
 use tracing_subscriber::layer::SubscriberExt as _;
-use warp_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
-use warp_cli::environment_checkout::EnvironmentCheckoutArgs;
-use warp_features::FeatureFlag;
+use hive_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
+use hive_features::FeatureFlag;
 
 use super::super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutOutcome, CheckoutReport, CheckoutRequest,
@@ -456,7 +456,7 @@ fn distinct_sources_run_concurrently_with_a_bounded_active_count() {
 
 #[test]
 fn absent_unwritable_and_non_namespace_roots_use_network_checkout() {
-    if let Ok(expected) = std::env::var("WARP_TEST_MIRROR_ROOT_EXPECTED") {
+    if let Ok(expected) = std::env::var("HIVE_TEST_MIRROR_ROOT_EXPECTED") {
         let _mirrors = FeatureFlag::GitMirrorCache.override_enabled(true);
         assert_eq!(optional_mirror_root().is_some(), expected == "present");
         return;
@@ -469,18 +469,18 @@ fn absent_unwritable_and_non_namespace_roots_use_network_checkout() {
                 #[cfg(windows)]
                 command.creation_flags(0);
                 command.args(["--exact", "ai::agent_sdk::driver::environment_checkout::tests::absent_unwritable_and_non_namespace_roots_use_network_checkout", "--nocapture"])
-                .env("WARP_TEST_MIRROR_ROOT_EXPECTED", "absent");
+                .env("HIVE_TEST_MIRROR_ROOT_EXPECTED", "absent");
                 match scenario {
                     "absent" => {
-                        command.env_remove("WARP_BUILD_CACHE_ROOT");
+                        command.env_remove("HIVE_BUILD_CACHE_ROOT");
                     }
                     "other-platform" => {
-                        command.env("WARP_ISOLATION_PLATFORM", "docker");
+                        command.env("HIVE_ISOLATION_PLATFORM", "docker");
                     }
                     "unusable" => {
                         let file = fixture.root.join("unusable");
                         fs::write(&file, "not a directory").unwrap();
-                        command.env("WARP_BUILD_CACHE_ROOT", file);
+                        command.env("HIVE_BUILD_CACHE_ROOT", file);
                     }
                     _ => unreachable!(),
                 }
@@ -1432,7 +1432,7 @@ fn git_subprocesses_do_not_inherit_otlp_credentials() {
         "git_subprocesses_do_not_inherit_otlp_credentials",
         |fixture| {
             unsafe {
-                std::env::set_var("WARP_CLOUD_AGENT_OTLP_TOKEN", "inherited-test-token");
+                std::env::set_var("HIVE_CLOUD_AGENT_OTLP_TOKEN", "inherited-test-token");
             }
             git(
                 &fixture.root,
@@ -1441,7 +1441,7 @@ fn git_subprocesses_do_not_inherit_otlp_credentials() {
                     "--file",
                     fixture.root.join("gitconfig").to_str().unwrap(),
                     "alias.check-otlp",
-                    "!test -z \"$WARP_CLOUD_AGENT_OTLP_TOKEN\"",
+                    "!test -z \"$HIVE_CLOUD_AGENT_OTLP_TOKEN\"",
                 ],
             );
             let mut child_git = Git::default();
@@ -1669,21 +1669,21 @@ fn helper_with_expired_handoff_keeps_checkout_working() {
 const CANONICAL_URL: &str = "https://github.com/fixtures/source.git";
 #[test]
 fn execution_policy_helper_subprocess() {
-    let Some(requests_file) = std::env::var_os("WARP_TEST_POLICY_REQUESTS") else {
+    let Some(requests_file) = std::env::var_os("HIVE_TEST_POLICY_REQUESTS") else {
         return;
     };
-    let report_file = PathBuf::from(std::env::var_os("WARP_TEST_POLICY_REPORT").unwrap());
-    let cleanup = std::env::var_os("WARP_TEST_POLICY_CLEANUP").is_some();
-    let strict = std::env::var_os("WARP_TEST_POLICY_STRICT").is_some();
+    let report_file = PathBuf::from(std::env::var_os("HIVE_TEST_POLICY_REPORT").unwrap());
+    let cleanup = std::env::var_os("HIVE_TEST_POLICY_CLEANUP").is_some();
+    let strict = std::env::var_os("HIVE_TEST_POLICY_STRICT").is_some();
     let args = EnvironmentCheckoutArgs {
         requests_file: requests_file.into(),
         report_file: report_file.clone(),
         remove_origins_only: cleanup,
         fail_if_target_exists: strict,
-        legacy_preparation: std::env::var_os("WARP_TEST_POLICY_LEGACY").is_some(),
+        legacy_preparation: std::env::var_os("HIVE_TEST_POLICY_LEGACY").is_some(),
     };
     let result = run(&args);
-    match std::env::var("WARP_TEST_POLICY_EXPECT").unwrap().as_str() {
+    match std::env::var("HIVE_TEST_POLICY_EXPECT").unwrap().as_str() {
         "success" => result.unwrap(),
         "partial" => {
             assert!(result.is_err());
@@ -1768,14 +1768,14 @@ fn execution_policy_checkout_enforces_binding_and_preparation() {
                         isolated_test_command(fixture, "execution_policy_helper_subprocess");
                     command
                         .envs(env)
-                        .env("WARP_TEST_POLICY_REQUESTS", &requests)
-                        .env("WARP_TEST_POLICY_REPORT", &report)
-                        .env("WARP_TEST_POLICY_EXPECT", expected);
+                        .env("HIVE_TEST_POLICY_REQUESTS", &requests)
+                        .env("HIVE_TEST_POLICY_REPORT", &report)
+                        .env("HIVE_TEST_POLICY_EXPECT", expected);
                     if strict {
-                        command.env("WARP_TEST_POLICY_STRICT", "1");
+                        command.env("HIVE_TEST_POLICY_STRICT", "1");
                     }
                     if cleanup {
-                        command.env("WARP_TEST_POLICY_CLEANUP", "1");
+                        command.env("HIVE_TEST_POLICY_CLEANUP", "1");
                     }
                     let output = command.output().unwrap();
                     assert!(
@@ -1796,8 +1796,8 @@ fn execution_policy_checkout_enforces_binding_and_preparation() {
                 ("missing-file", FILE_ENV, ""),
                 ("unreadable-file", FILE_ENV, "/absent/preparation.json"),
                 ("stale-task", "OZ_RUN_ID", "other-task"),
-                ("stale-execution", "WARP_EXECUTION_ID", "other-execution"),
-                ("stale-root", "WARP_WORKSPACE_ROOT", "/other-root"),
+                ("stale-execution", "HIVE_EXECUTION_ID", "other-execution"),
+                ("stale-root", "HIVE_WORKSPACE_ROOT", "/other-root"),
             ] {
                 let mut invalid = env.clone();
                 invalid.insert(key.into(), value.into());
@@ -1823,7 +1823,7 @@ fn execution_policy_checkout_enforces_binding_and_preparation() {
                 "no-legacy-flag",
             );
             let mut legacy = env.clone();
-            legacy.insert("WARP_TEST_POLICY_LEGACY".into(), "1".into());
+            legacy.insert("HIVE_TEST_POLICY_LEGACY".into(), "1".into());
             invoke(
                 &skill_source,
                 &legacy,
@@ -2133,7 +2133,7 @@ impl Fixture {
 /// Runs `test` against a fixture. The test body executes in a re-run of the test process that
 /// is isolated from the user's git configuration; the outer invocation only sets that up.
 fn fixture_test(name: &str, test: impl FnOnce(&Fixture)) {
-    if let Some(root) = std::env::var_os("WARP_TEST_CHECKOUT_ROOT") {
+    if let Some(root) = std::env::var_os("HIVE_TEST_CHECKOUT_ROOT") {
         let _mirrors = FeatureFlag::GitMirrorCache.override_enabled(true);
         test(&Fixture { root: root.into() });
         return;
@@ -2221,14 +2221,14 @@ fn isolated_test_command(fixture: &Fixture, name: &str) -> Command {
             &format!("ai::agent_sdk::driver::environment_checkout::tests::{name}"),
             "--nocapture",
         ])
-        .env("WARP_TEST_CHECKOUT_ROOT", &fixture.root)
+        .env("HIVE_TEST_CHECKOUT_ROOT", &fixture.root)
         .env("GIT_CONFIG_GLOBAL", fixture.root.join("gitconfig"))
         .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("WARP_ISOLATION_PLATFORM", "namespace")
-        .env("WARP_BUILD_CACHE_ROOT", fixture.root.join("cache"))
+        .env("HIVE_ISOLATION_PLATFORM", "namespace")
+        .env("HIVE_BUILD_CACHE_ROOT", fixture.root.join("cache"))
         .env(super::super::environment_preparation::MODE_ENV, "legacy")
         .env(super::super::environment_preparation::FILE_ENV, "")
-        .env("WARP_EXECUTION_ID", "")
+        .env("HIVE_EXECUTION_ID", "")
         .env_remove("GIT_CONFIG_COUNT")
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE");

@@ -22,10 +22,10 @@ use cloud_objects::ids::ServerId;
 use regex::Regex;
 use settings::Setting;
 #[cfg(not(target_family = "wasm"))]
-use warp_cli::scope::{ObjectScope, TeamSelection};
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, Entity, SingletonEntity, ViewContext, WeakViewHandle, WindowId};
+use hive_cli::scope::{ObjectScope, TeamSelection};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, Entity, SingletonEntity, ViewContext, WeakViewHandle, WindowId};
 
 #[cfg(not(target_family = "wasm"))]
 use super::SoleTeamError;
@@ -486,8 +486,8 @@ impl UserWorkspaces {
     ) -> AdminEnablementSetting {
         self.scoped_or_workspace_setting(
             scope,
-            |team| team.settings.enable_warp_attribution.clone(),
-            |workspace| workspace.settings.enable_warp_attribution.clone(),
+            |team| team.settings.enable_hive_attribution.clone(),
+            |workspace| workspace.settings.enable_hive_attribution.clone(),
             AdminEnablementSetting::default(),
         )
     }

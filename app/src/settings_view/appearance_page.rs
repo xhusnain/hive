@@ -6,39 +6,39 @@ use std::rc::Rc;
 
 use ::settings::{Setting, SettingSection, ToggleableSetting};
 use enum_iterator::all;
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::{Appearance, AppearanceEvent};
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::WarpTheme;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_terminal::SizeInfo;
-use warp_terminal::model::blockgrid::BlockGrid;
-use warp_terminal::model::secrets::ObfuscateSecrets;
-use warp_util::path::user_friendly_path;
-use warpui::elements::{
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::{Appearance, AppearanceEvent};
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::HiveTheme;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_terminal::SizeInfo;
+use hive_terminal::model::blockgrid::BlockGrid;
+use hive_terminal::model::secrets::ObfuscateSecrets;
+use hive_util::path::user_friendly_path;
+use hiveui::elements::{
     Align, Border, ChildView, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DEFAULT_UI_LINE_HEIGHT_RATIO, Dismiss, Element, Empty, Fill, Flex, FormattedTextElement,
     Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
     Shrinkable, Text, Wrap,
 };
-use warpui::fonts::{FamilyId, FontInfo, Weight};
-use warpui::keymap::{ContextPredicate, FixedBinding};
-use warpui::platform::{
+use hiveui::fonts::{FamilyId, FontInfo, Weight};
+use hiveui::keymap::{ContextPredicate, FixedBinding};
+use hiveui::platform::{
     Cursor, FilePickerConfiguration, GraphicsBackend, SystemTheme, WindowBackdrop,
 };
-use warpui::rendering::ThinStrokes;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::radio_buttons::{
+use hiveui::rendering::ThinStrokes;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::radio_buttons::{
     RadioButtonItem, RadioButtonLayout, RadioButtonStateHandle,
 };
-use warpui::ui_components::slider::SliderStateHandle;
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::units::IntoPixels;
-use warpui::{
+use hiveui::ui_components::slider::SliderStateHandle;
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::units::IntoPixels;
+use hiveui::{
     Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, UpdateModel, View,
     ViewContext, ViewHandle, WindowId,
 };
@@ -54,7 +54,7 @@ use super::{SettingsAction, SettingsSection, ToggleSettingActionPair, flags};
 use crate::context_chips::ChipAvailability;
 use crate::context_chips::prompt::{Prompt, PromptEvent};
 use crate::context_chips::renderer::{ChipDragState, Renderer as ContextChipRenderer};
-use crate::drive::settings::WarpDriveSettings;
+use crate::drive::settings::HiveDriveSettings;
 use crate::editor::{
     EditOrigin, EditorView, Event as EditorEvent, InteractionState, SingleLineEditorOptions,
     TextOptions,
@@ -82,7 +82,7 @@ use crate::terminal::{BlockListSettings, ShowBlockDividers, ShowJumpToBottomOfBl
 use crate::themes::theme::{RespectSystemTheme, SelectedSystemThemes, ThemeKind, render_preview};
 use crate::themes::theme_chooser::ThemeChooserMode;
 use crate::ui_components::color_dot::{TAB_COLOR_OPTIONS, render_color_dot};
-use crate::user_config::WarpConfig;
+use crate::user_config::HiveConfig;
 use crate::util::bindings;
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme};
 use crate::view_components::{Dropdown, DropdownItem, FilterableDropdown};
@@ -245,7 +245,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
         context.to_owned(),
     )]);
 
-    // Add command palette entry for toggling between Warp and Classic input modes
+    // Add command palette entry for toggling between Hive and Classic input modes
     app.register_fixed_bindings(vec![
         FixedBinding::empty(
             "Toggle Input Mode (Hive/Classic)".to_string(),
@@ -500,7 +500,7 @@ pub enum AppearancePageAction {
     ToggleLeftPanelVisibility,
     ToggleToolsPanelProjectExplorer,
     ToggleToolsPanelGlobalSearch,
-    ToggleToolsPanelWarpDrive,
+    ToggleToolsPanelHiveDrive,
     ToggleToolsPanelConversationHistory,
     SetEnforceMinimumContrast(EnforceMinimumContrast),
     OpenUrl(String),
@@ -555,7 +555,7 @@ pub struct AppearanceSettingsPageView {
     header_toolbar_inline_editor: ViewHandle<HeaderToolbarInlineEditor>,
 
     /// The context chip renderers based on the most recently
-    /// selected Warp prompt configuration.
+    /// selected Hive prompt configuration.
     context_chips: Vec<ContextChipRenderer>,
 
     /// The information we need to render the PS1 as a grid when we're
@@ -642,9 +642,9 @@ impl TypedActionView for AppearanceSettingsPageView {
                 });
                 ctx.notify();
             }
-            ToggleToolsPanelWarpDrive => {
-                WarpDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
-                    report_if_error!(settings.enable_warp_drive.toggle_and_save_value(ctx));
+            ToggleToolsPanelHiveDrive => {
+                HiveDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
+                    report_if_error!(settings.enable_hive_drive.toggle_and_save_value(ctx));
                 });
                 ctx.notify();
             }
@@ -1092,7 +1092,7 @@ impl AppearanceSettingsPageView {
             // `all_system_fonts` API doesn't exist.
             #[cfg(not(target_family = "wasm"))]
             {
-                let all_system_fonts = warpui::fonts::Cache::handle(ctx)
+                let all_system_fonts = hiveui::fonts::Cache::handle(ctx)
                     .update(ctx, |font_cache, ctx| font_cache.all_system_fonts(ctx));
                 ctx.spawn(all_system_fonts, Self::set_system_fonts);
             }
@@ -1429,7 +1429,7 @@ impl AppearanceSettingsPageView {
         if cfg!(feature = "local_fs") && FeatureFlag::GlobalSearch.is_enabled() {
             tools_panel_widgets.push(Box::new(ToolsPanelGlobalSearchWidget::default()));
         }
-        tools_panel_widgets.push(Box::new(ToolsPanelWarpDriveWidget::default()));
+        tools_panel_widgets.push(Box::new(ToolsPanelHiveDriveWidget::default()));
         if !tools_panel_widgets.is_empty() {
             categories.push(Category::new("Tools panel", tools_panel_widgets));
         }
@@ -1679,7 +1679,7 @@ impl AppearanceSettingsPageView {
             AppIcon::Original => "Original",
             AppIcon::Starburst => "Starburst",
             AppIcon::Sticker => "Sticker",
-            AppIcon::WarpOne => "Hive 1",
+            AppIcon::HiveOne => "Hive 1",
         }
     }
 
@@ -2863,7 +2863,7 @@ impl ThemeSelectWidget {
         is_selected: bool,
         app: &AppContext,
     ) -> Box<dyn Element> {
-        let theme: WarpTheme = WarpConfig::as_ref(app).theme_config().theme(&theme_kind);
+        let theme: HiveTheme = HiveConfig::as_ref(app).theme_config().theme(&theme_kind);
         let mode_ui_label = match theme_chooser_mode {
             ThemeChooserMode::SystemLight => "Light",
             ThemeChooserMode::SystemDark => "Dark",
@@ -3050,7 +3050,7 @@ impl SettingsWidget for CustomAppIconWidget {
         appearance: &Appearance,
         app: &AppContext,
     ) -> Box<dyn Element> {
-        // Hive has a single app icon; Warp's alternative icons are not offered.
+        // Hive has a single app icon; Hive's alternative icons are not offered.
         let show_dock_icon_toggle = render_body_item::<AppearancePageAction>(
             "Show Hive in Dock".into(),
             None,
@@ -3104,9 +3104,9 @@ impl SettingsWidget for CustomWindowSizeWidget {
     ) -> Box<dyn Element> {
         let window_settings = WindowSettings::as_ref(app);
         let column_border_color: Option<Fill> =
-            (!view.valid_new_window_columns).then(|| warp_core::ui::theme::Fill::error().into());
+            (!view.valid_new_window_columns).then(|| hive_core::ui::theme::Fill::error().into());
         let row_border_color: Option<Fill> =
-            (!view.valid_new_window_rows).then(|| warp_core::ui::theme::Fill::error().into());
+            (!view.valid_new_window_rows).then(|| hive_core::ui::theme::Fill::error().into());
         let mut column = Flex::column().with_child(render_body_item::<AppearancePageAction>(
             "Open new windows with custom size".into(),
             None,
@@ -3462,7 +3462,7 @@ impl SettingsWidget for ToolsPanelStateScopeWidget {
     type View = AppearanceSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "left tools panel open closed across tabs file tree project explorer global search warp drive conversation list"
+        "left tools panel open closed across tabs file tree project explorer global search hive drive conversation list"
     }
 
     fn render(
@@ -3623,15 +3623,15 @@ impl SettingsWidget for ToolsPanelGlobalSearchWidget {
 }
 
 #[derive(Default)]
-struct ToolsPanelWarpDriveWidget {
+struct ToolsPanelHiveDriveWidget {
     switch_state: SwitchStateHandle,
 }
 
-impl SettingsWidget for ToolsPanelWarpDriveWidget {
+impl SettingsWidget for ToolsPanelHiveDriveWidget {
     type View = AppearanceSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "tools panel tabs warp drive left panel visibility"
+        "tools panel tabs hive drive left panel visibility"
     }
 
     fn render(
@@ -3649,10 +3649,10 @@ impl SettingsWidget for ToolsPanelWarpDriveWidget {
             appearance
                 .ui_builder()
                 .switch(self.switch_state.clone())
-                .check(*WarpDriveSettings::as_ref(app).enable_warp_drive)
+                .check(*HiveDriveSettings::as_ref(app).enable_hive_drive)
                 .build()
                 .on_click(|evt_ctx, _app, _v2f| {
-                    evt_ctx.dispatch_typed_action(AppearancePageAction::ToggleToolsPanelWarpDrive);
+                    evt_ctx.dispatch_typed_action(AppearancePageAction::ToggleToolsPanelHiveDrive);
                 })
                 .finish(),
             Some("Show the Drive tab in the tools panel.".to_string()),
@@ -3676,7 +3676,7 @@ impl SettingsWidget for InputTypeWidget {
     type View = AppearanceSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "input type warp universal classic style prompt terminal ai developer mode interface shell chips ps1"
+        "input type hive universal classic style prompt terminal ai developer mode interface shell chips ps1"
     }
 
     fn render(
@@ -3765,7 +3765,7 @@ impl SettingsWidget for PromptWidget {
     type View = AppearanceSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "prompt ps1 terminal warp shell custom"
+        "prompt ps1 terminal hive shell custom"
     }
 
     fn render(
@@ -5413,7 +5413,7 @@ impl SettingsWidget for AltScreenPaddingWidget {
             let buffer_text = view.alt_screen_padding_editor.as_ref(app).buffer_text(app);
             let border_color = match buffer_text.parse::<f32>() {
                 Ok(p) if p >= 0. => None,
-                _ => Some(warp_core::ui::theme::Fill::error().into()),
+                _ => Some(hive_core::ui::theme::Fill::error().into()),
             };
 
             let editor_style = UiComponentStyles {

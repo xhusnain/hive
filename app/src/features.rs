@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use warp_core::channel::ChannelState;
-use warp_features::*;
+use hive_core::channel::ChannelState;
+use hive_features::*;
 
 /// Mark all features which should be enabled on the current channel as enabled.
 /// This sets global feature flag state and should never be called in a unit test.
@@ -14,16 +14,16 @@ pub fn init_feature_flags() {
 
 /// Returns all feature flags which should be enabled in the current channel.
 fn enabled_features() -> HashSet<FeatureFlag> {
-    let mut flags = warp_enabled_features();
+    let mut flags = hive_enabled_features();
     for flag in HIVE_DISABLED_FLAGS {
         flags.remove(flag);
     }
     flags
 }
 
-/// Returns the flags Warp would enable for the current channel, before Hive's
+/// Returns the flags Hive would enable for the current channel, before Hive's
 /// [`HIVE_DISABLED_FLAGS`] are removed.
-fn warp_enabled_features() -> HashSet<FeatureFlag> {
+fn hive_enabled_features() -> HashSet<FeatureFlag> {
     // Enable features overridden for the given channel.
     let mut flags = ChannelState::additional_features();
 
@@ -129,8 +129,8 @@ fn warp_enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::ClearAutosuggestionOnEscape,
         #[cfg(all(not(windows), feature = "kitty_images"))]
         FeatureFlag::KittyImages,
-        #[cfg(feature = "warp_packs")]
-        FeatureFlag::WarpPacks,
+        #[cfg(feature = "hive_packs")]
+        FeatureFlag::HivePacks,
         #[cfg(feature = "global_ai_analytics_banner")]
         FeatureFlag::GlobalAIAnalyticsBanner,
         #[cfg(feature = "global_ai_analytics_collection")]
@@ -225,8 +225,8 @@ fn warp_enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::ExpandEditToPane,
         #[cfg(feature = "fallback_model_load_output_messaging")]
         FeatureFlag::FallbackModelLoadOutputMessaging,
-        #[cfg(feature = "warping_model_name")]
-        FeatureFlag::WarpingModelName,
+        #[cfg(feature = "hiveing_model_name")]
+        FeatureFlag::HiveingModelName,
         #[cfg(feature = "tab_close_button_on_left")]
         FeatureFlag::TabCloseButtonOnLeft,
         #[cfg(feature = "profiles_design_revamp")]
@@ -349,8 +349,8 @@ fn warp_enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::AgentView,
         #[cfg(feature = "agent_view_block_context")]
         FeatureFlag::AgentViewBlockContext,
-        #[cfg(feature = "warp_managed_secrets")]
-        FeatureFlag::WarpManagedSecrets,
+        #[cfg(feature = "hive_managed_secrets")]
+        FeatureFlag::HiveManagedSecrets,
         #[cfg(feature = "v4a_file_diffs")]
         FeatureFlag::V4AFileDiffs,
         #[cfg(feature = "interactive_conversation_management_view")]
@@ -465,8 +465,8 @@ fn warp_enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::GroupedTabs,
         #[cfg(feature = "pinned_tabs")]
         FeatureFlag::PinnedTabs,
-        #[cfg(feature = "warp_control_cli")]
-        FeatureFlag::WarpControlCli,
+        #[cfg(feature = "hive_control_cli")]
+        FeatureFlag::HiveControlCli,
         #[cfg(feature = "agent_harness")]
         FeatureFlag::AgentHarness,
         #[cfg(feature = "oz_handoff")]
@@ -483,8 +483,8 @@ fn warp_enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::CLIAgentRichInput,
         #[cfg(feature = "transfer_control_tool")]
         FeatureFlag::TransferControlTool,
-        #[cfg(feature = "warpify_footer")]
-        FeatureFlag::WarpifyFooter,
+        #[cfg(feature = "hiveify_footer")]
+        FeatureFlag::HiveifyFooter,
         #[cfg(feature = "solo_user_byok")]
         FeatureFlag::SoloUserByok,
         #[cfg(feature = "billing_and_usage_page_v2")]

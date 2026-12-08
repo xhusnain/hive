@@ -43,8 +43,8 @@ impl RenderableBlock for RenderableParagraph {
     fn layout(
         &mut self,
         model: &RenderState,
-        ctx: &mut warpui_core::LayoutContext,
-        app: &warpui_core::AppContext,
+        ctx: &mut hiveui_core::LayoutContext,
+        app: &hiveui_core::AppContext,
     ) {
         self.placeholder.layout(
             &self.viewport_item,
@@ -62,7 +62,7 @@ impl RenderableBlock for RenderableParagraph {
         &mut self,
         model: &RenderState,
         ctx: &mut RenderContext,
-        _app: &warpui_core::AppContext,
+        _app: &hiveui_core::AppContext,
     ) {
         let content = model.content();
         let paragraph = extract_block!(self.viewport_item, content, (block, BlockItem::Paragraph(inner)) => block.paragraph(inner));

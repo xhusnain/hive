@@ -1,6 +1,6 @@
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warpui::integration::AssertionCallback;
-use warpui::{async_assert, async_assert_eq};
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hiveui::integration::AssertionCallback;
+use hiveui::{async_assert, async_assert_eq};
 
 use crate::integration_testing::view_getters::workspace_view;
 use crate::tab::SelectedTabColor;

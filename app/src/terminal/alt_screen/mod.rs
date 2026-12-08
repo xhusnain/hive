@@ -1,6 +1,6 @@
 use settings::Setting as _;
-use warp_terminal::model::grid::grid_handler::TermMode;
-use warpui::{AppContext, SingletonEntity};
+use hive_terminal::model::grid::grid_handler::TermMode;
+use hiveui::{AppContext, SingletonEntity};
 
 use super::TerminalModel;
 use super::alt_screen_reporting::AltScreenReporting;

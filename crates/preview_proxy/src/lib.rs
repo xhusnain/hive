@@ -28,8 +28,8 @@ use uuid::Uuid;
 
 mod upstream;
 
-// Preview routing must not expose Warp's per-channel control servers.
-const WARP_RESERVED_PORTS: [u16; 6] = [9277, 9278, 9279, 9280, 9281, 9282];
+// Preview routing must not expose Hive's per-channel control servers.
+const HIVE_RESERVED_PORTS: [u16; 6] = [9277, 9278, 9279, 9280, 9281, 9282];
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const HEADER_TIMEOUT: Duration = Duration::from_secs(10);
 const PORT_FETCH_TIMEOUT: Duration = Duration::from_secs(15);
@@ -175,7 +175,7 @@ fn validate_previews(
     for preview in &previews {
         anyhow::ensure!(
             preview.port >= 1024
-                && !WARP_RESERVED_PORTS.contains(&preview.port)
+                && !HIVE_RESERVED_PORTS.contains(&preview.port)
                 && preview.port != listener_port,
             "invalid preview app port {}",
             preview.port
@@ -219,17 +219,17 @@ fn unique_header<'a>(
 }
 
 fn parse_route(headers: &HeaderMap, listener_port: u16) -> Option<ParsedRoute> {
-    let port_header = unique_header(headers, "x-warp-preview-port").ok()??;
+    let port_header = unique_header(headers, "x-hive-preview-port").ok()??;
     let port_text = port_header.to_str().ok()?;
     if !port_text.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
     let port = port_text.parse::<u16>().ok()?;
-    if port < 1024 || WARP_RESERVED_PORTS.contains(&port) || port == listener_port {
+    if port < 1024 || HIVE_RESERVED_PORTS.contains(&port) || port == listener_port {
         return None;
     }
 
-    let id_value = unique_header(headers, "x-warp-preview-id").ok()??;
+    let id_value = unique_header(headers, "x-hive-preview-id").ok()??;
     let id_text = id_value.to_str().ok()?;
     let id = Uuid::parse_str(id_text).ok()?;
     if id.is_nil() || id.to_string() != id_text {
@@ -253,8 +253,8 @@ fn connection_nominates_identity(headers: &HeaderMap) -> bool {
         "x-original-host",
         "x-original-url",
         "x-original-uri",
-        "x-warp-preview-id",
-        "x-warp-preview-port",
+        "x-hive-preview-id",
+        "x-hive-preview-port",
     ];
     for value in headers.get_all(CONNECTION).iter() {
         let Ok(value) = value.to_str() else {
@@ -498,7 +498,7 @@ fn prepare_headers(headers: &mut HeaderMap, port: u16, translated_origin: Option
         headers.insert(CONNECTION, HeaderValue::from_static("te"));
     }
     strip_credentials(headers);
-    for name in ["x-warp-cloud-agent-id", "x-warp-ambient-task-token"] {
+    for name in ["x-hive-cloud-agent-id", "x-hive-ambient-task-token"] {
         headers.remove(name);
     }
     for name in [
@@ -534,7 +534,7 @@ fn strip_credentials(headers: &mut HeaderMap) {
             let name = name.as_str();
             name.starts_with("x-nsc-")
                 || name.starts_with("x-namespace-")
-                || name.starts_with("x-warp-preview-")
+                || name.starts_with("x-hive-preview-")
         })
         .cloned()
         .collect::<Vec<_>>();
@@ -553,7 +553,7 @@ fn strip_credentials(headers: &mut HeaderMap) {
                 .trim_ascii();
             name != b"__session"
                 && name != b"__session_mode"
-                && !name.starts_with(b"__Host-warp_preview_")
+                && !name.starts_with(b"__Host-hive_preview_")
         })
         .map(|cookie| cookie.trim_ascii())
         .collect::<Vec<_>>()

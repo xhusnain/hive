@@ -1,11 +1,11 @@
 //! Module to attribute AI-generated requested commands
-//! to known documents (e.g. Warp Drive objects).
+//! to known documents (e.g. Hive Drive objects).
 
 use ai::agent::AIAgentCitation;
 use cloud_object_models::{CloudNotebookModel, EnvVarCollection, EnvVarValue};
 use markdown_parser::{FormattedTextLine, parse_markdown};
-use warp_terminal::shell::ShellType;
-use warpui::{AppContext, SingletonEntity};
+use hive_terminal::shell::ShellType;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::env_vars::{EnvVarCollectionExt, EnvVarExt};
@@ -21,16 +21,16 @@ pub(crate) fn is_command_copied_from_document(
     let command = command.trim();
 
     match document {
-        AIAgentCitation::WarpDriveObject { uid } => {
-            is_command_copied_from_warp_drive_object(command, uid, shell_type, ctx)
+        AIAgentCitation::HiveDriveObject { uid } => {
+            is_command_copied_from_hive_drive_object(command, uid, shell_type, ctx)
         }
         _ => false,
     }
 }
 
 /// Returns true iff the `command` is directly copied from the
-/// Warp Drive object identified by `object_uid`.
-fn is_command_copied_from_warp_drive_object(
+/// Hive Drive object identified by `object_uid`.
+fn is_command_copied_from_hive_drive_object(
     command: &str,
     object_uid: &str,
     shell_type: Option<ShellType>,

@@ -12,6 +12,6 @@ log.workspace = true
 tokio.workspace = true
 tower.workspace = true
 tower-http = { workspace = true, features = ["trace", "cors"] } 
-warpui_core.workspace = true
-warp_core.workspace = true
-warp_errors.workspace = true
+hiveui_core.workspace = true
+hive_core.workspace = true
+hive_errors.workspace = true

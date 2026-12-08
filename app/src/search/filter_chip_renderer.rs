@@ -1,12 +1,12 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_search_core::data_source::QueryFilter;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_search_core::data_source::QueryFilter;
+use hiveui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable, Icon,
     MouseStateHandle, ParentElement, Radius, Text,
 };
-use warpui::platform::Cursor;
-use warpui::{Element, EventContext};
+use hiveui::platform::Cursor;
+use hiveui::{Element, EventContext};
 
 /// Trait to render a filter chip.
 pub trait FilterChipRenderer {

@@ -1,5 +1,5 @@
 {
-  "server": "warp-computer-use",
+  "server": "hive-computer-use",
   "tools": {
     "click": {
       "arguments": ["button", "count", "modifiers", "screenshot", "x", "y"],

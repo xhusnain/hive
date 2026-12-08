@@ -4,23 +4,23 @@ use anyhow::{Result, anyhow};
 use chrono::{DateTime, Utc};
 use comfy_table::Cell;
 use serde::Serialize;
-use warp_cli::GlobalOptions;
-use warp_cli::agent::OutputFormat;
-use warp_cli::runner::{
+use hive_cli::GlobalOptions;
+use hive_cli::agent::OutputFormat;
+use hive_cli::runner::{
     CreateRunnerArgs, DeleteRunnerArgs, ListRunnersArgs, RunnerArchArg, RunnerCommand,
     RunnerMacosVersionArg, RunnerOsArg, RunnerSortByArg, UpdateRunnerArgs, validate_os_config,
 };
-use warp_cli::scope::ObjectScope;
-use warp_graphql::mutations::upsert_runner::{
+use hive_cli::scope::ObjectScope;
+use hive_graphql::mutations::upsert_runner::{
     LinuxConfigInput, MacOsConfigInput, RunnerInput, RunnerInstanceShapeInput, UpsertRunnerInput,
 };
-use warp_graphql::object::SpaceType;
-use warp_graphql::object_permissions::Owner as GqlOwner;
-use warp_graphql::queries::get_runners::{
+use hive_graphql::object::SpaceType;
+use hive_graphql::object_permissions::Owner as GqlOwner;
+use hive_graphql::queries::get_runners::{
     Runner, RunnerArch, RunnerConfig, RunnerMacOsVersion, RunnerOs, RunnerSortBy,
 };
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use super::output::{self, TableFormat};
 use crate::ai::runner_display::{arch_display, macos_version_display, os_display};
@@ -227,7 +227,7 @@ impl RunnerCommandRunner {
     }
 }
 
-impl warpui::Entity for RunnerCommandRunner {
+impl hiveui::Entity for RunnerCommandRunner {
     type Event = ();
 }
 impl SingletonEntity for RunnerCommandRunner {}

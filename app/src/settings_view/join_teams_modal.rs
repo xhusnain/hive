@@ -1,15 +1,15 @@
 use cloud_objects::ids::ServerId;
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Expanded, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, ScrollbarWidth, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::workspaces::team::DiscoverableTeam;
 const SUBTITLE: &str = "You can join any open team in your Hive workspace.";
@@ -177,7 +177,7 @@ impl View for JoinTeamsModal {
                     ScrollbarWidth::Auto,
                     theme.nonactive_ui_text_color().into(),
                     theme.active_ui_text_color().into(),
-                    warpui::elements::Fill::None,
+                    hiveui::elements::Fill::None,
                 )
                 .finish(),
             )

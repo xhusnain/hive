@@ -17,37 +17,37 @@ use itertools::Itertools;
 use markdown_parser::{FormattedText, FormattedTextInline, TableAlignment};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::content::edit::resolve_asset_source_relative_to_directory;
-use warp_editor::content::mermaid_diagram::mermaid_asset_source;
-use warp_features::FeatureFlag;
-use warp_terminal::shell::ShellLaunchData;
-use warp_util::path::to_relative_path;
-use warpui::assets::asset_cache::{AssetCache, AssetSource, AssetState};
-use warpui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
-use warpui::elements::shimmering_text::ShimmeringTextStateHandle;
-use warpui::elements::{
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::content::edit::resolve_asset_source_relative_to_directory;
+use hive_editor::content::mermaid_diagram::mermaid_asset_source;
+use hive_features::FeatureFlag;
+use hive_terminal::shell::ShellLaunchData;
+use hive_util::path::to_relative_path;
+use hiveui::assets::asset_cache::{AssetCache, AssetSource, AssetState};
+use hiveui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
+use hiveui::elements::shimmering_text::ShimmeringTextStateHandle;
+use hiveui::elements::{
     Align, Axis, Border, ChildAnchor, ChildView, Clipped, ClippedScrollStateHandle, ConstrainedBox,
     Container, CornerRadius, CrossAxisAlignment, DispatchEventResult, Empty, EventHandler,
     Expanded, Fill, Flex, FormattedTextElement, HeadingFontSizeMultipliers, Highlight,
-    HighlightedRange, Hoverable, Image as WarpImage, MainAxisAlignment, MainAxisSize,
+    HighlightedRange, Hoverable, Image as HiveImage, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, NewScrollable, OffsetPositioning, ParentAnchor, ParentElement,
     ParentOffsetBounds, Radius, SavePosition, ScrollTarget, ScrollToPositionMode, ScrollbarWidth,
     Shrinkable, Stack, Table, TableColumnWidth, TableConfig, TableHeader, TableVerticalSizing,
     Text, Wrap,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::image_cache::{CacheOption, ImageType};
-use warpui::keymap::Keystroke;
-use warpui::platform::Cursor;
-use warpui::text_layout::{ClipConfig, TextAlignment, TextStyle};
-use warpui::ui_components::button::Button;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{Action, AppContext, Element, EventContext, SingletonEntity, View, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::image_cache::{CacheOption, ImageType};
+use hiveui::keymap::Keystroke;
+use hiveui::platform::Cursor;
+use hiveui::text_layout::{ClipConfig, TextAlignment, TextStyle};
+use hiveui::ui_components::button::Button;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{Action, AppContext, Element, EventContext, SingletonEntity, View, ViewHandle};
 
 use super::output::LinkActionConstructors;
 use super::{add_highlights_to_rich_text, add_highlights_to_text};
@@ -69,7 +69,7 @@ use crate::ai::blocklist::block::{
 };
 use crate::ai::blocklist::code_block::{
     CodeBlockOptions, CodeSnippetButtonHandles, render_code_block_plain,
-    render_code_block_with_warp_text,
+    render_code_block_with_hive_text,
 };
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
 use crate::ai::blocklist::inline_action::aws_bedrock_credentials_error::AwsBedrockCredentialsErrorView;
@@ -82,12 +82,12 @@ use crate::ai::blocklist::inline_action::requested_action::RenderableAction;
 use crate::ai::blocklist::model::{AIBlockModel, AIBlockModelHelper};
 use crate::ai::blocklist::secret_redaction::{SecretRedactionState, redact_secrets_in_element};
 use crate::ai::blocklist::view_util::{
-    CHATGPT_CONTINUED_WITH_WARP_CREDITS_TEXT, FailedOutputPresentation,
+    CHATGPT_CONTINUED_WITH_HIVE_CREDITS_TEXT, FailedOutputPresentation,
     OUT_OF_CREDITS_SUBSCRIBE_LABEL, chatgpt_subscription_message_with_links, error_color,
     failed_output_presentation,
 };
 use crate::ai::blocklist::{BlocklistAIActionModel, ShellCommandExecutor, TextLocation};
-use crate::ai::loading::shimmering_warp_loading_text;
+use crate::ai::loading::shimmering_hive_loading_text;
 use crate::ai::mcp::TemplatableMCPServerManager;
 use crate::code::editor::view::CodeEditorView;
 use crate::code::editor_management::CodeSource;
@@ -160,7 +160,7 @@ const VISUAL_CARD_HEADER_VERTICAL_PADDING: f32 = 8.;
 const VISUAL_CARD_HEADER_HORIZONTAL_PADDING: f32 = 16.;
 const MERMAID_CANVAS_PADDING: f32 = 32.;
 
-pub struct WarpingProps<'a, V> {
+pub struct HiveingProps<'a, V> {
     pub model: &'a dyn AIBlockModel<View = V>,
     pub shimmering_text_handle: &'a ShimmeringTextStateHandle,
     pub summarization_start_time: Option<instant::Instant>,
@@ -170,12 +170,12 @@ pub struct WarpingProps<'a, V> {
     pub queue_next_prompt_button: Option<ButtonProps<'a>>,
     pub stop_button: Option<ButtonProps<'a>>,
     /// Inline `Check now` affordance displayed alongside `Last seen by agent ...`
-    /// in the warping indicator. When set, the agent's pending poll future is
+    /// in the hiveing indicator. When set, the agent's pending poll future is
     /// short-circuited on click and a fresh snapshot is returned immediately.
     pub force_refresh_button: Option<ForceRefreshButtonProps<'a>>,
     pub action_model: &'a BlocklistAIActionModel,
     pub terminal_model: &'a TerminalModel,
-    pub default_warping_text: String,
+    pub default_hiveing_text: String,
     /// Display name of the model the current exchange reported, when the row is
     /// allowed to name it. Messages for phases that are a model working are
     /// rendered with it; phases that are not, such as running a command, are not.
@@ -191,7 +191,7 @@ pub struct ButtonProps<'a> {
     pub is_active: bool,
 }
 
-/// Props for the auto-approve / fast-forward button in the warping indicator.
+/// Props for the auto-approve / fast-forward button in the hiveing indicator.
 ///
 /// When `is_locked` is set, the button is rendered in its always-on state and
 /// the click handler (plus the action dispatched by the keybinding) are no-ops.
@@ -206,7 +206,7 @@ pub struct AutoExecuteButtonProps<'a> {
 pub struct ForceRefreshButtonProps<'a> {
     pub button_handle: &'a MouseStateHandle,
     /// The block the force-refresh should target.
-    pub block_id: warp_terminal::model::BlockId,
+    pub block_id: hive_terminal::model::BlockId,
 }
 
 /// Names the model in a status message, keeping the trailing ellipsis at the end:
@@ -218,8 +218,8 @@ pub fn status_message_naming_model(message: &str, model_display_name: &str) -> S
     }
 }
 
-pub fn render_warping_indicator<V: View>(
-    props: WarpingProps<'_, V>,
+pub fn render_hiveing_indicator<V: View>(
+    props: HiveingProps<'_, V>,
     app: &AppContext,
 ) -> Box<dyn Element> {
     let output_status = props.model.status(app);
@@ -443,7 +443,7 @@ pub fn render_warping_indicator<V: View>(
                         }
                     }
                 } else {
-                    props.default_warping_text.clone()
+                    props.default_hiveing_text.clone()
                 }
             }
         }
@@ -496,7 +496,7 @@ pub fn render_warping_indicator<V: View>(
             .with_spacing(4.);
     }
 
-    let warping_indicator_text = if !should_render_waiting_icon {
+    let hiveing_indicator_text = if !should_render_waiting_icon {
         MaybeShimmeringText::Shimmering {
             text: message.into(),
             shimmering_text_handle: props.shimmering_text_handle.clone(),
@@ -516,10 +516,10 @@ pub fn render_warping_indicator<V: View>(
         _ => None,
     };
 
-    render_warping_indicator_base(
-        WarpingIndicatorProps {
+    render_hiveing_indicator_base(
+        HiveingIndicatorProps {
             icon: should_render_waiting_icon.then(|| icons::gray_clock_icon(appearance).finish()),
-            warping_indicator_text,
+            hiveing_indicator_text,
             non_shimmering_text,
             non_shimmering_suffix,
             buttons: if has_buttons {
@@ -542,9 +542,9 @@ pub enum MaybeShimmeringText {
     },
 }
 
-pub struct WarpingIndicatorProps {
+pub struct HiveingIndicatorProps {
     pub icon: Option<Box<dyn Element>>,
-    pub warping_indicator_text: MaybeShimmeringText,
+    pub hiveing_indicator_text: MaybeShimmeringText,
     pub non_shimmering_text: Option<String>,
     /// Optional element rendered inline to the right of `non_shimmering_text`. Used
     /// today for the `Check now` affordance next to `Last seen by agent ...`.
@@ -554,16 +554,16 @@ pub struct WarpingIndicatorProps {
     pub secondary_element: Option<Box<dyn Element>>,
 }
 
-/// Computes the fixed height of the warping-indicator footer.
+/// Computes the fixed height of the hiveing-indicator footer.
 ///
-/// The warping text occupies a single line. When a secondary element (an agent
+/// The hiveing text occupies a single line. When a secondary element (an agent
 /// tip or fallback-model explanation) is present, it renders on a second line
-/// below the warping text, so the footer must reserve room for that extra line;
+/// below the hiveing text, so the footer must reserve room for that extra line;
 /// otherwise the `Clipped` wrapper — which keeps action chips from overflowing
 /// narrow panes — also clips the secondary line. The extra line accounts for the
 /// secondary element's font size (`monospace_font_size - 3`, see
 /// `render_agent_tip` / `render_fallback_explanation`) plus its 1px top margin.
-fn warping_footer_height(monospace_font_size: f32, has_secondary_element: bool) -> f32 {
+fn hiveing_footer_height(monospace_font_size: f32, has_secondary_element: bool) -> f32 {
     let mut height = STATUS_FOOTER_VERTICAL_PADDING * 2. + monospace_font_size;
     if has_secondary_element {
         height += (monospace_font_size - 3.) + 1.;
@@ -571,17 +571,17 @@ fn warping_footer_height(monospace_font_size: f32, has_secondary_element: bool) 
     height
 }
 
-/// Helper function to render text in the "warping..." footer.
+/// Helper function to render text in the "hiveing..." footer.
 /// Additional text that does not use the shimmering text animation can be passed in via
 /// `non_shimmering_text` which is useful if you want some part of the text to constantly update
 /// without the animation resetting.
-pub fn render_warping_indicator_base(
-    props: WarpingIndicatorProps,
+pub fn render_hiveing_indicator_base(
+    props: HiveingIndicatorProps,
     app: &AppContext,
 ) -> Box<dyn Element> {
-    let WarpingIndicatorProps {
+    let HiveingIndicatorProps {
         icon,
-        warping_indicator_text,
+        hiveing_indicator_text,
         non_shimmering_text,
         non_shimmering_suffix,
         buttons,
@@ -589,22 +589,22 @@ pub fn render_warping_indicator_base(
         secondary_element,
     } = props;
     // Whether a secondary element (an agent tip or fallback-model explanation)
-    // will be rendered on a second line below the warping text. Captured before
+    // will be rendered on a second line below the hiveing text. Captured before
     // `secondary_element` is consumed so the container can reserve room for it.
     let has_secondary_element = secondary_element.is_some();
-    // Unicode code point for the Warp glyph that is embedded in the version of Roboto we bundle
+    // Unicode code point for the Hive glyph that is embedded in the version of Roboto we bundle
     // into the app. This code point MUST be rendered using Roboto (the default ui font) or else the
     // glyph may not be rendered.
-    const WARP_GLYPH: &str = "\u{E500}";
+    const HIVE_GLYPH: &str = "\u{E500}";
 
     let appearance = Appearance::as_ref(app);
 
-    let should_indent_tip_for_warp_glyph = matches!(
-        warping_indicator_text,
+    let should_indent_tip_for_hive_glyph = matches!(
+        hiveing_indicator_text,
         MaybeShimmeringText::Shimmering { .. }
     );
 
-    let text = render_output_status_text(warping_indicator_text, appearance, app);
+    let text = render_output_status_text(hiveing_indicator_text, appearance, app);
 
     let text_content = {
         let mut row = Flex::row().with_child(Shrinkable::new(1., text).finish());
@@ -627,13 +627,13 @@ pub fn render_warping_indicator_base(
 
     let mut text_col = Flex::column();
     if let Some(sub_element) = secondary_element {
-        // Our warping indicator text prepends the Warp glyph (and a space) to the label.
+        // Our hiveing indicator text prepends the Hive glyph (and a space) to the label.
         // If we render the tip directly underneath, it will align to the glyph instead of
-        // the start of the actual warping text.
-        let sub_element = if should_indent_tip_for_warp_glyph {
+        // the start of the actual hiveing text.
+        let sub_element = if should_indent_tip_for_hive_glyph {
             let font_size = appearance.monospace_font_size() - 3.;
             let glyph_indent = Text::new_inline(
-                format!("{WARP_GLYPH} "),
+                format!("{HIVE_GLYPH} "),
                 appearance.ui_font_family(),
                 font_size,
             )
@@ -695,7 +695,7 @@ pub fn render_warping_indicator_base(
     } else {
         let mut container = Container::new(
             ConstrainedBox::new(content)
-                .with_height(warping_footer_height(
+                .with_height(hiveing_footer_height(
                     appearance.monospace_font_size(),
                     has_secondary_element,
                 ))
@@ -739,7 +739,7 @@ pub fn render_output_status_text(
         MaybeShimmeringText::Shimmering {
             text,
             shimmering_text_handle,
-        } => shimmering_warp_loading_text(
+        } => shimmering_hive_loading_text(
             text.to_string(),
             appearance.monospace_font_size() - 2.,
             shimmering_text_handle,
@@ -812,7 +812,7 @@ fn render_hide_responses_button(
         "Hide agent responses"
     };
 
-    render_warping_indicator_button(
+    render_hiveing_indicator_button(
         props.button_handle.clone(),
         appearance,
         text,
@@ -844,7 +844,7 @@ pub fn render_switch_control_to_user_button(
     )
     .finish();
 
-    render_warping_indicator_button(
+    render_hiveing_indicator_button(
         props.button_handle.clone(),
         appearance,
         text,
@@ -868,7 +868,7 @@ fn render_stop_button(props: ButtonProps, appearance: &Appearance) -> Box<dyn El
     )
     .finish();
 
-    render_warping_indicator_button(
+    render_hiveing_indicator_button(
         props.button_handle.clone(),
         appearance,
         stop_icon,
@@ -893,7 +893,7 @@ fn render_queue_next_prompt_button(
     };
     let icon_size = get_icon_size(appearance);
     let icon = Container::new(
-        ConstrainedBox::new(Icon::ClockPlus.to_warpui_icon(icon_color).finish())
+        ConstrainedBox::new(Icon::ClockPlus.to_hiveui_icon(icon_color).finish())
             .with_height(icon_size)
             .with_width(icon_size)
             .finish(),
@@ -906,7 +906,7 @@ fn render_queue_next_prompt_button(
         "Auto-queue next prompt while agent is responding"
     };
 
-    render_warping_indicator_button(
+    render_hiveing_indicator_button(
         props.button_handle.clone(),
         appearance,
         icon,
@@ -935,7 +935,7 @@ fn render_auto_approve_button(
     let icon_size = get_icon_size(appearance);
     let icon = Container::new(
         ConstrainedBox::new(
-            icon.to_warpui_icon(appearance.theme().active_ui_text_color())
+            icon.to_hiveui_icon(appearance.theme().active_ui_text_color())
                 .finish(),
         )
         .with_height(icon_size)
@@ -952,7 +952,7 @@ fn render_auto_approve_button(
         "Auto-approve all agent actions for this task"
     };
 
-    render_warping_indicator_button(
+    render_hiveing_indicator_button(
         props.button_handle.clone(),
         appearance,
         icon,
@@ -978,7 +978,7 @@ fn get_icon_size(appearance: &Appearance) -> f32 {
 }
 
 /// Renders the inline `Check now` affordance displayed alongside
-/// `Last seen by agent ...` in the warping indicator. On click, short-circuits the
+/// `Last seen by agent ...` in the hiveing indicator. On click, short-circuits the
 /// agent's pending poll timer for the given block and delivers a fresh snapshot.
 fn render_force_refresh_inline(
     props: ForceRefreshButtonProps<'_>,
@@ -1042,7 +1042,7 @@ fn render_force_refresh_inline(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn render_warping_indicator_button<F>(
+fn render_hiveing_indicator_button<F>(
     mouse_state: MouseStateHandle,
     appearance: &Appearance,
     content: Box<dyn Element>,
@@ -1063,7 +1063,7 @@ where
         .with_child(content)
         .with_spacing(4.0);
 
-    if !warpui::platform::is_mobile_device() {
+    if !hiveui::platform::is_mobile_device() {
         let keybinding_string = keybinding.map(|k| k.displayed()).unwrap_or_default();
         let keybinding_label = Text::new_inline(
             keybinding_string,
@@ -1820,7 +1820,7 @@ struct VisualMarkdownBlockOptions<A: 'static> {
     alignment: VisualMarkdownAlignment,
     lightbox_trigger: Option<VisualMarkdownLightboxTrigger>,
     /// When `Some(non_empty)`, the rendered image is wrapped in the standard
-    /// Warp tooltip primitive so hovering surfaces the CommonMark image title.
+    /// Hive tooltip primitive so hovering surfaces the CommonMark image title.
     /// Mermaid diagrams pass `None` here because CommonMark titles do not
     /// apply to them.
     tooltip: Option<String>,
@@ -2261,7 +2261,7 @@ fn render_visual_markdown_block<A: Action>(
     .with_color(internal_colors::text_sub(theme, theme.surface_2()))
     .finish();
 
-    let image = WarpImage::new(asset_source, CacheOption::BySize)
+    let image = HiveImage::new(asset_source, CacheOption::BySize)
         .contain()
         .before_load(placeholder)
         .with_corner_radius(CornerRadius::with_all(Radius::Pixels(8.)));
@@ -2294,7 +2294,7 @@ fn render_visual_markdown_block<A: Action>(
         VisualMarkdownAlignment::Center => Align::new(content).finish(),
     };
 
-    // Wrap the rendered image in the standard Warp tooltip when the source
+    // Wrap the rendered image in the standard Hive tooltip when the source
     // carried a CommonMark `title`. Branching on `Some(non_empty)` here means
     // untitled images remain un-wrapped, matching `specs/GH849/product.md`
     // invariant 6 (no tooltip for empty or absent titles). The tooltip's
@@ -2311,8 +2311,8 @@ fn render_visual_markdown_block<A: Action>(
             tooltip,
             mouse_state,
             content,
-            warpui::elements::ParentAnchor::TopMiddle,
-            warpui::elements::ChildAnchor::BottomMiddle,
+            hiveui::elements::ParentAnchor::TopMiddle,
+            hiveui::elements::ChildAnchor::BottomMiddle,
             // Small negative Y offset keeps a hairline gap between the
             // tooltip's bottom edge and the image's top edge without
             // floating noticeably above the image.
@@ -2360,7 +2360,7 @@ fn render_visual_card(
     let theme = appearance.theme();
     let header_background = theme.surface_2();
     let header_text_color = internal_colors::text_main(theme, header_background);
-    let header_icon = ConstrainedBox::new(icon.to_warpui_icon(header_text_color.into()).finish())
+    let header_icon = ConstrainedBox::new(icon.to_hiveui_icon(header_text_color.into()).finish())
         .with_width(16.)
         .with_height(16.)
         .finish();
@@ -2579,7 +2579,7 @@ fn render_table_section(
             row_dividers: table_appearance.row_dividers,
             cell_padding,
             header_background: table_appearance.header_background,
-            row_background: warpui::elements::RowBackground {
+            row_background: hiveui::elements::RowBackground {
                 primary: table_appearance.cell_background,
                 alternating: table_appearance.alternate_row_background,
             },
@@ -2683,7 +2683,7 @@ fn render_table_cell(props: TableCellProps, app: &AppContext) -> Box<dyn Element
 struct TableCellProps {
     cell: FormattedTextInline,
     alignment: TableAlignment,
-    font_family: warpui::fonts::FamilyId,
+    font_family: hiveui::fonts::FamilyId,
     font_size: f32,
     font_weight: Weight,
     text_color: ColorU,
@@ -2870,7 +2870,7 @@ pub fn render_code_output_section<A: Action>(
     let allow_execution = props.language.is_none_or(|lang| lang.is_shell());
 
     match props.editor_view {
-        Some(view) => render_code_block_with_warp_text(
+        Some(view) => render_code_block_with_hive_text(
             CodeBlockOptions {
                 on_open: match (props.open_code_block_action_factory, open_source.clone()) {
                     #[allow(unused)]
@@ -3041,7 +3041,7 @@ pub(crate) fn resolve_absolute_file_path(
     shell_launch_data: Option<&ShellLaunchData>,
     home_dir: PathBuf,
 ) -> Option<PathBuf> {
-    use warp_util::path::CleanPathResult;
+    use hive_util::path::CleanPathResult;
 
     use crate::util::file::{ShellPathType, absolute_path_if_valid};
 
@@ -3084,7 +3084,7 @@ pub struct FailedOutputProps<'a> {
     pub gemini_enterprise_credentials_error_view:
         Option<&'a ViewHandle<GeminiEnterpriseCredentialsErrorView>>,
     pub chatgpt_subscription_actions: Option<ChatGPTSubscriptionActionProps<'a>>,
-    pub conversation_uses_warp_credits_instead_of_chatgpt: bool,
+    pub conversation_uses_hive_credits_instead_of_chatgpt: bool,
     pub is_ai_input_enabled: bool,
     pub icon_right_margin: f32,
 }
@@ -3093,7 +3093,7 @@ pub fn render_failed_output(props: FailedOutputProps, app: &AppContext) -> Box<d
     let appearance = Appearance::as_ref(app);
     let Some(presentation) = failed_output_presentation(
         props.error,
-        props.conversation_uses_warp_credits_instead_of_chatgpt,
+        props.conversation_uses_hive_credits_instead_of_chatgpt,
         app,
     ) else {
         return Empty::new().finish();
@@ -3154,10 +3154,10 @@ pub fn render_failed_output(props: FailedOutputProps, app: &AppContext) -> Box<d
                 app,
             );
         }
-        FailedOutputPresentation::ChatGPTSubscriptionContinuedWithWarpCredits => {
+        FailedOutputPresentation::ChatGPTSubscriptionContinuedWithHiveCredits => {
             return render_informational_footer(
                 app,
-                CHATGPT_CONTINUED_WITH_WARP_CREDITS_TEXT.to_string(),
+                CHATGPT_CONTINUED_WITH_HIVE_CREDITS_TEXT.to_string(),
             );
         }
     };
@@ -3166,7 +3166,7 @@ pub fn render_failed_output(props: FailedOutputProps, app: &AppContext) -> Box<d
         .with_child(
             Container::new(
                 ConstrainedBox::new(
-                    warpui::elements::Icon::new(
+                    hiveui::elements::Icon::new(
                         Icon::AlertTriangle.into(),
                         error_color(appearance.theme()),
                     )
@@ -3217,7 +3217,7 @@ fn out_of_credits_cta_button(
     appearance
         .ui_builder()
         .button(
-            warpui::ui_components::button::ButtonVariant::Outlined,
+            hiveui::ui_components::button::ButtonVariant::Outlined,
             state_handle.clone(),
         )
         .with_style(UiComponentStyles {
@@ -3247,7 +3247,7 @@ fn error_primary_cta_button(
     Appearance::as_ref(app)
         .ui_builder()
         .button(
-            warpui::ui_components::button::ButtonVariant::Basic,
+            hiveui::ui_components::button::ButtonVariant::Basic,
             state_handle.clone(),
         )
         .with_style(UiComponentStyles {
@@ -3270,7 +3270,7 @@ fn render_out_of_credits_error(
 
     let icon = Container::new(
         ConstrainedBox::new(
-            warpui::elements::Icon::new(
+            hiveui::elements::Icon::new(
                 Icon::AlertTriangle.into(),
                 error_color(appearance.theme()),
             )
@@ -3344,7 +3344,7 @@ fn render_invalid_api_key_error(
 
     let alert_icon = ConstrainedBox::new(
         Icon::AlertTriangle
-            .to_warpui_icon(error_color(appearance.theme()).into())
+            .to_hiveui_icon(error_color(appearance.theme()).into())
             .finish(),
     )
     .with_width(icon_size(app))
@@ -3367,7 +3367,7 @@ fn render_invalid_api_key_error(
     let settings_button = appearance
         .ui_builder()
         .button(
-            warpui::ui_components::button::ButtonVariant::Outlined,
+            hiveui::ui_components::button::ButtonVariant::Outlined,
             state_handle.clone(),
         )
         .with_style(UiComponentStyles {
@@ -3388,7 +3388,7 @@ fn render_invalid_api_key_error(
         .on_click(move |ctx, _, _| {
             ctx.dispatch_typed_action(WorkspaceAction::ShowSettingsPageWithSearch {
                 search_query: "api keys".to_string(),
-                section: Some(SettingsSection::WarpAgent),
+                section: Some(SettingsSection::HiveAgent),
             });
         })
         .finish();
@@ -3435,7 +3435,7 @@ fn render_chatgpt_subscription_error(
 
     let alert_icon = ConstrainedBox::new(
         Icon::AlertTriangle
-            .to_warpui_icon(error_color(appearance.theme()).into())
+            .to_hiveui_icon(error_color(appearance.theme()).into())
             .finish(),
     )
     .with_width(icon_size(app))
@@ -3607,7 +3607,7 @@ pub(crate) fn render_debug_footer<V: View>(
             appearance
                 .ui_builder()
                 .button(
-                    warpui::ui_components::button::ButtonVariant::Text,
+                    hiveui::ui_components::button::ButtonVariant::Text,
                     props.submit_issue_button_handle,
                 )
                 .with_centered_text_label("Send Feedback".to_string())
@@ -3673,8 +3673,8 @@ pub(crate) fn render_debug_footer<V: View>(
         "Copy debug ID".to_string(),
         props.debug_copy_button_handle,
         copy_button,
-        warpui::elements::ParentAnchor::TopRight,
-        warpui::elements::ChildAnchor::BottomRight,
+        hiveui::elements::ParentAnchor::TopRight,
+        hiveui::elements::ChildAnchor::BottomRight,
         vec2f(0., -8.),
     );
 

@@ -1,9 +1,9 @@
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::execution_mode;
-use warp_server_auth::user_uid::UserUid;
-use warpui::telemetry::EventPayload;
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::execution_mode;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::telemetry::EventPayload;
 
 use super::telemetry::rudder_message::{
     BatchMessage as RudderBatchMessage, BatchMessageItem as RudderBatchMessageItem,
@@ -16,7 +16,7 @@ pub trait TelemetryExt {
     fn to_rudder_batch_message(self) -> RudderBatchMessage;
 }
 
-impl TelemetryExt for warpui::telemetry::Event {
+impl TelemetryExt for hiveui::telemetry::Event {
     fn to_rudder_batch_message(self) -> RudderBatchMessage {
         let message = match self.payload {
             EventPayload::IdentifyUser {

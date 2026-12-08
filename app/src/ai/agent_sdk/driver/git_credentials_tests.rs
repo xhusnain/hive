@@ -1,20 +1,20 @@
 use std::io::Write as _;
 use std::process::Stdio;
 
-use warp_graphql::ai::PlatformErrorCode;
-use warp_graphql::error::{
+use hive_graphql::ai::PlatformErrorCode;
+use hive_graphql::error::{
     PlatformError as GraphqlPlatformError, UserFacingError, UserFacingErrorInterface,
 };
-use warp_graphql::platform_error::{
+use hive_graphql::platform_error::{
     PlatformErrorInfo, PlatformErrorInfoResponse, PlatformErrorMessage, PlatformErrorMessageFormat,
     PlatformErrorMetadataResponse,
 };
-use warp_graphql::response_context::ResponseContext;
+use hive_graphql::response_context::ResponseContext;
 
 use super::*;
 use crate::server::server_api::ai::{MockAIClient, TaskGitCredentialsResponse};
 fn with_assignment_git_home(test_name: &str, test: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
-    if let Some(home) = std::env::var_os("WARP_TEST_ASSIGNMENT_GIT_HOME") {
+    if let Some(home) = std::env::var_os("HIVE_TEST_ASSIGNMENT_GIT_HOME") {
         return test(Path::new(&home));
     }
     let home = tempfile::tempdir()?;
@@ -28,7 +28,7 @@ fn with_assignment_git_home(test_name: &str, test: impl FnOnce(&Path) -> Result<
             "--nocapture",
         ])
         .current_dir(home.path())
-        .env("WARP_TEST_ASSIGNMENT_GIT_HOME", home.path())
+        .env("HIVE_TEST_ASSIGNMENT_GIT_HOME", home.path())
         .env("HOME", home.path())
         .env("GH_CONFIG_DIR", home.path().join("gh"))
         .env("XDG_CONFIG_HOME", home.path().join(".config"))
@@ -80,7 +80,7 @@ fn default_git_identity_ignores_repository_identity() -> Result<()> {
 
         assert_eq!(
             global_git_identity(),
-            Some(("Hive".into(), "agent@warp.dev".into()))
+            Some(("Hive".into(), "agent@hive.dev".into()))
         );
         assert_eq!(
             repository_git_identity(home),
@@ -120,7 +120,7 @@ fn default_git_identity_fills_missing_email() -> Result<()> {
 
         assert_eq!(
             global_git_identity(),
-            Some(("Customer".into(), "agent@warp.dev".into()))
+            Some(("Customer".into(), "agent@hive.dev".into()))
         );
         Ok(())
     })
@@ -182,7 +182,7 @@ fn setup_git_identity_overrides_default_for_commits() -> Result<()> {
         configure_git_credentials(&[])?;
         ensure_default_git_identity();
         let baseline = global_git_identity();
-        assert_eq!(baseline, Some(("Hive".into(), "agent@warp.dev".into())));
+        assert_eq!(baseline, Some(("Hive".into(), "agent@hive.dev".into())));
         init_repo(home);
         configure_repository_git_identity_if_unset(home, GITHUB_HOST, baseline.clone());
         run_git_config("user.name", "Customer");
@@ -249,7 +249,7 @@ fn assignment_without_any_credentials_sets_default_identity() -> Result<()> {
 
             assert_eq!(
                 global_git_identity(),
-                Some(("Hive".into(), "agent@warp.dev".into()))
+                Some(("Hive".into(), "agent@hive.dev".into()))
             );
             Ok(())
         },
@@ -360,7 +360,7 @@ fn assignment_preserves_setup_authors() -> Result<()> {
 
 #[test]
 fn git_authentication_preserves_managed_credentials() -> Result<()> {
-    let Some(home) = std::env::var_os("WARP_TEST_MANAGED_CREDENTIALS_HOME") else {
+    let Some(home) = std::env::var_os("HIVE_TEST_MANAGED_CREDENTIALS_HOME") else {
         let home = tempfile::tempdir()?;
         let mut command = BlockingCommand::new(std::env::current_exe()?);
         #[cfg(windows)]
@@ -372,7 +372,7 @@ fn git_authentication_preserves_managed_credentials() -> Result<()> {
                 "--nocapture",
             ])
             .current_dir(home.path())
-            .env("WARP_TEST_MANAGED_CREDENTIALS_HOME", home.path())
+            .env("HIVE_TEST_MANAGED_CREDENTIALS_HOME", home.path())
             .env("HOME", home.path())
             .env("XDG_CONFIG_HOME", home.path().join(".config"))
             .env("GIT_CONFIG_GLOBAL", home.path().join(".gitconfig"))
@@ -439,9 +439,9 @@ fn refresh_keeps_the_captured_repository_scope() {
             "ai::agent_sdk::driver::git_credentials::tests::retained_scope_refresh_subprocess",
             "--nocapture",
         ])
-        .env("WARP_TEST_RETAINED_SCOPE_REFRESH", "1")
-        .env("WARP_ISOLATION_PLATFORM", "docker")
-        .env("WARP_WORKLOAD_TOKEN", "test-workload-token")
+        .env("HIVE_TEST_RETAINED_SCOPE_REFRESH", "1")
+        .env("HIVE_ISOLATION_PLATFORM", "docker")
+        .env("HIVE_WORKLOAD_TOKEN", "test-workload-token")
         .output()
         .unwrap();
     assert!(
@@ -454,11 +454,11 @@ fn refresh_keeps_the_captured_repository_scope() {
 
 #[test]
 fn retained_scope_refresh_subprocess() {
-    if std::env::var_os("WARP_TEST_RETAINED_SCOPE_REFRESH").is_none() {
+    if std::env::var_os("HIVE_TEST_RETAINED_SCOPE_REFRESH").is_none() {
         return;
     }
     for captured_scope in [false, true] {
-        let _flag = warp_features::FeatureFlag::FactoryDeferredRepositories
+        let _flag = hive_features::FeatureFlag::FactoryDeferredRepositories
             .override_enabled(!captured_scope);
         let mut ai_client = MockAIClient::new();
         ai_client
@@ -614,7 +614,7 @@ fn is_retryable_treats_generic_request_error_as_retryable() {
 #[test]
 fn is_retryable_treats_missing_isolation_platform_as_non_retryable() {
     let error = TaskGitCredentialsError::Request(anyhow::anyhow!(
-        warp_isolation_platform::IsolationPlatformError::NoIsolationPlatformDetected
+        hive_isolation_platform::IsolationPlatformError::NoIsolationPlatformDetected
     ));
     assert!(!is_retryable(&error));
 }
@@ -978,31 +978,31 @@ fn repository_identity_selects_the_matching_host() {
     let identities = [
         HostIdentity {
             host: "github.com".to_string(),
-            name: "warp-agent[bot]".to_string(),
+            name: "hive-agent[bot]".to_string(),
             email: "bot@users.noreply.github.com".to_string(),
         },
         HostIdentity {
             host: "gitlab.com".to_string(),
-            name: "warp-factory-1".to_string(),
-            email: "1-warp-factory-1@users.noreply.gitlab.com".to_string(),
+            name: "hive-factory-1".to_string(),
+            email: "1-hive-factory-1@users.noreply.gitlab.com".to_string(),
         },
     ];
 
     let matched = select_host_identity(&identities, "gitlab.com").expect("an identity");
-    assert_eq!(matched.name, "warp-factory-1");
-    assert_eq!(matched.email, "1-warp-factory-1@users.noreply.gitlab.com");
+    assert_eq!(matched.name, "hive-factory-1");
+    assert_eq!(matched.email, "1-hive-factory-1@users.noreply.gitlab.com");
 }
 
 #[test]
 fn repository_identity_falls_back_to_the_primary_forge() {
     let identities = [HostIdentity {
         host: "github.com".to_string(),
-        name: "warp-agent[bot]".to_string(),
+        name: "hive-agent[bot]".to_string(),
         email: "bot@users.noreply.github.com".to_string(),
     }];
 
     let matched = select_host_identity(&identities, "gitlab.com").expect("an identity");
-    assert_eq!(matched.name, "warp-agent[bot]");
+    assert_eq!(matched.name, "hive-agent[bot]");
 
     assert!(select_host_identity(&[], "github.com").is_none());
 }
@@ -1038,8 +1038,8 @@ fn global_git_identity_reads_the_actual_global_config() -> Result<()> {
             "no global identity should be configured in the fresh temp HOME yet"
         );
 
-        run_git_config("user.name", "Warp");
-        run_git_config("user.email", "agent@warp.dev");
+        run_git_config("user.name", "Hive");
+        run_git_config("user.email", "agent@hive.dev");
 
         // This is the regression this test guards: `global_git_identity()` must
         // issue `git config --global --get <key>` (an option to the `config`
@@ -1050,7 +1050,7 @@ fn global_git_identity_reads_the_actual_global_config() -> Result<()> {
         // logic that depends on a real baseline.
         assert_eq!(
             global_git_identity(),
-            Some(("Warp".to_string(), "agent@warp.dev".to_string()))
+            Some(("Hive".to_string(), "agent@hive.dev".to_string()))
         );
         Ok(())
     };
@@ -1073,10 +1073,10 @@ fn global_git_identity_reads_the_actual_global_config() -> Result<()> {
 fn repository_identity_is_unchanged_when_it_matches_the_baseline() -> Result<()> {
     let temp_dir = tempfile::tempdir()?;
     init_repo(temp_dir.path());
-    run_repository_git_config(temp_dir.path(), "user.name", "Warp");
-    run_repository_git_config(temp_dir.path(), "user.email", "agent@warp.dev");
+    run_repository_git_config(temp_dir.path(), "user.name", "Hive");
+    run_repository_git_config(temp_dir.path(), "user.email", "agent@hive.dev");
 
-    let baseline = Some(("Warp".to_string(), "agent@warp.dev".to_string()));
+    let baseline = Some(("Hive".to_string(), "agent@hive.dev".to_string()));
     assert!(!repository_identity_changed_since(
         temp_dir.path(),
         baseline
@@ -1091,7 +1091,7 @@ fn repository_identity_is_changed_when_a_setup_command_overrides_it() -> Result<
     run_repository_git_config(temp_dir.path(), "user.name", "Vercel Bot");
     run_repository_git_config(temp_dir.path(), "user.email", "vercel-bot@example.com");
 
-    let baseline = Some(("Warp".to_string(), "agent@warp.dev".to_string()));
+    let baseline = Some(("Hive".to_string(), "agent@hive.dev".to_string()));
     assert!(repository_identity_changed_since(temp_dir.path(), baseline));
     Ok(())
 }
@@ -1122,7 +1122,7 @@ fn configure_repository_git_identity_if_unset_skips_a_repo_the_customer_already_
     configure_repository_git_identity_if_unset(
         temp_dir.path(),
         "github.com",
-        Some(("Warp".to_string(), "agent@warp.dev".to_string())),
+        Some(("Hive".to_string(), "agent@hive.dev".to_string())),
     );
 
     assert_eq!(

@@ -6,11 +6,11 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use pathfinder_color::ColorU;
-use warp_core::ui::Icon;
-use warpui::EventContext;
-use warpui::assets::asset_cache::AssetSource;
-use warpui::elements::MouseStateHandle;
-use warpui::keymap::Keystroke;
+use hive_core::ui::Icon;
+use hiveui::EventContext;
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::elements::MouseStateHandle;
+use hiveui::keymap::Keystroke;
 /// A trait for types that can produce a message based on some contextual arguments.
 ///
 /// The generic `Args` parameter allows each call site to define its own

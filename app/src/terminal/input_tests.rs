@@ -19,28 +19,28 @@ use smol_str::SmolStr;
 use unindent::Unindent;
 #[cfg(feature = "voice_input")]
 use voice_input::VoiceInputToggledFrom;
-use warp_completer::completer::{
+use hive_completer::completer::{
     EngineFileType, Match, MatchStrategy, MatchedSuggestion, PathSeparators, Priority, Suggestion,
     SuggestionResults, SuggestionType,
 };
-use warp_completer::meta::Span;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warp_terminal::local_tty::shell::ShellStarter;
-use warp_terminal::model::ansi::{
+use hive_completer::meta::Span;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hive_terminal::local_tty::shell::ShellStarter;
+use hive_terminal::model::ansi::{
     CommandFinishedValue, CompletionMetadata, Handler, PrecmdValue, PromptMetadata,
 };
-use warp_terminal::model::grid::Dimensions as _;
-use warp_terminal::model::index::Side;
-use warp_terminal::model::{BlockId, BlockIndex};
-use warp_terminal::shell::{Shell, ShellType};
-use warp_util::standardized_path::StandardizedPath;
-use warp_util::user_input::UserInput;
-use warpui::platform::WindowStyle;
-use warpui::text::SelectionType;
-use warpui::text::point::Point;
-use warpui::{App, ReadModel, UpdateView, WindowId};
+use hive_terminal::model::grid::Dimensions as _;
+use hive_terminal::model::index::Side;
+use hive_terminal::model::{BlockId, BlockIndex};
+use hive_terminal::shell::{Shell, ShellType};
+use hive_util::standardized_path::StandardizedPath;
+use hive_util::user_input::UserInput;
+use hiveui::platform::WindowStyle;
+use hiveui::text::SelectionType;
+use hiveui::text::point::Point;
+use hiveui::{App, ReadModel, UpdateView, WindowId};
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
@@ -115,7 +115,7 @@ use crate::terminal::view::inline_banner::ByoLlmAuthBannerSessionState;
 use crate::terminal::writeable_pty::command_history::update_command_history;
 use crate::test_util::assert_eventually;
 use crate::test_util::settings::initialize_settings_for_tests;
-use crate::warp_managed_paths_watcher::WarpManagedPathsWatcher;
+use crate::hive_managed_paths_watcher::HiveManagedPathsWatcher;
 use crate::workspace::{ActiveSession, OneTimeModalModel, ToastStack, WorkspaceRegistry};
 use crate::workspaces::team::Team;
 use crate::workspaces::team_tester::TeamTesterStatus;
@@ -151,7 +151,7 @@ fn pending_ctrl_t_handoff() -> PendingShellWidgetHandoff {
 
 fn subscribe_to_execute_command_events(
     app: &mut App,
-    terminal: &warpui::ViewHandle<TerminalView>,
+    terminal: &hiveui::ViewHandle<TerminalView>,
 ) -> Rc<RefCell<Vec<(String, CommandExecutionSource)>>> {
     let events = Rc::new(RefCell::new(Vec::new()));
     let events_for_subscription = events.clone();
@@ -759,7 +759,7 @@ pub fn initialize_app(app: &mut App) {
         crate::ai::document::ai_document_model::AIDocumentModel::new_for_test()
     });
     app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-    app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+    app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
     app.add_singleton_model(SkillManager::new);
 
     // Add GlobalResourceHandlesProvider for persistence
@@ -2707,7 +2707,7 @@ fn ctrl_t_handoff_cancel_restores_cursor_captured_by_a_real_trigger() {
 
         let started = input.update(&mut app, |input, ctx| {
             input.trigger_external_shell_widget_handoff(
-                "warp_run_external_ctrl_t_widget",
+                "hive_run_external_ctrl_t_widget",
                 ShellWidgetApplyMode::Splice,
                 true,
                 ctx,
@@ -2726,7 +2726,7 @@ fn ctrl_t_handoff_cancel_restores_cursor_captured_by_a_real_trigger() {
         input.update(&mut app, |input, ctx| {
             input.handle_block_completed_event(
                 BlockCompletedEvent {
-                    block_type: user_block_completed_for_test(" warp_run_external_ctrl_t_widget"),
+                    block_type: user_block_completed_for_test(" hive_run_external_ctrl_t_widget"),
                     num_secrets_obfuscated: 0,
                     block_index: BlockIndex::zero(),
                     block_id,
@@ -3779,7 +3779,7 @@ fn slash_compact_still_queues_while_in_progress() {
 }
 
 fn selected_inline_history_command(
-    history_menu: &warpui::ViewHandle<super::inline_history::InlineHistoryMenuView>,
+    history_menu: &hiveui::ViewHandle<super::inline_history::InlineHistoryMenuView>,
     app: &App,
 ) -> Option<String> {
     history_menu.read(app, |view, ctx| {
@@ -4230,7 +4230,7 @@ impl CommandExecutor for CancellationTrackingExecutor {
         _current_directory_path: Option<&str>,
         _environment_variables: Option<HashMap<String, String>>,
         _execute_command_options: ExecuteCommandOptions,
-    ) -> anyhow::Result<warp_completer::completer::CommandOutput> {
+    ) -> anyhow::Result<hive_completer::completer::CommandOutput> {
         anyhow::bail!("no executor command expected")
     }
 
@@ -4285,7 +4285,7 @@ fn aborting_native_completions_after_empty_specs_cancels_session_commands() {
         let input = terminal.read(&app, |terminal, _| terminal.input().clone());
         input.update(&mut app, |input, ctx| {
             input.clear_buffer_and_reset_undo_stack(ctx);
-            input.user_insert("warptool ./src/", ctx);
+            input.user_insert("hivetool ./src/", ctx);
             input.input_tab(ctx);
         });
         assert_eventually!(
@@ -4345,7 +4345,7 @@ fn combined_completions_show_file_paths_after_empty_native_results() {
         app.update(|ctx| {
             InputSettings::handle(ctx).update(ctx, |settings, ctx| {
                 settings
-                    .warp_completions_enabled
+                    .hive_completions_enabled
                     .set_value(true, ctx)
                     .expect("Hive completions setting must update");
                 settings
@@ -4377,7 +4377,7 @@ fn combined_completions_show_file_paths_after_empty_native_results() {
 
         input.update(&mut app, |input, ctx| {
             input.clear_buffer_and_reset_undo_stack(ctx);
-            input.user_insert("warptool ./src/", ctx);
+            input.user_insert("hivetool ./src/", ctx);
             input.input_tab(ctx);
         });
 
@@ -4403,7 +4403,7 @@ fn combined_completions_preserve_nonempty_native_results() {
         app.update(|ctx| {
             InputSettings::handle(ctx).update(ctx, |settings, ctx| {
                 settings
-                    .warp_completions_enabled
+                    .hive_completions_enabled
                     .set_value(true, ctx)
                     .expect("Hive completions setting must update");
                 settings
@@ -4439,7 +4439,7 @@ fn combined_completions_preserve_nonempty_native_results() {
 
         input.update(&mut app, |input, ctx| {
             input.clear_buffer_and_reset_undo_stack(ctx);
-            input.user_insert("warptool n", ctx);
+            input.user_insert("hivetool n", ctx);
             input.input_tab(ctx);
         });
 
@@ -4785,7 +4785,7 @@ fn test_tab_completion_with_spaces() {
 
         let history_file_commands = vec![
             "cd Documents/zed".to_string(),
-            "curl https://app.warp.dev".to_string(),
+            "curl https://app.hive.dev".to_string(),
             "cargo check\ncargo run".to_string(),
         ];
         let terminal =
@@ -5019,7 +5019,7 @@ fn test_tab_completion() {
 
         let history_file_commands = vec![
             "cd Documents/zed".to_string(),
-            "curl https://app.warp.dev".to_string(),
+            "curl https://app.hive.dev".to_string(),
             "cargo check\ncargo run".to_string(),
         ];
         let terminal =
@@ -5274,7 +5274,7 @@ fn test_tab_completion_with_selection() {
 
         let history_file_commands = vec![
             "cd Documents/zed".to_string(),
-            "curl https://app.warp.dev".to_string(),
+            "curl https://app.hive.dev".to_string(),
             "cargo check\ncargo run".to_string(),
         ];
         let terminal =
@@ -5940,7 +5940,7 @@ fn test_open_slash_command_expands_tilde() {
         initialize_app(&mut app);
 
         let home_dir = dirs::home_dir().expect("home directory must exist");
-        let file_path = home_dir.join("warp_tilde_test_file.txt");
+        let file_path = home_dir.join("hive_tilde_test_file.txt");
         std::fs::File::create(&file_path).unwrap();
 
         let session_id: SessionId = 1.into();
@@ -5965,7 +5965,7 @@ fn test_open_slash_command_expands_tilde() {
 
         input.update(&mut app, |input, ctx| {
             input.editor.update(ctx, |editor, ctx| {
-                editor.set_buffer_text("/open-file ~/warp_tilde_test_file.txt", ctx)
+                editor.set_buffer_text("/open-file ~/hive_tilde_test_file.txt", ctx)
             });
         });
 
@@ -7022,7 +7022,7 @@ fn test_cursor_movement() {
 
         let history_file_commands = vec![
             "cd Documents/zed".to_string(),
-            "curl https://app.warp.dev".to_string(),
+            "curl https://app.hive.dev".to_string(),
             "cargo check\ncargo run".to_string(),
         ];
         let terminal =
@@ -7774,7 +7774,7 @@ fn test_last_word_insertions() {
 
         // last word insertion looks for preceding whitespace character
         let history_file_commands = vec![
-            "https://app.warp.dev".to_string(),
+            "https://app.hive.dev".to_string(),
             "cargo check\ncargo run --features".to_string(),
         ];
         let terminal =
@@ -7811,7 +7811,7 @@ fn test_last_word_insertions() {
             input.insert_last_word_previous_command(ctx);
         });
         input.read(&app, |input, ctx| {
-            assert_eq!(input.buffer_text(ctx), "git https://app.warp.dev");
+            assert_eq!(input.buffer_text(ctx), "git https://app.hive.dev");
         });
 
         // Insert is temporary, undo goes back to initial state before first insertion
@@ -10568,7 +10568,7 @@ fn test_custom_terminal_page_scroll_binding_applies_when_prompt_is_focused() {
         app.update(|ctx| {
             ctx.set_custom_trigger(
                 "terminal:scroll_up_one_page".to_owned(),
-                warpui::keymap::Trigger::Keystrokes(vec![
+                hiveui::keymap::Trigger::Keystrokes(vec![
                     Keystroke::parse("shift-pageup").unwrap(),
                 ]),
             );
@@ -11350,8 +11350,8 @@ mod completion_sources_resolution_tests {
     use super::super::{CompletionSources, CompletionsTrigger, resolve_completion_sources};
 
     #[test]
-    fn feature_flag_off_is_warp_only_regardless_of_toggles() {
-        for warp_completions_enabled in [true, false] {
+    fn feature_flag_off_is_hive_only_regardless_of_toggles() {
+        for hive_completions_enabled in [true, false] {
             for native_shell_completions_enabled in [true, false] {
                 assert_eq!(
                     resolve_completion_sources(
@@ -11359,20 +11359,20 @@ mod completion_sources_resolution_tests {
                         false,
                         false,
                         CompletionsTrigger::Keybinding,
-                        warp_completions_enabled,
+                        hive_completions_enabled,
                         native_shell_completions_enabled,
                     ),
-                    CompletionSources::WarpOnly,
-                    "flag off must resolve to WarpOnly (warp={warp_completions_enabled}, native={native_shell_completions_enabled})"
+                    CompletionSources::HiveOnly,
+                    "flag off must resolve to HiveOnly (hive={hive_completions_enabled}, native={native_shell_completions_enabled})"
                 );
             }
         }
     }
 
     #[test]
-    fn ai_input_is_warp_only_regardless_of_flag_and_toggles() {
+    fn ai_input_is_hive_only_regardless_of_flag_and_toggles() {
         for feature_flag_enabled in [true, false] {
-            for warp_completions_enabled in [true, false] {
+            for hive_completions_enabled in [true, false] {
                 for native_shell_completions_enabled in [true, false] {
                     assert_eq!(
                         resolve_completion_sources(
@@ -11380,11 +11380,11 @@ mod completion_sources_resolution_tests {
                             true,
                             false,
                             CompletionsTrigger::Keybinding,
-                            warp_completions_enabled,
+                            hive_completions_enabled,
                             native_shell_completions_enabled,
                         ),
-                        CompletionSources::WarpOnly,
-                        "AI input must resolve to WarpOnly (flag={feature_flag_enabled}, warp={warp_completions_enabled}, native={native_shell_completions_enabled})"
+                        CompletionSources::HiveOnly,
+                        "AI input must resolve to HiveOnly (flag={feature_flag_enabled}, hive={hive_completions_enabled}, native={native_shell_completions_enabled})"
                     );
                 }
             }
@@ -11393,18 +11393,18 @@ mod completion_sources_resolution_tests {
 
     #[test]
     fn feature_flag_on_maps_the_four_toggle_states() {
-        let resolve = |warp_completions_enabled, native_shell_completions_enabled| {
+        let resolve = |hive_completions_enabled, native_shell_completions_enabled| {
             resolve_completion_sources(
                 true,
                 false,
                 false,
                 CompletionsTrigger::Keybinding,
-                warp_completions_enabled,
+                hive_completions_enabled,
                 native_shell_completions_enabled,
             )
         };
-        assert_eq!(resolve(true, true), CompletionSources::WarpThenNative);
-        assert_eq!(resolve(true, false), CompletionSources::WarpOnly);
+        assert_eq!(resolve(true, true), CompletionSources::HiveThenNative);
+        assert_eq!(resolve(true, false), CompletionSources::HiveOnly);
         assert_eq!(resolve(false, true), CompletionSources::NativeOnly);
         assert_eq!(resolve(false, false), CompletionSources::None);
     }
@@ -11417,10 +11417,10 @@ mod completion_sources_resolution_tests {
                 false, // not AI input
                 false, // single-line
                 CompletionsTrigger::AsYouType,
-                true, // warp completions on
+                true, // hive completions on
                 true, // native shell completions on
             ),
-            CompletionSources::WarpOnly
+            CompletionSources::HiveOnly
         );
     }
 
@@ -11433,10 +11433,10 @@ mod completion_sources_resolution_tests {
                 false, // not AI input
                 true,  // multi-line
                 CompletionsTrigger::Keybinding,
-                true, // warp completions on
+                true, // hive completions on
                 true, // native shell completions on
             ),
-            CompletionSources::WarpOnly
+            CompletionSources::HiveOnly
         );
     }
 }

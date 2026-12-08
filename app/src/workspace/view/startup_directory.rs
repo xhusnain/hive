@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use warp_terminal::shell::ShellLaunchData;
-use warpui::{AppContext, SingletonEntity, ViewContext, WindowId};
+use hive_terminal::shell::ShellLaunchData;
+use hiveui::{AppContext, SingletonEntity, ViewContext, WindowId};
 
 use super::Workspace;
 use crate::terminal::available_shells::AvailableShell;

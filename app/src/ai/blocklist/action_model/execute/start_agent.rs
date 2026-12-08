@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use ai::agent::action::{LifecycleEventType, StartAgentExecutionMode};
 use ai_types::AIConversationId;
-use warp_errors::report_error;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_errors::report_error;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::blocklist::orchestration_event_streamer::OrchestrationEventStreamer;

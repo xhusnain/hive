@@ -12,14 +12,14 @@ pub use queries::highlight_query::{ColorMap, TextSlice};
 use queries::indent_query::{IndentDelta, indentation_delta};
 use rangemap::{RangeMap, RangeSet};
 use string_offset::{ByteOffset, CharOffset};
-use warp_editor::content::buffer::{Buffer, BufferSnapshot};
-use warp_editor::content::edit::PreciseDelta;
-use warp_editor::content::text::IndentUnit;
-use warp_editor::content::version::BufferVersion;
-use warp_editor::decoration::DecorationLayer;
-use warpui_core::color::ColorU;
-use warpui_core::text::point::Point;
-use warpui_core::{AppContext, Entity, ModelContext, WeakModelHandle};
+use hive_editor::content::buffer::{Buffer, BufferSnapshot};
+use hive_editor::content::edit::PreciseDelta;
+use hive_editor::content::text::IndentUnit;
+use hive_editor::content::version::BufferVersion;
+use hive_editor::decoration::DecorationLayer;
+use hiveui_core::color::ColorU;
+use hiveui_core::text::point::Point;
+use hiveui_core::{AppContext, Entity, ModelContext, WeakModelHandle};
 
 const MAX_SYNTAX_TREES: usize = 3;
 

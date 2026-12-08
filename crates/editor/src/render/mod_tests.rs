@@ -1,8 +1,8 @@
 //! End-to-end editor tests.
 
 use string_offset::CharOffset;
-use warp_features::FeatureFlag;
-use warpui_core::{App, ModelHandle, ReadModel};
+use hive_features::FeatureFlag;
+use hiveui_core::{App, ModelHandle, ReadModel};
 
 use super::model::test_utils::{TEST_STYLES, init_logging};
 use super::model::{BlockItem, RenderEvent, RenderState};

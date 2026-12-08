@@ -6,10 +6,10 @@ use futures::executor::block_on;
 use itertools::Itertools;
 use mockito::{Matcher, Mock, Server};
 use serde_json::{Value, json};
-use warp_graphql::ai::PlatformErrorCode;
-use warp_graphql::platform_error::{PlatformErrorInfo, PlatformErrorMessageFormat};
-use warp_graphql::queries::execution_config::CodeForge;
-use warp_server_client::base_client::{
+use hive_graphql::ai::PlatformErrorCode;
+use hive_graphql::platform_error::{PlatformErrorInfo, PlatformErrorMessageFormat};
+use hive_graphql::queries::execution_config::CodeForge;
+use hive_server_client::base_client::{
     AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER, TEAM_UID_HEADER,
 };
 
@@ -37,7 +37,7 @@ fn request_scope_for_team(team_uid: ServerId) -> RequestTeamScope {
 fn list_run_previews_uses_ambient_run_auth_and_reads_app_ports() {
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440000".parse().unwrap();
     let request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", format!("/api/v1/agent/runs/{task_id}/previews").as_str())
             .match_header(CLOUD_AGENT_ID_HEADER, task_id.to_string().as_str())
@@ -72,7 +72,7 @@ fn list_run_previews_no_execution_and_older_server() {
         (404, r#"{"error":"not found"}"#),
     ] {
         let request = {
-            let mut server = warp_core::channel::ChannelState::mock_server();
+            let mut server = hive_core::channel::ChannelState::mock_server();
             server
                 .mock(
                     "GET",
@@ -157,7 +157,7 @@ fn mock_execution_bootstrap(
     workload_token: &str,
     supports_deferred_repositories: bool,
 ) -> Mock {
-    let mut server = warp_core::channel::ChannelState::mock_server();
+    let mut server = hive_core::channel::ChannelState::mock_server();
     server
         .mock("POST", "/graphql/v2")
         .match_query(Matcher::UrlEncoded(
@@ -199,12 +199,12 @@ fn block_snapshot_resolves_url_before_deserializing_storage_bytes() {
     let storage_request = storage
         .mock("GET", "/block_snapshot.json")
         .match_query(Matcher::Exact("X-Amz-Signature=test%2Bsignature".into()))
-        .match_header("x-warp-os-category", Matcher::Missing)
+        .match_header("x-hive-os-category", Matcher::Missing)
         .with_status(200)
         .with_body(block.to_json().unwrap())
         .create();
     let api_request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server.mock("GET", "/api/v1/agent/conversations/test-block-download/block-snapshot")
             .match_query(Matcher::UrlEncoded("redirect".into(), "false".into()))
             .with_status(200)
@@ -289,7 +289,7 @@ fn execution_bootstrap_fetches_config_secrets_and_attachments_once() {
 
 #[test]
 fn execution_bootstrap_uses_the_server_selected_message_owner() {
-    let _feature = warp_features::FeatureFlag::SessionAgentMessages.override_enabled(true);
+    let _feature = hive_features::FeatureFlag::SessionAgentMessages.override_enabled(true);
     for selected in [false, true] {
         let mut response = execution_bootstrap_response();
         response["data"]["task"]["task"]["executionConfig"]["sessionAgentMessages"] =
@@ -352,7 +352,7 @@ fn execution_bootstrap_rejects_configuration_errors() {
 }
 
 fn mock_git_credentials(input: Value, response: Value, operation: &str) -> Mock {
-    let mut server = warp_core::channel::ChannelState::mock_server();
+    let mut server = hive_core::channel::ChannelState::mock_server();
     server
         .mock("POST", "/graphql/v2")
         .match_query(Matcher::UrlEncoded("op".into(), operation.into()))
@@ -415,7 +415,7 @@ fn factory_git_credentials_do_not_fall_back_after_schema_errors() {
         }]}),
         "TaskGitCredentials",
     );
-    let mut server = warp_core::channel::ChannelState::mock_server();
+    let mut server = hive_core::channel::ChannelState::mock_server();
     let fallback = server
         .mock("POST", "/graphql/v2")
         .match_query(Matcher::UrlEncoded(
@@ -532,7 +532,7 @@ fn task_status_message_input_preserves_full_platform_error() {
 fn list_agents_sends_selected_team_header() {
     let team_uid = ServerId::from(7);
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", "/api/v1/agent/identities")
             .match_header(TEAM_UID_HEADER, team_uid.to_string().as_str())
@@ -551,7 +551,7 @@ fn list_agents_sends_selected_team_header() {
 fn create_agent_sends_selected_team_header() {
     let team_uid = ServerId::from(8);
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("POST", "/api/v1/agent/identities")
             .match_header(TEAM_UID_HEADER, team_uid.to_string().as_str())
@@ -582,7 +582,7 @@ fn create_agent_sends_selected_team_header() {
 fn list_skills_sends_selected_team_header() {
     let team_uid = ServerId::from(9);
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", "/api/v1/agent")
             .match_header(TEAM_UID_HEADER, team_uid.to_string().as_str())
@@ -601,7 +601,7 @@ fn list_skills_sends_selected_team_header() {
 fn list_memory_stores_sends_selected_team_header() {
     let team_uid = ServerId::from(10);
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", "/api/v1/memory_stores")
             .match_header(TEAM_UID_HEADER, team_uid.to_string().as_str())
@@ -619,7 +619,7 @@ fn list_memory_stores_sends_selected_team_header() {
 #[test]
 fn list_agents_omits_team_header_for_personal_scope() {
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", "/api/v1/agent/identities")
             .match_header(TEAM_UID_HEADER, Matcher::Missing)
@@ -665,7 +665,7 @@ fn list_agent_runs_sends_selected_team_header() {
     let team_uid = ServerId::from(123);
     let scope = RequestTeamScope::from_scope(&TeamContextForOperation::new_for_test(team_uid));
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", "/api/v1/agent/runs")
             .match_header(TEAM_UID_HEADER, team_uid.to_string().as_str())
@@ -685,7 +685,7 @@ fn list_agent_runs_sends_selected_team_header() {
 fn list_agent_runs_omits_team_header_for_teamless_scope() {
     let scope = RequestTeamScope::from_scope(&TeamlessScopeForTest);
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", "/api/v1/agent/runs")
             .match_header(TEAM_UID_HEADER, Matcher::Missing)
@@ -798,7 +798,7 @@ fn connected_self_hosted_workers_path_uses_public_api_route() {
 fn list_connected_self_hosted_workers_sends_selected_team_header() {
     let team_uid = ServerId::from(124);
     let _request = {
-        let mut server = warp_core::channel::ChannelState::mock_server();
+        let mut server = hive_core::channel::ChannelState::mock_server();
         server
             .mock("GET", "/api/v1/agent/connected-self-hosted-workers")
             .match_header(TEAM_UID_HEADER, team_uid.to_string().as_str())
@@ -1927,7 +1927,7 @@ fn deserialize_fork_conversation_response() {
 }
 
 /// Verbatim prepare-upload response bodies, captured by marshalling the
-/// handler's own `PrepareAttachmentUploadsResponse` in warp-server. Hand-written
+/// handler's own `PrepareAttachmentUploadsResponse` in hive-server. Hand-written
 /// approximations hid two mismatches that the real bytes exposed, so keep these
 /// literal rather than rebuilding them with `serde_json::json!`.
 const S3_FORM_PREPARE_RESPONSE: &str = r#"{"attachments":[{"attachment_id":"7b1f1f6c-2f5c-4c3e-9c3a-6a1a3d9f0001","upload_target":{"fields":[{"name":"key","value":{"kind":"static","value":"task-1/7b1f1f6c-2f5c-4c3e-9c3a-6a1a3d9f0001"}},{"name":"x-amz-checksum-crc32c","value":{"kind":"content_crc32c"}},{"name":"file","value":{"kind":"content_data"}}],"headers":null,"method":"POST","url":"UPLOAD_URL"},"upload_url":"UPLOAD_URL"}]}"#;

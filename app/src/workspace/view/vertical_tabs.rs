@@ -11,19 +11,19 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use settings::Setting as _;
-use warp_core::context_flag::ContextFlag;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_core::telemetry::TelemetryEvent as _;
-use warp_core::ui::Icon as WarpIcon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::color::{Opacity, coloru_with_opacity};
-use warp_core::ui::icons::Icon as UiIcon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{
-    AnsiColorIdentifier, Fill as WarpThemeFill, Fill as ThemeFill, WarpTheme,
+use hive_core::context_flag::ContextFlag;
+use hive_core::send_telemetry_from_app_ctx;
+use hive_core::telemetry::TelemetryEvent as _;
+use hive_core::ui::Icon as HiveIcon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::color::{Opacity, coloru_with_opacity};
+use hive_core::ui::icons::Icon as UiIcon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{
+    AnsiColorIdentifier, Fill as HiveThemeFill, Fill as ThemeFill, HiveTheme,
 };
-use warpui::elements::{
+use hiveui::elements::{
     Border, ChildAnchor, Clipped, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
     Container, CornerRadius, CrossAxisAlignment, DispatchEventResult, DragAxis, DragBarSide,
     Draggable, DropShadow, DropTarget, Element, Empty, EventHandler, Expanded, Fill as ElementFill,
@@ -33,13 +33,13 @@ use warpui::elements::{
     ResizableStateHandle, SavePosition, ScrollTarget, ScrollToPositionMode, ScrollbarWidth,
     Shrinkable, Stack, Text, resizable_state_handle,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::prelude::Align;
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::text_input::TextInput;
-use warpui::{AppContext, EntityId, SingletonEntity, ViewHandle, WindowId};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::prelude::Align;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::text_input::TextInput;
+use hiveui::{AppContext, EntityId, SingletonEntity, ViewHandle, WindowId};
 
 use super::{render_group_member_icon_collage, select_unique_pane_kinds};
 use crate::FeatureFlag;
@@ -53,7 +53,7 @@ use crate::code::icon_from_file_path;
 use crate::context_chips::display_chip::GitLineChanges;
 use crate::context_chips::github_pr_display_text_from_url;
 use crate::drive::DriveObjectType;
-use crate::drive::cloud_object_styling::warp_drive_icon_color;
+use crate::drive::cloud_object_styling::hive_drive_icon_color;
 use crate::editor::EditorView;
 use crate::pane_group::pane::IPaneType;
 use crate::pane_group::{
@@ -276,7 +276,7 @@ enum TerminalPrimaryLineFont {
 
 fn render_pane_icon_with_status(
     variant: IconWithStatusVariant,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     render_icon_with_status(
         variant,
@@ -345,7 +345,7 @@ fn pane_row_background(
     is_in_multi_selection: bool,
     is_hovered: bool,
     is_being_dragged: bool,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Option<ThemeFill> {
     if let Some(color) = pane_color {
         let opacity = if is_selected || is_hovered {
@@ -374,7 +374,7 @@ fn render_pane_row_element(
     padding: Padding,
     defer_events_to_children: bool,
     content: Box<dyn Element>,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     let detail_target = supports_vertical_tabs_detail_sidecar(&props.typed).then(|| {
         detail_target_for_hovered_row(
@@ -451,8 +451,8 @@ fn render_pane_row_element(
         // is visible when the container is not hovered.
         if show_pin {
             let pin_icon = ConstrainedBox::new(
-                WarpIcon::PinFilledDiagonal
-                    .to_warpui_icon(theme.sub_text_color(theme.background()))
+                HiveIcon::PinFilledDiagonal
+                    .to_hiveui_icon(theme.sub_text_color(theme.background()))
                     .finish(),
             )
             .with_width(PIN_INDICATOR_ICON_SIZE)
@@ -1057,7 +1057,7 @@ fn normalize_summary_text(text: &str) -> Option<String> {
 
 /// Returns the conversation status for a terminal pane, used to render the per-line status
 /// pill prefix in Summary mode. Mirrors the status sources used by `render_detail_status_pill`
-/// in the detail sidecar — CLI agent sessions with rich status, Warp Agent conversations, or
+/// in the detail sidecar — CLI agent sessions with rich status, Hive Agent conversations, or
 /// ambient agent sessions. Returns `None` for plain terminals or conversations without status.
 fn summary_conversation_status_for_terminal(
     terminal_view: &TerminalView,
@@ -1323,7 +1323,7 @@ fn vertical_tabs_tab_bar_location(insert_index: usize, tab_count: usize) -> TabB
     }
 }
 
-fn render_vertical_tab_hover_indicator(theme: &WarpTheme) -> Box<dyn Element> {
+fn render_vertical_tab_hover_indicator(theme: &HiveTheme) -> Box<dyn Element> {
     ConstrainedBox::new(
         Container::new(Empty::new().finish())
             .with_background(ThemeFill::Solid(theme.accent().into()))
@@ -1360,7 +1360,7 @@ pub(super) fn show_before_indicator(
 /// `DropTarget`s, with the insertion point resolved from cursor geometry.
 fn render_vertical_tab_insertion_target(
     group: Option<TabGroupId>,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     let left_padding = if group.is_some() {
         GROUP_HORIZONTAL_PADDING + TAB_GROUP_MEMBER_INDENT
@@ -1385,7 +1385,7 @@ fn add_vertical_tab_insertion_target_overlay(
     group: Option<TabGroupId>,
     parent_anchor: ParentAnchor,
     child_anchor: ChildAnchor,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) {
     stack.add_positioned_overlay_child(
         render_vertical_tab_insertion_target(group, theme),
@@ -1408,7 +1408,7 @@ fn render_control_bar(
     let theme = appearance.theme();
     let sub_text = theme.sub_text_color(theme.background());
 
-    let search_icon = ConstrainedBox::new(WarpIcon::Search.to_warpui_icon(sub_text).finish())
+    let search_icon = ConstrainedBox::new(HiveIcon::Search.to_hiveui_icon(sub_text).finish())
         .with_width(SEARCH_ICON_SIZE)
         .with_height(SEARCH_ICON_SIZE)
         .finish();
@@ -1468,44 +1468,44 @@ fn render_detail_kind_badge_icon(
             if let Some(icon) = cli_agent_session.and_then(|session| session.agent.icon()) {
                 let color = cli_agent_session
                     .and_then(|session| session.agent.brand_color())
-                    .map(WarpThemeFill::Solid)
+                    .map(HiveThemeFill::Solid)
                     .unwrap_or_else(|| theme.accent());
-                return icon.to_warpui_icon(color).finish();
+                return icon.to_hiveui_icon(color).finish();
             }
 
             let icon = if terminal_view.is_ambient_agent_session(app) {
-                WarpIcon::CloudFilled
+                HiveIcon::CloudFilled
             } else if terminal_view
                 .selected_conversation_display_title(app)
                 .is_some()
             {
-                // Local agent conversation: use the Warp agent logo glyph to
+                // Local agent conversation: use the Hive agent logo glyph to
                 // match the icon-with-status rendering for the tab row.
-                WarpIcon::Agent
+                HiveIcon::Agent
             } else {
-                WarpIcon::Terminal
+                HiveIcon::Terminal
             };
             let color = match icon {
-                WarpIcon::CloudFilled => theme.main_text_color(theme.background()),
+                HiveIcon::CloudFilled => theme.main_text_color(theme.background()),
                 // Theme-adaptive fill: no black chip behind this glyph in the
                 // sidecar context, so use the main text color to stay visible
                 // on both dark and light themes.
-                WarpIcon::Agent => theme.main_text_color(theme.background()),
-                WarpIcon::Terminal => disabled_text,
+                HiveIcon::Agent => theme.main_text_color(theme.background()),
+                HiveIcon::Terminal => disabled_text,
                 _ => sub_text,
             };
-            icon.to_warpui_icon(color).finish()
+            icon.to_hiveui_icon(color).finish()
         }
         TypedPane::Code(_) => icon_from_file_path(&props.title, appearance)
-            .unwrap_or_else(|| WarpIcon::Code2.to_warpui_icon(sub_text).finish()),
+            .unwrap_or_else(|| HiveIcon::Code2.to_hiveui_icon(sub_text).finish()),
         typed => {
             let fill = typed
-                .warp_drive_object_type()
+                .hive_drive_object_type()
                 .map(|object_type| {
-                    WarpThemeFill::Solid(warp_drive_icon_color(appearance, object_type))
+                    HiveThemeFill::Solid(hive_drive_icon_color(appearance, object_type))
                 })
                 .unwrap_or(sub_text);
-            typed.icon().to_warpui_icon(fill).finish()
+            typed.icon().to_hiveui_icon(fill).finish()
         }
     }
 }
@@ -1524,8 +1524,8 @@ fn render_settings_button(
         state.settings_button_mouse_state.clone(),
         move |hover_state| {
             let icon = ConstrainedBox::new(
-                WarpIcon::Settings
-                    .to_warpui_icon(if is_popup_open { main_text } else { sub_text })
+                HiveIcon::Settings
+                    .to_hiveui_icon(if is_popup_open { main_text } else { sub_text })
                     .finish(),
             )
             .with_width(16.)
@@ -2632,13 +2632,13 @@ fn render_group_action_buttons(
     action_buttons_mouse_state: MouseStateHandle,
     kebab_mouse_state: MouseStateHandle,
     close_mouse_state: MouseStateHandle,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     let meta_color = theme.sub_text_color(theme.background());
 
     let kebab_button = Hoverable::new(kebab_mouse_state, move |button_state| {
         let mut container = Container::new(
-            ConstrainedBox::new(WarpIcon::DotsVertical.to_warpui_icon(meta_color).finish())
+            ConstrainedBox::new(HiveIcon::DotsVertical.to_hiveui_icon(meta_color).finish())
                 .with_width(GROUP_ACTION_BUTTON_ICON_SIZE)
                 .with_height(GROUP_ACTION_BUTTON_ICON_SIZE)
                 .finish(),
@@ -2661,7 +2661,7 @@ fn render_group_action_buttons(
 
     let close_button = Hoverable::new(close_mouse_state, move |button_state| {
         let mut container = Container::new(
-            ConstrainedBox::new(WarpIcon::X.to_warpui_icon(meta_color).finish())
+            ConstrainedBox::new(HiveIcon::X.to_hiveui_icon(meta_color).finish())
                 .with_width(GROUP_ACTION_BUTTON_ICON_SIZE)
                 .with_height(GROUP_ACTION_BUTTON_ICON_SIZE)
                 .finish(),
@@ -2735,16 +2735,16 @@ pub(crate) fn render_tab_group_for_drag_ghost(
 
 /// Small icon button for the tab-group header; consumes clicks so they don't bubble.
 fn render_tab_group_header_icon_button(
-    icon: WarpIcon,
+    icon: HiveIcon,
     icon_size: f32,
-    icon_color: WarpThemeFill,
-    hover_background: WarpThemeFill,
+    icon_color: HiveThemeFill,
+    hover_background: HiveThemeFill,
     mouse_state: MouseStateHandle,
     on_click_action: Option<WorkspaceAction>,
 ) -> Box<dyn Element> {
     Hoverable::new(mouse_state, move |button_state| {
         let mut container = Container::new(
-            ConstrainedBox::new(icon.to_warpui_icon(icon_color).finish())
+            ConstrainedBox::new(icon.to_hiveui_icon(icon_color).finish())
                 .with_width(icon_size)
                 .with_height(icon_size)
                 .finish(),
@@ -2802,7 +2802,7 @@ fn render_grouped_tabs_header(
         render_group_member_icon_collage(kinds, VERTICAL_TABS_ICON_SIZE, appearance)
     } else {
         let chevron_button = render_tab_group_header_icon_button(
-            WarpIcon::ChevronDown,
+            HiveIcon::ChevronDown,
             TAB_GROUP_ICON_SIZE,
             main_text_color,
             internal_colors::fg_overlay_2(theme),
@@ -2858,7 +2858,7 @@ fn render_grouped_tabs_header(
     let action_buttons = if show_action_buttons {
         let kebab_button = SavePosition::new(
             render_tab_group_header_icon_button(
-                WarpIcon::DotsVertical,
+                HiveIcon::DotsVertical,
                 TAB_GROUP_HEADER_ACTION_ICON_SIZE,
                 sub_text_color,
                 internal_colors::fg_overlay_2(theme),
@@ -2872,7 +2872,7 @@ fn render_grouped_tabs_header(
         )
         .finish();
         let close_button = render_tab_group_header_icon_button(
-            WarpIcon::X,
+            HiveIcon::X,
             TAB_GROUP_HEADER_ACTION_ICON_SIZE,
             sub_text_color,
             internal_colors::fg_overlay_3(theme),
@@ -2921,7 +2921,7 @@ fn render_grouped_tabs_header(
         let border_fill = if is_header_selected {
             internal_colors::fg_overlay_3(theme)
         } else {
-            WarpThemeFill::Solid(ColorU::transparent_black())
+            HiveThemeFill::Solid(ColorU::transparent_black())
         };
         let mut container = Container::new(row)
             .with_padding(Padding::uniform(GROUP_HORIZONTAL_PADDING))
@@ -2945,8 +2945,8 @@ fn render_grouped_tabs_header(
         // are visible so the two never overlap.
         if group_pinned && !show_action_buttons {
             let pin_icon = ConstrainedBox::new(
-                WarpIcon::PinFilledDiagonal
-                    .to_warpui_icon(sub_text_color)
+                HiveIcon::PinFilledDiagonal
+                    .to_hiveui_icon(sub_text_color)
                     .finish(),
             )
             .with_width(PIN_INDICATOR_ICON_SIZE)
@@ -3343,8 +3343,8 @@ fn resolve_icon_with_status_variant(
     let main_text = theme.main_text_color(theme.background());
     let sub_text = theme.sub_text_color(theme.background());
 
-    let drive_color = |object_type: DriveObjectType| -> WarpThemeFill {
-        WarpThemeFill::Solid(warp_drive_icon_color(appearance, object_type))
+    let drive_color = |object_type: DriveObjectType| -> HiveThemeFill {
+        HiveThemeFill::Solid(hive_drive_icon_color(appearance, object_type))
     };
 
     match typed {
@@ -3356,7 +3356,7 @@ fn resolve_icon_with_status_variant(
                 _ => {
                     // Plain terminal: use foreground color per design spec
                     IconWithStatusVariant::Neutral {
-                        icon: WarpIcon::Terminal,
+                        icon: HiveIcon::Terminal,
                         icon_color: main_text,
                     }
                 }
@@ -3365,7 +3365,7 @@ fn resolve_icon_with_status_variant(
         TypedPane::Code(_) => match icon_from_file_path(title, appearance) {
             Some(icon_element) => IconWithStatusVariant::NeutralElement { icon_element },
             _ => IconWithStatusVariant::Neutral {
-                icon: WarpIcon::Code2,
+                icon: HiveIcon::Code2,
                 icon_color: sub_text,
             },
         },
@@ -3374,7 +3374,7 @@ fn resolve_icon_with_status_variant(
             icon: typed.icon(),
             icon_color: main_text,
         },
-        // Warp Drive object types use their established index colors
+        // Hive Drive object types use their established index colors
         TypedPane::Notebook { is_plan } => IconWithStatusVariant::Neutral {
             icon: typed.icon(),
             icon_color: drive_color(DriveObjectType::Notebook {
@@ -3423,10 +3423,10 @@ fn has_unread_activity_for_terminal_view(terminal_view_id: EntityId, app: &AppCo
 
 const INDICATOR_DOT_SIZE: f32 = 8.;
 
-fn render_title_indicator(theme: &WarpTheme) -> Box<dyn Element> {
+fn render_title_indicator(theme: &HiveTheme) -> Box<dyn Element> {
     ConstrainedBox::new(
-        WarpIcon::CircleFilled
-            .to_warpui_icon(theme.accent())
+        HiveIcon::CircleFilled
+            .to_hiveui_icon(theme.accent())
             .finish(),
     )
     .with_width(INDICATOR_DOT_SIZE)
@@ -3460,7 +3460,7 @@ fn row_shows_synced_inputs_indicator(props: &PaneProps<'_>, app: &AppContext) ->
 fn render_synced_inputs_indicator() -> Box<dyn Element> {
     ConstrainedBox::new(
         UiIcon::LinkHorizontal
-            .to_warpui_icon(ColorU::from_u32(TAB_INDICATOR_SYNCED_COLOR).into())
+            .to_hiveui_icon(ColorU::from_u32(TAB_INDICATOR_SYNCED_COLOR).into())
             .finish(),
     )
     .with_width(BADGE_ICON_SIZE)
@@ -3494,7 +3494,7 @@ fn render_row_title_line(
     shows_synced_inputs: bool,
     shows_activity_indicator: bool,
     shortcut_hint: Option<Box<dyn Element>>,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     if !shows_synced_inputs && !shows_activity_indicator && shortcut_hint.is_none() {
         return title;
@@ -3683,13 +3683,13 @@ impl TypedPane<'_> {
         }
     }
 
-    fn warp_drive_object_type(&self) -> Option<DriveObjectType> {
-        typed_pane_warp_drive_object_type(self)
+    fn hive_drive_object_type(&self) -> Option<DriveObjectType> {
+        typed_pane_hive_drive_object_type(self)
     }
 
     fn supports_vertical_tabs_detail_sidecar(&self) -> bool {
         matches!(self, TypedPane::Terminal(_) | TypedPane::Code(_))
-            || self.warp_drive_object_type().is_some()
+            || self.hive_drive_object_type().is_some()
     }
     fn kind_label(&self) -> &'static str {
         match self {
@@ -3731,24 +3731,24 @@ impl TypedPane<'_> {
         }
     }
 
-    fn icon(&self) -> WarpIcon {
+    fn icon(&self) -> HiveIcon {
         match self {
-            TypedPane::Terminal(_) => WarpIcon::Terminal,
-            TypedPane::Code(_) => WarpIcon::Code2,
-            TypedPane::CodeDiff => WarpIcon::Diff,
-            TypedPane::File => WarpIcon::File,
-            TypedPane::Notebook { is_plan: true } => WarpIcon::Compass,
-            TypedPane::Notebook { is_plan: false } => WarpIcon::Notebook,
-            TypedPane::Workflow { is_ai_prompt: true } => WarpIcon::Prompt,
+            TypedPane::Terminal(_) => HiveIcon::Terminal,
+            TypedPane::Code(_) => HiveIcon::Code2,
+            TypedPane::CodeDiff => HiveIcon::Diff,
+            TypedPane::File => HiveIcon::File,
+            TypedPane::Notebook { is_plan: true } => HiveIcon::Compass,
+            TypedPane::Notebook { is_plan: false } => HiveIcon::Notebook,
+            TypedPane::Workflow { is_ai_prompt: true } => HiveIcon::Prompt,
             TypedPane::Workflow {
                 is_ai_prompt: false,
-            } => WarpIcon::Workflow,
-            TypedPane::Settings | TypedPane::EnvironmentManagement => WarpIcon::Gear,
-            TypedPane::EnvVarCollection => WarpIcon::EnvVarCollection,
-            TypedPane::AIFact => WarpIcon::BookOpen,
-            TypedPane::AIDocument => WarpIcon::Compass,
-            TypedPane::ExecutionProfileEditor => WarpIcon::Lightning,
-            TypedPane::Other => WarpIcon::File,
+            } => HiveIcon::Workflow,
+            TypedPane::Settings | TypedPane::EnvironmentManagement => HiveIcon::Gear,
+            TypedPane::EnvVarCollection => HiveIcon::EnvVarCollection,
+            TypedPane::AIFact => HiveIcon::BookOpen,
+            TypedPane::AIDocument => HiveIcon::Compass,
+            TypedPane::ExecutionProfileEditor => HiveIcon::Lightning,
+            TypedPane::Other => HiveIcon::File,
         }
     }
 }
@@ -3770,7 +3770,7 @@ fn pane_display_title_and_subtitle(
             .unwrap_or_default();
         let home_dir = dirs::home_dir();
         let home_str = home_dir.as_ref().and_then(|path| path.to_str());
-        let parent = warp_util::path::user_friendly_path(&parent_raw, home_str).to_string();
+        let parent = hive_util::path::user_friendly_path(&parent_raw, home_str).to_string();
         (filename, parent)
     } else {
         (
@@ -4656,7 +4656,7 @@ fn render_terminal_row_content(
         Some((text, needs_attention)) => render_text_line(
             &text,
             if needs_attention {
-                WarpThemeFill::Solid(theme.ansi_fg_yellow())
+                HiveThemeFill::Solid(theme.ansi_fg_yellow())
             } else {
                 sub_text_color
             },
@@ -4728,7 +4728,7 @@ fn compact_branch_subtitle_display(
 
 fn render_git_branch_text(
     branch: &str,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     font_size: f32,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
@@ -4736,7 +4736,7 @@ fn render_git_branch_text(
         .with_cross_axis_alignment(CrossAxisAlignment::Center)
         .with_spacing(2.)
         .with_child(
-            ConstrainedBox::new(UiIcon::GitBranch.to_warpui_icon(text_color).finish())
+            ConstrainedBox::new(UiIcon::GitBranch.to_hiveui_icon(text_color).finish())
                 .with_width(font_size - 2.)
                 .with_height(font_size - 2.)
                 .finish(),
@@ -4761,7 +4761,7 @@ enum MetadataLeftContent {
 
 fn render_text_line(
     text: &str,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     clip: ClipConfig,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
@@ -4794,7 +4794,7 @@ pub(crate) fn render_inline_tab_rename_editor(
 fn render_title_override(
     props: &PaneProps<'_>,
     font_size: f32,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     clip: ClipConfig,
     appearance: &Appearance,
     app: &AppContext,
@@ -4828,7 +4828,7 @@ fn render_pane_title_slot(
     props: &PaneProps<'_>,
     generated_title: impl FnOnce() -> Box<dyn Element>,
     font_size: f32,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     clip: ClipConfig,
     appearance: &Appearance,
     app: &AppContext,
@@ -5061,7 +5061,7 @@ fn render_summary_tab_item(
 fn render_summary_primary_label_line(
     label: &VerticalTabsSummaryPrimaryLabel,
     reserve_prefix_slot: bool,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     // Reserve a slot wide enough for the status pill so non-conversation lines align with
@@ -5100,7 +5100,7 @@ fn render_summary_primary_label_line(
 
 fn render_summary_overflow_line(
     hidden_count: usize,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     Text::new_inline(
@@ -5182,7 +5182,7 @@ pub(super) fn render_summary_pane_kind_icon_circle(
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let theme = appearance.theme();
-    // Route all Warp agent kinds, plus ambient CLI agents, through
+    // Route all Hive agent kinds, plus ambient CLI agents, through
     // `render_icon_with_status` so their circle and cloud treatment stays consistent
     // with the pane row.
     if let Some(variant) = ambient_agent_variant(&kind) {
@@ -5197,12 +5197,12 @@ pub(super) fn render_summary_pane_kind_icon_circle(
             let icon_element = agent
                 .icon()
                 .map(|icon| {
-                    icon.to_warpui_icon(WarpThemeFill::Solid(icon_color))
+                    icon.to_hiveui_icon(HiveThemeFill::Solid(icon_color))
                         .finish()
                 })
                 .unwrap_or_else(|| {
-                    WarpIcon::Terminal
-                        .to_warpui_icon(theme.sub_text_color(theme.background()))
+                    HiveIcon::Terminal
+                        .to_hiveui_icon(theme.sub_text_color(theme.background()))
                         .finish()
                 });
             (
@@ -5217,8 +5217,8 @@ pub(super) fn render_summary_pane_kind_icon_circle(
         }
         SummaryPaneKind::Code { title } => (
             icon_from_file_path(&title, appearance).unwrap_or_else(|| {
-                WarpIcon::Code2
-                    .to_warpui_icon(theme.sub_text_color(theme.background()))
+                HiveIcon::Code2
+                    .to_hiveui_icon(theme.sub_text_color(theme.background()))
                     .finish()
             }),
             internal_colors::fg_overlay_2(theme).into(),
@@ -5237,7 +5237,7 @@ pub(super) fn render_summary_pane_kind_icon_circle(
         | SummaryPaneKind::Other => {
             let (icon, icon_color) = summary_pane_kind_icon(kind, appearance);
             (
-                icon.to_warpui_icon(icon_color).finish(),
+                icon.to_hiveui_icon(icon_color).finish(),
                 internal_colors::fg_overlay_2(theme).into(),
             )
         }
@@ -5256,7 +5256,7 @@ pub(super) fn render_summary_pane_kind_icon_circle(
     .finish()
 }
 
-/// Maps Warp agents and ambient CLI agents to the shared icon-with-status renderer.
+/// Maps Hive agents and ambient CLI agents to the shared icon-with-status renderer.
 /// Non-ambient CLI agents and non-agent kinds fall back to inline summary rendering.
 fn ambient_agent_variant(kind: &SummaryPaneKind) -> Option<IconWithStatusVariant> {
     match kind {
@@ -5279,34 +5279,34 @@ fn ambient_agent_variant(kind: &SummaryPaneKind) -> Option<IconWithStatusVariant
 fn summary_pane_kind_icon(
     kind: SummaryPaneKind,
     appearance: &Appearance,
-) -> (WarpIcon, WarpThemeFill) {
+) -> (HiveIcon, HiveThemeFill) {
     let theme = appearance.theme();
     let main_text = theme.main_text_color(theme.background());
     let sub_text = theme.sub_text_color(theme.background());
-    let drive_color = |object_type: DriveObjectType| -> WarpThemeFill {
-        WarpThemeFill::Solid(warp_drive_icon_color(appearance, object_type))
+    let drive_color = |object_type: DriveObjectType| -> HiveThemeFill {
+        HiveThemeFill::Solid(hive_drive_icon_color(appearance, object_type))
     };
 
     match kind {
-        SummaryPaneKind::Terminal => (WarpIcon::Terminal, main_text),
+        SummaryPaneKind::Terminal => (HiveIcon::Terminal, main_text),
         // Local agent: Agent-brand glyph with theme main-text color, consistent
         // with the tab row and summary circle.
         // Note: this arm is currently unreachable — OzAgent is matched by the dedicated arm in
         // render_summary_pane_kind_icon_circle before summary_pane_kind_icon is called.
         // Kept for completeness in case callers change.
-        SummaryPaneKind::OzAgent { .. } => (WarpIcon::Agent, main_text),
+        SummaryPaneKind::OzAgent { .. } => (HiveIcon::Agent, main_text),
         SummaryPaneKind::CLIAgent { agent, .. } => (
-            agent.icon().unwrap_or(WarpIcon::Terminal),
-            WarpThemeFill::Solid(agent.brand_icon_color()),
+            agent.icon().unwrap_or(HiveIcon::Terminal),
+            HiveThemeFill::Solid(agent.brand_icon_color()),
         ),
-        SummaryPaneKind::Code { .. } => (WarpIcon::Code2, sub_text),
-        SummaryPaneKind::CodeDiff => (WarpIcon::Diff, sub_text),
-        SummaryPaneKind::File => (WarpIcon::File, sub_text),
+        SummaryPaneKind::Code { .. } => (HiveIcon::Code2, sub_text),
+        SummaryPaneKind::CodeDiff => (HiveIcon::Diff, sub_text),
+        SummaryPaneKind::File => (HiveIcon::File, sub_text),
         SummaryPaneKind::Notebook { is_plan } => (
             if is_plan {
-                WarpIcon::Compass
+                HiveIcon::Compass
             } else {
-                WarpIcon::Notebook
+                HiveIcon::Notebook
             },
             drive_color(DriveObjectType::Notebook {
                 is_ai_document: is_plan,
@@ -5314,9 +5314,9 @@ fn summary_pane_kind_icon(
         ),
         SummaryPaneKind::Workflow { is_ai_prompt } => (
             if is_ai_prompt {
-                WarpIcon::Prompt
+                HiveIcon::Prompt
             } else {
-                WarpIcon::Workflow
+                HiveIcon::Workflow
             },
             if is_ai_prompt {
                 drive_color(DriveObjectType::AgentModeWorkflow)
@@ -5325,16 +5325,16 @@ fn summary_pane_kind_icon(
             },
         ),
         SummaryPaneKind::Settings | SummaryPaneKind::EnvironmentManagement => {
-            (WarpIcon::Gear, main_text)
+            (HiveIcon::Gear, main_text)
         }
         SummaryPaneKind::EnvVarCollection => (
-            WarpIcon::EnvVarCollection,
+            HiveIcon::EnvVarCollection,
             drive_color(DriveObjectType::EnvVarCollection),
         ),
-        SummaryPaneKind::AIFact => (WarpIcon::BookOpen, drive_color(DriveObjectType::AIFact)),
-        SummaryPaneKind::AIDocument => (WarpIcon::Compass, sub_text),
-        SummaryPaneKind::ExecutionProfileEditor => (WarpIcon::Lightning, sub_text),
-        SummaryPaneKind::Other => (WarpIcon::File, sub_text),
+        SummaryPaneKind::AIFact => (HiveIcon::BookOpen, drive_color(DriveObjectType::AIFact)),
+        SummaryPaneKind::AIDocument => (HiveIcon::Compass, sub_text),
+        SummaryPaneKind::ExecutionProfileEditor => (HiveIcon::Lightning, sub_text),
+        SummaryPaneKind::Other => (HiveIcon::File, sub_text),
     }
 }
 
@@ -5412,7 +5412,7 @@ fn render_summary_branch_line(
 fn render_terminal_primary_line_for_view(
     terminal_view: &TerminalView,
     appearance: &Appearance,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     app: &AppContext,
 ) -> Box<dyn Element> {
     let title_text = terminal_view.terminal_title_from_shell();
@@ -5440,13 +5440,13 @@ fn render_terminal_primary_line_for_view(
 
 /// Primary line for terminal pane rows. Precedence:
 /// 1. CLI agent session with plugin data (query/summary) + status
-/// 2. Warp Agent conversation title + status
+/// 2. Hive Agent conversation title + status
 /// 3. Terminal title
 fn render_terminal_primary_line(
     primary_line: TerminalPrimaryLineData,
     terminal_view: &TerminalView,
     appearance: &Appearance,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
 ) -> Box<dyn Element> {
     let theme = appearance.theme();
 
@@ -5464,7 +5464,7 @@ fn render_terminal_primary_line(
             .with_child(
                 ConstrainedBox::new(
                     UiIcon::AlertTriangle
-                        .to_warpui_icon(error_color.into())
+                        .to_hiveui_icon(error_color.into())
                         .finish(),
                 )
                 .with_width(BADGE_ICON_SIZE)
@@ -5744,7 +5744,7 @@ fn render_pull_request_badge_content(label: &str, appearance: &Appearance) -> Bo
         .with_cross_axis_alignment(CrossAxisAlignment::Center)
         .with_spacing(4.)
         .with_child(
-            ConstrainedBox::new(UiIcon::Github.to_warpui_icon(main_text_color).finish())
+            ConstrainedBox::new(UiIcon::Github.to_hiveui_icon(main_text_color).finish())
                 .with_width(BADGE_ICON_SIZE)
                 .with_height(BADGE_ICON_SIZE)
                 .finish(),
@@ -5766,7 +5766,7 @@ fn compute_tab_group_color_mode(
     tab: &TabData,
     pane_group: &PaneGroup,
     visible_pane_ids: &[PaneId],
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     app: &AppContext,
 ) -> TabGroupColorMode {
     // A manual color override applies to the whole tab.
@@ -5801,8 +5801,8 @@ fn compute_tab_group_color_mode(
                     match pane_group.code_view_from_pane_id(pane_id, app) {
                         Some(code_view) => {
                             // Code pane: determine color from the open file path using longest-prefix
-                            // matching against configured directories, so e.g. warp-internal/code.rs
-                            // inherits the color assigned to warp-internal.
+                            // matching against configured directories, so e.g. hive-internal/code.rs
+                            // inherits the color assigned to hive-internal.
                             code_view
                                 .as_ref(app)
                                 .local_path(app)
@@ -6073,7 +6073,7 @@ pub(super) fn render_settings_popup(
                 Expanded::new(
                     1.,
                     render_popup_segment(
-                        WarpIcon::Menu01,
+                        HiveIcon::Menu01,
                         matches!(current_mode, VerticalTabsViewMode::Compact),
                         state.compact_segment_mouse_state.clone(),
                         VerticalTabsViewMode::Compact,
@@ -6087,7 +6087,7 @@ pub(super) fn render_settings_popup(
                 Expanded::new(
                     1.,
                     render_popup_segment(
-                        WarpIcon::Grid,
+                        HiveIcon::Grid,
                         matches!(current_mode, VerticalTabsViewMode::Expanded),
                         state.expanded_segment_mouse_state.clone(),
                         VerticalTabsViewMode::Expanded,
@@ -6112,7 +6112,7 @@ pub(super) fn render_settings_popup(
         .finish();
 
     // Divider between toggle and "Pane title as" section
-    let make_divider = |theme: &WarpTheme| {
+    let make_divider = |theme: &HiveTheme| {
         Container::new(
             ConstrainedBox::new(
                 Container::new(Empty::new().finish())
@@ -6313,7 +6313,7 @@ fn render_compact_subtitle_option(
     mouse_state: MouseStateHandle,
     value: VerticalTabsCompactSubtitle,
     appearance: &Appearance,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     const ICON_SIZE: f32 = 16.;
     const FONT_SIZE: f32 = 12.;
@@ -6323,7 +6323,7 @@ fn render_compact_subtitle_option(
     let main_text = theme.main_text_color(theme.background());
     Hoverable::new(mouse_state, move |hover_state| {
         let check_icon: Box<dyn Element> = if is_selected {
-            ConstrainedBox::new(WarpIcon::Check.to_warpui_icon(main_text).finish())
+            ConstrainedBox::new(HiveIcon::Check.to_hiveui_icon(main_text).finish())
                 .with_width(ICON_SIZE)
                 .with_height(ICON_SIZE)
                 .finish()
@@ -6366,7 +6366,7 @@ fn render_tab_item_mode_option(
     mouse_state: MouseStateHandle,
     value: VerticalTabsTabItemMode,
     appearance: &Appearance,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     const ICON_SIZE: f32 = 16.;
     const FONT_SIZE: f32 = 12.;
@@ -6376,7 +6376,7 @@ fn render_tab_item_mode_option(
     let main_text = theme.main_text_color(theme.background());
     Hoverable::new(mouse_state, move |hover_state| {
         let check_icon: Box<dyn Element> = if is_selected {
-            ConstrainedBox::new(WarpIcon::Check.to_warpui_icon(main_text).finish())
+            ConstrainedBox::new(HiveIcon::Check.to_hiveui_icon(main_text).finish())
                 .with_width(ICON_SIZE)
                 .with_height(ICON_SIZE)
                 .finish()
@@ -6419,7 +6419,7 @@ fn render_primary_info_option(
     mouse_state: MouseStateHandle,
     value: VerticalTabsPrimaryInfo,
     appearance: &Appearance,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     const ICON_SIZE: f32 = 16.;
     const FONT_SIZE: f32 = 12.;
@@ -6429,7 +6429,7 @@ fn render_primary_info_option(
     let main_text = theme.main_text_color(theme.background());
     Hoverable::new(mouse_state, move |hover_state| {
         let check_icon: Box<dyn Element> = if is_selected {
-            ConstrainedBox::new(WarpIcon::Check.to_warpui_icon(main_text).finish())
+            ConstrainedBox::new(HiveIcon::Check.to_hiveui_icon(main_text).finish())
                 .with_width(ICON_SIZE)
                 .with_height(ICON_SIZE)
                 .finish()
@@ -6478,7 +6478,7 @@ fn render_show_toggle_option(
     action: WorkspaceAction,
     info_tooltip: Option<ShowToggleInfoTooltip>,
     appearance: &Appearance,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     const ICON_SIZE: f32 = 16.;
     const FONT_SIZE: f32 = 12.;
@@ -6496,7 +6496,7 @@ fn render_show_toggle_option(
 
     Hoverable::new(mouse_state, move |hover_state| {
         let check_icon: Box<dyn Element> = if is_enabled {
-            ConstrainedBox::new(WarpIcon::Check.to_warpui_icon(main_text).finish())
+            ConstrainedBox::new(HiveIcon::Check.to_hiveui_icon(main_text).finish())
                 .with_width(ICON_SIZE)
                 .with_height(ICON_SIZE)
                 .finish()
@@ -6519,7 +6519,7 @@ fn render_show_toggle_option(
         {
             let builder = ui_builder.clone();
             let info_icon = Hoverable::new(info_ms, move |info_hover| {
-                let icon = ConstrainedBox::new(UiIcon::Info.to_warpui_icon(info_color).finish())
+                let icon = ConstrainedBox::new(UiIcon::Info.to_hiveui_icon(info_color).finish())
                     .with_width(INFO_ICON_SIZE)
                     .with_height(INFO_ICON_SIZE)
                     .finish();
@@ -6566,12 +6566,12 @@ fn render_show_toggle_option(
 }
 
 fn render_popup_segment(
-    icon: WarpIcon,
+    icon: HiveIcon,
     is_selected: bool,
     mouse_state: MouseStateHandle,
     mode: VerticalTabsViewMode,
-    theme: &WarpTheme,
-    icon_color: WarpThemeFill,
+    theme: &HiveTheme,
+    icon_color: HiveThemeFill,
 ) -> Box<dyn Element> {
     Hoverable::new(mouse_state, move |hover_state| {
         let background = if is_selected {
@@ -6584,7 +6584,7 @@ fn render_popup_segment(
 
         Container::new(
             Align::new(
-                ConstrainedBox::new(icon.to_warpui_icon(icon_color).finish())
+                ConstrainedBox::new(icon.to_hiveui_icon(icon_color).finish())
                     .with_width(COMPACT_ICON_SIZE)
                     .with_height(COMPACT_ICON_SIZE)
                     .finish(),
@@ -6609,7 +6609,7 @@ fn render_popup_text_segment(
     mouse_state: MouseStateHandle,
     granularity: VerticalTabsDisplayGranularity,
     appearance: &Appearance,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     let label = label.to_string();
     let main_text = theme.main_text_color(theme.background());
@@ -6777,25 +6777,25 @@ fn detail_sidecar_width_and_bounds(available_width: f32) -> (f32, PositionedElem
 }
 
 struct DetailSidecarTextColors {
-    main: WarpThemeFill,
-    sub: WarpThemeFill,
-    disabled: WarpThemeFill,
+    main: HiveThemeFill,
+    sub: HiveThemeFill,
+    disabled: HiveThemeFill,
 }
 
-fn detail_sidecar_background(theme: &WarpTheme) -> ColorU {
+fn detail_sidecar_background(theme: &HiveTheme) -> ColorU {
     theme
         .background()
         .blend(&internal_colors::fg_overlay_2(theme))
         .into_solid()
 }
 
-fn detail_sidecar_border_fill(theme: &WarpTheme) -> ThemeFill {
+fn detail_sidecar_border_fill(theme: &HiveTheme) -> ThemeFill {
     theme
         .background()
         .blend(&internal_colors::fg_overlay_4(theme))
 }
 
-fn detail_sidecar_text_colors(theme: &WarpTheme) -> DetailSidecarTextColors {
+fn detail_sidecar_text_colors(theme: &HiveTheme) -> DetailSidecarTextColors {
     let bg = ThemeFill::Solid(detail_sidecar_background(theme));
     DetailSidecarTextColors {
         main: theme.main_text_color(bg),
@@ -6808,7 +6808,7 @@ fn render_detail_badge(
     label: impl Into<String>,
     icon: Option<Box<dyn Element>>,
     background: Option<ThemeFill>,
-    text_color: WarpThemeFill,
+    text_color: HiveThemeFill,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let mut content = Flex::row()
@@ -6851,14 +6851,14 @@ fn render_detail_status_pill(
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_spacing(4.)
             .with_child(
-                ConstrainedBox::new(icon.to_warpui_icon(WarpThemeFill::Solid(color)).finish())
+                ConstrainedBox::new(icon.to_hiveui_icon(HiveThemeFill::Solid(color)).finish())
                     .with_width(12.)
                     .with_height(12.)
                     .finish(),
             )
             .with_child(
                 Text::new_inline(status.to_string(), appearance.ui_font_family(), 10.)
-                    .with_color(WarpThemeFill::Solid(color).into())
+                    .with_color(HiveThemeFill::Solid(color).into())
                     .finish(),
             )
             .finish(),
@@ -6872,7 +6872,7 @@ fn render_detail_status_pill(
 fn render_detail_wrapping_text(
     text: impl Into<String>,
     font_size: f32,
-    color: WarpThemeFill,
+    color: HiveThemeFill,
     style: Option<Properties>,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
@@ -6887,7 +6887,7 @@ fn render_detail_wrapping_text(
 
 fn render_terminal_detail_primary_line(
     primary_line: &TerminalPrimaryLineData,
-    color: WarpThemeFill,
+    color: HiveThemeFill,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let font_family = match primary_line {
@@ -7135,7 +7135,7 @@ fn render_code_detail_section(
         .finish()
 }
 
-fn render_warp_drive_object_detail_section(
+fn render_hive_drive_object_detail_section(
     props: &PaneProps<'_>,
     appearance: &Appearance,
     app: &AppContext,
@@ -7171,7 +7171,7 @@ fn code_detail_kind_label(file_name: &str) -> Option<String> {
         .map(|language| language.display_name().to_string())
 }
 
-fn typed_pane_warp_drive_object_type(typed: &TypedPane<'_>) -> Option<DriveObjectType> {
+fn typed_pane_hive_drive_object_type(typed: &TypedPane<'_>) -> Option<DriveObjectType> {
     match typed {
         TypedPane::Notebook { is_plan } => Some(DriveObjectType::Notebook {
             is_ai_document: *is_plan,
@@ -7213,7 +7213,7 @@ fn render_detail_section(
         | TypedPane::Workflow { .. }
         | TypedPane::EnvVarCollection
         | TypedPane::AIFact
-        | TypedPane::AIDocument => render_warp_drive_object_detail_section(props, appearance, app),
+        | TypedPane::AIDocument => render_hive_drive_object_detail_section(props, appearance, app),
         TypedPane::CodeDiff
         | TypedPane::File
         | TypedPane::Settings

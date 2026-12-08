@@ -6,11 +6,11 @@ use cloud_object_models::{AmbientAgentEnvironment, CloudAmbientAgentEnvironmentM
 use cloud_objects::cloud_object::{CloudObjectMetadata, CloudObjectPermissions};
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
 use instant::Instant;
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{App, AppContext, Element, Entity, TypedActionView, View, WindowId};
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, AppContext, Element, Entity, TypedActionView, View, WindowId};
 
 use super::*;
 use crate::ai::ambient_agents::github_auth_notifier::GitHubAuthNotifier;
@@ -47,8 +47,8 @@ fn make_test_environment_with_timestamps(
     docker_image: &str,
     github_repos: Vec<(String, String)>,
     setup_commands: Vec<String>,
-    last_edited_ts: Option<warp_graphql::scalars::time::ServerTimestamp>,
-    last_used_ts: Option<warp_graphql::scalars::time::ServerTimestamp>,
+    last_edited_ts: Option<hive_graphql::scalars::time::ServerTimestamp>,
+    last_used_ts: Option<hive_graphql::scalars::time::ServerTimestamp>,
 ) -> EnvironmentDisplayData {
     EnvironmentDisplayData {
         id: SyncId::ClientId(ClientId::new()),
@@ -1182,15 +1182,15 @@ fn test_environments_page_edit_variant() {
 
 #[test]
 fn test_github_repo_new() {
-    let repo = GithubRepo::new("warpdotdev".to_string(), "warp-internal".to_string());
-    assert_eq!(repo.owner, "warpdotdev");
-    assert_eq!(repo.repo, "warp-internal");
+    let repo = GithubRepo::new("xhusnain".to_string(), "hive-internal".to_string());
+    assert_eq!(repo.owner, "xhusnain");
+    assert_eq!(repo.repo, "hive-internal");
 }
 
 #[test]
 fn test_github_repo_display() {
-    let repo = GithubRepo::new("warpdotdev".to_string(), "warp-internal".to_string());
-    assert_eq!(repo.to_string(), "warpdotdev/warp-internal");
+    let repo = GithubRepo::new("xhusnain".to_string(), "hive-internal".to_string());
+    assert_eq!(repo.to_string(), "xhusnain/hive-internal");
 }
 
 #[test]
@@ -1212,7 +1212,7 @@ fn test_environment_matches_search_query_empty_query_matches_all() {
     let environment = make_test_environment(
         "Searchable Environment",
         "ubuntu:latest",
-        vec![("warpdotdev".to_string(), "warp-internal".to_string())],
+        vec![("xhusnain".to_string(), "hive-internal".to_string())],
         vec![],
     );
 
@@ -1225,17 +1225,17 @@ fn test_environment_matches_search_query_name_description_image_repos() {
     let mut environment = make_test_environment(
         "Hive Env",
         "node:20-alpine",
-        vec![("warpdotdev".to_string(), "warp-internal".to_string())],
+        vec![("xhusnain".to_string(), "hive-internal".to_string())],
         vec![],
     );
     environment.description = Some("Front end focused agents".to_string());
 
-    assert!(environment.matches_search_query("warp"));
+    assert!(environment.matches_search_query("hive"));
     assert!(environment.matches_search_query("Front end"));
     assert!(environment.matches_search_query("node:20"));
-    assert!(environment.matches_search_query("warp-internal"));
-    assert!(environment.matches_search_query("warpdotdev"));
-    assert!(environment.matches_search_query("warpdotdev/warp"));
+    assert!(environment.matches_search_query("hive-internal"));
+    assert!(environment.matches_search_query("xhusnain"));
+    assert!(environment.matches_search_query("xhusnain/hive"));
 
     assert!(!environment.matches_search_query("definitely-not-present"));
 }
@@ -1254,16 +1254,16 @@ fn test_environment_matches_search_query_env_id_substring() {
 #[test]
 fn test_environment_matches_search_query_is_case_insensitive() {
     let mut environment = make_test_environment(
-        "warp-env",
+        "hive-env",
         "ubuntu:latest",
-        vec![("WarpDotDev".to_string(), "Warp-Internal".to_string())],
+        vec![("HiveDotDev".to_string(), "Hive-Internal".to_string())],
         vec![],
     );
     environment.description = Some("Some Description".to_string());
 
-    assert!(environment.matches_search_query("WARP"));
+    assert!(environment.matches_search_query("HIVE"));
     assert!(environment.matches_search_query("description"));
-    assert!(environment.matches_search_query("warp-internal"));
+    assert!(environment.matches_search_query("hive-internal"));
 }
 
 #[test]
@@ -1333,7 +1333,7 @@ fn test_toolbar_renders_search_editor_view() {
 #[test]
 fn test_render_environment_card_with_last_used_never() {
     use chrono::{Duration, Utc};
-    use warp_graphql::scalars::time::ServerTimestamp;
+    use hive_graphql::scalars::time::ServerTimestamp;
 
     App::test((), |mut app| async move {
         app.add_singleton_model(|_| Appearance::mock());
@@ -1404,7 +1404,7 @@ fn test_render_environment_card_with_last_used_never() {
 #[test]
 fn test_render_environment_card_with_last_used_timestamp() {
     use chrono::{Duration, Utc};
-    use warp_graphql::scalars::time::ServerTimestamp;
+    use hive_graphql::scalars::time::ServerTimestamp;
 
     App::test((), |mut app| async move {
         app.add_singleton_model(|_| Appearance::mock());

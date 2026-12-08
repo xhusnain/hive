@@ -5,7 +5,7 @@ use chrono::Utc;
 use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
 use persistence::model::ConversationUsageMetadata;
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::api::convert_conversation::*;
@@ -100,7 +100,7 @@ fn test_skill() -> api::Skill {
                 r#type: Some(api::skill_descriptor::scope::Type::Project(())),
             }),
             provider: Some(api::skill_descriptor::Provider {
-                r#type: Some(api::skill_descriptor::provider::Type::Warp(())),
+                r#type: Some(api::skill_descriptor::provider::Type::Hive(())),
             }),
         }),
         content: Some(api::FileContent {

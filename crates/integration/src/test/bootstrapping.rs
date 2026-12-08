@@ -6,30 +6,30 @@ use std::os::unix::fs::PermissionsExt as _;
 
 use settings::Setting as _;
 use version_compare::Cmp;
-use warp::cmd_or_ctrl_shift;
-use warp::integration_testing::input::{
+use hive::cmd_or_ctrl_shift;
+use hive::integration_testing::input::{
     input_contains_string, input_editor_is_focused, input_editor_is_not_focused, input_is_empty,
 };
-use warp::integration_testing::step::new_step_with_default_assertions;
-use warp::integration_testing::tab::tab_title_step;
-use warp::integration_testing::terminal::util::{
+use hive::integration_testing::step::new_step_with_default_assertions;
+use hive::integration_testing::tab::tab_title_step;
+use hive::integration_testing::terminal::util::{
     ExpectedExitStatus, current_shell_starter_and_version,
 };
-use warp::integration_testing::terminal::{
+use hive::integration_testing::terminal::{
     assert_active_block_command_for_single_terminal_in_tab,
     assert_long_running_block_executing_for_single_terminal_in_tab,
     clear_blocklist_to_remove_bootstrapped_blocks, execute_command_for_single_terminal_in_tab,
     wait_until_bootstrapped_single_pane_for_tab,
 };
-use warp::integration_testing::view_getters::{
+use hive::integration_testing::view_getters::{
     single_input_view_for_tab, single_terminal_view_for_tab,
 };
-use warp::terminal::session_settings::HonorPS1;
-use warp::workspace::Workspace;
-use warp_terminal::shell::{self, ShellType};
-use warpui_core::clipboard::ClipboardContent;
-use warpui_core::integration::{AssertionCallback, TestStep};
-use warpui_core::{ViewHandle, async_assert, async_assert_eq};
+use hive::terminal::session_settings::HonorPS1;
+use hive::workspace::Workspace;
+use hive_terminal::shell::{self, ShellType};
+use hiveui_core::clipboard::ClipboardContent;
+use hiveui_core::integration::{AssertionCallback, TestStep};
+use hiveui_core::{ViewHandle, async_assert, async_assert_eq};
 
 use super::{Builder, new_builder};
 use crate::util::{ShellRcType, write_all_rc_files_for_test, write_rc_files_for_test};
@@ -85,14 +85,14 @@ pub fn test_cloud_agent_fallback_commands_survive_profile_path_reset() -> Builde
                 (&profile, "profile-command-selected"),
             ] {
                 fs::create_dir_all(bin).expect("should create command directory");
-                let tool = bin.join("warp-fallback-probe");
+                let tool = bin.join("hive-fallback-probe");
                 fs::write(&tool, format!("#!/bin/sh\nprintf '{output}\\n'\n"))
                     .expect("should write fixture command");
                 #[cfg(unix)]
                 fs::set_permissions(&tool, fs::Permissions::from_mode(0o755))
                     .expect("fixture command should be executable");
             }
-            utils.set_env("WARP_CLOUD_AGENT_FALLBACK_BIN", Some(&fallback));
+            utils.set_env("HIVE_CLOUD_AGENT_FALLBACK_BIN", Some(&fallback));
             utils.set_env(
                 "PATH",
                 Some(format!(
@@ -115,7 +115,7 @@ pub fn test_cloud_agent_fallback_commands_survive_profile_path_reset() -> Builde
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
         .with_step(execute_command_for_single_terminal_in_tab(
             0,
-            "warp-fallback-probe".to_string(),
+            "hive-fallback-probe".to_string(),
             ExpectedExitStatus::Success,
             "fallback-command-selected",
         ))
@@ -185,7 +185,7 @@ pub fn test_paste_and_type_characters_before_bootstrap() -> Builder {
                 .add_assertion(input_editor_is_not_focused(0)),
         )
         .with_step(
-            TestStep::new("Pasted text go into the pty and not warp input")
+            TestStep::new("Pasted text go into the pty and not hive input")
                 .with_keystrokes(&[cmd_or_ctrl_shift("v")])
                 .add_named_assertion("Input should be empty", input_is_empty(0))
                 .add_named_assertion("Pasted text should go to pty", |app, window_id| {
@@ -203,7 +203,7 @@ pub fn test_paste_and_type_characters_before_bootstrap() -> Builder {
                 .add_named_assertion("Input should not be focused", input_editor_is_not_focused(0)),
         )
         .with_step(
-            TestStep::new("Typed characters should go to the pty and not warp input")
+            TestStep::new("Typed characters should go to the pty and not hive input")
                 .with_typed_characters(&["these are some typed characters"])
                 .add_named_assertion("Input should be empty", input_is_empty(0))
                 .add_named_assertion("Typed characters should go to pty", |app, window_id| {
@@ -366,7 +366,7 @@ pub fn test_instant_prompt_bootstrap() -> Builder {
 }
 
 /// Ensure this issue doesn't happen again.
-/// https://github.com/warpdotdev/Warp/issues/2636
+/// https://github.com/xhusnain/Hive/issues/2636
 /// Bootstrapping was failing when PROMPT_COMMAND was an array
 pub fn test_bash_bootstraps_with_prompt_command_array() -> Builder {
     new_builder()
@@ -429,7 +429,7 @@ pub fn test_zsh_bootstraps_with_nounset_option() -> Builder {
         ))
 }
 
-/// Regression test for https://github.com/warpdotdev/warp/issues/7099: a `.zshrc` that enables
+/// Regression test for https://github.com/xhusnain/hive/issues/7099: a `.zshrc` that enables
 /// vi-mode key bindings via `autoload -Uz cursor_mode; cursor_mode` (mirroring the reporter's
 /// exact repro; prezto's `init.zsh` does the same thing) must not leak leftover buffer content,
 /// nor corrupt the command text, into the next command -- even when the line editor is in vi
@@ -462,7 +462,7 @@ zle -N zle-line-init
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
         .with_step(clear_blocklist_to_remove_bootstrapped_blocks())
         // Leaves "LEFTOVER_RESIDUE" pending in the line editor's buffer for the *next* prompt,
-        // simulating genuine leftover bootstrap-paste bytes Warp has no visibility into.
+        // simulating genuine leftover bootstrap-paste bytes Hive has no visibility into.
         .with_step(execute_command_for_single_terminal_in_tab(
             0,
             "print -z LEFTOVER_RESIDUE".to_string(),

@@ -301,7 +301,7 @@ pub fn now_secs() -> u64 {
 pub mod ops {
     use std::path::Path;
 
-    use warp_util::git::run_git_command;
+    use hive_util::git::run_git_command;
 
     use super::{
         AgentChanges, AgentState, RunRecord, commit_message, parse_file_list, parse_numstat,

@@ -8,8 +8,8 @@ use enum_iterator::Sequence;
 use futures::FutureExt as _;
 use futures::future::lazy;
 use tracing::Instrument as _;
-use warp_cli::agent::HarnessTransport;
-use warpui::r#async::executor::Background;
+use hive_cli::agent::HarnessTransport;
+use hiveui::r#async::executor::Background;
 
 use crate::server::server_api::ai::{
     AIClient, AgentRunClientEventPayload, AgentRunClientEventRequest,
@@ -340,7 +340,7 @@ pub(crate) enum SetupScope {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Sequence)]
 pub(crate) enum SetupStep {
     TeamMetadataRefresh,
-    WarpDriveSync,
+    HiveDriveSync,
     TaskDataFetch,
     /// Applies standby credentials without the task-keyed APIs of `TaskDataFetch`.
     AgentCredentialsFetch,
@@ -406,7 +406,7 @@ impl SetupStep {
     pub(crate) fn scope(self) -> SetupScope {
         match self {
             Self::TeamMetadataRefresh
-            | Self::WarpDriveSync
+            | Self::HiveDriveSync
             | Self::AgentCredentialsFetch
             | Self::EnvironmentResolution
             | Self::SkillRepoClone
@@ -464,8 +464,8 @@ impl SetupStep {
             Self::TeamMetadataRefresh => {
                 span_and_name!("setup_team_metadata_refresh")
             }
-            Self::WarpDriveSync => {
-                span_and_name!("setup_warp_drive_sync")
+            Self::HiveDriveSync => {
+                span_and_name!("setup_hive_drive_sync")
             }
             Self::TaskDataFetch => {
                 span_and_name!("setup_task_metadata_secrets_attachments_git_credentials_fetch")

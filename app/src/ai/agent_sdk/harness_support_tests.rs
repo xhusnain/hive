@@ -1,5 +1,5 @@
-use warp_cli::harness_support::ReportShutdownArgs;
-use warp_server_client::HttpStatusError;
+use hive_cli::harness_support::ReportShutdownArgs;
+use hive_server_client::HttpStatusError;
 
 #[cfg(target_os = "linux")]
 use super::kernel_log_commands;
@@ -25,7 +25,7 @@ fn a_404_from_the_server_is_reported_as_the_command_being_unavailable() {
 
     assert_eq!(
         unavailable.to_string(),
-        "Media artifact links are not available: this Warp server answered 404 Not Found, which \
+        "Media artifact links are not available: this Hive server answered 404 Not Found, which \
          usually means it predates `harness-support media-artifact-links` or has the feature \
          turned off."
     );
@@ -48,8 +48,8 @@ fn pr_media(
     plan_artifacts: Vec<PlanArtifactLink>,
 ) -> PullRequestMediaMarkdown {
     PullRequestMediaMarkdown {
-        conversation_link: "https://app.warp.dev/conversation/c1".to_string(),
-        run_link: "https://app.warp.dev/runs/r1".to_string(),
+        conversation_link: "https://app.hive.dev/conversation/c1".to_string(),
+        run_link: "https://app.hive.dev/runs/r1".to_string(),
         plan_artifacts,
         screenshot_markdown: screenshot_markdown.to_string(),
         video_markdown: video_markdown.to_string(),
@@ -66,28 +66,28 @@ fn pr_media_block_orders_videos_screenshots_and_plans_with_regressions_after_it(
         vec![
             PlanArtifactLink {
                 title: "Plan A".to_string(),
-                link: "https://app.warp.dev/drive/notebook/a".to_string(),
+                link: "https://app.hive.dev/drive/notebook/a".to_string(),
             },
             PlanArtifactLink {
                 title: "Plan B".to_string(),
-                link: "https://app.warp.dev/drive/notebook/b".to_string(),
+                link: "https://app.hive.dev/drive/notebook/b".to_string(),
             },
         ],
     );
 
     assert_eq!(
         render_pr_media_markdown(&media),
-        "<!-- warp:pr-description-artifacts start -->\n\
+        "<!-- hive:pr-description-artifacts start -->\n\
          \n\
          <!-- videos -->\n\
          \n\
          <!-- screenshots -->\n\
          \n\
          _Plans_:\n\
-         - _[Plan A](https://app.warp.dev/drive/notebook/a)_\n\
-         - _[Plan B](https://app.warp.dev/drive/notebook/b)_\n\
+         - _[Plan A](https://app.hive.dev/drive/notebook/a)_\n\
+         - _[Plan B](https://app.hive.dev/drive/notebook/b)_\n\
          \n\
-         <!-- warp:pr-description-artifacts end -->\n\
+         <!-- hive:pr-description-artifacts end -->\n\
          \n\
          <!-- regressions -->\n"
     );
@@ -113,9 +113,9 @@ fn pr_media_output_ends_on_the_last_line_of_the_regressions_section() {
 
     assert_eq!(
         render_pr_media_markdown(&media),
-        "<!-- warp:pr-description-artifacts start -->\n\
+        "<!-- hive:pr-description-artifacts start -->\n\
          \n\
-         <!-- warp:pr-description-artifacts end -->\n\
+         <!-- hive:pr-description-artifacts end -->\n\
          \n\
          ## Runs addressed\n\
          \n\
@@ -134,9 +134,9 @@ fn pr_media_block_is_present_when_there_is_nothing_to_put_in_it() {
 
     assert_eq!(
         render_pr_media_markdown(&media),
-        "<!-- warp:pr-description-artifacts start -->\n\
+        "<!-- hive:pr-description-artifacts start -->\n\
          \n\
-         <!-- warp:pr-description-artifacts end -->\n"
+         <!-- hive:pr-description-artifacts end -->\n"
     );
 }
 
@@ -147,17 +147,17 @@ fn media_artifact_links_list_each_artifact_under_the_json_field_names() {
             MediaArtifactLink {
                 kind: "IMAGE".to_string(),
                 description: "Login page after submit".to_string(),
-                view_link: "https://app.warp.dev/artifacts/a1".to_string(),
+                view_link: "https://app.hive.dev/artifacts/a1".to_string(),
                 embed_url: None,
                 thumbnail_url: None,
             },
             MediaArtifactLink {
                 kind: "VIDEO".to_string(),
                 description: String::new(),
-                view_link: "https://app.warp.dev/artifacts/v1".to_string(),
-                embed_url: Some("https://app.warp.dev/api/v1/artifacts/v1/download".to_string()),
+                view_link: "https://app.hive.dev/artifacts/v1".to_string(),
+                embed_url: Some("https://app.hive.dev/api/v1/artifacts/v1/download".to_string()),
                 thumbnail_url: Some(
-                    "https://app.warp.dev/api/v1/artifacts/t1/download".to_string(),
+                    "https://app.hive.dev/api/v1/artifacts/t1/download".to_string(),
                 ),
             },
         ],
@@ -167,11 +167,11 @@ fn media_artifact_links_list_each_artifact_under_the_json_field_names() {
         render_media_artifact_links(&links),
         "- kind: IMAGE\n\
          \x20 description: Login page after submit\n\
-         \x20 view_link: https://app.warp.dev/artifacts/a1\n\
+         \x20 view_link: https://app.hive.dev/artifacts/a1\n\
          - kind: VIDEO\n\
-         \x20 view_link: https://app.warp.dev/artifacts/v1\n\
-         \x20 embed_url: https://app.warp.dev/api/v1/artifacts/v1/download\n\
-         \x20 thumbnail_url: https://app.warp.dev/api/v1/artifacts/t1/download"
+         \x20 view_link: https://app.hive.dev/artifacts/v1\n\
+         \x20 embed_url: https://app.hive.dev/api/v1/artifacts/v1/download\n\
+         \x20 thumbnail_url: https://app.hive.dev/api/v1/artifacts/t1/download"
     );
 }
 
@@ -190,7 +190,7 @@ fn media_artifact_links_say_when_nothing_has_been_reported() {
 #[test]
 fn matches_out_of_memory_killed_process_line_for_pid() {
     assert!(oom_kill_line_matches_pid(
-        "[123.456] Out of memory: Killed process 4242 (warp) total-vm:1000kB",
+        "[123.456] Out of memory: Killed process 4242 (hive) total-vm:1000kB",
         4242
     ));
 }
@@ -222,7 +222,7 @@ fn matches_spaced_oom_kill_pid_field() {
 #[test]
 fn rejects_killed_process_line_without_oom_marker() {
     assert!(!oom_kill_line_matches_pid(
-        "[123.456] Killed process 4242 (warp) with signal SIGKILL",
+        "[123.456] Killed process 4242 (hive) with signal SIGKILL",
         4242
     ));
 }
@@ -246,7 +246,7 @@ fn rejects_oom_killer_invocation_without_victim() {
 #[test]
 fn rejects_killed_process_line_for_longer_pid() {
     assert!(!oom_kill_line_matches_pid(
-        "[123.456] Out of memory: Killed process 42420 (warp) total-vm:1000kB",
+        "[123.456] Out of memory: Killed process 42420 (hive) total-vm:1000kB",
         4242
     ));
 }

@@ -8,8 +8,8 @@ use ai::agent::action_result::StopRecordingResult;
 use ai_types::AIConversationId;
 use futures::channel::oneshot;
 use thiserror::Error;
-use warp_features::FeatureFlag;
-use warpui::{Entity, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{Entity, SingletonEntity};
 
 /// Returns whether computer-use video recording is available on the current platform.
 ///

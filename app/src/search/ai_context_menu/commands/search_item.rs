@@ -1,10 +1,10 @@
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::item::SearchItem;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{ConstrainedBox, Container, Icon, Text};
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::item::SearchItem;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{ConstrainedBox, Container, Icon, Text};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
 
@@ -52,9 +52,9 @@ impl SearchItem for CommandSearchItem {
         )
         .with_color(highlight_state.main_text_fill(appearance).into_solid())
         .with_single_highlight(
-            warpui::elements::Highlight::new()
+            hiveui::elements::Highlight::new()
                 .with_properties(
-                    warpui::fonts::Properties::default().weight(warpui::fonts::Weight::Bold),
+                    hiveui::fonts::Properties::default().weight(hiveui::fonts::Weight::Bold),
                 )
                 .with_foreground_color(highlight_state.main_text_fill(appearance).into_solid()),
             self.match_result.matched_indices.clone(),

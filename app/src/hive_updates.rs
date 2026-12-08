@@ -13,8 +13,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde::Deserialize;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::settings::UpdateSettings;
 

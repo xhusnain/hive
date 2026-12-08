@@ -5,18 +5,18 @@ use ai_types::{AIAgentActionId, AIConversationId};
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hiveui::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex,
     FormattedTextElement, Hoverable, OffsetPositioning, ParentAnchor, ParentElement,
     ParentOffsetBounds, Radius, Shrinkable, Stack, Text,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use super::WithContentItemSpacing;
 use super::common::render_scrollable_collapsible_content;
@@ -236,7 +236,7 @@ fn render_transcript_row(
                 .with_child(Shrinkable::new(1., header).finish())
                 .with_child(
                     Container::new(
-                        ConstrainedBox::new(chevron_icon.to_warpui_icon(text_color).finish())
+                        ConstrainedBox::new(chevron_icon.to_hiveui_icon(text_color).finish())
                             .with_width(icon_sz)
                             .with_height(icon_sz)
                             .finish(),
@@ -635,7 +635,7 @@ fn render_collapse_chevron(
 
     Some(
         Hoverable::new(toggle_mouse_state, move |_| {
-            ConstrainedBox::new(chevron_icon.to_warpui_icon(text_color).finish())
+            ConstrainedBox::new(chevron_icon.to_hiveui_icon(text_color).finish())
                 .with_width(icon_sz)
                 .with_height(icon_sz)
                 .finish()

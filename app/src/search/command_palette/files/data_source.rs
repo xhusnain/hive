@@ -9,11 +9,11 @@ use futures_lite::FutureExt;
 use fuzzy_match::FuzzyMatchResult;
 use instant::Instant;
 use itertools::Itertools;
-use warp_search_core::data_source::{Query, QueryFilter, QueryResult};
-use warp_search_core::mixer::{AsyncDataSource, DataSourceRunErrorWrapper};
-use warp_util::path::CleanPathResult;
-use warpui::{AppContext, Entity, SingletonEntity};
-use warpui_core::r#async::BoxFuture;
+use hive_search_core::data_source::{Query, QueryFilter, QueryResult};
+use hive_search_core::mixer::{AsyncDataSource, DataSourceRunErrorWrapper};
+use hive_util::path::CleanPathResult;
+use hiveui::{AppContext, Entity, SingletonEntity};
+use hiveui_core::r#async::BoxFuture;
 
 use super::search_item::{CreateFileSearchItem, FileSearchItem};
 use crate::code::opened_files::{OpenedFilesInRepo, OpenedFilesModel};
@@ -27,7 +27,7 @@ const MAX_RESULTS: usize = 100;
 enum FileRanking {
     None,
     ChangedInGit,
-    OpenedInWarp { timestamp: Instant },
+    OpenedInHive { timestamp: Instant },
 }
 
 pub struct FileDataSource {
@@ -160,7 +160,7 @@ impl FileDataSource {
                         .as_ref()
                         .and_then(|of: &OpenedFilesInRepo| of.get(&item.path))
                     {
-                        file_ranking = FileRanking::OpenedInWarp {
+                        file_ranking = FileRanking::OpenedInHive {
                             timestamp: *last_opened_timestamp,
                         };
                     }

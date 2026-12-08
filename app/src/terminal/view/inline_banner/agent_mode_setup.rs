@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
-use warp_core::ui::appearance::Appearance;
-use warpui::Element;
-use warpui::elements::{MouseStateHandle, Text};
+use hive_core::ui::appearance::Appearance;
+use hiveui::Element;
+use hiveui::elements::{MouseStateHandle, Text};
 
 use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerStyle,

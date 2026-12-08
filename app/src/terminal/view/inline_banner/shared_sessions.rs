@@ -1,12 +1,12 @@
 //! The rendering logic for shared session banners.
 use chrono::{DateTime, Datelike, Local};
-use warp_core::ui::appearance::Appearance;
-use warpui::Element;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::Element;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
     ParentElement, Radius, Rect, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
+use hiveui::fonts::{Properties, Weight};
 
 fn render_inline_shared_session_banner(
     is_active: bool,

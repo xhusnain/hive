@@ -5,11 +5,11 @@ use chrono::{Duration, Utc};
 use cloud_object_models::CloudFolder;
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{ObjectUid, SyncId};
-use warp_core::safe_info;
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::safe_info;
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::persistence::{CloudModel, CloudModelEvent};
 use crate::cloud_object::{CloudObject, CloudObjectLocation, Space};
@@ -158,7 +158,7 @@ impl CloudViewModel {
             .map(|object| object.space(app))
     }
 
-    /// Get the current user's access level on a Warp Drive object.
+    /// Get the current user's access level on a Hive Drive object.
     ///
     /// This is based on the client's current view of the object permissions, which may be stale. The
     /// server is the source of truth for all permission data, and it may reject a request that the
@@ -207,7 +207,7 @@ impl CloudViewModel {
         }
     }
 
-    /// Get the current user's editability state for a Warp Drive object.
+    /// Get the current user's editability state for a Hive Drive object.
     pub fn object_editability(
         &self,
         object_uid: &ObjectUid,

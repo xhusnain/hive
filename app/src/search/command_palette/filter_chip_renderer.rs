@@ -1,17 +1,17 @@
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::ContrastingColor;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_search_core::data_source::QueryFilter;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::ContrastingColor;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_search_core::data_source::QueryFilter;
+use hiveui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable, Icon,
     MouseStateHandle, ParentElement, Radius, Text,
 };
-use warpui::platform::Cursor;
-use warpui::{Element, EventContext};
+use hiveui::platform::Cursor;
+use hiveui::{Element, EventContext};
 
 use crate::drive::DriveObjectType;
-use crate::drive::cloud_object_styling::warp_drive_icon_color;
+use crate::drive::cloud_object_styling::hive_drive_icon_color;
 use crate::search::FilterChipRenderer as CommonFilterChipRenderer;
 
 /// Trait to render filter chips for the command palette.
@@ -124,33 +124,33 @@ impl FilterChipRenderer for QueryFilter {
                 .theme()
                 .main_text_color(appearance.theme().surface_2())
                 .into_solid(),
-            QueryFilter::Workflows => warp_drive_icon_color(appearance, DriveObjectType::Workflow),
-            QueryFilter::Notebooks => warp_drive_icon_color(
+            QueryFilter::Workflows => hive_drive_icon_color(appearance, DriveObjectType::Workflow),
+            QueryFilter::Notebooks => hive_drive_icon_color(
                 appearance,
                 DriveObjectType::Notebook {
                     is_ai_document: false,
                 },
             ),
-            QueryFilter::Plans => warp_drive_icon_color(
+            QueryFilter::Plans => hive_drive_icon_color(
                 appearance,
                 DriveObjectType::Notebook {
                     is_ai_document: true,
                 },
             ),
             QueryFilter::EnvironmentVariables => {
-                warp_drive_icon_color(appearance, DriveObjectType::EnvVarCollection)
+                hive_drive_icon_color(appearance, DriveObjectType::EnvVarCollection)
             }
             QueryFilter::AgentModeWorkflows => {
-                warp_drive_icon_color(appearance, DriveObjectType::AgentModeWorkflow)
+                hive_drive_icon_color(appearance, DriveObjectType::AgentModeWorkflow)
             }
         }
     }
 }
 
 mod styles {
-    use warp_core::ui::color::blend::Blend;
-    use warp_core::ui::theme::{Fill, WarpTheme};
-    use warpui::elements::{Border, MouseState};
+    use hive_core::ui::color::blend::Blend;
+    use hive_core::ui::theme::{Fill, HiveTheme};
+    use hiveui::elements::{Border, MouseState};
 
     /// Size of the border when the query filter is hovered.
     const HOVERED_BORDER_SIZE: f32 = 2.;
@@ -184,7 +184,7 @@ mod styles {
     }
 
     /// Returns the border that should be applied to the query filter.
-    pub fn border(mouse_state: &MouseState, theme: &WarpTheme) -> Border {
+    pub fn border(mouse_state: &MouseState, theme: &HiveTheme) -> Border {
         if mouse_state.is_hovered() {
             Border::all(HOVERED_BORDER_SIZE).with_border_fill(theme.accent())
         } else {
@@ -193,7 +193,7 @@ mod styles {
     }
 
     /// Returns the background [`Fill`] that should be applied to the query filter.
-    pub fn background_fill(mouse_state: &MouseState, theme: &WarpTheme) -> Fill {
+    pub fn background_fill(mouse_state: &MouseState, theme: &HiveTheme) -> Fill {
         if mouse_state.is_hovered() {
             theme
                 .surface_2()

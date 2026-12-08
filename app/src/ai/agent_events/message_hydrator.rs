@@ -10,9 +10,9 @@ use instant::Instant;
 #[cfg(not(target_family = "wasm"))]
 use reqwest::Error as ReqwestError;
 #[cfg(not(target_family = "wasm"))]
-use warp_server_client::HttpStatusError;
+use hive_server_client::HttpStatusError;
 #[cfg(not(target_family = "wasm"))]
-use warpui::r#async::Timer;
+use hiveui::r#async::Timer;
 
 use crate::ai::agent::ReceivedMessageInput;
 use crate::server::server_api::ServerApi;

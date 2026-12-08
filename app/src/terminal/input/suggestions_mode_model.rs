@@ -1,5 +1,5 @@
 use ai_types::AIConversationId;
-use warpui::{Entity, ModelContext, ModelHandle};
+use hiveui::{Entity, ModelContext, ModelHandle};
 
 use super::{BufferState, DynamicEnumSuggestionStatus, InputConfig, InputSuggestionsMode};
 use crate::terminal::input::buffer_model::InputBufferModel;

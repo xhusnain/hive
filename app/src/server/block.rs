@@ -1,8 +1,8 @@
 use chrono::{DateTime, FixedOffset, Utc};
 use serde::{Deserialize, Serialize};
-use warp_graphql::mutations::share_block::DisplaySetting as GqlDisplaySetting;
-use warp_terminal::model::grid::Dimensions as _;
-use warp_terminal::model::secrets::ObfuscateSecrets;
+use hive_graphql::mutations::share_block::DisplaySetting as GqlDisplaySetting;
+use hive_terminal::model::grid::Dimensions as _;
+use hive_terminal::model::secrets::ObfuscateSecrets;
 
 use crate::terminal::model::block::{Block as ClientBlock, BlockTime};
 

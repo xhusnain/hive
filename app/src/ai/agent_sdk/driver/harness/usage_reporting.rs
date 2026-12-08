@@ -8,11 +8,11 @@ use futures::channel::oneshot;
 use futures::future::{AbortHandle, Abortable, Shared};
 use instant::Instant;
 use parking_lot::Mutex;
-use warp_harness_usage::ExtractionOutcome;
-use warp_harness_usage::api::HarnessUsageRequest;
-use warpui::r#async::executor::Background;
-use warpui::r#async::{FutureExt as _, Timer};
-use warpui::duration_with_jitter;
+use hive_harness_usage::ExtractionOutcome;
+use hive_harness_usage::api::HarnessUsageRequest;
+use hiveui::r#async::executor::Background;
+use hiveui::r#async::{FutureExt as _, Timer};
+use hiveui::duration_with_jitter;
 
 use super::transcript_persistence::UploadedTranscriptUsage;
 use crate::server::server_api::ServerApi;

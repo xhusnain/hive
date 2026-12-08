@@ -23,29 +23,29 @@ use repo_metadata::{DirectoryWatcher, RepoMetadataEvent, RepoMetadataModel, Repo
 use serde_json::json;
 use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
 use tempfile::TempDir;
-use warp_cli::agent::{Harness, HarnessTransport};
-use warp_cli::skill::SkillSpec;
-use warp_cli::{
+use hive_cli::agent::{Harness, HarnessTransport};
+use hive_cli::skill::SkillSpec;
+use hive_cli::{
     OZ_CLI_ENV, OZ_HARNESS_ENV, OZ_PARENT_RUN_ID_ENV, OZ_RUN_ID_ENV, SERVER_ROOT_URL_OVERRIDE_ENV,
     SESSION_SHARING_SERVER_URL_OVERRIDE_ENV, WS_SERVER_URL_OVERRIDE_ENV,
 };
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-use warp_graphql::ai::AgentTaskState;
-use warp_graphql::platform_error::PlatformErrorMessageFormat;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_multi_agent_api::response_event;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::r#async::Timer;
-use warpui::{App, SingletonEntity as _};
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+use hive_graphql::ai::AgentTaskState;
+use hive_graphql::platform_error::PlatformErrorMessageFormat;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_multi_agent_api::response_event;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::r#async::Timer;
+use hiveui::{App, SingletonEntity as _};
 
 use super::{
     AgentDriver, AgentDriverError, AgentRunPrompt, CLIAgentSessionStatus, DebugWindowController,
     HarnessIdleAction, IdleTimeoutSender, LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV,
     LEGACY_OZ_PARENT_STATE_ROOT_ENV, OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
     OZ_MESSAGE_LISTENER_STATE_ROOT_ENV, PendingNativeStart, PlatformErrorCode, PluginInstallError,
-    SDKConversationOutputStatus, WARP_MESSAGE_LISTENER_STATE_ROOT_ENV, build_secret_env_vars,
+    SDKConversationOutputStatus, HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV, build_secret_env_vars,
     debug_turn_task_state, harness_idle_action_for_conversation_status,
     idle_window_for_cli_session_status, idle_window_for_terminal_status,
     setup_failure_status_update, terminal_status_log_outcome,
@@ -125,7 +125,7 @@ fn delayed_shared_session_report_preserves_occurrence_time() {
             driver.handle_terminal_driver_event(
                 &super::TerminalDriverEvent::EstablishedSharedSession {
                     session_id,
-                    join_url: "https://app.warp.dev/session/test".into(),
+                    join_url: "https://app.hive.dev/session/test".into(),
                     established_at,
                 },
                 ctx,
@@ -260,16 +260,16 @@ fn in_progress_report_is_not_retried_after_a_permanent_failure() {
 
 #[test]
 fn sandbox_deadline_preserves_only_a_settled_latest_turn() {
-    if std::env::var_os("WARP_TEST_SANDBOX_DEADLINE").is_none() {
+    if std::env::var_os("HIVE_TEST_SANDBOX_DEADLINE").is_none() {
         let output = ProcessCommand::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
                 "ai::agent_sdk::driver::tests::sandbox_deadline_preserves_only_a_settled_latest_turn",
                 "--nocapture",
             ])
-            .env("WARP_TEST_SANDBOX_DEADLINE", "1")
-            .env("WARP_ISOLATION_PLATFORM", "docker")
-            .env("WARP_WORKLOAD_TOKEN", "test-workload-token")
+            .env("HIVE_TEST_SANDBOX_DEADLINE", "1")
+            .env("HIVE_ISOLATION_PLATFORM", "docker")
+            .env("HIVE_WORKLOAD_TOKEN", "test-workload-token")
             .output()
             .unwrap();
         assert!(
@@ -908,7 +908,7 @@ fn idle_timeout_sender_on_commit_runs_before_value_is_delivered() {
 
 fn error_status() -> SDKConversationOutputStatus {
     SDKConversationOutputStatus::Error {
-        error: RenderableAIError::InternalWarpError,
+        error: RenderableAIError::InternalHiveError,
     }
 }
 
@@ -986,7 +986,7 @@ fn runtime_error_exits_despite_configured_setup_retention_and_queued_followups()
                 .unwrap()
                 .update_status_with_error(
                     ConversationStatus::Error,
-                    Some(RenderableAIError::InternalWarpError),
+                    Some(RenderableAIError::InternalHiveError),
                     terminal_id,
                     ctx,
                 );
@@ -1359,11 +1359,11 @@ fn task_env_vars_propagate_message_listener_state_root_with_legacy_alias() {
         env_vars.get(&OsString::from(OZ_MESSAGE_LISTENER_STATE_ROOT_ENV)),
         Some(&OsString::from("/tmp/message-listener-root"))
     );
-    // The WARP_ twin is only reachable when the state root is actually set, which is why it is
+    // The HIVE_ twin is only reachable when the state root is actually set, which is why it is
     // asserted here rather than in the pairing test: that test does not populate the process
     // env, and making it do so would need `#[serial_test::serial]` to stay race-free.
     assert_eq!(
-        env_vars.get(&OsString::from(WARP_MESSAGE_LISTENER_STATE_ROOT_ENV)),
+        env_vars.get(&OsString::from(HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV)),
         Some(&OsString::from("/tmp/message-listener-root"))
     );
     assert_eq!(
@@ -1372,13 +1372,13 @@ fn task_env_vars_propagate_message_listener_state_root_with_legacy_alias() {
     );
 }
 
-/// Every `OZ_` variable reaching a harness subprocess has a `WARP_` twin carrying the same
+/// Every `OZ_` variable reaching a harness subprocess has a `HIVE_` twin carrying the same
 /// value. This guard fails when one of a pair is injected without the other.
 ///
 /// The legacy `OZ_PARENT_*` listener names are exempt: they exist only to keep an external
-/// Claude plugin working through its migration and are deliberately not given `WARP_` twins.
+/// Claude plugin working through its migration and are deliberately not given `HIVE_` twins.
 #[test]
-fn task_env_vars_mirror_every_oz_var_to_a_warp_name() {
+fn task_env_vars_mirror_every_oz_var_to_a_hive_name() {
     const LEGACY_ONLY: [&str; 2] = [
         LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV,
         LEGACY_OZ_PARENT_STATE_ROOT_ENV,
@@ -1397,11 +1397,11 @@ fn task_env_vars_mirror_every_oz_var_to_a_warp_name() {
             continue;
         }
         paired += 1;
-        let warp_name = OsString::from(format!("WARP_{suffix}"));
+        let hive_name = OsString::from(format!("HIVE_{suffix}"));
         assert_eq!(
-            env_vars.get(&warp_name),
+            env_vars.get(&hive_name),
             Some(value),
-            "{name} is injected without a matching WARP_{suffix} carrying the same value"
+            "{name} is injected without a matching HIVE_{suffix} carrying the same value"
         );
     }
     assert!(
@@ -1491,10 +1491,10 @@ fn json_format_input_omits_filepath_and_description_for_proto_upload_result() {
 #[test]
 #[serial_test::serial]
 fn metadata_secret_collision_rejects_even_an_empty_injected_value() {
-    let previous = std::env::var_os("WARP_METADATA_SECRET_TEST");
-    unsafe { std::env::set_var("WARP_METADATA_SECRET_TEST", "") };
+    let previous = std::env::var_os("HIVE_METADATA_SECRET_TEST");
+    unsafe { std::env::set_var("HIVE_METADATA_SECRET_TEST", "") };
     let secrets = HashMap::from([(
-        "warp_metadata_secret_test".to_string(),
+        "hive_metadata_secret_test".to_string(),
         ManagedSecretValue::raw_value("managed-value"),
     )]);
 
@@ -1502,12 +1502,12 @@ fn metadata_secret_collision_rejects_even_an_empty_injected_value() {
 
     unsafe {
         match previous {
-            Some(value) => std::env::set_var("WARP_METADATA_SECRET_TEST", value),
-            None => std::env::remove_var("WARP_METADATA_SECRET_TEST"),
+            Some(value) => std::env::set_var("HIVE_METADATA_SECRET_TEST", value),
+            None => std::env::remove_var("HIVE_METADATA_SECRET_TEST"),
         }
     }
     assert!(
-        matches!(result, Err(AgentDriverError::EnvironmentSetupFailed(message)) if message.contains("WARP_METADATA_SECRET_TEST"))
+        matches!(result, Err(AgentDriverError::EnvironmentSetupFailed(message)) if message.contains("HIVE_METADATA_SECRET_TEST"))
     );
 }
 
@@ -1911,7 +1911,7 @@ fn overlap_repo_in_env_and_global_scopes_repo_skills_and_keeps_selection() {
 
 fn load_overlap_repo_as_env_and_global(cwd_scoped: bool) {
     App::test((), |mut app| async move {
-        let _flag = warp_features::FeatureFlag::CwdScopedCloudSkills.override_enabled(cwd_scoped);
+        let _flag = hive_features::FeatureFlag::CwdScopedCloudSkills.override_enabled(cwd_scoped);
         initialize_app_for_terminal_view(&mut app);
 
         let temp = TempDir::new().unwrap();
@@ -2036,7 +2036,7 @@ fn write_skill_file(repo: &Path, name: &str) {
 }
 
 /// Write a minimal SKILL.md at `{skills_dir}/{name}/SKILL.md`.
-/// This is the flat layout expected by `WARP_SKILL_DIRS` (no `.agents/skills` wrapper).
+/// This is the flat layout expected by `HIVE_SKILL_DIRS` (no `.agents/skills` wrapper).
 fn write_flat_skill(skills_dir: &Path, name: &str) {
     let skill_dir = skills_dir.join(name);
     fs::create_dir_all(&skill_dir).unwrap();
@@ -2051,7 +2051,7 @@ fn write_flat_skill(skills_dir: &Path, name: &str) {
 #[test]
 fn factory_reference_folders_remain_home_skills_across_cwd_changes() {
     App::test((), |mut app| async move {
-        let _flag = warp_features::FeatureFlag::CwdScopedCloudSkills.override_enabled(true);
+        let _flag = hive_features::FeatureFlag::CwdScopedCloudSkills.override_enabled(true);
         initialize_app_for_terminal_view(&mut app);
         let temp = TempDir::new().unwrap();
         let working_dir = dunce::canonicalize(temp.path()).unwrap();
@@ -2098,12 +2098,12 @@ fn factory_reference_folders_remain_home_skills_across_cwd_changes() {
     });
 }
 
-/// Verifies that `load_skills_dirs` reads skills from the `WARP_SKILL_DIRS` environment
+/// Verifies that `load_skills_dirs` reads skills from the `HIVE_SKILL_DIRS` environment
 /// variable and registers them in the personal (home) bucket so they are always in scope,
 /// regardless of the current working directory.
 #[test]
 #[serial_test::serial]
-fn warp_skill_dirs_env_loads_skills_as_home_tier() {
+fn hive_skill_dirs_env_loads_skills_as_home_tier() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
 
@@ -2117,10 +2117,10 @@ fn warp_skill_dirs_env_loads_skills_as_home_tier() {
         write_flat_skill(&skills_dir_a, "env-skill-a2");
         write_flat_skill(&skills_dir_b, "env-skill-b1");
 
-        // Point WARP_SKILL_DIRS at both directories.
+        // Point HIVE_SKILL_DIRS at both directories.
         let skills_dirs_value = format!("{},{}", skills_dir_a.display(), skills_dir_b.display());
         // TODO: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("WARP_SKILL_DIRS", &skills_dirs_value) };
+        unsafe { std::env::set_var("HIVE_SKILL_DIRS", &skills_dirs_value) };
 
         let terminal_view = add_window_with_terminal(&mut app, None);
         let driver_handle = app.add_model(|ctx| {
@@ -2143,9 +2143,9 @@ fn warp_skill_dirs_env_loads_skills_as_home_tier() {
         done_rx.await.expect("loading task should complete");
 
         // TODO: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("WARP_SKILL_DIRS") };
+        unsafe { std::env::remove_var("HIVE_SKILL_DIRS") };
 
-        // Skills from WARP_SKILL_DIRS are home-tier, so they appear for any working directory.
+        // Skills from HIVE_SKILL_DIRS are home-tier, so they appear for any working directory.
         // Use None cwd — home skills are included regardless of is_cloud_environment.
         let skill_names = SkillManager::handle(&app).read(&app, |manager: &SkillManager, ctx| {
             manager
@@ -2157,15 +2157,15 @@ fn warp_skill_dirs_env_loads_skills_as_home_tier() {
 
         assert!(
             skill_names.contains(&"env-skill-a1".to_string()),
-            "'env-skill-a1' from WARP_SKILL_DIRS should be loaded; got: {skill_names:?}"
+            "'env-skill-a1' from HIVE_SKILL_DIRS should be loaded; got: {skill_names:?}"
         );
         assert!(
             skill_names.contains(&"env-skill-a2".to_string()),
-            "'env-skill-a2' from WARP_SKILL_DIRS should be loaded; got: {skill_names:?}"
+            "'env-skill-a2' from HIVE_SKILL_DIRS should be loaded; got: {skill_names:?}"
         );
         assert!(
             skill_names.contains(&"env-skill-b1".to_string()),
-            "'env-skill-b1' from WARP_SKILL_DIRS should be loaded; got: {skill_names:?}"
+            "'env-skill-b1' from HIVE_SKILL_DIRS should be loaded; got: {skill_names:?}"
         );
 
         // Verify the skills have Home scope (personal tier).
@@ -2179,17 +2179,17 @@ fn warp_skill_dirs_env_loads_skills_as_home_tier() {
         });
         assert!(
             scope_check,
-            "all WARP_SKILL_DIRS skills must have SkillScope::Home"
+            "all HIVE_SKILL_DIRS skills must have SkillScope::Home"
         );
     });
 }
 
-/// Verifies that relative `WARP_SKILL_DIRS` entries are resolved against the driver's
+/// Verifies that relative `HIVE_SKILL_DIRS` entries are resolved against the driver's
 /// working directory rather than the process's current working directory (which
 /// `prepare_environment` may have changed).
 #[test]
 #[serial_test::serial]
-fn warp_skill_dirs_env_relative_entries_resolve_against_working_dir() {
+fn hive_skill_dirs_env_relative_entries_resolve_against_working_dir() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
 
@@ -2202,7 +2202,7 @@ fn warp_skill_dirs_env_relative_entries_resolve_against_working_dir() {
         write_flat_skill(&working_dir.join("rel-skills"), "env-skill-rel");
 
         // TODO: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("WARP_SKILL_DIRS", "rel-skills") };
+        unsafe { std::env::set_var("HIVE_SKILL_DIRS", "rel-skills") };
 
         let terminal_view = add_window_with_terminal(&mut app, None);
         let driver_handle = app.add_model(|ctx| {
@@ -2225,7 +2225,7 @@ fn warp_skill_dirs_env_relative_entries_resolve_against_working_dir() {
         done_rx.await.expect("loading task should complete");
 
         // TODO: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("WARP_SKILL_DIRS") };
+        unsafe { std::env::remove_var("HIVE_SKILL_DIRS") };
 
         let skill_names = SkillManager::handle(&app).read(&app, |manager: &SkillManager, ctx| {
             manager
@@ -2237,7 +2237,7 @@ fn warp_skill_dirs_env_relative_entries_resolve_against_working_dir() {
 
         assert!(
             skill_names.contains(&"env-skill-rel".to_string()),
-            "'env-skill-rel' should load via a relative WARP_SKILL_DIRS entry resolved against the driver's working dir; got: {skill_names:?}"
+            "'env-skill-rel' should load via a relative HIVE_SKILL_DIRS entry resolved against the driver's working dir; got: {skill_names:?}"
         );
     });
 }
@@ -2307,8 +2307,8 @@ fn driver_with_hooks(
     app: &mut App,
     working_dir: &Path,
 ) -> (
-    warpui::ModelHandle<AgentDriver>,
-    warpui::ViewHandle<crate::terminal::TerminalView>,
+    hiveui::ModelHandle<AgentDriver>,
+    hiveui::ViewHandle<crate::terminal::TerminalView>,
     TestHooks,
 ) {
     initialize_app_for_terminal_view(app);
@@ -2480,8 +2480,8 @@ fn driver_for_first_prompt(
     strict: bool,
     outcome: ai::hooks::HookProcessOutcome,
 ) -> (
-    warpui::ModelHandle<AgentDriver>,
-    warpui::ViewHandle<crate::terminal::TerminalView>,
+    hiveui::ModelHandle<AgentDriver>,
+    hiveui::ViewHandle<crate::terminal::TerminalView>,
     TestHooks,
 ) {
     let (driver, terminal, hooks) = driver_with_hooks(app, working_dir);
@@ -2521,7 +2521,7 @@ fn resolved_prompt_mock(
 }
 
 /// How many requests went out on `terminal_id`, across its conversations.
-fn exchanges_on(app: &App, terminal_id: warpui::EntityId) -> usize {
+fn exchanges_on(app: &App, terminal_id: hiveui::EntityId) -> usize {
     BlocklistAIHistoryModel::handle(app).read(app, |history, _| {
         history
             .all_live_root_task_exchanges_for_terminal_surface(terminal_id)
@@ -2746,11 +2746,11 @@ fn the_run_waits_for_a_failed_turns_stop_hooks_before_it_ends() {
 /// an event is placed ahead of the ones it already had, so the driver's subscription to the
 /// history model lands ahead of the controller's.
 struct RunStartedDuringEvent {
-    driver: warpui::ModelHandle<AgentDriver>,
+    driver: hiveui::ModelHandle<AgentDriver>,
     run_exit: Option<oneshot::Receiver<SDKConversationOutputStatus>>,
 }
 
-impl warpui::Entity for RunStartedDuringEvent {
+impl hiveui::Entity for RunStartedDuringEvent {
     type Event = ();
 }
 
@@ -2777,7 +2777,7 @@ fn the_run_waits_for_a_failed_turns_stop_hooks_when_it_sees_the_status_change_fi
             driver.idle_on_fail = None;
             driver
         });
-        let starter = app.add_model(|ctx: &mut warpui::ModelContext<RunStartedDuringEvent>| {
+        let starter = app.add_model(|ctx: &mut hiveui::ModelContext<RunStartedDuringEvent>| {
             ctx.subscribe_to_model(
                 &BlocklistAIHistoryModel::handle(ctx),
                 |me, _, event, ctx| {
@@ -3048,11 +3048,11 @@ fn a_run_a_hook_ended_waits_for_the_turns_stop_hooks_before_it_exits() {
 /// stream to completion.
 fn conversation_with_in_progress_mock_stream(
     app: &mut App,
-    terminal_id: warpui::EntityId,
-    ai_controller: &warpui::ModelHandle<crate::ai::blocklist::BlocklistAIController>,
+    terminal_id: hiveui::EntityId,
+    ai_controller: &hiveui::ModelHandle<crate::ai::blocklist::BlocklistAIController>,
 ) -> (
     ai_types::AIConversationId,
-    warpui::ModelHandle<ResponseStream>,
+    hiveui::ModelHandle<ResponseStream>,
 ) {
     let stream_id = ResponseStreamId::new_for_test();
     let conversation_id = BlocklistAIHistoryModel::handle(app).update(app, |history, ctx| {
@@ -3092,10 +3092,10 @@ fn conversation_with_in_progress_mock_stream(
 
 /// Drives `stream` through a successful `Init` + `Finished(Done)` completion via the
 /// real controller subscription, matching a parent turn finishing normally.
-fn complete_mock_stream_successfully(app: &mut App, stream: &warpui::ModelHandle<ResponseStream>) {
+fn complete_mock_stream_successfully(app: &mut App, stream: &hiveui::ModelHandle<ResponseStream>) {
     stream.update(app, |stream, ctx| {
         stream.emit_response_event_for_test(
-            warp_multi_agent_api::ResponseEvent {
+            hive_multi_agent_api::ResponseEvent {
                 r#type: Some(response_event::Type::Init(response_event::StreamInit {
                     request_id: "test-request".to_string(),
                     conversation_id: "test-server-conversation".to_string(),
@@ -3105,7 +3105,7 @@ fn complete_mock_stream_successfully(app: &mut App, stream: &warpui::ModelHandle
             ctx,
         );
         stream.emit_response_event_for_test(
-            warp_multi_agent_api::ResponseEvent {
+            hive_multi_agent_api::ResponseEvent {
                 r#type: Some(response_event::Type::Finished(
                     response_event::StreamFinished {
                         reason: Some(response_event::stream_finished::Reason::Done(
@@ -3195,7 +3195,7 @@ fn external_harness_run_exits_on_success_without_injecting_buffered_child_messag
         ai_controller.update(&mut app, |controller, ctx| {
             controller.apply_external_harness_event(
                 &stream_id,
-                warp_multi_agent_api::ResponseEvent {
+                hive_multi_agent_api::ResponseEvent {
                     r#type: Some(response_event::Type::Finished(
                         response_event::StreamFinished {
                             reason: Some(response_event::stream_finished::Reason::Done(
@@ -3250,9 +3250,9 @@ fn external_harness_run_exits_on_success_without_injecting_buffered_child_messag
 /// commits to an immediate exit on `Success` (`None`) or defers it (`Some`).
 fn driver_wired_for_terminal(
     app: &mut App,
-    terminal_view: warpui::ViewHandle<crate::terminal::TerminalView>,
+    terminal_view: hiveui::ViewHandle<crate::terminal::TerminalView>,
     idle_on_complete: Option<Duration>,
-) -> warpui::ModelHandle<AgentDriver> {
+) -> hiveui::ModelHandle<AgentDriver> {
     let temp = TempDir::new().unwrap();
     let driver_handle = app.add_model(|ctx| {
         let terminal_driver =
@@ -3408,7 +3408,7 @@ fn restored_local_child_driver_status_isolation() {
         let child_id = AIConversationId::new();
         BlocklistAIHistoryModel::handle(&app).update(&mut app, |history, ctx| {
             history.restore_conversations(
-                warpui::EntityId::new(),
+                hiveui::EntityId::new(),
                 vec![AIConversation::new_local_child_for_restoration(child_id)],
                 ctx,
             );
@@ -3504,7 +3504,7 @@ fn prepared_native_followup_starts_before_the_last_queued_row_allows_exit() {
                     AIAgentAttachment::FilePathReference {
                         file_id: "attachment-id".into(),
                         file_name: "event-payload.json".into(),
-                        file_path: "/workspace/.warp/attachments/attachment-id_event-payload.json"
+                        file_path: "/workspace/.hive/attachments/attachment-id_event-payload.json"
                             .into(),
                     },
                 )]),
@@ -3538,7 +3538,7 @@ fn prepared_native_followup_starts_before_the_last_queued_row_allows_exit() {
 fn native_startup_queue_prevents_exit_until_a_local_row_is_removed() {
     // Regression test: exit-deferral must not be specific to shared-session-injected rows --
     // a plain local row (e.g. queued via `/queue` against this same conversation) has to hold
-    // the run open exactly the same way, since `dispatch_queued_warp_agent_prompt` dispatches
+    // the run open exactly the same way, since `dispatch_queued_hive_agent_prompt` dispatches
     // either kind identically.
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
@@ -3584,7 +3584,7 @@ fn native_promptless_setup_dispatches_only_the_head_queued_prompt() {
         let controller = terminal.read(&app, |terminal, _| terminal.ai_controller().clone());
         let id = controller.update(&mut app, |controller, ctx| {
             let id = controller.bind_native_prompt_conversation(None, ctx);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "first".into(),
                 None,
                 vec![],
@@ -3592,7 +3592,7 @@ fn native_promptless_setup_dispatches_only_the_head_queued_prompt() {
                 None,
                 ctx,
             );
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "second".into(),
                 None,
                 vec![],
@@ -4023,10 +4023,10 @@ fn exit_commit_handle_blocks_injection_before_model_side_cleanup_runs() {
 /// id.
 fn driver_wired_for_resumed_conversation(
     app: &mut App,
-    terminal_view: warpui::ViewHandle<crate::terminal::TerminalView>,
+    terminal_view: hiveui::ViewHandle<crate::terminal::TerminalView>,
     idle_on_complete: Option<Duration>,
     resumed_conversation_id: ai_types::AIConversationId,
-) -> warpui::ModelHandle<AgentDriver> {
+) -> hiveui::ModelHandle<AgentDriver> {
     let temp = TempDir::new().unwrap();
     let driver_handle = app.add_model(|ctx| {
         let terminal_driver =
@@ -4121,7 +4121,7 @@ fn ambient_driver_resumed_conversation_elapsed_idle_window_commits_exiting() {
 
 #[test]
 fn deferred_repository_semantic_acp_consumes_server_resolved_text_once() {
-    if std::env::var_os("WARP_TEST_DEFERRED_ACP_PROMPT").is_none() {
+    if std::env::var_os("HIVE_TEST_DEFERRED_ACP_PROMPT").is_none() {
         let home = TempDir::new().unwrap();
         let output = ProcessCommand::new(std::env::current_exe().unwrap())
             .args([
@@ -4129,12 +4129,12 @@ fn deferred_repository_semantic_acp_consumes_server_resolved_text_once() {
                 "ai::agent_sdk::driver::tests::deferred_repository_semantic_acp_consumes_server_resolved_text_once",
                 "--nocapture",
             ])
-            .env("WARP_TEST_DEFERRED_ACP_PROMPT", "1")
+            .env("HIVE_TEST_DEFERRED_ACP_PROMPT", "1")
             .env("HOME", home.path())
             .env("USERPROFILE", home.path())
             .env("CODEX_HOME", home.path().join(".codex"))
-            .env("WARP_ISOLATION_PLATFORM", "docker")
-            .env("WARP_WORKLOAD_TOKEN", "test-workload-token")
+            .env("HIVE_ISOLATION_PLATFORM", "docker")
+            .env("HIVE_WORKLOAD_TOKEN", "test-workload-token")
             .output()
             .unwrap();
         assert!(
@@ -4225,7 +4225,7 @@ fn deferred_repository_semantic_skipped_server_startup_has_no_inventory_only_tur
 
 #[test]
 fn deferred_repository_semantic_skill_publication_without_initial_inventory() {
-    if std::env::var_os("WARP_TEST_DEFERRED_SKILL_PUBLICATION").is_none() {
+    if std::env::var_os("HIVE_TEST_DEFERRED_SKILL_PUBLICATION").is_none() {
         let home = TempDir::new().unwrap();
         let output = ProcessCommand::new(std::env::current_exe().unwrap())
             .args([
@@ -4233,7 +4233,7 @@ fn deferred_repository_semantic_skill_publication_without_initial_inventory() {
                 "ai::agent_sdk::driver::tests::deferred_repository_semantic_skill_publication_without_initial_inventory",
                 "--nocapture",
             ])
-            .env("WARP_TEST_DEFERRED_SKILL_PUBLICATION", "1")
+            .env("HIVE_TEST_DEFERRED_SKILL_PUBLICATION", "1")
             .env("HOME", home.path())
             .env("USERPROFILE", home.path())
             .env("CLAUDE_CONFIG_DIR", home.path().join(".claude"))
@@ -4248,7 +4248,7 @@ fn deferred_repository_semantic_skill_publication_without_initial_inventory() {
         );
         return;
     }
-    let _factory_mcp = warp_features::FeatureFlag::FactoryMcp.override_enabled(false);
+    let _factory_mcp = hive_features::FeatureFlag::FactoryMcp.override_enabled(false);
     for transport in [HarnessTransport::Pty, HarnessTransport::Acp] {
         for use_factory_repositories in [true, false] {
             for (harness, skill_parent) in [
@@ -4257,7 +4257,7 @@ fn deferred_repository_semantic_skill_publication_without_initial_inventory() {
                 (Harness::Gemini, ".gemini"),
             ] {
                 App::test((), |mut app| async move {
-                    let _capability = warp_features::FeatureFlag::FactoryDeferredRepositories
+                    let _capability = hive_features::FeatureFlag::FactoryDeferredRepositories
                         .override_enabled(!use_factory_repositories);
                     let should_activate = use_factory_repositories;
                     initialize_workspace_test_app(&mut app);
@@ -4278,7 +4278,7 @@ fn deferred_repository_semantic_skill_publication_without_initial_inventory() {
                     options.workspace.factory_skill_dirs = Some(Vec::new());
                     if !should_activate {
                         options.secrets.insert(
-                            "WARP_FACTORY_DEFERRED_REPOSITORIES_SKILL".into(),
+                            "HIVE_FACTORY_DEFERRED_REPOSITORIES_SKILL".into(),
                             ManagedSecretValue::raw_value("1"),
                         );
                     }
@@ -4293,7 +4293,7 @@ fn deferred_repository_semantic_skill_publication_without_initial_inventory() {
                         assert_eq!(driver.factory_repository_contract, should_activate);
                         assert_eq!(
                             driver.resolved_env_vars.contains_key(std::ffi::OsStr::new(
-                                "WARP_FACTORY_DEFERRED_REPOSITORIES_SKILL",
+                                "HIVE_FACTORY_DEFERRED_REPOSITORIES_SKILL",
                             )),
                             !should_activate,
                         );
@@ -4303,7 +4303,7 @@ fn deferred_repository_semantic_skill_publication_without_initial_inventory() {
                             .launch_env_vars_for_test
                             .as_ref()
                             .unwrap();
-                        for name in ["OZ_WORKSPACE_ROOT", "WARP_WORKSPACE_ROOT"] {
+                        for name in ["OZ_WORKSPACE_ROOT", "HIVE_WORKSPACE_ROOT"] {
                             assert_eq!(
                                 launch_env.get(std::ffi::OsStr::new(name)),
                                 Some(&root.path().as_os_str().to_os_string())
@@ -4353,12 +4353,12 @@ fn deferred_repository_runtime_exports_absolute_root_before_terminal_creation() 
             ManagedSecretValue::raw_value("relative/stale"),
         );
         options.secrets.insert(
-            "WARP_WORKSPACE_ROOT".into(),
+            "HIVE_WORKSPACE_ROOT".into(),
             ManagedSecretValue::raw_value("/other/root"),
         );
         let driver = app.update(|ctx| AgentDriver::create(options, ctx).unwrap());
         driver.update(&mut app, |driver, ctx| {
-            for name in ["OZ_WORKSPACE_ROOT", "WARP_WORKSPACE_ROOT"] {
+            for name in ["OZ_WORKSPACE_ROOT", "HIVE_WORKSPACE_ROOT"] {
                 assert_eq!(
                     driver.resolved_env_vars.get(std::ffi::OsStr::new(name)),
                     Some(&root.as_os_str().to_os_string())
@@ -4393,7 +4393,7 @@ fn deferred_repository_runtime_exports_root_when_unset() {
         options.working_dir = root.path().to_path_buf();
         let driver = app.update(|ctx| AgentDriver::create(options, ctx).unwrap());
         driver.read(&app, |driver, _| {
-            for name in ["OZ_WORKSPACE_ROOT", "WARP_WORKSPACE_ROOT"] {
+            for name in ["OZ_WORKSPACE_ROOT", "HIVE_WORKSPACE_ROOT"] {
                 assert_eq!(
                     driver.resolved_env_vars.get(std::ffi::OsStr::new(name)),
                     Some(&root.path().as_os_str().to_os_string())
@@ -4429,8 +4429,8 @@ fn deferred_execution_policy_reaches_every_launch_and_legacy_clears_inheritance(
                     FILE_ENV,
                     MODE_ENV,
                     "OZ_RUN_ID",
-                    "WARP_RUN_ID",
-                    "WARP_EXECUTION_ID",
+                    "HIVE_RUN_ID",
+                    "HIVE_EXECUTION_ID",
                 ] {
                     options
                         .secrets
@@ -4460,10 +4460,10 @@ fn deferred_execution_policy_reaches_every_launch_and_legacy_clears_inheritance(
                         FILE_ENV,
                         MODE_ENV,
                         "OZ_RUN_ID",
-                        "WARP_RUN_ID",
-                        "WARP_EXECUTION_ID",
+                        "HIVE_RUN_ID",
+                        "HIVE_EXECUTION_ID",
                         "OZ_WORKSPACE_ROOT",
-                        "WARP_WORKSPACE_ROOT",
+                        "HIVE_WORKSPACE_ROOT",
                     ] {
                         assert_eq!(
                             launch.get(std::ffi::OsStr::new(name)),
@@ -4472,10 +4472,10 @@ fn deferred_execution_policy_reaches_every_launch_and_legacy_clears_inheritance(
                     }
                     let value = |name: &str| launch.get(std::ffi::OsStr::new(name)).unwrap();
                     assert_eq!(value("OZ_RUN_ID"), task_id);
-                    assert_eq!(value("WARP_RUN_ID"), task_id);
+                    assert_eq!(value("HIVE_RUN_ID"), task_id);
                     if let Some(capability) = capability {
                         assert_eq!(value(MODE_ENV), "execution");
-                        assert_eq!(value("WARP_EXECUTION_ID"), "42");
+                        assert_eq!(value("HIVE_EXECUTION_ID"), "42");
                         let policy: serde_json::Value =
                             serde_json::from_slice(&fs::read(value(FILE_ENV)).unwrap()).unwrap();
                         assert_eq!(policy["supports_deferred_repositories"], capability);
@@ -4487,7 +4487,7 @@ fn deferred_execution_policy_reaches_every_launch_and_legacy_clears_inheritance(
                     } else {
                         assert_eq!(value(MODE_ENV), "legacy");
                         assert!(value(FILE_ENV).is_empty());
-                        assert!(value("WARP_EXECUTION_ID").is_empty());
+                        assert!(value("HIVE_EXECUTION_ID").is_empty());
                     }
                 });
             });

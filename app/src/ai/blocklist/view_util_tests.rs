@@ -1,4 +1,4 @@
-use warpui::App;
+use hiveui::App;
 
 use super::*;
 use crate::ai::agent::ChatGPTSubscriptionErrorActionKind;
@@ -35,17 +35,17 @@ fn chatgpt_subscription_error_presents_server_copy_and_actions_in_order() {
             for actions in [
                 vec![],
                 vec![chatgpt_action(
-                    ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits,
+                    ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits,
                 )],
                 vec![
                     chatgpt_action(ChatGPTSubscriptionErrorActionKind::Retry),
-                    chatgpt_action(ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits),
+                    chatgpt_action(ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits),
                 ],
                 vec![
                     chatgpt_action(ChatGPTSubscriptionErrorActionKind::OpenUrl {
                         url: "https://chatgpt.com/#settings/Usage".to_string(),
                     }),
-                    chatgpt_action(ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits),
+                    chatgpt_action(ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits),
                 ],
             ] {
                 let error = chatgpt_subscription_error(actions.clone());
@@ -63,15 +63,15 @@ fn chatgpt_subscription_error_presents_server_copy_and_actions_in_order() {
 }
 
 #[test]
-fn chatgpt_subscription_error_becomes_disclosure_once_conversation_uses_warp_credits() {
+fn chatgpt_subscription_error_becomes_disclosure_once_conversation_uses_hive_credits() {
     App::test((), |app| async move {
         app.read(|ctx| {
             let error = chatgpt_subscription_error(vec![chatgpt_action(
-                ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits,
+                ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits,
             )]);
             assert_eq!(
                 failed_output_presentation(&error, true, ctx),
-                Some(FailedOutputPresentation::ChatGPTSubscriptionContinuedWithWarpCredits)
+                Some(FailedOutputPresentation::ChatGPTSubscriptionContinuedWithHiveCredits)
             );
         });
     });
@@ -95,7 +95,7 @@ fn chatgpt_subscription_message_with_links_appends_only_url_actions() {
                     },
                     label: "Manage usage".to_string(),
                 },
-                chatgpt_action(ChatGPTSubscriptionErrorActionKind::ContinueWithWarpCredits),
+                chatgpt_action(ChatGPTSubscriptionErrorActionKind::ContinueWithHiveCredits),
             ],
         ),
         format!("{message}\n\nManage usage: https://chatgpt.com/#settings/Usage")

@@ -5,20 +5,20 @@
 //! drive agents through the `hive agents` command.
 
 use settings::{Setting as _, ToggleableSetting as _};
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warpui::elements::{Element, MouseStateHandle};
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::UiComponent;
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hiveui::elements::{Element, MouseStateHandle};
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::settings_page::{
     Category, LocalOnlyIconState, MatchData, PageTitle, PageType, SettingsPageMeta,
     SettingsPageViewHandle, SettingsWidget, render_body_item,
 };
 use super::{SettingsSection, ToggleState};
-use warp_features::FeatureFlag;
+use hive_features::FeatureFlag;
 
 use crate::settings::{HiveAgentSettings, LocalControlMode, LocalControlSettings};
 use crate::workspace::WorkspaceAction;
@@ -42,7 +42,7 @@ impl AgentsPageView {
     pub fn new(ctx: &mut ViewContext<Self>) -> Self {
         ctx.subscribe_to_model(&HiveAgentSettings::handle(ctx), |_, _, _, ctx| ctx.notify());
         // Scripting settings exist only in builds with `hive agents` support.
-        let scripting_enabled = FeatureFlag::WarpControlCli.is_enabled();
+        let scripting_enabled = FeatureFlag::HiveControlCli.is_enabled();
         let mut scripting: Vec<Box<dyn SettingsWidget<View = Self>>> = Vec::new();
         if scripting_enabled {
             ctx.subscribe_to_model(&LocalControlSettings::handle(ctx), |_, _, _, ctx| {
@@ -228,7 +228,7 @@ fn row(
 }
 
 fn empty() -> Box<dyn Element> {
-    warpui::elements::Empty::new().finish()
+    hiveui::elements::Empty::new().finish()
 }
 
 #[derive(Default)]

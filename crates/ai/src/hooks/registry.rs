@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use warpui_core::{Entity, SingletonEntity};
+use hiveui_core::{Entity, SingletonEntity};
 
 use crate::hooks::adapters::{DeclaredBinding, HookConfigError, HookFormatAdapter};
 #[cfg(feature = "local_fs")]

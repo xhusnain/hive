@@ -5,22 +5,22 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
 
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
+use hiveui::elements::{
     Border, ChildView, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DispatchEventResult, Element, EventHandler, Fill as ElementFill, Flex,
     Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, NewScrollable, Padding,
     ParentElement, Radius, ScrollbarWidth, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::FixedBinding;
-use warpui::platform::Cursor;
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::FixedBinding;
+use hiveui::platform::Cursor;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use crate::agents::review::{self, AgentChanges, AgentState, RunRecord};
 use crate::modal::ModalAction;
@@ -34,7 +34,7 @@ const BODY_MAX_HEIGHT: f32 = 460.;
 const OVERLAP_NAMES: usize = 2;
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
     app.register_fixed_bindings(vec![FixedBinding::new(
         "escape",
         AgentReviewModalAction::Close,
@@ -308,7 +308,7 @@ impl AgentReviewModal {
 
         let close_icon = ConstrainedBox::new(
             Icon::X
-                .to_warpui_icon(theme.sub_text_color(theme.background()))
+                .to_hiveui_icon(theme.sub_text_color(theme.background()))
                 .finish(),
         )
         .with_width(CLOSE_ICON_SIZE)
@@ -341,7 +341,7 @@ impl AgentReviewModal {
     fn text(
         text: String,
         size: f32,
-        color: warpui::color::ColorU,
+        color: hiveui::color::ColorU,
         semibold: bool,
         appearance: &Appearance,
     ) -> Box<dyn Element> {
@@ -454,8 +454,8 @@ impl AgentReviewModal {
     ) -> Box<dyn Element> {
         let theme = appearance.theme();
         let agent = &run.record.agents[agent_index];
-        let primary: warpui::color::ColorU = theme.main_text_color(theme.background()).into();
-        let secondary: warpui::color::ColorU = theme.sub_text_color(theme.background()).into();
+        let primary: hiveui::color::ColorU = theme.main_text_color(theme.background()).into();
+        let secondary: hiveui::color::ColorU = theme.sub_text_color(theme.background()).into();
 
         let detail = match (&agent.state, &run.changes[agent_index]) {
             (AgentState::Merged, _) => format!("{} · merged into {}", agent.agent, run.record.base),

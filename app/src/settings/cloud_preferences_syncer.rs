@@ -16,14 +16,14 @@ use cloud_objects::ids::{ClientId, GenericStringObjectId, SyncId};
 use lazy_static::lazy_static;
 use settings::manager::SettingsManager;
 use settings::{Setting as _, SyncToCloud};
-use warp_core::r#async::debounce;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::user_preferences::GetUserPreferences;
-use warp_errors::report_if_error;
-use warp_server_auth::auth_state::AuthState;
-use warpui::r#async::Timer;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
-use warpui_extras::user_preferences::toml_backed::TomlBackedUserPreferences;
+use hive_core::r#async::debounce;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::user_preferences::GetUserPreferences;
+use hive_errors::report_if_error;
+use hive_server_auth::auth_state::AuthState;
+use hiveui::r#async::Timer;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hiveui_extras::user_preferences::toml_backed::TomlBackedUserPreferences;
 
 use super::PrivacySettings;
 use super::ai::{CustomEndpoints, ExecutionProfiles};
@@ -108,7 +108,7 @@ pub fn initialize_cloud_preferences_syncer(
     )
 }
 
-/// Handles syncing CloudPreferences (the Warp Drive objects) and local Settings models that
+/// Handles syncing CloudPreferences (the Hive Drive objects) and local Settings models that
 /// have been created using the define_settings_group macro.
 pub struct CloudPreferencesSyncer {
     // A channel used for debouncing local settings updates so that we don't spam the
@@ -185,7 +185,7 @@ const PREFERENCES_DEBOUNCE_PERIOD: Duration = Duration::from_millis(500);
 
 impl CloudPreferencesSyncer {
     // Retry preferences every five minutes until they are successfully synced.
-    // Only enabled for users in the warp drive preferences experiment.
+    // Only enabled for users in the hive drive preferences experiment.
     const RETRY_POLL: Duration = Duration::from_secs(60 * 5);
 
     #[cfg(test)]
@@ -505,11 +505,11 @@ impl CloudPreferencesSyncer {
 
         PrivacySettings::handle(ctx).update(ctx, |privacy_settings, ctx| {
             // Note that this also blocks on update_manager.initial_load_complete()
-            privacy_settings.maybe_sync_with_warp_drive_prefs(ctx);
+            privacy_settings.maybe_sync_with_hive_drive_prefs(ctx);
         });
     }
 
-    /// Fixes https://linear.app/warpdotdev/issue/CLD-2629/duplicate-prefs-for-users
+    /// Fixes https://linear.app/xhusnain/issue/CLD-2629/duplicate-prefs-for-users
     fn ensure_no_duplicate_cloud_prefs(&mut self, ctx: &mut ModelContext<Self>) {
         log::info!("Ensuring no duplicate cloud prefs");
         let ids_to_delete = CloudModel::handle(ctx).update(ctx, |cloud_model, ctx| {
@@ -654,7 +654,7 @@ impl CloudPreferencesSyncer {
                 // Update local pref to match cloud pref unless we are doing a forced preferences sync.
                 self.maybe_sync_cloud_pref_to_local(&storage_key, ctx)
             } else if !LEGACY_CLOUD_SETTINGS_STORAGE_KEYS.contains(&storage_key.as_str()) {
-                // For all settings except legacy cloud-synced settings, we sync them immediately to warp drive on
+                // For all settings except legacy cloud-synced settings, we sync them immediately to hive drive on
                 // initial load.
                 keys_to_sync_to_cloud.push(storage_key);
             } else {

@@ -5,10 +5,10 @@ use std::ops::RangeInclusive;
 
 use itertools::Itertools;
 use regex_dfas::{FindConfig, RegexDFAs};
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::index::Point;
-use warpui::units::Lines;
-use warpui::{AppContext, EntityId};
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::index::Point;
+use hiveui::units::Lines;
+use hiveui::{AppContext, EntityId};
 
 use super::FindOptions;
 use super::rich_content::{FindableRichContentHandle, RichContentMatchId};

@@ -16,16 +16,16 @@ use futures::future::{self, BoxFuture};
 use futures::{FutureExt as _, StreamExt as _};
 use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
 use uuid::Uuid;
-use warp_features::FeatureFlag;
-use warp_graphql::client::GraphQLError;
-use warp_graphql::mutations::create_managed_mcp_client_config::{
+use hive_features::FeatureFlag;
+use hive_graphql::client::GraphQLError;
+use hive_graphql::mutations::create_managed_mcp_client_config::{
     CreateManagedMcpClientConfigOutput, ManagedMcpTransportKind,
 };
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_client::HttpStatusError;
-use warp_server_client::graphql_helpers::is_auth_rejection;
-use warpui::r#async::{FutureExt as _, Timer};
-use warpui::{ModelSpawner, SingletonEntity};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_client::HttpStatusError;
+use hive_server_client::graphql_helpers::is_auth_rejection;
+use hiveui::r#async::{FutureExt as _, Timer};
+use hiveui::{ModelSpawner, SingletonEntity};
 
 use super::AgentDriver;
 use crate::ai::mcp::TemplatableMCPServerInstallation;
@@ -75,17 +75,17 @@ pub(crate) struct ManagedMcpLease {
     pub(crate) installation_id: Uuid,
     pub(crate) server_name: String,
     /// The managed server uid or well-known integration id a replacement is minted for.
-    pub(crate) warp_id: String,
+    pub(crate) hive_id: String,
     pub(crate) header_name: String,
     pub(crate) credential: ManagedMcpCredential,
 }
 
-/// The leases of the `installations` resolved from `config`, which was minted for `warp_id`.
+/// The leases of the `installations` resolved from `config`, which was minted for `hive_id`.
 /// Empty when the config carries no expiring credential.
 pub(super) fn leases_for_installations(
     config: &CreateManagedMcpClientConfigOutput,
     installations: &[TemplatableMCPServerInstallation],
-    warp_id: &str,
+    hive_id: &str,
 ) -> Vec<ManagedMcpLease> {
     if !FeatureFlag::ManagedMcpCredentialRefresh.is_enabled() {
         return Vec::new();
@@ -99,14 +99,14 @@ pub(super) fn leases_for_installations(
         .map(|installation| ManagedMcpLease {
             installation_id: installation.uuid(),
             server_name: installation.templatable_mcp_server().name.clone(),
-            warp_id: warp_id.to_owned(),
+            hive_id: hive_id.to_owned(),
             header_name: header_name.clone(),
             credential: credential.clone(),
         })
         .collect();
     if leases.is_empty() && !installations.is_empty() {
         log::warn!(
-            "The credential of managed MCP server '{warp_id}' will not be refreshed: no \
+            "The credential of managed MCP server '{hive_id}' will not be refreshed: no \
              installation resolved from its config sends it"
         );
     }
@@ -186,7 +186,7 @@ pub(crate) async fn mint_credential(
     lease: &ManagedMcpLease,
 ) -> Result<ManagedMcpCredential, MintError> {
     let config = client
-        .create_managed_mcp_client_config(lease.warp_id.clone())
+        .create_managed_mcp_client_config(lease.hive_id.clone())
         .await
         .map_err(MintError::from_request_error)?;
     let (header_name, credential) = credential_from_client_config(&config).ok_or_else(|| {

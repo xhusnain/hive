@@ -2,25 +2,25 @@ use std::collections::HashMap;
 use std::ops::{Neg, RangeInclusive};
 
 use pathfinder_color::ColorU;
-use warp_core::ui::theme::WarpTheme;
-use warp_terminal::model::ansi::{CursorShape, CursorStyle};
-use warp_terminal::model::blockgrid::{BlockGrid, CursorDisplayPoint};
-use warp_terminal::model::grid::RespectDisplayedOutput;
-use warp_terminal::model::grid::grid_handler::Link;
-use warp_terminal::model::image_map::StoredImageMetadata;
-use warp_terminal::model::index::Point;
-use warp_terminal::model::secrets::{ObfuscateSecrets, SecretHandle};
-use warpui::fonts::{FamilyId, Properties, Weight};
-use warpui::geometry::rect::RectF;
-use warpui::geometry::vector::{Vector2F, vec2f};
-use warpui::{AppContext, Element, EntityId, PaintContext};
+use hive_core::ui::theme::HiveTheme;
+use hive_terminal::model::ansi::{CursorShape, CursorStyle};
+use hive_terminal::model::blockgrid::{BlockGrid, CursorDisplayPoint};
+use hive_terminal::model::grid::RespectDisplayedOutput;
+use hive_terminal::model::grid::grid_handler::Link;
+use hive_terminal::model::image_map::StoredImageMetadata;
+use hive_terminal::model::index::Point;
+use hive_terminal::model::secrets::{ObfuscateSecrets, SecretHandle};
+use hiveui::fonts::{FamilyId, Properties, Weight};
+use hiveui::geometry::rect::RectF;
+use hiveui::geometry::vector::{Vector2F, vec2f};
+use hiveui::{AppContext, Element, EntityId, PaintContext};
 
 use crate::settings::EnforceMinimumContrast;
 use crate::terminal::grid_renderer::{CellGlyphCache, render_cursor, render_grid};
 use crate::terminal::{SizeInfo, color};
 
 pub struct GridRenderParams {
-    pub warp_theme: WarpTheme,
+    pub hive_theme: HiveTheme,
     pub font_family: FamilyId,
     pub font_size: f32,
     pub font_weight: Weight,
@@ -31,7 +31,7 @@ pub struct GridRenderParams {
     pub cell_size: Vector2F,
     pub use_ligature_rendering: bool,
     /// When true, suppresses cursor rendering for CLI agents when rich input is open. For agents that draw their own cursor (SHOW_CURSOR off),
-    /// the cursor cell is skipped. For agents that let Warp draw the cursor
+    /// the cursor cell is skipped. For agents that let Hive draw the cursor
     /// (SHOW_CURSOR on), the `draw_cursor` call and cursor contrast colouring
     /// are suppressed instead.
     pub hide_cursor_cell: bool,
@@ -132,7 +132,7 @@ impl BlockGridRenderer for BlockGrid {
             end_row,
             &block_grid_params.colors,
             &block_grid_params.override_colors,
-            &block_grid_params.grid_render_params.warp_theme,
+            &block_grid_params.grid_render_params.hive_theme,
             properties,
             block_grid_params.grid_render_params.font_family,
             block_grid_params.grid_render_params.font_size,

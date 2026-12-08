@@ -2,11 +2,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use ai::LLMId;
-use warp_core::telemetry::testing::MockTelemetryContextProvider;
-use warp_core::ui::appearance::Appearance;
-use warpui_core::elements::Empty;
-use warpui_core::platform::WindowStyle;
-use warpui_core::{App, AppContext, Element, Entity, ModelHandle, TypedActionView, View as _};
+use hive_core::telemetry::testing::MockTelemetryContextProvider;
+use hive_core::ui::appearance::Appearance;
+use hiveui_core::elements::Empty;
+use hiveui_core::platform::WindowStyle;
+use hiveui_core::{App, AppContext, Element, Entity, ModelHandle, TypedActionView, View as _};
 
 use super::{OfferChoice, OfferSlide, OfferSlideAction, OfferVariant, OnboardingSlide as _};
 use crate::model::{OnboardingAuthState, OnboardingStateModel};
@@ -20,7 +20,7 @@ impl Entity for EventObserver {
     type Event = ();
 }
 
-impl warpui_core::View for EventObserver {
+impl hiveui_core::View for EventObserver {
     fn ui_name() -> &'static str {
         "EventObserver"
     }
@@ -111,7 +111,7 @@ fn choose_how_to_start_copy_and_telemetry_names_match_spec() {
     assert!(variant.included_features().is_empty());
     assert_eq!(variant.slide_name(), "choose_how_to_start");
     assert_eq!(variant.account_class(), "free_standard");
-    assert_eq!(variant.primary_action(), "use_warp_with_ai");
+    assert_eq!(variant.primary_action(), "use_hive_with_ai");
 }
 
 #[test]
@@ -200,10 +200,10 @@ fn classified_offer_renders_in_every_selection_state() {
                 slide.update(&mut app, |slide, ctx| slide.handle_action(&action, ctx));
             }
 
-            // "Get Warping" on the primary raises the auth prompt bar, which
+            // "Get Hiveing" on the primary raises the auth prompt bar, which
             // renders stacked over the slide.
             slide.update(&mut app, |slide, ctx| {
-                slide.handle_action(&OfferSlideAction::GetWarping, ctx)
+                slide.handle_action(&OfferSlideAction::GetHiveing, ctx)
             });
             assert!(
                 slide.read(&app, |slide, _| slide.show_auth_prompt_bar),
@@ -215,7 +215,7 @@ fn classified_offer_renders_in_every_selection_state() {
 }
 
 /// Selecting the primary card must not open the upgrade page; only "Get
-/// Warping" does.
+/// Hiveing" does.
 #[test]
 fn selecting_the_primary_card_does_not_launch_upgrade() {
     App::test((), |mut app| async move {
@@ -241,7 +241,7 @@ fn selecting_the_primary_card_does_not_launch_upgrade() {
         assert!(!slide.read(&app, |slide, _| slide.show_auth_prompt_bar));
 
         slide.update(&mut app, |slide, ctx| {
-            slide.handle_action(&OfferSlideAction::GetWarping, ctx)
+            slide.handle_action(&OfferSlideAction::GetHiveing, ctx)
         });
         assert!(slide.read(&app, |slide, _| slide.show_auth_prompt_bar));
     });
@@ -278,7 +278,7 @@ fn arrow_keys_move_through_both_options() {
 }
 
 #[test]
-fn get_warping_on_set_up_later_emits_exactly_one_event() {
+fn get_hiveing_on_set_up_later_emits_exactly_one_event() {
     App::test((), |mut app| async move {
         app.add_singleton_model(|_| Appearance::mock());
         app.update(MockTelemetryContextProvider::register);
@@ -304,7 +304,7 @@ fn get_warping_on_set_up_later_emits_exactly_one_event() {
 
         slide.update(&mut app, |slide, ctx| {
             slide.handle_action(&OfferSlideAction::SelectSetUpLater, ctx);
-            slide.handle_action(&OfferSlideAction::GetWarping, ctx);
+            slide.handle_action(&OfferSlideAction::GetHiveing, ctx);
         });
 
         let recorded = events.borrow().clone();

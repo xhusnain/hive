@@ -1,11 +1,11 @@
-use warp_completer::ParsedTokensSnapshot;
-use warp_completer::util::parse_current_commands_and_tokens;
+use hive_completer::ParsedTokensSnapshot;
+use hive_completer::util::parse_current_commands_and_tokens;
 
 use super::*;
 use crate::test_utils::CompletionContext;
 
 async fn mock_parsed_input_token(buffer_text: String) -> ParsedTokensSnapshot {
-    warp_features::mark_initialized();
+    hive_features::mark_initialized();
     let completion_context = CompletionContext::new();
     parse_current_commands_and_tokens(buffer_text, &completion_context).await
 }
@@ -37,7 +37,7 @@ async fn one_off_keyword_short_circuits() {
     clear_all_token_descriptions(&mut token);
     assert!(is_likely_shell_command(&token, word_tokens_count).await);
 
-    let mut token = mock_parsed_input_token("warp agent run".to_string()).await;
+    let mut token = mock_parsed_input_token("hive agent run".to_string()).await;
     let word_tokens_count = token.parsed_tokens.len();
     clear_all_token_descriptions(&mut token);
     assert!(is_likely_shell_command(&token, word_tokens_count).await);

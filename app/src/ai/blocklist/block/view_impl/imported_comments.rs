@@ -1,6 +1,6 @@
-use warpui::elements::{CrossAxisAlignment, Flex, ParentElement};
-use warpui::prelude::ChildView;
-use warpui::{AppContext, Element};
+use hiveui::elements::{CrossAxisAlignment, Flex, ParentElement};
+use hiveui::prelude::ChildView;
+use hiveui::{AppContext, Element};
 
 use crate::ai::blocklist::block::ImportedCommentGroup;
 

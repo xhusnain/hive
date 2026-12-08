@@ -1,22 +1,22 @@
 use ai::skills::{SkillProvider, SkillReference, SkillScope};
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::item::SearchItem;
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::item::SearchItem;
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, Highlight, ParentElement, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::Keystroke;
-use warpui::scene::{CornerRadius, Radius};
-use warpui::text_layout::ClipConfig;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::Keystroke;
+use hiveui::scene::{CornerRadius, Radius};
+use hiveui::text_layout::ClipConfig;
+use hiveui::{
     AppContext, Element, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _,
 };
 
@@ -217,11 +217,11 @@ impl SearchItem for SkillSearchItem {
 
         // Use icon_override if set (e.g. Figma skills), otherwise derive from provider.
         let icon = if let Some(override_icon) = self.icon_override {
-            override_icon.to_warpui_icon(icon_color).finish()
+            override_icon.to_hiveui_icon(icon_color).finish()
         } else {
             self.provider
                 .icon()
-                .to_warpui_icon(self.provider.icon_fill(icon_color))
+                .to_hiveui_icon(self.provider.icon_fill(icon_color))
                 .finish()
         };
 

@@ -8,7 +8,7 @@ use std::future::Future;
 use ai::llm_id::LLMId;
 #[cfg(not(target_family = "wasm"))]
 use ai_types::{AIConversationId, AmbientAgentTaskId};
-use warpui::{AppContext, EntityId, SingletonEntity as _};
+use hiveui::{AppContext, EntityId, SingletonEntity as _};
 #[cfg(not(target_family = "wasm"))]
 use {
     crate::ai::ambient_agents::task::normalize_orchestrator_agent_name,

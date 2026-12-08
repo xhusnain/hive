@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Error, Result, anyhow};
-use warp_errors::report_if_error;
-use warpui::ModelSpawner;
-use warpui::r#async::executor::Background;
+use hive_errors::report_if_error;
+use hiveui::ModelSpawner;
+use hiveui::r#async::executor::Background;
 
 use super::save_coordinator::{SaveCoordinator, SaveOperation, final_save_budget};
 use super::transcript_persistence::UploadedTranscriptUsage;

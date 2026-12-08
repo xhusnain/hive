@@ -1,6 +1,6 @@
 use secret_redaction::SecretLevel;
 use string_offset::StringRange;
-use warpui::EntityId;
+use hiveui::EntityId;
 
 use crate::ai::blocklist::block::TextLocation;
 #[derive(Clone, Debug)]

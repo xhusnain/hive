@@ -10,9 +10,9 @@ use futures::future::join_all;
 use mime_guess::from_path;
 use tokio::fs;
 use tokio_util::io::StreamReader;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_client::HttpStatusError;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_client::HttpStatusError;
 
 use crate::ai::agent_sdk::retry::with_bounded_retry;
 use crate::ai::ambient_agents::task::{AttachmentInput, TaskAttachment};

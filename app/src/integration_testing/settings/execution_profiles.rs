@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use cloud_object_models::{AIExecutionProfile, ActionPermission};
-use warpui::{App, EntityId, SingletonEntity};
+use hiveui::{App, EntityId, SingletonEntity};
 
 use crate::ai::execution_profiles::ExecutionProfileId;
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;

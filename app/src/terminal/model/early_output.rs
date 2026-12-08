@@ -3,14 +3,14 @@ use std::mem;
 
 use pathfinder_color::ColorU;
 use string_offset::CharOffset;
-use warp_core::safe_debug;
-use warp_errors::report_error;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::image_map::StoredImageMetadata;
-use warp_terminal::model::iterm_image::ITermImage;
-use warp_terminal::model::kitty::{KittyAction, KittyResponse};
-use warp_terminal::model::selection::ScrollDelta;
-use warp_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior, ansi};
+use hive_core::safe_debug;
+use hive_errors::report_error;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::image_map::StoredImageMetadata;
+use hive_terminal::model::iterm_image::ITermImage;
+use hive_terminal::model::kitty::{KittyAction, KittyResponse};
+use hive_terminal::model::selection::ScrollDelta;
+use hive_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior, ansi};
 
 use super::block::Block;
 use super::blocks::BlockList;
@@ -25,17 +25,17 @@ mod tests;
 /// The approach we're using to detect user typeahead.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum TypeaheadMode {
-    /// The shell reports its input buffer to Warp, and we use that for typeahead.
+    /// The shell reports its input buffer to Hive, and we use that for typeahead.
     ShellReported,
-    /// Warp matches user input against characters echoed to the PTY to estimate typeahead.
+    /// Hive matches user input against characters echoed to the PTY to estimate typeahead.
     /// This is only used on bash 3.2 and should be removed if we stop supporting
     /// such old bash versions.
     InputMatching,
 }
 
-/// Model for "early" terminal output. Early output is output that Warp receives
+/// Model for "early" terminal output. Early output is output that Hive receives
 /// from the PTY while no block is running. In concrete terms, it's output received
-/// after a `BlockFinished` hook but before Warp has written the next command from
+/// after a `BlockFinished` hook but before Hive has written the next command from
 /// the input editor to the PTY.
 ///
 /// This output belongs to one of two categories:
@@ -151,8 +151,8 @@ impl EarlyOutput {
                 full: ("Matched {ch:?} as typeahead")
             );
 
-            if warp_core::channel::ChannelState::channel()
-                == warp_core::channel::Channel::Integration
+            if hive_core::channel::ChannelState::channel()
+                == hive_core::channel::Channel::Integration
             {
                 log::info!(
                     "Sending input-matched typeahead event for {:?}",
@@ -170,8 +170,8 @@ impl EarlyOutput {
     /// internal count is then updated to match the new typeahead length.
     pub fn advance_typeahead(&mut self) -> Option<(&str, CharOffset)> {
         if self.typeahead.is_empty() {
-            if warp_core::channel::ChannelState::channel()
-                == warp_core::channel::Channel::Integration
+            if hive_core::channel::ChannelState::channel()
+                == hive_core::channel::Channel::Integration
             {
                 log::warn!("Tried to advance typeahead, but it was empty");
             }
@@ -209,9 +209,9 @@ impl EarlyOutput {
             // For most user-entered commands, we know when to switch from background
             // output to the active block's command grid because the input editor
             // marks the block as started right before it sends the command to the pty.
-            // When the command doesn't come from Warp, however, the active block isn't
+            // When the command doesn't come from Hive, however, the active block isn't
             // started until we receive the preexec hook. At this point, the shell has
-            // already written the command to the pty, resulting in Warp treating it as
+            // already written the command to the pty, resulting in Hive treating it as
             // background output.
             // We can't correctly identify the command in advance when this happens, so
             // instead we fix the block list afterwards.
@@ -323,8 +323,8 @@ impl ansi::Handler for EarlyOutputHandler<'_> {
     /// information, such as when the shell reports its input buffer.
     fn input_buffer(&mut self, data: ansi::InputBufferValue) {
         if data.buffer.is_empty() {
-            if warp_core::channel::ChannelState::channel()
-                == warp_core::channel::Channel::Integration
+            if hive_core::channel::ChannelState::channel()
+                == hive_core::channel::Channel::Integration
             {
                 log::info!("Ignoring empty input buffer");
             }
@@ -345,8 +345,8 @@ impl ansi::Handler for EarlyOutputHandler<'_> {
         let me = self.inner();
         if me.mode == TypeaheadMode::ShellReported {
             me.typeahead = data.buffer;
-            if warp_core::channel::ChannelState::channel()
-                == warp_core::channel::Channel::Integration
+            if hive_core::channel::ChannelState::channel()
+                == hive_core::channel::Channel::Integration
             {
                 log::info!(
                     "Sending shell-reported typeahead event for {:?}",
@@ -451,11 +451,11 @@ impl ansi::Handler for EarlyOutputHandler<'_> {
         delegate!(self.set_cursor_shape(shape));
     }
 
-    fn goto(&mut self, row: warp_terminal::model::index::VisibleRow, col: usize) {
+    fn goto(&mut self, row: hive_terminal::model::index::VisibleRow, col: usize) {
         delegate!(self.goto(row, col));
     }
 
-    fn goto_line(&mut self, row: warp_terminal::model::index::VisibleRow) {
+    fn goto_line(&mut self, row: hive_terminal::model::index::VisibleRow) {
         delegate!(self.goto_line(row));
     }
 

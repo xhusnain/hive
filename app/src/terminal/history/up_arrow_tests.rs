@@ -4,8 +4,8 @@ use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
 use chrono::{Duration, Local};
 use settings::Setting;
-use warp_core::SessionId;
-use warpui::{App, AppContext, EntityId, SingletonEntity};
+use hive_core::SessionId;
+use hiveui::{App, AppContext, EntityId, SingletonEntity};
 
 use super::{UpArrowHistoryConfig, prompt_history_for_terminal_surface};
 use crate::ai::agent::AIAgentExchangeId;

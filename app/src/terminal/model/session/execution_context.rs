@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
-use ai_types::{WarpAiExecutionContext, WarpAiOsContext};
+use ai_types::{HiveAiExecutionContext, HiveAiOsContext};
 
 use crate::terminal::model::session::Session;
 
 /// Build the execution context that describes the given session.
-pub fn execution_context_for_session(session: &Arc<Session>) -> WarpAiExecutionContext {
-    WarpAiExecutionContext {
-        os: WarpAiOsContext {
+pub fn execution_context_for_session(session: &Arc<Session>) -> HiveAiExecutionContext {
+    HiveAiExecutionContext {
+        os: HiveAiOsContext {
             category: session.host_info().os_category.clone(),
             distribution: session.host_info().linux_distribution.clone(),
         },

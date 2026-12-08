@@ -1,4 +1,4 @@
-use warp_search_core::item::SearchItem;
+use hive_search_core::item::SearchItem;
 
 use super::DiffSetSearchItem;
 use crate::code_review::diff_state::DiffMode;

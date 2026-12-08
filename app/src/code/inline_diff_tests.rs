@@ -4,11 +4,11 @@ use std::sync::Arc;
 
 use ai::diff_validation::DiffDelta;
 use line_ending::LineEnding;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::content::buffer::InitialBufferState;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warpui::App;
-use warpui::platform::WindowStyle;
+use hive_core::ui::appearance::Appearance;
+use hive_editor::content::buffer::InitialBufferState;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hiveui::App;
+use hiveui::platform::WindowStyle;
 
 use super::*;
 use crate::AuthStateProvider;

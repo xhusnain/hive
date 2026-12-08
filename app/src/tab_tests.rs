@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warpui::platform::keyboard::KeyCode;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hiveui::platform::keyboard::KeyCode;
 
 use super::{
     SelectedTabColor, ShortcutModifierKind, TAB_ACTIVATE_BINDING_NAMES,

@@ -5,13 +5,13 @@ use std::sync::MutexGuard;
 use pathfinder_geometry::vector::Vector2F;
 use serde::{Deserialize, Serialize};
 use sum_tree::{Cursor, SeekBias};
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::index::Point as IndexPoint;
-use warp_terminal::model::selection::SelectionPoint;
-use warpui::elements::ClippedScrollStateHandle;
-use warpui::units::{IntoLines, IntoPixels, Lines, Pixels};
-use warpui::{AppContext, ModelHandle};
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::index::Point as IndexPoint;
+use hive_terminal::model::selection::SelectionPoint;
+use hiveui::elements::ClippedScrollStateHandle;
+use hiveui::units::{IntoLines, IntoPixels, Lines, Pixels};
+use hiveui::{AppContext, ModelHandle};
 
 use super::block_list_element::{
     GridType, SnackbarHeader, SnackbarHeaderState, SnackbarPoint, VisibleItem,

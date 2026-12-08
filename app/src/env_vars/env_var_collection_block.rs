@@ -5,18 +5,18 @@ use std::sync::Arc;
 use lazy_static::lazy_static;
 use parking_lot::RwLock;
 use settings::Setting as _;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::semantic_selection::SemanticSelection;
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, Clipped, Container, CornerRadius, CrossAxisAlignment, Flex, FormattedTextElement,
     MouseStateHandle, ParentElement, Radius, SavePosition, SelectableArea, SelectionHandle,
     get_rich_content_position_id,
 };
-use warpui::keymap::{FixedBinding, Keystroke};
-use warpui::{
+use hiveui::keymap::{FixedBinding, Keystroke};
+use hiveui::{
     AppContext, Element, Entity, EntityId, FocusContext, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
@@ -118,7 +118,7 @@ pub struct EnvVarCollectionBlock {
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([
         FixedBinding::new(

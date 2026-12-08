@@ -4,14 +4,14 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use ai_types::AIConversationId;
-use warp_cli::agent::Harness;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockId;
-use warpui::elements::Align;
-use warpui::prelude::{Empty, Vector2F};
-use warpui::{
+use hive_cli::agent::Harness;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockId;
+use hiveui::elements::Align;
+use hiveui::prelude::{Empty, Vector2F};
+use hiveui::{
     AppContext, Element, EntityId, ModelHandle, SingletonEntity, ViewContext, ViewHandle,
 };
 
@@ -966,7 +966,7 @@ impl TerminalView {
     /// Prefers cloud `AmbientAgentTask` data when this terminal view has an
     /// associated task ID. Otherwise falls back to populating the panel from
     /// the active local `AIConversation`, so the same panel can surface
-    /// conversation metadata for non-cloud Warp Agent runs (APP-3595).
+    /// conversation metadata for non-cloud Hive Agent runs (APP-3595).
     pub(in crate::terminal::view) fn fetch_and_update_conversation_details_panel(
         &mut self,
         ctx: &mut ViewContext<Self>,

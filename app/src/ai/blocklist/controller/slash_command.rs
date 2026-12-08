@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use ai_types::{AIConversationId, EntrypointType};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use super::response_stream::RecoveryBudget;
 use super::{

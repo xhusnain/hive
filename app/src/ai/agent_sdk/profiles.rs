@@ -1,9 +1,9 @@
 use cloud_objects::ids::SyncId;
 use comfy_table::Cell;
 use serde::Serialize;
-use warp_cli::GlobalOptions;
-use warp_cli::agent::AgentProfileCommand;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_cli::GlobalOptions;
+use hive_cli::agent::AgentProfileCommand;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::ai::agent_sdk::output::{self, TableFormat};
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
@@ -53,12 +53,12 @@ impl ProfilesCommandRunner {
 
             output::print_list(profiles, global_options.output_format);
 
-            ctx.terminate_app(warpui::platform::TerminationMode::ForceTerminate, None);
+            ctx.terminate_app(hiveui::platform::TerminationMode::ForceTerminate, None);
         });
     }
 }
 
-impl warpui::Entity for ProfilesCommandRunner {
+impl hiveui::Entity for ProfilesCommandRunner {
     type Event = ();
 }
 impl SingletonEntity for ProfilesCommandRunner {}

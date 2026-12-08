@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::fmt;
 
-use warpui::Action;
+use hiveui::Action;
 
 use crate::WorkspaceAction;
 use crate::server::telemetry::AddTabWithShellSource;

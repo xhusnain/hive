@@ -12,10 +12,10 @@ use ai_types::{AIConversationId, AmbientAgentTaskId, TaskId};
 use chrono::Local;
 use cloud_objects::ids::ServerId;
 use uuid::Uuid;
-use warp_features::FeatureFlag;
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use warp_multi_agent_api::{AgentType, response_event};
-use warpui::{App, ModelHandle, SingletonEntity, ViewHandle};
+use hive_features::FeatureFlag;
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hive_multi_agent_api::{AgentType, response_event};
+use hiveui::{App, ModelHandle, SingletonEntity, ViewHandle};
 
 use super::response_stream::{PendingResume, RecoveryBudget};
 use crate::ai::agent::{
@@ -46,8 +46,8 @@ use crate::workspaces::workspace::{
 
 /// A workload identity provider resource name shaped like a real one, used only to satisfy
 /// [`current_geap_policy_for_any_team`]'s non-empty-audience check.
-const GEAP_TEST_AUDIENCE: &str = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/warp-pool/providers/warp-provider";
-const GEAP_TEST_SA_EMAIL: &str = "warp-geap@test-project.iam.gserviceaccount.com";
+const GEAP_TEST_AUDIENCE: &str = "//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/hive-pool/providers/hive-provider";
+const GEAP_TEST_SA_EMAIL: &str = "hive-geap@test-project.iam.gserviceaccount.com";
 
 fn new_ambient_agent_task_id() -> AmbientAgentTaskId {
     Uuid::new_v4().to_string().parse().unwrap()
@@ -119,8 +119,8 @@ fn register_mock_response_stream(
     })
 }
 
-fn stream_init_event(request_id: &str) -> warp_multi_agent_api::ResponseEvent {
-    warp_multi_agent_api::ResponseEvent {
+fn stream_init_event(request_id: &str) -> hive_multi_agent_api::ResponseEvent {
+    hive_multi_agent_api::ResponseEvent {
         r#type: Some(response_event::Type::Init(response_event::StreamInit {
             request_id: request_id.to_string(),
             conversation_id: "test-server-conversation".to_string(),
@@ -129,8 +129,8 @@ fn stream_init_event(request_id: &str) -> warp_multi_agent_api::ResponseEvent {
     }
 }
 
-fn stream_client_actions_event() -> warp_multi_agent_api::ResponseEvent {
-    warp_multi_agent_api::ResponseEvent {
+fn stream_client_actions_event() -> hive_multi_agent_api::ResponseEvent {
+    hive_multi_agent_api::ResponseEvent {
         r#type: Some(response_event::Type::ClientActions(
             response_event::ClientActions { actions: vec![] },
         )),
@@ -356,7 +356,7 @@ fn input_for_query_seeds_query_mode_and_agent_from_the_base() {
             let active_session = controller.as_ref(ctx).active_session.clone();
             let task_id = TaskId::new("test-task".to_owned());
 
-            let base = BaseUserQuery::from_proto(warp_multi_agent_api::request::input::UserQuery {
+            let base = BaseUserQuery::from_proto(hive_multi_agent_api::request::input::UserQuery {
                 query: "/plan from the server".to_owned(),
                 intended_agent: AgentType::Cli.into(),
                 ..Default::default()
@@ -458,7 +458,7 @@ fn mock_response_stream_updates_history_through_controller() {
         stream.update(&mut app, |stream, ctx| {
             stream.emit_response_event_for_test(stream_init_event("test-request"), ctx);
             stream.emit_response_event_for_test(
-                warp_multi_agent_api::ResponseEvent {
+                hive_multi_agent_api::ResponseEvent {
                     r#type: Some(response_event::Type::Finished(
                         response_event::StreamFinished {
                             reason: Some(response_event::stream_finished::Reason::Done(
@@ -542,7 +542,7 @@ fn explicit_stream_finished_failures_are_classified_without_init() {
             let (conversation_id, stream) = register_mock_response_stream(&terminal, &mut app);
             stream.update(&mut app, |stream, ctx| {
                 stream.emit_response_event_for_test(
-                    warp_multi_agent_api::ResponseEvent {
+                    hive_multi_agent_api::ResponseEvent {
                         r#type: Some(response_event::Type::Finished(
                             response_event::StreamFinished {
                                 reason: Some(reason),
@@ -1083,7 +1083,7 @@ mod hooks {
     use ai::hooks::test_util::{test_binding, test_source_id};
     use ai::hooks::{FollowUpChainId, HookBoundary, HookPayload, PromptProvenance, TurnStopStatus};
     use ai_types::AIConversationId;
-    use warpui::{App, SingletonEntity};
+    use hiveui::{App, SingletonEntity};
 
     use super::{register_mock_response_stream, stream_init_event};
     use crate::ai::agent::AIAgentInput;
@@ -1348,7 +1348,7 @@ mod hooks {
                         .unwrap()
                         .set_status_for_test(ConversationStatus::Success);
                 });
-                controller.dispatch_queued_warp_agent_prompt(conversation_id, None, ctx);
+                controller.dispatch_queued_hive_agent_prompt(conversation_id, None, ctx);
             });
             settle(&mut app, |_| fired(&hooks).len() == 2).await;
             let envelope = hooks.adapter.encoded_envelopes()[1].clone();

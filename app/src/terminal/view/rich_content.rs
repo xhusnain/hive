@@ -1,7 +1,7 @@
 use ai_types::AIConversationId;
-use warp_terminal::model::BlockIndex;
-use warpui::prelude::ChildView;
-use warpui::{Element, EntityId, View, ViewContext, ViewHandle};
+use hive_terminal::model::BlockIndex;
+use hiveui::prelude::ChildView;
+use hiveui::{Element, EntityId, View, ViewContext, ViewHandle};
 
 use super::{InitStepBlock, InitStepKind};
 use crate::ai::agent::AIAgentExchangeId;
@@ -19,7 +19,7 @@ use crate::terminal::view::init_environment::InitEnvironmentBlock;
 use crate::terminal::view::ssh_remote_server_choice_view::SshRemoteServerChoiceView;
 use crate::terminal::view::ssh_remote_server_failed_banner::SshRemoteServerFailedBanner;
 use crate::terminal::view::ssh_tmux_deprecation_banner::SshTmuxDeprecationBanner;
-use crate::terminal::warpify::success_block::WarpifySuccessBlock;
+use crate::terminal::hiveify::success_block::HiveifySuccessBlock;
 
 /// Specifies where to insert rich content in the blocklist.
 #[derive(Clone, Copy, Debug)]
@@ -249,8 +249,8 @@ pub enum RichContentMetadata {
     SshTmuxDeprecationBanner {
         handle: ViewHandle<SshTmuxDeprecationBanner>,
     },
-    WarpifySuccessBlock {
-        bootstrap_success_block_handle: ViewHandle<WarpifySuccessBlock>,
+    HiveifySuccessBlock {
+        bootstrap_success_block_handle: ViewHandle<HiveifySuccessBlock>,
     },
     TelemetryBanner {
         telemetry_banner_handle: ViewHandle<TelemetryBanner>,

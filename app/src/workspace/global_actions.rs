@@ -2,11 +2,11 @@ use std::path::PathBuf;
 
 use ::settings::ToggleableSetting;
 use ai_types::AIConversationId;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_errors::report_error;
-use warp_graphql::mutations::create_anonymous_user::AnonymousUserType;
-use warpui::windowing::WindowManager;
-use warpui::{AppContext, SingletonEntity, TypedActionView};
+use hive_core::execution_mode::AppExecutionMode;
+use hive_errors::report_error;
+use hive_graphql::mutations::create_anonymous_user::AnonymousUserType;
+use hiveui::windowing::WindowManager;
+use hiveui::{AppContext, SingletonEntity, TypedActionView};
 
 use crate::ai::agent::AIAgentExchangeId;
 use crate::app_state::get_app_state;
@@ -187,7 +187,7 @@ fn create_anonymous_user(_: &(), ctx: &mut AppContext) {
     let auth_client =
         ServerApiProvider::handle(ctx).read(ctx, |provider, _ctx| provider.get_auth_client());
     let result =
-        warpui::r#async::block_on(auth_client.create_anonymous_user(None, anonymous_user_type));
+        hiveui::r#async::block_on(auth_client.create_anonymous_user(None, anonymous_user_type));
     match result {
         Ok(user) => log::info!("Successfully created anonymous user {user:?}"),
         Err(err) => report_error!(err.context("Failed to create anonymous user")),

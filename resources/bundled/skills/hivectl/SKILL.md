@@ -5,44 +5,44 @@ description: Control and inspect the currently running local Hive application wi
 
 # Hive Control
 
-Use `{{warpctrl_binary_name}}` to inspect or control the already-running local Hive application that provided this skill. The command name and wrapper path in this skill are injected for the current Hive channel, so do not inspect running processes or guess which channel is active.
+Use `{{hivectrl_binary_name}}` to inspect or control the already-running local Hive application that provided this skill. The command name and wrapper path in this skill are injected for the current Hive channel, so do not inspect running processes or guess which channel is active.
 
-Prefer `{{warpctrl_binary_name}}` when the requested action changes Hive itself rather than the user's project or operating system. Examples include creating a Hive tab, splitting a pane, staging text in Hive's input, opening Hive settings, or focusing a Hive window.
+Prefer `{{hivectrl_binary_name}}` when the requested action changes Hive itself rather than the user's project or operating system. Examples include creating a Hive tab, splitting a pane, staging text in Hive's input, opening Hive settings, or focusing a Hive window.
 
 ## How to invoke Hive Control
 
 Hive Control is bundled into the Hive application. It is not a separate standalone binary; it is a hidden control mode served by the running Hive process.
 
-- Command for the current Hive channel: `{{warpctrl_binary_name}}`
-- Bundled wrapper for the current Hive channel: `{{warpctrl_wrapper_path}}`
-- Optional PATH symlink: `/usr/local/bin/{{warpctrl_binary_name}}`
+- Command for the current Hive channel: `{{hivectrl_binary_name}}`
+- Bundled wrapper for the current Hive channel: `{{hivectrl_wrapper_path}}`
+- Optional PATH symlink: `/usr/local/bin/{{hivectrl_binary_name}}`
 
 ### Ensure the command is available
 
 Before invoking Hive Control for the first time in a task, prefer the shortest available path and avoid unnecessary setup research:
 
-1. If `command -v {{warpctrl_binary_name}}` succeeds, use `{{warpctrl_binary_name}}` for the rest of the task. Do not inspect the bundled wrapper or verify the symlink unless a later command fails.
-2. If `command -v {{warpctrl_binary_name}}` fails, verify that `{{warpctrl_wrapper_path}}` exists and is executable. If it is missing, tell the user that this Hive build does not contain the expected wrapper and stop.
-3. Inspect `/usr/local/bin/{{warpctrl_binary_name}}`. Treat setup as complete only when it is a symlink that resolves to the exact `{{warpctrl_wrapper_path}}` bundled wrapper.
-4. If the expected symlink is missing, broken, or points elsewhere, use the `ask_user_question` tool to ask whether the user wants to install it at `/usr/local/bin/{{warpctrl_binary_name}}` pointing to `{{warpctrl_wrapper_path}}`. Offer **Install command** as the recommended option and **Not now** as the alternative. Do not create or replace a symlink without an affirmative response.
-5. After approval, create or update only the expected symlink by running `ln -sf "{{warpctrl_wrapper_path}}" "/usr/local/bin/{{warpctrl_binary_name}}"`. Try without elevation first. If macOS permissions prevent the change, run that same command through `osascript` with administrator privileges; never request or expose the user's password directly.
-6. Verify the result with `command -v {{warpctrl_binary_name}}`, `readlink /usr/local/bin/{{warpctrl_binary_name}}`, and `{{warpctrl_binary_name}} app version`.
+1. If `command -v {{hivectrl_binary_name}}` succeeds, use `{{hivectrl_binary_name}}` for the rest of the task. Do not inspect the bundled wrapper or verify the symlink unless a later command fails.
+2. If `command -v {{hivectrl_binary_name}}` fails, verify that `{{hivectrl_wrapper_path}}` exists and is executable. If it is missing, tell the user that this Hive build does not contain the expected wrapper and stop.
+3. Inspect `/usr/local/bin/{{hivectrl_binary_name}}`. Treat setup as complete only when it is a symlink that resolves to the exact `{{hivectrl_wrapper_path}}` bundled wrapper.
+4. If the expected symlink is missing, broken, or points elsewhere, use the `ask_user_question` tool to ask whether the user wants to install it at `/usr/local/bin/{{hivectrl_binary_name}}` pointing to `{{hivectrl_wrapper_path}}`. Offer **Install command** as the recommended option and **Not now** as the alternative. Do not create or replace a symlink without an affirmative response.
+5. After approval, create or update only the expected symlink by running `ln -sf "{{hivectrl_wrapper_path}}" "/usr/local/bin/{{hivectrl_binary_name}}"`. Try without elevation first. If macOS permissions prevent the change, run that same command through `osascript` with administrator privileges; never request or expose the user's password directly.
+6. Verify the result with `command -v {{hivectrl_binary_name}}`, `readlink /usr/local/bin/{{hivectrl_binary_name}}`, and `{{hivectrl_binary_name}} app version`.
 
-If the user chooses **Not now**, do not create the symlink. Use the bundled wrapper at `{{warpctrl_wrapper_path}}` directly for the current task.
+If the user chooses **Not now**, do not create the symlink. Use the bundled wrapper at `{{hivectrl_wrapper_path}}` directly for the current task.
 
 The Hive UI also exposes **Install Hive Control CLI globally for use outside of Hive** and **Undo global Hive Control CLI installation** in the Command Palette and an install control under **Settings > Scripting**.
 
 ## Workflow
 
-Always prefer discovering commands from `{{warpctrl_binary_name}}` itself rather than guessing or inventing them. The CLI provides full help and an action catalog that is the authoritative source of truth for what the installed build supports.
+Always prefer discovering commands from `{{hivectrl_binary_name}}` itself rather than guessing or inventing them. The CLI provides full help and an action catalog that is the authoritative source of truth for what the installed build supports.
 
 ### Execute serially and validate results
 
-Run Hive Control commands serially. Never dispatch multiple `{{warpctrl_binary_name}}` commands through parallel shell-tool calls, even when the commands appear independent. They act on the same running app and may change the active target or the terminal context used to execute and observe later commands. For multi-step requests, prefer one shell-tool call that chains commands sequentially, or issue separate shell-tool calls one at a time.
+Run Hive Control commands serially. Never dispatch multiple `{{hivectrl_binary_name}}` commands through parallel shell-tool calls, even when the commands appear independent. They act on the same running app and may change the active target or the terminal context used to execute and observe later commands. For multi-step requests, prefer one shell-tool call that chains commands sequentially, or issue separate shell-tool calls one at a time.
 
-After an action that creates, activates, navigates, or focuses a window, tab, pane, session, or surface, do not assume the active target is unchanged. Use explicit selectors for later commands when exact targeting matters, or rerun `{{warpctrl_binary_name}} app active` before continuing.
+After an action that creates, activates, navigates, or focuses a window, tab, pane, session, or surface, do not assume the active target is unchanged. Use explicit selectors for later commands when exact targeting matters, or rerun `{{hivectrl_binary_name}} app active` before continuing.
 
-Validate that each result corresponds to the command that was invoked. If output describes a different action, reports an unexpected instance or channel, or otherwise conflicts with the request, stop and rerun `{{warpctrl_binary_name}} instance list` serially before retrying. Do not report success until the requested final state has been verified when a corresponding `list`, `inspect`, or `get` command is available.
+Validate that each result corresponds to the command that was invoked. If output describes a different action, reports an unexpected instance or channel, or otherwise conflicts with the request, stop and rerun `{{hivectrl_binary_name}} instance list` serially before retrying. Do not report success until the requested final state has been verified when a corresponding `list`, `inspect`, or `get` command is available.
 
 ### Route by intent
 
@@ -58,7 +58,7 @@ Before discovering commands, route the request to the narrowest matching top-lev
 1. Discover running Hive instances from the current Hive channel:
 
    ```sh
-   {{warpctrl_binary_name}} instance list
+   {{hivectrl_binary_name}} instance list
    ```
 
 2. If exactly one same-channel instance is running, commands select it automatically. If multiple same-channel instances are running, select one explicitly with `--instance <instance_id>` or `--pid <pid>`.
@@ -66,78 +66,78 @@ Before discovering commands, route the request to the narrowest matching top-lev
 3. Discover the exact command and parameters from the routed group instead of guessing. This is the preferred source of truth for the available command surface:
 
    ```sh
-   {{warpctrl_binary_name}} help
-   {{warpctrl_binary_name}} <group> help
-   {{warpctrl_binary_name}} <group> <command> --help
+   {{hivectrl_binary_name}} help
+   {{hivectrl_binary_name}} <group> help
+   {{hivectrl_binary_name}} <group> <command> --help
    ```
 
    Only when no dedicated group matches, inspect the generic action catalog:
 
    ```sh
-   {{warpctrl_binary_name}} action list
-   {{warpctrl_binary_name}} action inspect <action.name>
+   {{hivectrl_binary_name}} action list
+   {{hivectrl_binary_name}} action inspect <action.name>
    ```
 
 4. Inspect the active target chain or list the relevant targets before changing them:
 
    ```sh
-   {{warpctrl_binary_name}} app active
-   {{warpctrl_binary_name}} window list
-   {{warpctrl_binary_name}} tab list
-   {{warpctrl_binary_name}} pane list
-   {{warpctrl_binary_name}} session list
+   {{hivectrl_binary_name}} app active
+   {{hivectrl_binary_name}} window list
+   {{hivectrl_binary_name}} tab list
+   {{hivectrl_binary_name}} pane list
+   {{hivectrl_binary_name}} session list
    ```
 
 5. Invoke the narrowest action that satisfies the request, then verify the result with the corresponding `list`, `inspect`, or `get` command when useful.
 
 ## Common actions
 
-These are frequently used commands that are safe to invoke directly. For less common commands, route by intent and use `{{warpctrl_binary_name}} <group> help` or `{{warpctrl_binary_name}} <group> <command> --help` to discover the exact syntax supported by the running build. Inspect the generic action catalog only when no dedicated group matches.
+These are frequently used commands that are safe to invoke directly. For less common commands, route by intent and use `{{hivectrl_binary_name}} <group> help` or `{{hivectrl_binary_name}} <group> <command> --help` to discover the exact syntax supported by the running build. Inspect the generic action catalog only when no dedicated group matches.
 
 ```sh
 # Create and manage tabs and panes
-{{warpctrl_binary_name}} tab create
-{{warpctrl_binary_name}} tab create --type agent
-{{warpctrl_binary_name}} tab rename "server logs"
-{{warpctrl_binary_name}} pane split --direction right
-{{warpctrl_binary_name}} pane navigate --direction next
+{{hivectrl_binary_name}} tab create
+{{hivectrl_binary_name}} tab create --type agent
+{{hivectrl_binary_name}} tab rename "server logs"
+{{hivectrl_binary_name}} pane split --direction right
+{{hivectrl_binary_name}} pane navigate --direction next
 
 # Stage text in Hive's input without submitting it
-{{warpctrl_binary_name}} input insert "git status"
-{{warpctrl_binary_name}} input replace "cargo test"
+{{hivectrl_binary_name}} input insert "git status"
+{{hivectrl_binary_name}} input replace "cargo test"
 
 # Open or toggle Hive UI surfaces
-{{warpctrl_binary_name}} surface list
-{{warpctrl_binary_name}} surface settings open
-{{warpctrl_binary_name}} surface command-palette open --query "theme"
-{{warpctrl_binary_name}} surface command-search open
-{{warpctrl_binary_name}} surface theme-picker open
-{{warpctrl_binary_name}} surface keybindings open
-{{warpctrl_binary_name}} surface resource-center toggle
-{{warpctrl_binary_name}} surface project-explorer open
-{{warpctrl_binary_name}} surface global-search open
-{{warpctrl_binary_name}} surface conversation-list open
-{{warpctrl_binary_name}} surface code-review open
-{{warpctrl_binary_name}} surface left-panel toggle
-{{warpctrl_binary_name}} surface right-panel toggle
-{{warpctrl_binary_name}} surface vertical-tabs open
-{{warpctrl_binary_name}} surface agent-management open
+{{hivectrl_binary_name}} surface list
+{{hivectrl_binary_name}} surface settings open
+{{hivectrl_binary_name}} surface command-palette open --query "theme"
+{{hivectrl_binary_name}} surface command-search open
+{{hivectrl_binary_name}} surface theme-picker open
+{{hivectrl_binary_name}} surface keybindings open
+{{hivectrl_binary_name}} surface resource-center toggle
+{{hivectrl_binary_name}} surface project-explorer open
+{{hivectrl_binary_name}} surface global-search open
+{{hivectrl_binary_name}} surface conversation-list open
+{{hivectrl_binary_name}} surface code-review open
+{{hivectrl_binary_name}} surface left-panel toggle
+{{hivectrl_binary_name}} surface right-panel toggle
+{{hivectrl_binary_name}} surface vertical-tabs open
+{{hivectrl_binary_name}} surface agent-management open
 
 # Open a file in Hive
-{{warpctrl_binary_name}} file open ./src/main.rs --line 42
+{{hivectrl_binary_name}} file open ./src/main.rs --line 42
 
 # Inspect and update supported state
-{{warpctrl_binary_name}} theme get
-{{warpctrl_binary_name}} theme set "Dracula"
-{{warpctrl_binary_name}} appearance get
-{{warpctrl_binary_name}} setting list
-{{warpctrl_binary_name}} keybinding list
+{{hivectrl_binary_name}} theme get
+{{hivectrl_binary_name}} theme set "Dracula"
+{{hivectrl_binary_name}} appearance get
+{{hivectrl_binary_name}} setting list
+{{hivectrl_binary_name}} keybinding list
 ```
 
 Add `--output-format json` when structured output is easier to consume:
 
 ```sh
-{{warpctrl_binary_name}} --output-format json tab list
+{{hivectrl_binary_name}} --output-format json tab list
 ```
 
 ## Targeting
@@ -165,8 +165,8 @@ Use `surface list` before a walkthrough or multi-step UI workflow. It reports bo
 
 ## Manual setup and troubleshooting
 
-Hive Control availability depends on the build channel and the **Settings > Scripting** toggle. The final gate is the **Settings > Scripting** toggle. The installed `{{warpctrl_binary_name}}` wrapper invokes the matching channel-specific Hive executable.
+Hive Control availability depends on the build channel and the **Settings > Scripting** toggle. The final gate is the **Settings > Scripting** toggle. The installed `{{hivectrl_binary_name}}` wrapper invokes the matching channel-specific Hive executable.
 
-If `{{warpctrl_binary_name}} instance list` is empty, confirm that a compatible same-channel Hive app is running and Scripting is enabled. If a command reports multiple instances, rerun it with `--instance <instance_id>`.
+If `{{hivectrl_binary_name}} instance list` is empty, confirm that a compatible same-channel Hive app is running and Scripting is enabled. If a command reports multiple instances, rerun it with `--instance <instance_id>`.
 
-If the symlink is not on `PATH`, follow the confirmation-gated setup flow in **How to invoke Hive Control** or use `{{warpctrl_wrapper_path}}` directly.
+If the symlink is not on `PATH`, follow the confirmation-gated setup flow in **How to invoke Hive Control** or use `{{hivectrl_wrapper_path}}` directly.

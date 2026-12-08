@@ -24,7 +24,7 @@ async fn trims_idle_gaps_without_overlays_or_speedup() {
         eprintln!("skipped: ffmpeg is not available");
         return;
     }
-    let root = std::env::temp_dir().join(format!("warp-smart-cut-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("hive-smart-cut-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&root).unwrap();
     let input = root.join("source.mp4");
     let source = Command::new("ffmpeg")
@@ -119,7 +119,7 @@ async fn trims_idle_gaps_without_overlays_or_speedup() {
 #[test]
 fn removes_unclaimed_output_when_handle_is_dropped() {
     let path =
-        std::env::temp_dir().join(format!("warp-recording-drop-test-{}", std::process::id()));
+        std::env::temp_dir().join(format!("hive-recording-drop-test-{}", std::process::id()));
     std::fs::write(&path, b"video").unwrap();
     let handle = RecordingHandle {
         width: 1,
@@ -140,7 +140,7 @@ fn removes_unclaimed_output_when_handle_is_dropped() {
 #[test]
 fn removes_unclaimed_output_when_handle_is_dropped_windows() {
     let path =
-        std::env::temp_dir().join(format!("warp-recording-drop-test-{}", std::process::id()));
+        std::env::temp_dir().join(format!("hive-recording-drop-test-{}", std::process::id()));
     let log_path = path.with_extension("log");
     std::fs::write(&path, b"video").unwrap();
     std::fs::write(&log_path, b"log").unwrap();
@@ -168,7 +168,7 @@ fn removes_unclaimed_output_when_handle_is_dropped_macos() {
     // `any(linux, macos)`) must remove a handle's partial output when it is
     // abandoned without `Recorder::stop`.
     let path =
-        std::env::temp_dir().join(format!("warp-recording-drop-test-{}", std::process::id()));
+        std::env::temp_dir().join(format!("hive-recording-drop-test-{}", std::process::id()));
     std::fs::write(&path, b"video").unwrap();
     let handle = RecordingHandle {
         width: 1,
@@ -198,7 +198,7 @@ async fn start_reports_unsupported_when_ffmpeg_absent() {
     // SAFETY: these env mutations are process-local; this test runs in process
     // isolation under `cargo nextest`, so no other task observes them.
     unsafe {
-        std::env::remove_var("WARP_MOCK_RECORDER");
+        std::env::remove_var("HIVE_MOCK_RECORDER");
     }
     let saved_path = std::env::var_os("PATH");
     unsafe {

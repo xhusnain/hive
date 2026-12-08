@@ -1,8 +1,8 @@
 //! The tool name a Cursor-format hook matches on and sees as `tool_name`. Cursor's own names are
-//! used where a Warp action maps onto one of Cursor's tools; Warp-only tools get Warp-specific
+//! used where a Hive action maps onto one of Cursor's tools; Hive-only tools get Hive-specific
 //! names, which a `"*"` matcher still matches. Loading a skill from disk is a `Read` of its
 //! `SKILL.md`, because that is how a Cursor agent loads a skill and what Cursor scripts look for;
-//! a bundled skill has no file to read, so it keeps a Warp name.
+//! a bundled skill has no file to read, so it keeps a Hive name.
 
 use std::borrow::Cow;
 

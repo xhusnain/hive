@@ -2,10 +2,10 @@
 
 use ai::document::{AIDocumentId, AIDocumentVersion};
 use ai_types::AIConversationId;
-use warp_search_core::data_source::Query;
-use warp_search_core::mixer::SearchMixer;
-use warpui::elements::ChildView;
-use warpui::{Element, Entity, ModelHandle, View, ViewContext, ViewHandle};
+use hive_search_core::data_source::Query;
+use hive_search_core::mixer::SearchMixer;
+use hiveui::elements::ChildView;
+use hiveui::{Element, Entity, ModelHandle, View, ViewContext, ViewHandle};
 
 use crate::ai::blocklist::agent_view::AgentViewController;
 use crate::terminal::input::buffer_model::{InputBufferModel, InputBufferUpdateEvent};
@@ -140,7 +140,7 @@ impl View for InlinePlanMenuView {
         "InlinePlanMenuView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
         ChildView::new(&self.menu_view).finish()
     }
 }

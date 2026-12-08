@@ -7,13 +7,13 @@ use super::*;
 #[test]
 fn pill_bar_scrollable_finite_under_capped_drag_preview() {
     use pathfinder_geometry::vector::vec2f;
-    use warpui::elements::new_scrollable::{NewScrollable, SingleAxisConfig};
-    use warpui::elements::{
+    use hiveui::elements::new_scrollable::{NewScrollable, SingleAxisConfig};
+    use hiveui::elements::{
         ClippedScrollStateHandle, ConstrainedBox, Container, CrossAxisAlignment, Fill, Flex,
         MainAxisSize, ParentElement, Rect,
     };
-    use warpui::platform::WindowStyle;
-    use warpui::{
+    use hiveui::platform::WindowStyle;
+    use hiveui::{
         App, Element, Entity, Presenter, TypedActionView, View, ViewContext, WindowInvalidation,
     };
 
@@ -42,7 +42,7 @@ fn pill_bar_scrollable_finite_under_capped_drag_preview() {
             "DragPreviewTestView"
         }
 
-        fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+        fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
             // Overflowing content so the clipped scrollable has something to clip.
             let content = ConstrainedBox::new(Rect::new().finish())
                 .with_width(2000.)
@@ -136,7 +136,7 @@ fn pill_bar_data_layer_finds_restored_children_before_pane_creation() {
     use chrono::Utc;
     use persistence::model::{AgentConversation, AgentConversationData, AgentConversationRecord};
     use uuid::Uuid;
-    use warpui::App;
+    use hiveui::App;
 
     use crate::ai::blocklist::BlocklistAIHistoryModel;
     use crate::ai::blocklist::orchestration_topology::descendant_conversation_ids_in_spawn_order;
@@ -169,22 +169,22 @@ fn pill_bar_data_layer_finds_restored_children_before_pane_creation() {
                         autoexecute_override: None,
                         last_event_sequence: None,
                         pinned: false,
-                        use_warp_credits_instead_of_chatgpt: false,
+                        use_hive_credits_instead_of_chatgpt: false,
                     })
                     .expect("child conversation data should serialize"),
                     last_modified_at: now,
                     summary: None,
                 },
-                tasks: vec![warp_multi_agent_api::Task {
+                tasks: vec![hive_multi_agent_api::Task {
                     id: format!("task-{child_id}"),
-                    messages: vec![warp_multi_agent_api::Message {
+                    messages: vec![hive_multi_agent_api::Message {
                         fetched_memories: vec![],
                         id: "child-msg".to_string(),
                         task_id: format!("task-{child_id}"),
                         server_message_data: String::new(),
                         citations: vec![],
-                        message: Some(warp_multi_agent_api::message::Message::UserQuery(
-                            warp_multi_agent_api::message::UserQuery {
+                        message: Some(hive_multi_agent_api::message::Message::UserQuery(
+                            hive_multi_agent_api::message::UserQuery {
                                 query: "Child query".to_string(),
                                 context: None,
                                 referenced_attachments: Default::default(),
@@ -222,22 +222,22 @@ fn pill_bar_data_layer_finds_restored_children_before_pane_creation() {
                         autoexecute_override: None,
                         last_event_sequence: None,
                         pinned: false,
-                        use_warp_credits_instead_of_chatgpt: false,
+                        use_hive_credits_instead_of_chatgpt: false,
                     })
                     .expect("parent conversation data should serialize"),
                     last_modified_at: now - chrono::Duration::seconds(1),
                     summary: None,
                 },
-                tasks: vec![warp_multi_agent_api::Task {
+                tasks: vec![hive_multi_agent_api::Task {
                     id: format!("task-{parent_id}"),
-                    messages: vec![warp_multi_agent_api::Message {
+                    messages: vec![hive_multi_agent_api::Message {
                         fetched_memories: vec![],
                         id: "parent-msg".to_string(),
                         task_id: format!("task-{parent_id}"),
                         server_message_data: String::new(),
                         citations: vec![],
-                        message: Some(warp_multi_agent_api::message::Message::UserQuery(
-                            warp_multi_agent_api::message::UserQuery {
+                        message: Some(hive_multi_agent_api::message::Message::UserQuery(
+                            hive_multi_agent_api::message::UserQuery {
                                 query: "Parent query".to_string(),
                                 context: None,
                                 referenced_attachments: Default::default(),
@@ -321,14 +321,14 @@ fn navigation_action_for_orchestrator_pill_switches_in_place() {
 /// Builds a 3-level tree (root → mid → grandchild) and returns the history
 /// handle plus the ids.
 fn build_three_level_tree(
-    app: &mut warpui::App,
+    app: &mut hiveui::App,
 ) -> (
     ModelHandle<BlocklistAIHistoryModel>,
     AIConversationId,
     AIConversationId,
     AIConversationId,
 ) {
-    use warpui::EntityId;
+    use hiveui::EntityId;
 
     use crate::test_util::settings::initialize_history_persistence_for_tests;
 
@@ -363,7 +363,7 @@ fn build_three_level_tree(
 
 #[test]
 fn breadcrumb_ids_show_only_root_when_parent_is_root() {
-    use warpui::App;
+    use hiveui::App;
 
     App::test((), |mut app| async move {
         let (history_model, root_id, mid_id, _grandchild_id) = build_three_level_tree(&mut app);
@@ -375,7 +375,7 @@ fn breadcrumb_ids_show_only_root_when_parent_is_root() {
 
 #[test]
 fn breadcrumb_ids_show_root_and_parent_when_two_levels_deep() {
-    use warpui::App;
+    use hiveui::App;
 
     App::test((), |mut app| async move {
         let (history_model, root_id, mid_id, grandchild_id) = build_three_level_tree(&mut app);
@@ -390,7 +390,7 @@ fn breadcrumb_ids_show_root_and_parent_when_two_levels_deep() {
 
 #[test]
 fn breadcrumb_ids_are_empty_at_the_root() {
-    use warpui::App;
+    use hiveui::App;
 
     App::test((), |mut app| async move {
         let (history_model, root_id, _mid_id, _grandchild_id) = build_three_level_tree(&mut app);
@@ -402,7 +402,7 @@ fn breadcrumb_ids_are_empty_at_the_root() {
 
 #[test]
 fn drill_down_anchor_is_the_parent_level_for_a_leaf() {
-    use warpui::App;
+    use hiveui::App;
 
     App::test((), |mut app| async move {
         let (_history_model, _root_id, mid_id, grandchild_id) = build_three_level_tree(&mut app);
@@ -421,7 +421,7 @@ fn drill_down_anchor_is_the_parent_level_for_a_leaf() {
 
 #[test]
 fn drill_down_anchor_is_the_node_itself_when_it_has_children() {
-    use warpui::App;
+    use hiveui::App;
 
     App::test((), |mut app| async move {
         let (_history_model, root_id, mid_id, _grandchild_id) = build_three_level_tree(&mut app);
@@ -448,7 +448,7 @@ fn drill_down_anchor_is_the_node_itself_when_it_has_children() {
 /// children anchor the root's level.
 #[test]
 fn drill_down_anchor_matches_root_anchoring_at_depth_one() {
-    use warpui::{App, EntityId};
+    use hiveui::{App, EntityId};
 
     use crate::test_util::settings::initialize_history_persistence_for_tests;
 
@@ -494,24 +494,24 @@ fn drill_down_anchor_matches_root_anchoring_at_depth_one() {
 fn breadcrumbs_resolve_token_only_parent_linkage_after_restore() {
     use chrono::Utc;
     use persistence::model::{AgentConversation, AgentConversationData, AgentConversationRecord};
-    use warpui::App;
+    use hiveui::App;
 
     use crate::ai::blocklist::BlocklistAIHistoryModel;
 
     fn user_query_task(
         conversation_id: AIConversationId,
         query: &str,
-    ) -> warp_multi_agent_api::Task {
-        warp_multi_agent_api::Task {
+    ) -> hive_multi_agent_api::Task {
+        hive_multi_agent_api::Task {
             id: format!("task-{conversation_id}"),
-            messages: vec![warp_multi_agent_api::Message {
+            messages: vec![hive_multi_agent_api::Message {
                 fetched_memories: vec![],
                 id: format!("msg-{conversation_id}"),
                 task_id: format!("task-{conversation_id}"),
                 server_message_data: String::new(),
                 citations: vec![],
-                message: Some(warp_multi_agent_api::message::Message::UserQuery(
-                    warp_multi_agent_api::message::UserQuery {
+                message: Some(hive_multi_agent_api::message::Message::UserQuery(
+                    hive_multi_agent_api::message::UserQuery {
                         query: query.to_string(),
                         context: None,
                         referenced_attachments: Default::default(),
@@ -551,7 +551,7 @@ fn breadcrumbs_resolve_token_only_parent_linkage_after_restore() {
             autoexecute_override: None,
             last_event_sequence: None,
             pinned: false,
-            use_warp_credits_instead_of_chatgpt: false,
+            use_hive_credits_instead_of_chatgpt: false,
         };
         let child_data = AgentConversationData {
             server_conversation_token: None,
@@ -569,7 +569,7 @@ fn breadcrumbs_resolve_token_only_parent_linkage_after_restore() {
             autoexecute_override: None,
             last_event_sequence: None,
             pinned: false,
-            use_warp_credits_instead_of_chatgpt: false,
+            use_hive_credits_instead_of_chatgpt: false,
         };
 
         let conversations = vec![
@@ -632,10 +632,10 @@ fn conversation_server_token_assignment_rerenders_the_pill_bar() {
     use std::sync::Arc;
 
     use parking_lot::FairMutex;
-    use warp_terminal::event_listener::ChannelEventListener;
-    use warpui::App;
-    use warpui::r#async::executor::Background;
-    use warpui::platform::WindowStyle;
+    use hive_terminal::event_listener::ChannelEventListener;
+    use hiveui::App;
+    use hiveui::r#async::executor::Background;
+    use hiveui::platform::WindowStyle;
 
     use crate::ai::blocklist::agent_view::{AgentViewEntryOrigin, EphemeralMessageModel};
     use crate::terminal::TerminalModel;

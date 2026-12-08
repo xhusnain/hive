@@ -8,8 +8,8 @@ use ::local_control::protocol::{
 use ::local_control::{ActionKind, ControlError, ErrorCode, InstanceId};
 use serde_json::json;
 use settings::Setting as _;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warpui::{ModelContext, SingletonEntity as _, WindowId};
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hiveui::{ModelContext, SingletonEntity as _, WindowId};
 
 use super::metadata::{
     PaneEntry, TabEntry, WindowEntry, pane_entries_for_tabs, tab_entries_for_windows,
@@ -25,7 +25,7 @@ use crate::pane_group::PaneId;
 use crate::settings::{AccessibilitySettings, FontSettings, InputSettings, ThemeSettings};
 use crate::tab::SelectedTabColor;
 use crate::themes::theme::{SelectedSystemThemes, ThemeKind};
-use crate::user_config::WarpConfig;
+use crate::user_config::HiveConfig;
 use crate::window_settings::ZoomLevel;
 
 pub(crate) fn tab_rename(
@@ -664,7 +664,7 @@ fn theme_kind_for_name(
     name: &str,
     ctx: &ModelContext<LocalControlBridge>,
 ) -> Result<ThemeKind, ControlError> {
-    let matches = WarpConfig::as_ref(ctx)
+    let matches = HiveConfig::as_ref(ctx)
         .theme_config()
         .theme_items()
         .filter_map(|(kind, _)| (public_theme_name(kind) == name).then_some(kind.clone()))
@@ -740,13 +740,13 @@ fn u32_setting_value(key: &str, value: &serde_json::Value) -> Result<u32, Contro
 fn accessibility_verbosity_value(
     key: &str,
     value: &serde_json::Value,
-) -> Result<warpui::accessibility::AccessibilityVerbosity, ControlError> {
+) -> Result<hiveui::accessibility::AccessibilityVerbosity, ControlError> {
     match string_setting_value(key, value)?.as_str() {
         "Verbose" | "verbose" | "VERBOSE" => {
-            Ok(warpui::accessibility::AccessibilityVerbosity::Verbose)
+            Ok(hiveui::accessibility::AccessibilityVerbosity::Verbose)
         }
         "Concise" | "concise" | "CONCISE" => {
-            Ok(warpui::accessibility::AccessibilityVerbosity::Concise)
+            Ok(hiveui::accessibility::AccessibilityVerbosity::Concise)
         }
         _ => Err(ControlError::new(
             ErrorCode::InvalidParams,

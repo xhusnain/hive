@@ -8,8 +8,8 @@ use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use regex_dfas::RegexDFAs;
 use string_offset::StringRange;
-use warp_core::safe_warn;
-use warp_errors::report_error;
+use hive_core::safe_warn;
+use hive_errors::report_error;
 
 /// The character used to replace each redacted character of a detected secret.
 pub const SECRET_REDACTION_REPLACEMENT_CHARACTER: &str = "*";
@@ -366,8 +366,8 @@ pub mod regexes {
     /// We know those sections are JSON and should begin with '{"'.
     pub const JWT: &str = r"\b(ey[a-zA-z0-9_\-=]{10,}\.){2}[a-zA-z0-9_\-=]{10,}\b";
 
-    /// Identifies a Warp API Key. Format: wk- followed by a version number and any combination of hex digits, hyphens, or periods.
-    pub const WARP_API_KEY: &str = r"\bwk-[0-9]+\.[A-Fa-f0-9.\-]+\b";
+    /// Identifies a Hive API Key. Format: wk- followed by a version number and any combination of hex digits, hyphens, or periods.
+    pub const HIVE_API_KEY: &str = r"\bwk-[0-9]+\.[A-Fa-f0-9.\-]+\b";
 
     /// Returns a slice of regex strings that can be used to identify secrets.
     // NOTE: These seed users' synced secret regex lists, which the server also applies. Changing a
@@ -450,7 +450,7 @@ pub mod regexes {
             name: "Fireworks API Key",
         },
         DefaultRegex {
-            pattern: WARP_API_KEY,
+            pattern: HIVE_API_KEY,
             name: "Hive API Key",
         },
     ];

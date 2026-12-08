@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::Element;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::Element;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::ai::blocklist::agent_view::orchestration_pill_bar::{
     render_agent_avatar_disc, render_orchestrator_avatar_disc,

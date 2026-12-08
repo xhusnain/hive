@@ -23,8 +23,8 @@ use cloud_objects::ids::{
 };
 use firebase::FirebaseError;
 use itertools::Itertools;
-use warp_server_client::auth::UserAuthenticationError;
-use warpui::{App, Entity, ModelHandle, SingletonEntity};
+use hive_server_client::auth::UserAuthenticationError;
+use hiveui::{App, Entity, ModelHandle, SingletonEntity};
 
 use super::QueueDependency;
 use crate::cloud_object::CloudModelType;
@@ -761,7 +761,7 @@ fn test_create_and_update_notebook() {
     });
 }
 
-// regression test for https://linear.app/warpdotdev/issue/CLD-571
+// regression test for https://linear.app/xhusnain/issue/CLD-571
 #[test]
 fn test_initial_queue_items_processed_properly() {
     App::test((), |mut app| async move {

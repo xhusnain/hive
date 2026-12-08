@@ -4,24 +4,24 @@ use std::sync::{Arc, Mutex};
 
 use ai_types::AIConversationId;
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::editor::NavigationKey;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_editor::editor::NavigationKey;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Element, Fill, Flex, FormattedTextElement, Hoverable, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, OffsetPositioning, Padding, ParentAnchor, ParentElement,
     ParentOffsetBounds, Radius, SavePosition, ScrollStateHandle, Scrollable, ScrollableElement,
     ScrollbarWidth, Shrinkable, Stack, Text, UniformList, UniformListState,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::FixedBinding;
-use warpui::keymap::macros::*;
-use warpui::platform::Cursor;
-use warpui::text_layout::TextAlignment;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::FixedBinding;
+use hiveui::keymap::macros::*;
+use hiveui::platform::Cursor;
+use hiveui::text_layout::TextAlignment;
+use hiveui::{
     AppContext, BlurContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WindowId,
 };
@@ -786,7 +786,7 @@ fn render_zero_state(
 
     let chat_icon = ConstrainedBox::new(
         Icon::ChatDashed
-            .to_warpui_icon(theme.sub_text_color(theme.background()))
+            .to_hiveui_icon(theme.sub_text_color(theme.background()))
             .finish(),
     )
     .with_width(24.)
@@ -830,7 +830,7 @@ fn render_zero_state(
                 .with_child(
                     ConstrainedBox::new(
                         Icon::Plus
-                            .to_warpui_icon(theme.main_text_color(theme.background()))
+                            .to_hiveui_icon(theme.main_text_color(theme.background()))
                             .finish(),
                     )
                     .with_width(14.)
@@ -913,7 +913,7 @@ fn render_section_header(
     };
     let chevron = ConstrainedBox::new(
         chevron_icon
-            .to_warpui_icon(theme.sub_text_color(theme.background()))
+            .to_hiveui_icon(theme.sub_text_color(theme.background()))
             .finish(),
     )
     .with_width(12.)

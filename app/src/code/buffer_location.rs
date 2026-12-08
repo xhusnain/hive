@@ -1,4 +1,4 @@
-use warp_util::content_version::ContentVersion;
+use hive_util::content_version::ContentVersion;
 
 /// Tracks sync state between client and server for a single remote buffer.
 ///

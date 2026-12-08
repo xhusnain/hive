@@ -1,7 +1,7 @@
 use std::convert::TryFrom;
 
-use warp_core::ui::icons::Icon;
-use warp_terminal::shell::{ShellLaunchData, ShellType};
+use hive_core::ui::icons::Icon;
+use hive_terminal::shell::{ShellLaunchData, ShellType};
 
 #[derive(Clone, Copy)]
 pub enum ShellIndicatorType {

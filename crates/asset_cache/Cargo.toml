@@ -8,7 +8,7 @@ license.workspace = true
 
 [dependencies]
 hive_net.workspace = true
-warp_errors.workspace = true
+hive_errors.workspace = true
 anyhow.workspace = true
 async-compat.workspace = true
 async-fs.workspace = true
@@ -19,4 +19,4 @@ futures.workspace = true
 log.workspace = true
 reqwest.workspace = true
 url.workspace = true
-warpui_core.workspace = true
+hiveui_core.workspace = true

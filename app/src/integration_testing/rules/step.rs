@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use cloud_object_models::AIMemory;
 use cloud_objects::ids::{ClientId, SyncId};
-use warpui::integration::TestStep;
-use warpui::windowing::WindowManager;
-use warpui::{SingletonEntity, WindowId, async_assert};
+use hiveui::integration::TestStep;
+use hiveui::windowing::WindowManager;
+use hiveui::{SingletonEntity, WindowId, async_assert};
 
 use crate::ai::facts::view::AIFactPage;
 use crate::cloud_object::Space;

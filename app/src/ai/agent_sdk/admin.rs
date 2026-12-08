@@ -1,13 +1,13 @@
-//! General-purpose administrative commands in the Warp CLI.
+//! General-purpose administrative commands in the Hive CLI.
 
 use anyhow::{Context, Result};
 use serde::Serialize;
-use warp_cli::agent::OutputFormat;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user::PrincipalType;
-use warp_server_auth::user_uid::UserUid;
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, SingletonEntity};
+use hive_cli::agent::OutputFormat;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user::PrincipalType;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::workspaces::user_workspaces::UserWorkspaces;
@@ -175,7 +175,7 @@ impl WhoamiOutput {
 /// Singleton model that provides a `ModelContext` for the `whoami` command's async work.
 struct WhoamiRunner;
 
-impl warpui::Entity for WhoamiRunner {
+impl hiveui::Entity for WhoamiRunner {
     type Event = ();
 }
 
@@ -259,7 +259,7 @@ pub fn whoami(ctx: &mut AppContext, output_format: OutputFormat) -> Result<()> {
     Ok(())
 }
 
-/// Log out of Warp using the same logic as the app.
+/// Log out of Hive using the same logic as the app.
 pub fn logout(ctx: &mut AppContext) -> Result<()> {
     let auth_state = AuthStateProvider::as_ref(ctx).get();
     if !auth_state.is_logged_in() {

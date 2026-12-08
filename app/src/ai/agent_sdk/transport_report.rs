@@ -12,11 +12,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use http::StatusCode;
-use warp_cli::agent::HarnessTransport;
-use warp_graphql::client::GraphQLError;
-use warp_server_client::graphql_helpers::is_auth_rejection;
-use warpui::r#async::executor::Background;
-use warpui::r#async::{FutureExt as _, Timer};
+use hive_cli::agent::HarnessTransport;
+use hive_graphql::client::GraphQLError;
+use hive_server_client::graphql_helpers::is_auth_rejection;
+use hiveui::r#async::executor::Background;
+use hiveui::r#async::{FutureExt as _, Timer};
 
 use crate::server::retry_strategies::{backoff_after_attempts, is_transient_graphql_or_http_error};
 use crate::server::server_api::harness_support::{HarnessSupportClient, TransportReportRejected};

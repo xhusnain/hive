@@ -8,7 +8,7 @@ use http::header::{CONTENT_TYPE, RETRY_AFTER};
 use http_client::StatusCode;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
-use warp_harness_usage::api::HarnessUsageRequest;
+use hive_harness_usage::api::HarnessUsageRequest;
 
 use super::super::ServerApi;
 mod wire;

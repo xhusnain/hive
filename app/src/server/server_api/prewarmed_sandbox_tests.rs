@@ -5,9 +5,9 @@ use std::sync::Arc;
 use futures::executor::block_on;
 #[cfg(not(feature = "skip_login"))]
 use mockito::Matcher;
-use warp_graphql::queries::execution_config::{CodeForge, ExecutionRepositoryRefType};
+use hive_graphql::queries::execution_config::{CodeForge, ExecutionRepositoryRefType};
 #[cfg(not(feature = "skip_login"))]
-use warp_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
+use hive_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
 
 use super::*;
 
@@ -42,8 +42,8 @@ fn control_unavailable_recognizes_an_http_410() {
 fn control_socket_url_uses_websocket_schemes_and_binds_the_generation() {
     for (http_url, expected) in [
         (
-            "https://app.warp.dev/internal/prewarmed-sandboxes/sb/ws",
-            "wss://app.warp.dev/internal/prewarmed-sandboxes/sb/ws?generation=abc123",
+            "https://app.hive.dev/internal/prewarmed-sandboxes/sb/ws",
+            "wss://app.hive.dev/internal/prewarmed-sandboxes/sb/ws?generation=abc123",
         ),
         (
             "http://localhost:8080/internal/prewarmed-sandboxes/sb/ws",
@@ -52,7 +52,7 @@ fn control_socket_url_uses_websocket_schemes_and_binds_the_generation() {
     ] {
         assert_eq!(control_socket_url(http_url, "abc123").unwrap(), expected);
     }
-    assert!(control_socket_url("ftp://app.warp.dev/ws", "abc123").is_err());
+    assert!(control_socket_url("ftp://app.hive.dev/ws", "abc123").is_err());
 }
 
 #[test]
@@ -69,8 +69,8 @@ fn control_origin_override_leaves_status_on_the_server_root() {
     );
     for (origin, expected) in [
         (
-            "https://platform.warp.dev",
-            "wss://platform.warp.dev/internal/prewarmed-sandboxes/sb/ws?generation=abc123",
+            "https://platform.hive.dev",
+            "wss://platform.hive.dev/internal/prewarmed-sandboxes/sb/ws?generation=abc123",
         ),
         (
             "http://localhost:8082",
@@ -138,10 +138,10 @@ fn configuration_errors_return_after_one_request() {
         let error = block_on(api.fetch_configuration("sandbox", true)).unwrap_err();
         assert_eq!(
             match error
-                .downcast_ref::<warp_graphql::client::GraphQLError>()
+                .downcast_ref::<hive_graphql::client::GraphQLError>()
                 .unwrap()
             {
-                warp_graphql::client::GraphQLError::HttpError { status, .. } => status.as_u16(),
+                hive_graphql::client::GraphQLError::HttpError { status, .. } => status.as_u16(),
                 error => panic!("unexpected GraphQL error: {error}"),
             },
             status as u16
@@ -159,8 +159,8 @@ fn deserializes_a_server_configuration() {
 
     let repository = &config.preparation.repositories[0];
     assert_eq!(repository.forge, CodeForge::GitHub);
-    assert_eq!(repository.owner, "warpdotdev");
-    assert_eq!(repository.name, "warp");
+    assert_eq!(repository.owner, "xhusnain");
+    assert_eq!(repository.name, "hive");
     assert_eq!(
         repository.ref_.as_ref().unwrap().type_,
         ExecutionRepositoryRefType::Branch
@@ -171,18 +171,18 @@ fn deserializes_a_server_configuration() {
             .clone_from
             .as_ref()
             .map(|repo| repo.repo.as_str()),
-        Some("warp-fork")
+        Some("hive-fork")
     );
     assert!(repository.preserve_origin);
 
     let deferred = &config.preparation.deferred_repositories[0];
     assert_eq!(deferred.code_forge, CodeForge::GitHub);
-    assert_eq!(deferred.owner, "warpdotdev");
-    assert_eq!(deferred.repo, "warp-server");
+    assert_eq!(deferred.owner, "xhusnain");
+    assert_eq!(deferred.repo, "hive-server");
 
     assert_eq!(config.preparation.setup_commands, ["./script/bootstrap"]);
     assert!(config.preparation.mcp_servers.contains_key("linear"));
-    assert_eq!(config.preparation.skills, ["warpdotdev/warp:review"]);
+    assert_eq!(config.preparation.skills, ["xhusnain/hive:review"]);
     assert_eq!(config.preparation.factory_skill_dirs, [".agents/skills"]);
     assert!(config.preparation.computer_use_enabled);
     let providers = config.preparation.providers.as_ref().unwrap();
@@ -193,7 +193,7 @@ fn deserializes_a_server_configuration() {
     );
 
     assert_eq!(
-        config.environment_variables.get("WARP_FACTORY_REPO_DIR"),
+        config.environment_variables.get("HIVE_FACTORY_REPO_DIR"),
         Some(&"factory".to_string())
     );
     assert_eq!(config.git_credentials[0].host, "github.com");
@@ -376,7 +376,7 @@ fn configuration_debug_redacts_credentials_and_raw_preparation_values() {
         ManagedSecretValue::raw_value("managed-secret-value"),
     );
     config.environment_variables.insert(
-        "WARP_FACTORY_REPO_CLONE_URL".into(),
+        "HIVE_FACTORY_REPO_CLONE_URL".into(),
         "https://environment-secret-value@example.com/repo.git".into(),
     );
     config.git_credentials[0].token = "git-secret-value".into();
@@ -555,7 +555,7 @@ fn fresh_assignment_fixture_decodes_nullable_control_fields() {
         "550e8400-e29b-41d4-a716-446655440000"
     );
     assert_eq!(execution_config.execution_id.inner(), "42");
-    assert_eq!(runtime_env["WARP_SANDBOX_DEADLINE"], "1767225600");
+    assert_eq!(runtime_env["HIVE_SANDBOX_DEADLINE"], "1767225600");
     assert!(execution_config.conversation_id.is_none());
     assert!(execution_config.repositories[0].ref_.is_none());
     assert!(
@@ -642,8 +642,8 @@ fn authenticated_client() -> ServerApi {
 
 #[cfg(not(feature = "skip_login"))]
 fn authenticated_client_with_http(client: http_client::Client) -> ServerApi {
-    let auth_state = Arc::new(warp_server_auth::auth_state::AuthState::new_for_test());
-    auth_state.set_credentials(Some(warp_server_auth::credentials::Credentials::ApiKey {
+    let auth_state = Arc::new(hive_server_auth::auth_state::AuthState::new_for_test());
+    auth_state.set_credentials(Some(hive_server_auth::credentials::Credentials::ApiKey {
         key: "test-access-token".to_string(),
         owner_type: None,
     }));
@@ -773,10 +773,10 @@ fn restricted_configuration_preserves_mode_scope_expiry_and_identity() {
     let mut wire: serde_json::Value = serde_json::from_str(CONFIGURATION_JSON).unwrap();
     let config = &mut wire["data"]["prewarmedSandboxConfig"];
     config["githubCredentialMode"] = "RESTRICTED_INSTALLATION".into();
-    config["gitCredentials"][0]["username"] = "warp[bot]".into();
-    config["gitCredentials"][0]["email"] = "warp@users.noreply.github.com".into();
+    config["gitCredentials"][0]["username"] = "hive[bot]".into();
+    config["gitCredentials"][0]["email"] = "hive@users.noreply.github.com".into();
     config["gitCredentials"][0]["expiresAt"] = "2027-01-01T01:00:00Z".into();
-    config["gitCredentials"][0]["repositoryScope"] = "warpdotdev/warp".into();
+    config["gitCredentials"][0]["repositoryScope"] = "xhusnain/hive".into();
     let response: cynic::GraphQlResponse<PrewarmedSandboxConfig> =
         serde_json::from_value(wire).unwrap();
     let PrewarmedSandboxConfigResult::PrewarmedSandboxConfiguration(config) =
@@ -792,15 +792,15 @@ fn restricted_configuration_preserves_mode_scope_expiry_and_identity() {
     assert_eq!(config.sandbox_id, "11111111-2222-3333-4444-555555555555");
     assert_eq!(
         config.git_credentials[0].repository_scope.as_deref(),
-        Some("warpdotdev/warp")
+        Some("xhusnain/hive")
     );
     assert_eq!(
         config.git_credentials[0].username.as_deref(),
-        Some("warp[bot]")
+        Some("hive[bot]")
     );
     assert_eq!(
         config.git_credentials[0].email.as_deref(),
-        Some("warp@users.noreply.github.com")
+        Some("hive@users.noreply.github.com")
     );
     assert_eq!(
         config.git_credentials[0]

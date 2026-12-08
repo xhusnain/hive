@@ -1,4 +1,4 @@
-use warp_features::FeatureFlag;
+use hive_features::FeatureFlag;
 
 use super::parse_markdown_into_text_and_code_sections;
 use crate::ai::agent::{AIAgentTextSection, AgentOutputImageLayout, AgentOutputTableRendering};

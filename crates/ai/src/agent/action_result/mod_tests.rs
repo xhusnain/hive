@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::{
     AIAgentActionResultType, LrcActivity, LrcProcessActivity, LrcProcessState,

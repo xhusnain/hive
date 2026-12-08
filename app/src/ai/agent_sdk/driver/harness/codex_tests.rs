@@ -504,7 +504,7 @@ fn write_codex_mcp_servers_applies_harness_settings() {
     servers.harness_settings.insert(
         "computer".to_string(),
         HarnessMcpSettings {
-            forwarded_env_vars: vec!["WARP_API_KEY".to_string()],
+            forwarded_env_vars: vec!["HIVE_API_KEY".to_string()],
             tool_timeout: Some(std::time::Duration::from_secs(600)),
             run_scoped: false,
             ..Default::default()
@@ -520,14 +520,14 @@ fn write_codex_mcp_servers_applies_harness_settings() {
         .iter()
         .map(|value| value.as_str().unwrap())
         .collect();
-    assert_eq!(forwarded, ["WARP_API_KEY"]);
+    assert_eq!(forwarded, ["HIVE_API_KEY"]);
     assert_eq!(mcp["tool_timeout_sec"].as_integer(), Some(600));
 }
 
 fn run_scoped_computer_use_servers() -> ResolvedMCPServers {
     let mut servers = resolved(HashMap::from([
         (
-            "warp-computer-use".to_string(),
+            "hive-computer-use".to_string(),
             JSONMCPServer {
                 transport_type: JSONTransportType::CLIServer {
                     command: "/opt/oz".to_string(),
@@ -548,9 +548,9 @@ fn run_scoped_computer_use_servers() -> ResolvedMCPServers {
         ),
     ]));
     servers.harness_settings.insert(
-        "warp-computer-use".to_string(),
+        "hive-computer-use".to_string(),
         HarnessMcpSettings {
-            forwarded_env_vars: vec!["WARP_API_KEY".to_string()],
+            forwarded_env_vars: vec!["HIVE_API_KEY".to_string()],
             tool_timeout: Some(std::time::Duration::from_secs(600)),
             run_scoped: true,
             ..Default::default()
@@ -572,7 +572,7 @@ fn run_scoped_mcp_servers_are_not_written_to_config_toml() {
     let cfg = read_codex_config(&config_path);
     let mcp = cfg["mcp_servers"].as_table().unwrap();
     assert!(mcp.contains_key("my-mcp"));
-    assert!(!mcp.contains_key("warp-computer-use"));
+    assert!(!mcp.contains_key("hive-computer-use"));
 }
 
 #[test]
@@ -582,7 +582,7 @@ fn run_scoped_mcp_servers_become_config_overrides() {
         panic!("expected one override, got {overrides:?}");
     };
     let value = config_override
-        .strip_prefix("mcp_servers.warp-computer-use=")
+        .strip_prefix("mcp_servers.hive-computer-use=")
         .unwrap_or_else(|| panic!("unexpected override key: {config_override}"));
 
     let parsed: toml::Table = toml::from_str(&format!("entry = {value}")).unwrap();
@@ -596,7 +596,7 @@ fn run_scoped_mcp_servers_become_config_overrides() {
         .collect();
     assert_eq!(args, ["computer-use-mcp", "--run-id"]);
     assert_eq!(entry["env"]["DISPLAY"].as_str(), Some(":99"));
-    assert_eq!(entry["env_vars"][0].as_str(), Some("WARP_API_KEY"));
+    assert_eq!(entry["env_vars"][0].as_str(), Some("HIVE_API_KEY"));
     assert_eq!(entry["tool_timeout_sec"].as_integer(), Some(600));
 }
 
@@ -1096,7 +1096,7 @@ async fn fetch_resume_payload_returns_codex_variant_on_success() {
 
 #[test]
 fn codex_command_passes_config_overrides_to_new_and_resumed_sessions() {
-    let config_override = r#"mcp_servers.warp-computer-use={ command = "/opt/o'z" }"#.to_string();
+    let config_override = r#"mcp_servers.hive-computer-use={ command = "/opt/o'z" }"#.to_string();
     let uuid = Uuid::new_v4();
     for session_id in [None, Some(&uuid)] {
         let cmd = codex_command(

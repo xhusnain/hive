@@ -5,7 +5,7 @@ mod view;
 
 use ai::document::{AIDocumentId, AIDocumentVersion};
 pub use view::{InlinePlanMenuEvent, InlinePlanMenuView};
-use warpui::keymap::Keystroke;
+use hiveui::keymap::Keystroke;
 
 use crate::terminal::input::inline_menu::{
     InlineMenuAction, InlineMenuMessageArgs, InlineMenuRowAction, InlineMenuType,

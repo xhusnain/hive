@@ -9,8 +9,8 @@ use ai::llm_id::LLMId;
 use cloud_object_models::ActionPermission;
 use command::blocking::Command;
 use prost::Message;
-use warpui::integration::{AssertionOutcome, TestStep};
-use warpui::{SingletonEntity, async_assert};
+use hiveui::integration::{AssertionOutcome, TestStep};
+use hiveui::{SingletonEntity, async_assert};
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::agent::conversation::AIConversation;
@@ -90,7 +90,7 @@ pub fn exit_agent_view() -> TestStep {
 /// See the agent_mode_eval README for more details.
 pub fn hydrate_ai_conversation(file_name: &str) -> TestStep {
     let file_bytes = get_input_data(file_name);
-    let Ok(request) = warp_multi_agent_api::Request::decode(file_bytes) else {
+    let Ok(request) = hive_multi_agent_api::Request::decode(file_bytes) else {
         panic!("Failed to decode request from protobuf");
     };
 
@@ -215,7 +215,7 @@ pub fn capture_impl_artifacts() -> TestStep {
                         "impl.conversation_debug_link",
                         token
                             .debug_link()
-                            .replace("host.docker.internal:8080", "staging.warp.dev"),
+                            .replace("host.docker.internal:8080", "staging.hive.dev"),
                     );
                 }
                 for usage in conversation.total_token_usage().iter() {
@@ -303,7 +303,7 @@ fn collect_edited_files(conversation: &AIConversation) -> HashSet<String> {
 /// Returns an assertion that prints the conversation ID to stdout once available.
 /// This assertion will poll until the conversation token is received from the server.
 fn print_conversation_id_assertion()
--> impl FnMut(&mut warpui::App, warpui::WindowId) -> warpui::integration::AssertionOutcome {
+-> impl FnMut(&mut hiveui::App, hiveui::WindowId) -> hiveui::integration::AssertionOutcome {
     |app, window_id| {
         let terminal_view = terminal_view(app, window_id, 0, 0);
         BlocklistAIHistoryModel::handle(app).read(app, |history_model, _| {

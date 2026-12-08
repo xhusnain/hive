@@ -7,8 +7,8 @@ use lazy_static::lazy_static;
 use serde::{Deserialize, Serialize};
 use siphasher::sip::SipHasher;
 use uuid::Uuid;
-use warp_errors::report_error;
-use warp_managed_secrets::ManagedSecretValue;
+use hive_errors::report_error;
+use hive_managed_secrets::ManagedSecretValue;
 
 lazy_static! {
     static ref HASHER: SipHasher = SipHasher::new_with_keys(0, 0);
@@ -30,14 +30,14 @@ pub struct TemplatableMCPServerInstallation {
     uuid: Uuid,
     templatable_mcp_server: TemplatableMCPServer,
     variable_values: HashMap<String, VariableValue>,
-    /// Warp-side identity of the server this installation was resolved from:
+    /// Hive-side identity of the server this installation was resolved from:
     /// a managed MCP server uid or a well-known integration id (e.g. `linear`),
-    /// with the same semantics as `MCPServerConfig.warp_id` in the public API.
-    /// `None` for local and ad-hoc installations. Sent to warp-server in the
+    /// with the same semantics as `MCPServerConfig.hive_id` in the public API.
+    /// `None` for local and ad-hoc installations. Sent to hive-server in the
     /// request's `MCPContext` so transcripts can name the server behind the
     /// opaque installation `uuid`.
     #[serde(default)]
-    warp_id: Option<String>,
+    hive_id: Option<String>,
 }
 
 impl TemplatableMCPServerInstallation {
@@ -50,20 +50,20 @@ impl TemplatableMCPServerInstallation {
             uuid,
             templatable_mcp_server,
             variable_values,
-            warp_id: None,
+            hive_id: None,
         }
     }
 
-    /// Records the Warp-side id (managed uid or well-known integration id) this
-    /// installation was resolved from. See [`Self::warp_id`].
-    pub fn with_warp_id(mut self, warp_id: Option<String>) -> Self {
-        self.warp_id = warp_id;
+    /// Records the Hive-side id (managed uid or well-known integration id) this
+    /// installation was resolved from. See [`Self::hive_id`].
+    pub fn with_hive_id(mut self, hive_id: Option<String>) -> Self {
+        self.hive_id = hive_id;
         self
     }
 
-    /// The Warp-side id this installation was resolved from, if any.
-    pub fn warp_id(&self) -> Option<&str> {
-        self.warp_id.as_deref()
+    /// The Hive-side id this installation was resolved from, if any.
+    pub fn hive_id(&self) -> Option<&str> {
+        self.hive_id.as_deref()
     }
 
     /// Returns a consistent hash for the installation based on the MCP server's name, JsonTemplate, and variable values.
@@ -121,7 +121,7 @@ impl TemplatableMCPServerInstallation {
         &self.variable_values
     }
 
-    /// Apply Warp-managed secrets to the installation's variable values.
+    /// Apply Hive-managed secrets to the installation's variable values.
     ///
     /// Precedence for each template variable:
     /// 1. Explicit reference: if the current value contains `{{secret_name}}`

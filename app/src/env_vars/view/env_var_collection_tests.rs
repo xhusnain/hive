@@ -1,7 +1,7 @@
-use warp_core::ui::appearance::Appearance;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::platform::WindowStyle;
-use warpui::{App, ViewHandle};
+use hive_core::ui::appearance::Appearance;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, ViewHandle};
 
 use crate::cloud_object::model::actions::ObjectActions;
 use crate::cloud_object::model::persistence::CloudModel;

@@ -1,16 +1,16 @@
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warpui::assets::asset_cache::AssetSource;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::elements::{
     Border, CacheOption, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Empty, Expanded, Flex, Image, MainAxisAlignment, MainAxisSize,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Stack, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -78,7 +78,7 @@ pub const FEATURE_INTROS: &[FeatureIntro] = &[FeatureIntro {
     description_icon: Some(Icon::Compass),
     cta_label: "Get started",
     cta_target: Some(FeatureIntroCtaTarget::SettingsWidget {
-        page: SettingsSection::WarpAgent,
+        page: SettingsSection::HiveAgent,
         widget_id: custom_model_routers_widget_id,
     }),
 }];
@@ -255,7 +255,7 @@ impl FeatureIntroModal {
                 .with_child(
                     Container::new(
                         ConstrainedBox::new(
-                            icon.to_warpui_icon(Fill::Solid(modal_text_sub(appearance)))
+                            icon.to_hiveui_icon(Fill::Solid(modal_text_sub(appearance)))
                                 .finish(),
                         )
                         .with_width(16.)

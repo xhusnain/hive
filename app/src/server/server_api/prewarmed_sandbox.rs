@@ -18,23 +18,23 @@ use cynic::MutationBuilder;
 use futures::{SinkExt as _, StreamExt as _};
 use http::HeaderValue;
 use serde::{Deserialize, Serialize};
-use warp_graphql::ai::PlatformErrorCode;
-use warp_graphql::client::{GraphQLError, get_request_context};
-use warp_graphql::error::UserFacingErrorInterface;
-use warp_graphql::mutations::prewarmed_sandbox_config::{
+use hive_graphql::ai::PlatformErrorCode;
+use hive_graphql::client::{GraphQLError, get_request_context};
+use hive_graphql::error::UserFacingErrorInterface;
+use hive_graphql::mutations::prewarmed_sandbox_config::{
     PrewarmedSandboxConfig, PrewarmedSandboxConfigInput, PrewarmedSandboxConfigResult,
     PrewarmedSandboxConfigVariables, PrewarmedSandboxConfiguration as GraphqlConfiguration,
 };
-use warp_graphql::queries::execution_config::{
+use hive_graphql::queries::execution_config::{
     CloudProviderClientConfigs, ExecutionConfiguration, ExecutionRepository, SourceRepo,
 };
-use warp_graphql::queries::task_restricted_git_credentials::{
+use hive_graphql::queries::task_restricted_git_credentials::{
     GitHubCredentialMode, RestrictedTaskGitCredential,
 };
-use warp_managed_secrets::{ManagedSecretValue, convert_task_secrets};
-use warp_server_client::HttpStatusError;
-use warp_server_client::base_client::PREWARMED_SANDBOX_WORKLOAD_TOKEN_HEADER;
-use warpui::r#async::FutureExt as _;
+use hive_managed_secrets::{ManagedSecretValue, convert_task_secrets};
+use hive_server_client::HttpStatusError;
+use hive_server_client::base_client::PREWARMED_SANDBOX_WORKLOAD_TOKEN_HEADER;
+use hiveui::r#async::FutureExt as _;
 use websocket::WebsocketMessage as _;
 
 use super::ServerApi;

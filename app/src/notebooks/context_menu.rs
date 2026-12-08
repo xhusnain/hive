@@ -1,12 +1,12 @@
 //! Shared context menu implementation for notebooks.
 
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::context_flag::ContextFlag;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{ChildAnchor, OffsetPositioning, ParentAnchor, ParentOffsetBounds, Stack};
-use warpui::keymap::Trigger;
-use warpui::presenter::ChildView;
-use warpui::{Action, Element, EventContext, TypedActionView, View, ViewContext, ViewHandle};
+use hive_core::context_flag::ContextFlag;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{ChildAnchor, OffsetPositioning, ParentAnchor, ParentOffsetBounds, Stack};
+use hiveui::keymap::Trigger;
+use hiveui::presenter::ChildView;
+use hiveui::{Action, Element, EventContext, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::editor::keys::custom_action_to_display;
 use super::editor::view::RichTextEditorView;
@@ -269,7 +269,7 @@ where
 
     #[cfg(test)]
     /// List out the context menu items by name.
-    pub fn item_names(&self, ctx: &impl warpui::ViewAsRef) -> Vec<String> {
+    pub fn item_names(&self, ctx: &impl hiveui::ViewAsRef) -> Vec<String> {
         self.menu
             .as_ref(ctx)
             .items()

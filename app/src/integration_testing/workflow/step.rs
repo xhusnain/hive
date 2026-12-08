@@ -1,14 +1,14 @@
 use cloud_object_models::Workflow;
 use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::{ClientId, SyncId};
-use warpui::integration::TestStep;
-use warpui::windowing::WindowManager;
-use warpui::{SingletonEntity, WindowId, async_assert};
+use hiveui::integration::TestStep;
+use hiveui::windowing::WindowManager;
+use hiveui::{SingletonEntity, WindowId, async_assert};
 
 use super::open_workflow_count;
 use crate::cloud_object::Space;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::drive::OpenWarpDriveObjectSettings;
+use crate::drive::OpenHiveDriveObjectSettings;
 use crate::integration_testing::view_getters::workspace_view;
 use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::workflows::WorkflowViewMode;
@@ -69,7 +69,7 @@ pub fn open_workflow(window_key: impl Into<String>, workflow_key: impl Into<Stri
                 WindowManager::as_ref(ctx).show_window_and_focus_app(*window_id);
                 workspace.open_workflow_in_pane(
                     &WorkflowOpenSource::Existing(*workflow_id),
-                    &OpenWarpDriveObjectSettings::default(),
+                    &OpenHiveDriveObjectSettings::default(),
                     WorkflowViewMode::View,
                     ctx,
                 );

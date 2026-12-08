@@ -1,7 +1,7 @@
 //! Compact free-form text input used by inline AI block actions.
-use warp_core::ui::appearance::Appearance;
-use warpui::presenter::ChildView;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::presenter::ChildView;
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, View, ViewContext, ViewHandle,
 };
 

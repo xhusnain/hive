@@ -21,9 +21,9 @@ use anyhow::{Context, Result, bail};
 // disallowed by clippy rules because it flashes a terminal window on Windows).
 use command::blocking::Command as BlockingCommand;
 use instant::Instant;
-use warp_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
-use warp_isolation_platform::IsolationPlatformError;
-use warp_util::path::resolve_executable;
+use hive_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
+use hive_isolation_platform::IsolationPlatformError;
+use hive_util::path::resolve_executable;
 
 use crate::server::server_api::ai::{
     AIClient, GitCredential, TaskGitCredentialsError, TaskGitCredentialsResponse,
@@ -50,7 +50,7 @@ const GIT_CREDENTIALS_REFRESH_BACKOFF: [Duration; 3] = [
 ];
 
 const DEFAULT_GIT_NAME: &str = "Hive";
-const DEFAULT_GIT_EMAIL: &str = "agent@warp.dev";
+const DEFAULT_GIT_EMAIL: &str = "agent@hive.dev";
 const READ_ONLY_CREDENTIAL_HELPER: &str =
     r#"!f() { test "$1" = get && exec git credential-store get; }; f"#;
 const GITHUB_HOST: &str = "github.com";
@@ -83,10 +83,10 @@ pub(crate) fn is_retryable(error: &TaskGitCredentialsError) -> bool {
 /// plausibly be issued, instead of waiting for the request to fail
 /// asynchronously. This accepts both a detected platform with its own
 /// issuance mechanism and a platform-agnostic token configured via
-/// `WARP_WORKLOAD_TOKEN`, matching `issue_workload_token`'s own resolution,
+/// `HIVE_WORKLOAD_TOKEN`, matching `issue_workload_token`'s own resolution,
 /// so it only short-circuits attempts that are guaranteed to fail.
 pub(crate) fn ensure_workload_token_available() -> Result<(), TaskGitCredentialsError> {
-    if !warp_isolation_platform::workload_token_available() {
+    if !hive_isolation_platform::workload_token_available() {
         return Err(TaskGitCredentialsError::Request(
             IsolationPlatformError::NoIsolationPlatformDetected.into(),
         ));
@@ -155,7 +155,7 @@ fn write_secret_file(path: &std::path::Path, content: &str) -> Result<()> {
 }
 
 fn azure_devops_auth_dir(home: &Path) -> PathBuf {
-    home.join(".warp").join(AZURE_DEVOPS_AUTH_DIR)
+    home.join(".hive").join(AZURE_DEVOPS_AUTH_DIR)
 }
 
 fn azure_cli_wrapper_path(home: &Path) -> PathBuf {
@@ -816,7 +816,7 @@ pub(crate) fn setup_git_config(credentials: &[GitCredential]) {
 /// Configure the global git user identity from the server-returned credential.
 ///
 /// Uses the first credential's `username`/`email` fields, falling back to the
-/// Warp defaults when either is absent (e.g. service-account principals).
+/// Hive defaults when either is absent (e.g. service-account principals).
 pub(crate) fn configure_git_identity(credentials: &[GitCredential]) {
     let (name, email) = identity_of(credentials.first());
     run_git_config("user.name", &name);
@@ -1012,7 +1012,7 @@ fn repository_identity_changed_since(
 /// against a `baseline` captured before any of that ran (see
 /// [`global_git_identity`]). A repo the customer's setup command already gave
 /// its own identity — globally, or locally for just that repo — is left
-/// alone; every other repo falls back to the forge-appropriate identity Warp
+/// alone; every other repo falls back to the forge-appropriate identity Hive
 /// resolved at bootstrap.
 pub(crate) fn configure_repository_git_identity_if_unset(
     repository_dir: &std::path::Path,
@@ -1092,7 +1092,7 @@ async fn try_refresh(
     }
     ensure_workload_token_available()?;
     let workload_token =
-        warp_isolation_platform::issue_workload_token(Some(Duration::from_secs(5 * 60)))
+        hive_isolation_platform::issue_workload_token(Some(Duration::from_secs(5 * 60)))
             .await
             .map_err(|error| TaskGitCredentialsError::Request(error.into()))?
             .token;
@@ -1144,7 +1144,7 @@ pub(crate) async fn refresh_loop(
         } else {
             GIT_CREDENTIALS_REFRESH_INTERVAL
         };
-        restricted::with_expiry(&owner, warpui::r#async::Timer::after(interval))
+        restricted::with_expiry(&owner, hiveui::r#async::Timer::after(interval))
             .await
             .map_err(TaskGitCredentialsError::Request)?;
 
@@ -1168,7 +1168,7 @@ pub(crate) async fn refresh_loop(
                     let Some(delay) = GIT_CREDENTIALS_REFRESH_BACKOFF.get(attempt) else {
                         break;
                     };
-                    restricted::with_expiry(&owner, warpui::r#async::Timer::after(*delay))
+                    restricted::with_expiry(&owner, hiveui::r#async::Timer::after(*delay))
                         .await
                         .map_err(TaskGitCredentialsError::Request)?;
                 }

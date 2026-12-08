@@ -4,8 +4,8 @@ use std::time::Duration;
 use ai_types::AmbientAgentTaskId;
 use chrono::{DateTime, Utc};
 use cloud_object_models::CodeForge;
-use warpui::r#async::executor::Background;
-use warpui::r#async::{FutureExt as _, Timer};
+use hiveui::r#async::executor::Background;
+use hiveui::r#async::{FutureExt as _, Timer};
 
 use crate::server::retry_strategies::{backoff_after_attempts, is_transient_http_error};
 use crate::server::server_api::ai::{

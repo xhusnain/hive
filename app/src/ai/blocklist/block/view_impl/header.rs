@@ -1,18 +1,18 @@
 //! Renders the AI block "header", which includes a version of the AI "prompt" as it was rendered
 //! when the query was submitted.
 use ai_types::AIConversationId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warp_util::path::user_friendly_path;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hive_util::path::user_friendly_path;
+use hiveui::elements::{
     ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable,
     Icon as ElementIcon, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
     SavePosition, Text,
 };
-use warpui::platform::Cursor;
-use warpui::{AppContext, Element, EntityId, SingletonEntity, ViewHandle};
+use hiveui::platform::Cursor;
+use hiveui::{AppContext, Element, EntityId, SingletonEntity, ViewHandle};
 
 use crate::ai::agent::AIAgentExchangeId;
 use crate::ai::blocklist::block::DirectoryContext;
@@ -20,7 +20,7 @@ use crate::ai::blocklist::{
     get_ai_block_overflow_menu_element_position_id, get_attached_blocks_chip_element_position_id,
 };
 use crate::terminal::block_list_element::render_hoverable_block_button;
-use crate::terminal::view::{TerminalAction, WARP_PROMPT_HEIGHT_LINES};
+use crate::terminal::view::{TerminalAction, HIVE_PROMPT_HEIGHT_LINES};
 use crate::view_components::action_button::ActionButton;
 
 /// Data required to render the AI block header.
@@ -158,7 +158,7 @@ fn render_attached_context_chip(
                         Container::new(
                             ConstrainedBox::new(
                                 Icon::Paperclip
-                                    .to_warpui_icon(block_count_color.into())
+                                    .to_hiveui_icon(block_count_color.into())
                                     .finish(),
                             )
                             .with_height(font_size)
@@ -251,7 +251,7 @@ pub(super) fn render_overflow_menu_button(
 
 /// Returns the font size to be used to render text in the AI block "prompt" line.
 ///
-/// This matches the font size used for the warp prompt in completed command blocks.
+/// This matches the font size used for the hive prompt in completed command blocks.
 fn prompt_font_size(appearance: &Appearance) -> f32 {
-    appearance.monospace_font_size() * WARP_PROMPT_HEIGHT_LINES
+    appearance.monospace_font_size() * HIVE_PROMPT_HEIGHT_LINES
 }

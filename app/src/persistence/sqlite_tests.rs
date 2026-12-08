@@ -12,12 +12,12 @@ use diesel::connection::SimpleConnection;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
 use persistence::model::ObjectPermissions;
-use warp_core::SessionId;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_features::FeatureFlag;
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::user_uid::UserUid;
-use warp_terminal::shell::ShellLaunchData;
+use hive_core::SessionId;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_features::FeatureFlag;
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::user_uid::UserUid;
+use hive_terminal::shell::ShellLaunchData;
 
 use super::{
     app_database_file_path, database_file_path_for_current_scope, database_file_path_for_scope,
@@ -54,7 +54,7 @@ fn tui_scope_database_path_is_tui_subdirectory_of_app_database_dir() {
     assert_ne!(tui_path, app_path);
     assert_eq!(
         tui_path,
-        warp_core::paths::tui_state_dir().join("hive.sqlite")
+        hive_core::paths::tui_state_dir().join("hive.sqlite")
     );
 
     // The TUI database lives in a `tui` subdirectory of the same base
@@ -384,7 +384,7 @@ fn test_terminal_window_snapshot(vertical_tabs_panel_open: bool) -> WindowSnapsh
                     cwd: Some("/tmp".to_string()),
                     shell_launch_data: Some(ShellLaunchData::Executable {
                         executable_path: PathBuf::from("/bin/zsh"),
-                        shell_type: warp_terminal::shell::ShellType::Zsh,
+                        shell_type: hive_terminal::shell::ShellType::Zsh,
                     }),
                     is_active: true,
                     is_read_only: false,
@@ -408,9 +408,9 @@ fn test_terminal_window_snapshot(vertical_tabs_panel_open: bool) -> WindowSnapsh
         fullscreen_state: Default::default(),
         quake_mode: false,
         universal_search_width: None,
-        warp_ai_width: None,
+        hive_ai_width: None,
         voltron_width: None,
-        warp_drive_index_width: None,
+        hive_drive_index_width: None,
         left_panel_open: false,
         vertical_tabs_panel_open,
         left_panel_width: None,
@@ -499,7 +499,7 @@ fn test_sqlite_round_trips_custom_vertical_tabs_title() {
                         cwd: Some("/tmp".to_string()),
                         shell_launch_data: Some(ShellLaunchData::Executable {
                             executable_path: PathBuf::from("/bin/zsh"),
-                            shell_type: warp_terminal::shell::ShellType::Zsh,
+                            shell_type: hive_terminal::shell::ShellType::Zsh,
                         }),
                         is_active: true,
                         is_read_only: false,
@@ -523,9 +523,9 @@ fn test_sqlite_round_trips_custom_vertical_tabs_title() {
             fullscreen_state: Default::default(),
             quake_mode: false,
             universal_search_width: None,
-            warp_ai_width: None,
+            hive_ai_width: None,
             voltron_width: None,
-            warp_drive_index_width: None,
+            hive_drive_index_width: None,
             left_panel_open: false,
             vertical_tabs_panel_open: false,
             left_panel_width: None,
@@ -583,7 +583,7 @@ fn test_sqlite_round_trips_code_pane_with_multiple_tabs() {
                         ],
                         active_tab_index: 1,
                         source: Some(CodeSource::FileTree {
-                            location: warp_util::local_or_remote_path::LocalOrRemotePath::Local(
+                            location: hive_util::local_or_remote_path::LocalOrRemotePath::Local(
                                 PathBuf::from("/tmp/main.rs"),
                             ),
                         }),
@@ -602,9 +602,9 @@ fn test_sqlite_round_trips_code_pane_with_multiple_tabs() {
             fullscreen_state: Default::default(),
             quake_mode: false,
             universal_search_width: None,
-            warp_ai_width: None,
+            hive_ai_width: None,
             voltron_width: None,
-            warp_drive_index_width: None,
+            hive_drive_index_width: None,
             left_panel_open: false,
             vertical_tabs_panel_open: false,
             left_panel_width: None,
@@ -665,7 +665,7 @@ fn test_sqlite_round_trips_tab_groups() {
                 cwd: Some("/tmp/grouped".to_string()),
                 shell_launch_data: Some(ShellLaunchData::Executable {
                     executable_path: PathBuf::from("/bin/zsh"),
-                    shell_type: warp_terminal::shell::ShellType::Zsh,
+                    shell_type: hive_terminal::shell::ShellType::Zsh,
                 }),
                 is_active: true,
                 is_read_only: false,
@@ -693,7 +693,7 @@ fn test_sqlite_round_trips_tab_groups() {
                 cwd: Some("/tmp/ungrouped".to_string()),
                 shell_launch_data: Some(ShellLaunchData::Executable {
                     executable_path: PathBuf::from("/bin/zsh"),
-                    shell_type: warp_terminal::shell::ShellType::Zsh,
+                    shell_type: hive_terminal::shell::ShellType::Zsh,
                 }),
                 is_active: false,
                 is_read_only: false,
@@ -721,9 +721,9 @@ fn test_sqlite_round_trips_tab_groups() {
             fullscreen_state: Default::default(),
             quake_mode: false,
             universal_search_width: None,
-            warp_ai_width: None,
+            hive_ai_width: None,
             voltron_width: None,
-            warp_drive_index_width: None,
+            hive_drive_index_width: None,
             left_panel_open: false,
             vertical_tabs_panel_open: false,
             left_panel_width: None,
@@ -789,7 +789,7 @@ fn test_sqlite_round_trips_pinned_state() {
                 cwd: Some("/tmp/pinned".to_string()),
                 shell_launch_data: Some(ShellLaunchData::Executable {
                     executable_path: PathBuf::from("/bin/zsh"),
-                    shell_type: warp_terminal::shell::ShellType::Zsh,
+                    shell_type: hive_terminal::shell::ShellType::Zsh,
                 }),
                 is_active: true,
                 is_read_only: false,
@@ -817,7 +817,7 @@ fn test_sqlite_round_trips_pinned_state() {
                 cwd: Some("/tmp/unpinned".to_string()),
                 shell_launch_data: Some(ShellLaunchData::Executable {
                     executable_path: PathBuf::from("/bin/zsh"),
-                    shell_type: warp_terminal::shell::ShellType::Zsh,
+                    shell_type: hive_terminal::shell::ShellType::Zsh,
                 }),
                 is_active: false,
                 is_read_only: false,
@@ -845,7 +845,7 @@ fn test_sqlite_round_trips_pinned_state() {
                 cwd: Some("/tmp/pinned-group".to_string()),
                 shell_launch_data: Some(ShellLaunchData::Executable {
                     executable_path: PathBuf::from("/bin/zsh"),
-                    shell_type: warp_terminal::shell::ShellType::Zsh,
+                    shell_type: hive_terminal::shell::ShellType::Zsh,
                 }),
                 is_active: false,
                 is_read_only: false,
@@ -873,9 +873,9 @@ fn test_sqlite_round_trips_pinned_state() {
             fullscreen_state: Default::default(),
             quake_mode: false,
             universal_search_width: None,
-            warp_ai_width: None,
+            hive_ai_width: None,
             voltron_width: None,
-            warp_drive_index_width: None,
+            hive_drive_index_width: None,
             left_panel_open: false,
             vertical_tabs_panel_open: false,
             left_panel_width: None,
@@ -1056,7 +1056,7 @@ fn test_sqlite_drops_too_small_bounds_on_save() {
     );
 }
 
-// Regression: GH#10083. Users whose warp.sqlite already contains a 1px row
+// Regression: GH#10083. Users whose hive.sqlite already contains a 1px row
 // (because they hit the bug on an earlier build) must still recover to default
 // geometry on next launch rather than restoring the sliver.
 #[test]

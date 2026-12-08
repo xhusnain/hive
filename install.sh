@@ -151,7 +151,7 @@ if [ "$OS" = Darwin ]; then
   fi
 else
   PROFILE=release-lto
-  quietly "Building Hive" cargo build --profile "$PROFILE" -p warp --bin hive --features release_bundle,gui
+  quietly "Building Hive" cargo build --profile "$PROFILE" -p hive --bin hive --features release_bundle,gui
   BIN="target/$PROFILE/hive"
 
   INSTALL_DIR="${HIVE_INSTALL_DIR:-$DATA_HOME/hive/app}"

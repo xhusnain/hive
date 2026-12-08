@@ -20,7 +20,7 @@ use std::time::Duration;
 use ai::agent::action_result::{LrcActivity, LrcProcessActivity, LrcProcessState};
 use instant::Instant;
 use parking_lot::{FairMutex, Mutex};
-use warp_terminal::model::BlockId;
+use hive_terminal::model::BlockId;
 
 use self::sampler::Sampler;
 use crate::terminal::TerminalModel;

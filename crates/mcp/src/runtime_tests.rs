@@ -69,7 +69,7 @@ fn test_resource(uri: &str) -> Resource {
     .expect("Resource deserialization")
 }
 
-/// Regression test for warpdotdev/warp#6798: each capability is queried
+/// Regression test for xhusnain/hive#6798: each capability is queried
 /// independently. Previously, asymmetric handling could cause `tools/list`
 /// to be skipped when a server advertised both `tools` and `resources`,
 /// resulting in "No tools available" even though the server had tools.
@@ -467,7 +467,7 @@ async fn start_http_server_with_refreshable_headers(
         .register(
             "mcp-tests",
             std::env::temp_dir().join(format!("mcp-{}.log", uuid::Uuid::new_v4())),
-            Arc::new(warpui::r#async::executor::Background::default()),
+            Arc::new(hiveui::r#async::executor::Background::default()),
         )
         .expect("test logger");
     tokio::time::timeout(
@@ -1248,7 +1248,7 @@ const EXPIRED_TOKEN_CHALLENGE: &str =
 type SeenAuthorizations = Arc<Mutex<Vec<(String, String)>>>;
 
 /// Serves a minimal MCP server that answers a request without the accepted `Authorization`
-/// value the way warp-server's managed MCP proxy answers an expired token: a `401` whose
+/// value the way hive-server's managed MCP proxy answers an expired token: a `401` whose
 /// challenge names the token as expired.
 async fn serve_token_checked(
     accepted: Arc<Mutex<&'static str>>,

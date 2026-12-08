@@ -8,15 +8,15 @@ use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use settings::Setting;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::new_scrollable::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::new_scrollable::{
     ClippedAxisConfiguration, DualAxisConfig, SingleAxisConfig,
 };
-use warpui::elements::{
+use hiveui::elements::{
     Align, Border, ChildAnchor, ChildView, ClippedScrollStateHandle, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Element, Empty, Expanded, Flex, FormattedTextElement,
     HighlightedHyperlink, Hoverable, HyperlinkLens, MainAxisAlignment, MainAxisSize,
@@ -24,12 +24,12 @@ use warpui::elements::{
     ParentOffsetBounds, Radius, SavePosition, ScrollTarget, ScrollToPositionMode, Shrinkable,
     SizeConstraintCondition, SizeConstraintSwitch, Stack, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::ui_components::button::{Button, ButtonVariant};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::units::Pixels;
-use warpui::{Action, AppContext, SingletonEntity, ViewContext, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::{Button, ButtonVariant};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::units::Pixels;
+use hiveui::{Action, AppContext, SingletonEntity, ViewContext, ViewHandle};
 
 use super::SettingsSection;
 use super::about_page::AboutPageView;
@@ -50,9 +50,9 @@ use super::referrals_page::ReferralsPageView;
 use super::scripting_page::ScriptingSettingsPageView;
 use super::show_blocks_view::ShowBlocksView;
 use super::teams_page::TeamsPageView;
-use super::warp_agent_page::WarpAgentPageView;
-use super::warp_drive_page::WarpDriveSettingsPageView;
-use super::warpify_page::WarpifyPageView;
+use super::hive_agent_page::HiveAgentPageView;
+use super::hive_drive_page::HiveDriveSettingsPageView;
+use super::hiveify_page::HiveifyPageView;
 use crate::settings::CloudPreferencesSettings;
 use crate::view_components::{
     Dropdown, DropdownItemAction, FilterableDropdown, SubmittableTextInput,
@@ -118,19 +118,19 @@ pub enum SettingsPageViewHandle {
     CodeIndexing(ViewHandle<CodeIndexingPageView>),
     EditorAndCodeReview(ViewHandle<EditorAndCodeReviewPageView>),
     Teams(ViewHandle<TeamsPageView>),
-    WarpCloudAgentAPIKeys(ViewHandle<super::platform_page::PlatformPageView>),
+    HiveCloudAgentAPIKeys(ViewHandle<super::platform_page::PlatformPageView>),
     Privacy(ViewHandle<PrivacyPageView>),
-    Warpify(ViewHandle<WarpifyPageView>),
+    Hiveify(ViewHandle<HiveifyPageView>),
     Referrals(ViewHandle<ReferralsPageView>),
     Scripting(ViewHandle<ScriptingSettingsPageView>),
-    WarpAgent(ViewHandle<WarpAgentPageView>),
+    HiveAgent(ViewHandle<HiveAgentPageView>),
     AgentProfiles(ViewHandle<AgentProfilesPageView>),
     Knowledge(ViewHandle<KnowledgePageView>),
     CLIAgents(ViewHandle<CLIAgentsPageView>),
     CloudEnvironments(ViewHandle<EnvironmentsPageView>),
     BillingAndUsage(ViewHandle<BillingAndUsageDispatchView>),
     MCPServers(ViewHandle<MCPServersSettingsPageView>),
-    WarpDrive(ViewHandle<WarpDriveSettingsPageView>),
+    HiveDrive(ViewHandle<HiveDriveSettingsPageView>),
 }
 
 impl SettingsPageViewHandle {
@@ -148,19 +148,19 @@ impl SettingsPageViewHandle {
             CodeIndexing(view_handle) => ChildView::new(view_handle).finish(),
             EditorAndCodeReview(view_handle) => ChildView::new(view_handle).finish(),
             Teams(view_handle) => ChildView::new(view_handle).finish(),
-            WarpCloudAgentAPIKeys(view_handle) => ChildView::new(view_handle).finish(),
+            HiveCloudAgentAPIKeys(view_handle) => ChildView::new(view_handle).finish(),
             Privacy(view_handle) => ChildView::new(view_handle).finish(),
-            Warpify(view_handle) => ChildView::new(view_handle).finish(),
+            Hiveify(view_handle) => ChildView::new(view_handle).finish(),
             Referrals(view_handle) => ChildView::new(view_handle).finish(),
             Scripting(view_handle) => ChildView::new(view_handle).finish(),
-            WarpAgent(view_handle) => ChildView::new(view_handle).finish(),
+            HiveAgent(view_handle) => ChildView::new(view_handle).finish(),
             AgentProfiles(view_handle) => ChildView::new(view_handle).finish(),
             Knowledge(view_handle) => ChildView::new(view_handle).finish(),
             CLIAgents(view_handle) => ChildView::new(view_handle).finish(),
             CloudEnvironments(view_handle) => ChildView::new(view_handle).finish(),
             BillingAndUsage(view_handle) => ChildView::new(view_handle).finish(),
             MCPServers(view_handle) => ChildView::new(view_handle).finish(),
-            WarpDrive(view_handle) => ChildView::new(view_handle).finish(),
+            HiveDrive(view_handle) => ChildView::new(view_handle).finish(),
         }
     }
 }
@@ -226,7 +226,7 @@ pub(super) fn render_nav_row(
         let row = Flex::row()
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_child(
-                ConstrainedBox::new(icon.to_warpui_icon(color.into()).finish())
+                ConstrainedBox::new(icon.to_hiveui_icon(color.into()).finish())
                     .with_width(16.)
                     .with_height(16.)
                     .finish(),
@@ -530,7 +530,7 @@ pub fn render_banner(
 ) -> Box<dyn Element> {
     let theme = appearance.theme();
     let sub_text = theme.sub_text_color(theme.background());
-    let icon = ConstrainedBox::new(icon.to_warpui_icon(sub_text).finish())
+    let icon = ConstrainedBox::new(icon.to_hiveui_icon(sub_text).finish())
         .with_width(14.)
         .with_height(14.)
         .finish();
@@ -598,7 +598,7 @@ pub fn render_full_pane_width_ai_button(
                 .with_child(
                     ConstrainedBox::new(
                         Icon::ChevronRight
-                            .to_warpui_icon(appearance.theme().main_text_color(icon_bg))
+                            .to_hiveui_icon(appearance.theme().main_text_color(icon_bg))
                             .finish(),
                     )
                     .with_width(16.)
@@ -715,7 +715,7 @@ pub fn render_info_icon<T: Clone + Action>(
     let icon = Container::new(
         ConstrainedBox::new(
             Icon::Info
-                .to_warpui_icon(appearance.theme().active_ui_text_color())
+                .to_hiveui_icon(appearance.theme().active_ui_text_color())
                 .finish(),
         )
         .with_width(13.)
@@ -838,7 +838,7 @@ pub fn render_body_item_label_internal<T: Clone + Action>(
     if let Some(icon) = label_icon {
         label.add_child(
             Container::new(
-                ConstrainedBox::new(icon.to_warpui_icon(label_color).finish())
+                ConstrainedBox::new(icon.to_hiveui_icon(label_color).finish())
                     .with_width(16.)
                     .with_height(16.)
                     .finish(),
@@ -855,15 +855,15 @@ pub fn render_body_item_label_internal<T: Clone + Action>(
         // `additional_info` gets moved into `render_info_icon()`.
         let secondary_text_child =
             if let Some(secondary_text) = additional_info.secondary_text.clone() {
-                let warp_theme = appearance.theme();
+                let hive_theme = appearance.theme();
                 Some(
                     appearance
                         .ui_builder()
                         .span(secondary_text)
                         .with_style(UiComponentStyles {
                             font_color: Some(
-                                warp_theme
-                                    .sub_text_color(warp_theme.surface_2())
+                                hive_theme
+                                    .sub_text_color(hive_theme.surface_2())
                                     .into_solid(),
                             ),
                             margin: Some(Coords {
@@ -1033,14 +1033,14 @@ pub fn render_dropdown_item_label(
         )
         .finish();
     let label = if let Some(secondary_text) = secondary_text {
-        let warp_theme = appearance.theme();
+        let hive_theme = appearance.theme();
         let secondary_text_child = appearance
             .ui_builder()
             .span(secondary_text)
             .with_style(UiComponentStyles {
                 font_color: Some(
                     color_override
-                        .unwrap_or(warp_theme.sub_text_color(warp_theme.surface_2()))
+                        .unwrap_or(hive_theme.sub_text_color(hive_theme.surface_2()))
                         .into_solid(),
                 ),
                 margin: Some(Coords {
@@ -1171,7 +1171,7 @@ pub(crate) fn render_settings_info_banner(
     let icon = Container::new(
         ConstrainedBox::new(
             Icon::AlertCircle
-                .to_warpui_icon(appearance.theme().active_ui_text_color())
+                .to_hiveui_icon(appearance.theme().active_ui_text_color())
                 .finish(),
         )
         .with_width(16.)
@@ -1448,13 +1448,13 @@ where
     }
 }
 
-pub(super) struct PageTitle<V: warpui::View> {
+pub(super) struct PageTitle<V: hiveui::View> {
     text: &'static str,
     /// An optional accessory that renders alongside it whenever the title itself renders.
     pub(super) trailing_element: Option<TrailingElementRenderer<V>>,
 }
 
-impl<V: warpui::View> PageTitle<V> {
+impl<V: hiveui::View> PageTitle<V> {
     pub(super) fn new(text: &'static str) -> Self {
         Self {
             text,
@@ -1474,7 +1474,7 @@ impl<V: warpui::View> PageTitle<V> {
 
 /// Structured contents of a settings tab page. This type breaks all the content into
 /// [`SettingsWidget`]s.
-pub(super) enum PageType<V: warpui::View> {
+pub(super) enum PageType<V: hiveui::View> {
     /// A page where the contents cannot be separated for showing search results. If any part
     /// matches the search query, the whole page must show. The whole page is one big
     /// [`SettingsWidget`].
@@ -1569,7 +1569,7 @@ pub(super) fn search_terms_match(terms: &str, query: &str) -> bool {
 
 /// Combines `header` with `trailing_element`, in a space-between row, when the accessory is
 /// present. Otherwise returns `header` unchanged.
-fn render_header_with_trailing_element<V: warpui::View>(
+fn render_header_with_trailing_element<V: hiveui::View>(
     header: Box<dyn Element>,
     trailing_element: Option<&TrailingElementRenderer<V>>,
     view: &V,
@@ -1589,7 +1589,7 @@ fn render_header_with_trailing_element<V: warpui::View>(
 
 /// Renders the page title with its optional trailing accessory (see
 /// [`PageTitle::with_trailing_element`]), preserving `render_page_title`'s margin.
-fn render_page_title_with_trailing<V: warpui::View>(
+fn render_page_title_with_trailing<V: hiveui::View>(
     title: &PageTitle<V>,
     size: f32,
     view: &V,
@@ -1608,7 +1608,7 @@ fn render_page_title_with_trailing<V: warpui::View>(
         .finish()
 }
 
-impl<V: warpui::View> PageType<V> {
+impl<V: hiveui::View> PageType<V> {
     /// A page where the contents cannot be separated for showing search results. If any part
     /// matches the search query, the whole page must show. The whole page is one big
     /// [`SettingsWidget`].
@@ -2043,7 +2043,7 @@ impl<V: warpui::View> PageType<V> {
                 },
                 theme.nonactive_ui_detail().into(),
                 theme.active_ui_detail().into(),
-                warpui::elements::Fill::None,
+                hiveui::elements::Fill::None,
             )
             .finish(),
             vec![(
@@ -2070,7 +2070,7 @@ impl<V: warpui::View> PageType<V> {
                     },
                     theme.nonactive_ui_detail().into(),
                     theme.active_ui_detail().into(),
-                    warpui::elements::Fill::None,
+                    hiveui::elements::Fill::None,
                 )
                 .finish(),
             )],
@@ -2093,7 +2093,7 @@ impl<V: warpui::View> PageType<V> {
 }
 
 /// The results from a [`PageType`] with only matching [`SettingsWidget`]s.
-pub(super) enum FilteredPageType<'a, V: warpui::View> {
+pub(super) enum FilteredPageType<'a, V: hiveui::View> {
     Monolith {
         widget: Option<&'a dyn SettingsWidget<View = V>>,
         title: Option<&'static str>,
@@ -2117,21 +2117,21 @@ pub(super) enum FilteredPageType<'a, V: warpui::View> {
 }
 
 /// A category header: title text with an optional subtitle and trailing accessory. Absent when
-/// the category draws no header row at all (e.g. Warpify's single-widget category, whose widget
+/// the category draws no header row at all (e.g. Hiveify's single-widget category, whose widget
 /// draws its own heading).
-pub(super) struct CategoryHeader<V: warpui::View> {
+pub(super) struct CategoryHeader<V: hiveui::View> {
     title: &'static str,
     subtitle: Option<&'static str>,
     trailing_element: Option<TrailingElementRenderer<V>>,
 }
 
 /// A grouping of related [`SettingsWidget`]s that fall under the same sub-header.
-pub(super) struct Category<V: warpui::View> {
+pub(super) struct Category<V: hiveui::View> {
     header: Option<CategoryHeader<V>>,
     widgets: Vec<Box<dyn SettingsWidget<View = V>>>,
 }
 
-impl<V: warpui::View> CategoryHeader<V> {
+impl<V: hiveui::View> CategoryHeader<V> {
     pub(super) fn new(title: &'static str) -> Self {
         Self {
             title,
@@ -2155,7 +2155,7 @@ impl<V: warpui::View> CategoryHeader<V> {
     }
 }
 
-impl<V: warpui::View> Category<V> {
+impl<V: hiveui::View> Category<V> {
     pub(super) fn new(
         title: &'static str,
         widgets: Vec<Box<dyn SettingsWidget<View = V>>>,
@@ -2181,14 +2181,14 @@ impl<V: warpui::View> Category<V> {
 }
 
 /// A [`Category`] with only the results which match a search query.
-pub(super) struct FilteredCategory<'a, V: warpui::View> {
+pub(super) struct FilteredCategory<'a, V: hiveui::View> {
     pub(super) title: &'static str,
     pub(super) subtitle: Option<&'static str>,
     pub(super) trailing_element: Option<&'a TrailingElementRenderer<V>>,
     pub(super) widgets: Vec<&'a dyn SettingsWidget<View = V>>,
 }
 
-pub(super) fn categories_with_visible_content<'a, V: warpui::View>(
+pub(super) fn categories_with_visible_content<'a, V: hiveui::View>(
     categories: Vec<FilteredCategory<'a, V>>,
     app: &AppContext,
 ) -> Vec<FilteredCategory<'a, V>> {
@@ -2207,7 +2207,7 @@ pub(super) fn categories_with_visible_content<'a, V: warpui::View>(
 /// content to match against.
 pub(super) trait SettingsWidget {
     /// Which View (settings page) this widget belongs to.
-    type View: warpui::View;
+    type View: hiveui::View;
 
     fn static_widget_id() -> &'static str
     where

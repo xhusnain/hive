@@ -1,4 +1,4 @@
-use warp_core::cli_agent_protocol::CLI_AGENT_NOTIFICATION_SENTINEL;
+use hive_core::cli_agent_protocol::CLI_AGENT_NOTIFICATION_SENTINEL;
 
 use super::*;
 use crate::terminal::cli_agent_sessions::event::{CLIAgentEventSource, CLIAgentEventType};
@@ -324,14 +324,14 @@ fn muse_is_supported_via_default_listener() {
 }
 
 #[test]
-fn warp_tui_notifications_are_supported() {
-    assert!(is_agent_supported(&CLIAgent::WarpTui));
-    let mut handler = create_handler(&CLIAgent::WarpTui).expect("should create handler");
-    let stop_body = r#"{"v":1,"agent":"warp-tui","event":"stop","session_id":"sess-42"}"#;
+fn hive_tui_notifications_are_supported() {
+    assert!(is_agent_supported(&CLIAgent::HiveTui));
+    let mut handler = create_handler(&CLIAgent::HiveTui).expect("should create handler");
+    let stop_body = r#"{"v":1,"agent":"hive-tui","event":"stop","session_id":"sess-42"}"#;
     let parsed_stop = handler
         .try_parse(Some(CLI_AGENT_NOTIFICATION_SENTINEL), stop_body, false)
         .expect("should parse stop");
-    assert_eq!(parsed_stop.agent, CLIAgent::WarpTui);
+    assert_eq!(parsed_stop.agent, CLIAgent::HiveTui);
     assert_eq!(parsed_stop.event, CLIAgentEventType::Stop);
     assert!(handler.handle_event(parsed_stop).is_some());
 }

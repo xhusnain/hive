@@ -1,7 +1,7 @@
 use std::future::Future;
 
 use futures::{StreamExt, stream};
-use warpui::ViewHandle;
+use hiveui::ViewHandle;
 
 use super::*;
 use crate::ai::ambient_agents::AmbientAgentTask;

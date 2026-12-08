@@ -12,9 +12,9 @@ use futures::future::BoxFuture;
 use parking_lot::FairMutex;
 use tokio::sync::Mutex;
 use vec1::vec1;
-use warp_errors::report_error;
-use warp_managed_secrets::client::IdentityTokenOptions;
-use warpui::{ModelContext, ModelHandle, SingletonEntity};
+use hive_errors::report_error;
+use hive_managed_secrets::client::IdentityTokenOptions;
+use hiveui::{ModelContext, ModelHandle, SingletonEntity};
 
 use crate::server::server_api::managed_secrets::{
     AppManagedSecretManager as ManagedSecretManager, IdentityTokenUserFacingError,
@@ -116,7 +116,7 @@ pub(crate) fn aws_role_session_name(run_id: &str) -> String {
 }
 
 /// Cached STS client for OIDC credential refreshes -- cached on the last region used.
-/// (in practice, there should only ever be 1 region used per warp app lifetime)
+/// (in practice, there should only ever be 1 region used per hive app lifetime)
 ///
 /// `AssumeRoleWithWebIdentity` is unauthenticated (the web identity token is the
 /// credential), so we skip the default credentials chain via `no_credentials()`

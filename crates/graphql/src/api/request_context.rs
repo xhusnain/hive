@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 #[derive(cynic::InputObject, Debug)]
 pub struct RequestContext {

@@ -9,15 +9,15 @@ use futures::FutureExt;
 #[cfg(not(target_family = "wasm"))]
 use futures::{channel::oneshot, future::Shared};
 #[cfg(not(target_family = "wasm"))]
-use warp_files::FileModel;
-use warp_util::file::FileId;
+use hive_files::FileModel;
+use hive_util::file::FileId;
 #[cfg(not(target_family = "wasm"))]
-use warp_util::file::FileSaveError;
-use warp_util::standardized_path::StandardizedPath;
+use hive_util::file::FileSaveError;
+use hive_util::standardized_path::StandardizedPath;
 #[cfg(not(target_family = "wasm"))]
-use warpui::SingletonEntity;
-use warpui::elements::ChildView;
-use warpui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::SingletonEntity;
+use hiveui::elements::ChildView;
+use hiveui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::diff_viewer::{DiffViewer, DisplayMode};
 use super::editor::NavBarBehavior;
@@ -135,7 +135,7 @@ impl InlineDiffView {
         let file_id = match session_type {
             DiffSessionType::Local => {
                 let Some(local_path) = file_path.to_local_path() else {
-                    warp_core::safe_error!(
+                    hive_core::safe_error!(
                         safe: (
                             "Failed to convert StandardizedPath to local path; diff will be \
                             read-only"

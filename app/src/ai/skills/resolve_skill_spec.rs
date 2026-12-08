@@ -1,6 +1,6 @@
 //! Skill resolution for agent runs.
 //!
-//! This module exists primarily for `warp agent run --skill ...` (and related flows) where we need to
+//! This module exists primarily for `hive agent run --skill ...` (and related flows) where we need to
 //! resolve a CLI-provided `--skill` specifier (`SkillSpec`) into a concrete `SKILL.md` file and its
 //! parsed instruction body.
 //!
@@ -20,12 +20,12 @@ use ai::skills::{
 };
 use command::r#async::Command as AsyncCommand;
 use command::blocking::Command;
-use warp_cli::skill::SkillSpec;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{AppContext, SingletonEntity as _};
+use hive_cli::skill::SkillSpec;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{AppContext, SingletonEntity as _};
 
 use super::SkillManager;
-use crate::warp_managed_paths_watcher::warp_managed_skill_dirs;
+use crate::hive_managed_paths_watcher::hive_managed_skill_dirs;
 
 const SKILL_FILE_NAME: &str = "SKILL.md";
 
@@ -65,8 +65,8 @@ fn resolve_from_skill_dirs_by_directory_scan(
 fn home_skill_dirs_for_resolution() -> Vec<PathBuf> {
     let mut skill_dirs = Vec::new();
     for provider in SKILL_PROVIDER_DEFINITIONS.iter() {
-        if provider.provider == SkillProvider::Warp {
-            for dir in warp_managed_skill_dirs() {
+        if provider.provider == SkillProvider::Hive {
+            for dir in hive_managed_skill_dirs() {
                 push_unique_path(&mut skill_dirs, dir);
             }
         } else if let Some(dir) = home_skills_path(provider.provider) {

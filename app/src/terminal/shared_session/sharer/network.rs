@@ -41,13 +41,13 @@ use session_sharing_protocol::sharer::{
     SessionTerminatedReason, TeamAccessLevelUpdateResponse, UpdatePendingUserRoleResponse,
     UpstreamMessage,
 };
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warp_terminal::model::BlockId;
-use warpui::r#async::{FutureExt as _, Spawnable, SpawnableOutput, Timer};
-use warpui::{Entity, ModelContext, RetryOption, SingletonEntity};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hive_terminal::model::BlockId;
+use hiveui::r#async::{FutureExt as _, Spawnable, SpawnableOutput, Timer};
+use hiveui::{Entity, ModelContext, RetryOption, SingletonEntity};
 use websocket::{Message, Sink, Stream, WebSocket, WebsocketMessage as _};
 
 use crate::editor::{CrdtOperation, ReplicaId};
@@ -201,7 +201,7 @@ macro_rules! sharer_warn {
 macro_rules! sharer_error {
     ($network:expr_2021, $($arg:tt)+) => {{
         let (session_id, source_task_id) = $network.log_context();
-        warp_errors::report_error!(
+        hive_errors::report_error!(
             anyhow::anyhow!("{}", format_args!($($arg)+)),
             extra: {
                 "session_id" => ?session_id,
@@ -498,7 +498,7 @@ impl Network {
         active_prompt: ActivePrompt,
         selection: Selection,
         input_replica_id: ReplicaId,
-        terminal_view_id: warpui::EntityId,
+        terminal_view_id: hiveui::EntityId,
         team_uid: Option<cloud_objects::ids::ServerId>,
         universal_developer_input_context: UniversalDeveloperInputContext,
         lifetime: Lifetime,
@@ -1886,7 +1886,7 @@ impl Network {
 
     /// Stores the event if it's an OrderedTerminalEvent, and sends the message to the server if we're connected.
     /// If we're not connected, the event will be flushed to the server once we've connected.
-    /// TODO(roland): non OrderedTerminalEvents (like warp prompt) can be dropped if we're not connected. For non OrderedTerminalEvents,
+    /// TODO(roland): non OrderedTerminalEvents (like hive prompt) can be dropped if we're not connected. For non OrderedTerminalEvents,
     /// we only need the latest value and can drop old values. We can send the latest value of needed events as part of reconnection.
     fn send_message_to_server(&mut self, message: UpstreamMessage) {
         if let UpstreamMessage::OrderedTerminalEvent(event) = &message {
@@ -2034,7 +2034,7 @@ pub fn failed_to_initialize_session_user_error(reason: &FailedToInitializeSessio
 pub fn failed_to_add_guests_user_error(reason: &FailedToAddGuestsReason) -> String {
     match reason {
         FailedToAddGuestsReason::Invalid => "Something went wrong. Please try again.",
-        FailedToAddGuestsReason::NotWarpUsers => {
+        FailedToAddGuestsReason::NotHiveUsers => {
             "One or more emails were not associated with Hive accounts."
         }
         FailedToAddGuestsReason::GuestAlreadyAdded => {

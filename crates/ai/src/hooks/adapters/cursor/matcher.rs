@@ -20,7 +20,7 @@ pub(super) fn matches_everything(pattern: &str) -> bool {
 }
 
 /// Whether `binding`, a definition of `spec`'s event, selects this firing or any part of it. An
-/// event Warp does not fire yet never matches, and neither does an envelope the event is not
+/// event Hive does not fire yet never matches, and neither does an envelope the event is not
 /// about (a `tool.result` for a file read is not a finished shell command).
 pub(super) fn binding_matches(
     sources: &SourceCache,

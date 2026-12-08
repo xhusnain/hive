@@ -1080,7 +1080,7 @@ fn control_characters_are_removed_from_messages() {
 }
 
 #[test]
-fn warp_written_reasons_clean_the_configured_command() {
+fn hive_written_reasons_clean_the_configured_command() {
     let mut binding = binding_for(CursorEvent::BeforeShellExecution, true);
     binding.command = "\u{1b}[31m./check.sh\u{1b}[0m".to_owned();
     let effects = decode_with(&binding, ProcessExit::Code(2), "", &DEFAULT);

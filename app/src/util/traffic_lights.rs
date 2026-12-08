@@ -1,7 +1,7 @@
 //! This module is meant to be a single source of truth for information about the windows' "traffic
 //! light" buttons, the minimize, maximize, and close buttons in the corner of the window, so named
 //! b/c of their resemblance to traffic lights on MacOS. How (whether or not) these are rendered
-//! depends on the platform. The Warp app must use this information to avoid rendering UI elements
+//! depends on the platform. The Hive app must use this information to avoid rendering UI elements
 //! underneath them.
 
 #[cfg(windows)]
@@ -24,7 +24,7 @@ use linux_only::*;
 mod windows_only {
     pub(super) use pathfinder_color::ColorU;
     pub(super) use pathfinder_geometry::vector::vec2f;
-    pub(super) use warp_core::ui::theme;
+    pub(super) use hive_core::ui::theme;
 
     pub(super) const WINDOWS_BRIGHT_RED: ColorU = ColorU {
         r: 232,
@@ -38,23 +38,23 @@ mod windows_only {
 }
 
 #[cfg(target_os = "windows")]
-use warp_core::ui::icons::Icon as IconComponent;
-use warp_core::ui::theme::WarpTheme;
+use hive_core::ui::icons::Icon as IconComponent;
+use hive_core::ui::theme::HiveTheme;
 #[cfg(not(target_os = "windows"))]
-use warpui::elements::Empty;
-use warpui::elements::MouseStateHandle;
+use hiveui::elements::Empty;
+use hiveui::elements::MouseStateHandle;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-use warpui::elements::{
+use hiveui::elements::{
     Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, Flex, Hoverable, Icon,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Rect, Stack,
 };
 #[cfg(target_os = "windows")]
-use warpui::elements::{
+use hiveui::elements::{
     Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, Hoverable,
     OffsetPositioning, ParentAnchor, ParentOffsetBounds, Radius, Rect, Stack,
 };
-use warpui::platform::FullscreenState;
-use warpui::{AppContext, Element, WindowId};
+use hiveui::platform::FullscreenState;
+use hiveui::{AppContext, Element, WindowId};
 #[cfg(target_os = "windows")]
 use windows_only::*;
 
@@ -125,7 +125,7 @@ impl TrafficLightMouseStates {
     }
 }
 
-/// Data the Warp app needs to avoid rendering anything below the traffic lights.
+/// Data the Hive app needs to avoid rendering anything below the traffic lights.
 #[derive(Clone, Debug)]
 pub struct TrafficLightData {
     width: f32,
@@ -141,7 +141,7 @@ impl TrafficLightData {
     /// Horizontal space needed for the traffic light buttons.
     ///
     /// Normally, we don't need to manually adjust any sizes based on zoom level as it is handled
-    /// by warpui. However, native traffic light buttons (e.g. on macOS) don't scale with zoom, so
+    /// by hiveui. However, native traffic light buttons (e.g. on macOS) don't scale with zoom, so
     /// we need to divide by the zoom factor to keep the padding constant.
     pub fn width(&self, zoom_factor: f32) -> f32 {
         if self.scales_with_zoom {
@@ -156,7 +156,7 @@ impl TrafficLightData {
         &self,
         fullscreen_state: FullscreenState,
         mouse_states: &TrafficLightMouseStates,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
         _app: &AppContext,
     ) -> Box<dyn Element> {
         if !cfg!(any(target_os = "linux", target_os = "freebsd")) {
@@ -292,7 +292,7 @@ impl TrafficLightData {
     fn render_button(
         mouse_state: MouseStateHandle,
         child: Box<dyn Element>,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
     ) -> Hoverable {
         Hoverable::new(mouse_state, |state| {
             let background_color = if state.is_hovered() {
@@ -317,7 +317,7 @@ impl TrafficLightData {
         &self,
         fullscreen_state: FullscreenState,
         mouse_states: &TrafficLightMouseStates,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
         app: &AppContext,
     ) -> Box<dyn Element> {
         self.render_tab_row(fullscreen_state, mouse_states, theme, app)
@@ -416,7 +416,7 @@ impl TrafficLightData {
     fn render_windows_close_button_icon(icon_color: ColorU) -> Box<dyn Element> {
         ConstrainedBox::new(
             IconComponent::X
-                .to_warpui_icon(theme::Fill::Solid(icon_color))
+                .to_hiveui_icon(theme::Fill::Solid(icon_color))
                 .finish(),
         )
         .with_height(16.)
@@ -456,7 +456,7 @@ impl TrafficLightData {
         &self,
         _fullscreen_state: FullscreenState,
         _mouse_states: &TrafficLightMouseStates,
-        _theme: &WarpTheme,
+        _theme: &HiveTheme,
         _app: &AppContext,
     ) -> Box<dyn Element> {
         Empty::new().finish()

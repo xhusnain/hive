@@ -8,10 +8,10 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::ids::{GenericStringObjectId, ServerId, SyncId};
 use settings::manager::SettingsManager;
-use warp_search_core::data_source::Query;
-use warp_search_core::mixer::SyncDataSource;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{App, SingletonEntity};
+use hive_search_core::data_source::Query;
+use hive_search_core::mixer::SyncDataSource;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{App, SingletonEntity};
 
 use crate::NetworkStatus;
 use crate::cloud_object::model::persistence::CloudModel;

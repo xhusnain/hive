@@ -1,6 +1,6 @@
-use warpui::elements::{ChildView, Empty, SavePosition};
-use warpui::platform::WindowStyle;
-use warpui::{App, ViewHandle};
+use hiveui::elements::{ChildView, Empty, SavePosition};
+use hiveui::platform::WindowStyle;
+use hiveui::{App, ViewHandle};
 
 use super::*;
 

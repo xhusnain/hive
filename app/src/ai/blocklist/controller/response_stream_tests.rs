@@ -249,7 +249,7 @@ fn params_with_geap_token(access_token: &str) -> RequestParams {
     let mut params = RequestParams::new_for_test();
     params.api_keys = Some(Default::default());
     params.api_keys.as_mut().unwrap().google_cloud_credentials = Some(
-        warp_multi_agent_api::request::settings::api_keys::GoogleCloudCredentials {
+        hive_multi_agent_api::request::settings::api_keys::GoogleCloudCredentials {
             access_token: access_token.to_string(),
         },
     );
@@ -274,7 +274,7 @@ fn geap_refresh_success_swaps_in_the_fresh_credential() {
     apply_geap_refresh_to_params(
         &mut params,
         Some(
-            warp_multi_agent_api::request::settings::api_keys::GoogleCloudCredentials {
+            hive_multi_agent_api::request::settings::api_keys::GoogleCloudCredentials {
                 access_token: "fresh-token".to_string(),
             },
         ),
@@ -310,7 +310,7 @@ fn geap_refresh_does_not_add_credentials_to_a_keyless_request() {
     apply_geap_refresh_to_params(
         &mut params,
         Some(
-            warp_multi_agent_api::request::settings::api_keys::GoogleCloudCredentials {
+            hive_multi_agent_api::request::settings::api_keys::GoogleCloudCredentials {
                 access_token: "fresh-token".to_string(),
             },
         ),

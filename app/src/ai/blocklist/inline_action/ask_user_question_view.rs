@@ -12,22 +12,22 @@ use ai::agent::{
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use cloud_object_models::AskUserQuestionPermission;
 use itertools::Itertools;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::WarpTheme;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::elements::new_scrollable::SingleAxisConfig;
-use warpui::elements::{
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::HiveTheme;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::elements::new_scrollable::SingleAxisConfig;
+use hiveui::elements::{
     Border, ChildView, Clipped, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DEFAULT_UI_LINE_HEIGHT_RATIO, Fill, Flex, FormattedTextElement,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Point, Radius, Stack, Text,
 };
-use warpui::event::DispatchedEvent;
-use warpui::geometry::vector::Vector2F;
-use warpui::keymap::{FixedBinding, Keystroke};
-use warpui::ui_components::components::Coords;
-use warpui::units::Pixels;
-use warpui::{
+use hiveui::event::DispatchedEvent;
+use hiveui::geometry::vector::Vector2F;
+use hiveui::keymap::{FixedBinding, Keystroke};
+use hiveui::ui_components::components::Coords;
+use hiveui::units::Pixels;
+use hiveui::{
     AfterLayoutContext, AppContext, Element, Entity, EntityId, EventContext, FocusContext,
     LayoutContext, ModelHandle, PaintContext, SingletonEntity, SizeConstraint, TypedActionView,
     View, ViewContext, ViewHandle,
@@ -89,7 +89,7 @@ fn ask_user_question_header_height(appearance: &Appearance, app: &AppContext) ->
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     // Scope these shortcuts to the active ask-user-question block so arrow/submit keys don't leak
     // into surrounding views.
@@ -172,7 +172,7 @@ struct AskUserQuestionInteractiveViews {
 /// Header state for the collapsed/expanded completion summary.
 struct AskUserQuestionCompletionState {
     label: String,
-    status_icon: warpui::elements::Icon,
+    status_icon: hiveui::elements::Icon,
 }
 
 /// Stateful inline-action view that renders questionnaire UI and coordinates with the action model.
@@ -866,7 +866,7 @@ impl AskUserQuestionView {
         questions: &[AskUserQuestionItem],
         answers: Option<&[AskUserQuestionAnswerItem]>,
         label: String,
-        status_icon: warpui::elements::Icon,
+        status_icon: hiveui::elements::Icon,
         appearance: &Appearance,
         app: &AppContext,
     ) -> Box<dyn Element> {
@@ -959,7 +959,7 @@ impl AskUserQuestionView {
     fn render_question_text(
         question_text: &str,
         appearance: &Appearance,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
     ) -> Box<dyn Element> {
         let text_color = theme.foreground().into();
         Container::new(render_text_with_markdown_support(
@@ -983,7 +983,7 @@ impl AskUserQuestionView {
         &self,
         question_text: &str,
         appearance: &Appearance,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
     ) -> Box<dyn Element> {
         Self::wrap_scrollable_body(
             Self::render_question_text(question_text, appearance, theme),
@@ -1018,9 +1018,9 @@ impl AskUserQuestionView {
         question_text: Box<dyn Element>,
         options: Box<dyn Element>,
         scroll_state: ClippedScrollStateHandle,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
     ) -> Box<dyn Element> {
-        let scrollable = warpui::elements::NewScrollable::vertical(
+        let scrollable = hiveui::elements::NewScrollable::vertical(
             SingleAxisConfig::Clipped {
                 handle: scroll_state,
                 child: Self::body_column(question_text, options),
@@ -1044,7 +1044,7 @@ impl AskUserQuestionView {
         question: &AskUserQuestionItem,
         draft: Option<&QuestionDraft>,
         appearance: &Appearance,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
         app: &AppContext,
     ) -> Box<dyn Element> {
         let current = AskUserQuestionCurrent { question, draft };
@@ -1086,7 +1086,7 @@ impl AskUserQuestionView {
     fn render_nav_footer(
         &self,
         appearance: &Appearance,
-        theme: &WarpTheme,
+        theme: &HiveTheme,
         app: &AppContext,
     ) -> Box<dyn Element> {
         let counter = format!(
@@ -1175,7 +1175,7 @@ impl View for AskUserQuestionView {
         }
     }
 
-    fn keymap_context(&self, app: &AppContext) -> warpui::keymap::Context {
+    fn keymap_context(&self, app: &AppContext) -> hiveui::keymap::Context {
         let mut context = Self::default_keymap_context();
         // These context flags are what activate the fixed bindings registered in init().
         if matches!(self.session.phase(), AskUserQuestionPhase::Editing)

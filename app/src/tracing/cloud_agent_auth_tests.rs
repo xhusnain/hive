@@ -3,9 +3,9 @@ use opentelemetry::trace::{Span as _, Tracer as _, TracerProvider as _};
 use opentelemetry_sdk::error::OTelSdkResult;
 use opentelemetry_sdk::trace::{SpanData, SpanExporter};
 #[cfg(not(feature = "skip_login"))]
-use warp_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::auth_state::AuthStateProvider;
 #[cfg(not(feature = "skip_login"))]
-use warp_server_auth::credentials::Credentials;
+use hive_server_auth::credentials::Credentials;
 
 use super::*;
 #[cfg(not(feature = "skip_login"))]
@@ -86,7 +86,7 @@ fn concurrent_refresh_cannot_mix_snapshot_token_and_expiry() {
 #[test]
 #[cfg(not(feature = "skip_login"))]
 fn policy_disable_cancels_scheduled_refresh() {
-    warpui::App::test((), |mut app| async move {
+    hiveui::App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         let auth = AuthContext::from_snapshot(CredentialSnapshot {
             token: "standby-token".into(),
@@ -392,15 +392,15 @@ fn assignment_flushes_standby_spans_before_switching_export_and_refresh_identity
 #[cfg(not(feature = "skip_login"))]
 fn active_exporter_distinguishes_invalid_credentials_from_policy_disable() {
     // The global subscriber and exporter require a process isolated from all other tests.
-    if std::env::var_os("WARP_TEST_OTLP_INVALID_ASSIGNMENT").is_none() {
+    if std::env::var_os("HIVE_TEST_OTLP_INVALID_ASSIGNMENT").is_none() {
         let output = command::blocking::Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
                 "tracing::cloud_agent_auth::tests::active_exporter_distinguishes_invalid_credentials_from_policy_disable",
                 "--nocapture",
             ])
-            .env("WARP_TEST_OTLP_INVALID_ASSIGNMENT", "1")
-            .env("WARP_CLOUD_AGENT_OTLP_ENDPOINT", "http://127.0.0.1:1")
+            .env("HIVE_TEST_OTLP_INVALID_ASSIGNMENT", "1")
+            .env("HIVE_CLOUD_AGENT_OTLP_ENDPOINT", "http://127.0.0.1:1")
             .env(CLOUD_AGENT_OTLP_TOKEN, "standby-token")
             .env(CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT, (Utc::now() + TimeDelta::hours(1)).to_rfc3339())
             .env(PREWARMED_SANDBOX_ID, "sandbox-id")
@@ -417,7 +417,7 @@ fn active_exporter_distinguishes_invalid_credentials_from_policy_disable() {
     }
 
     let _initialization = crate::tracing::init().unwrap();
-    warpui::App::test((), |mut app| async move {
+    hiveui::App::test((), |mut app| async move {
         let original = crate::tracing::native::child_process_snapshot()
             .unwrap()
             .credential;
@@ -504,7 +504,7 @@ fn active_exporter_distinguishes_invalid_credentials_from_policy_disable() {
             crate::tracing::native::start_auth_refresh(client.clone(), ctx);
             let generation = AuthRefreshCoordinator::as_ref(ctx).generation;
             let mut runtime_env = HashMap::from([
-                ("WARP_CLOUD_AGENT_OTLP_ENDPOINT".into(), String::new()),
+                ("HIVE_CLOUD_AGENT_OTLP_ENDPOINT".into(), String::new()),
                 (CLOUD_AGENT_OTLP_TOKEN.into(), String::new()),
                 (CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT.into(), String::new()),
             ]);
@@ -544,16 +544,16 @@ fn active_exporter_distinguishes_invalid_credentials_from_policy_disable() {
 #[cfg(not(feature = "skip_login"))]
 fn assignment_rearms_refresh_with_run_api_credential() {
     // Workload identity selects its platform from process environment and caches platform state.
-    if std::env::var_os("WARP_TEST_OTLP_ASSIGNMENT").is_none() {
+    if std::env::var_os("HIVE_TEST_OTLP_ASSIGNMENT").is_none() {
         let output = command::blocking::Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
                 "tracing::cloud_agent_auth::tests::assignment_rearms_refresh_with_run_api_credential",
                 "--nocapture",
             ])
-            .env("WARP_TEST_OTLP_ASSIGNMENT", "1")
-            .env("WARP_ISOLATION_PLATFORM", "docker")
-            .env("WARP_WORKLOAD_TOKEN", "test-workload-token")
+            .env("HIVE_TEST_OTLP_ASSIGNMENT", "1")
+            .env("HIVE_ISOLATION_PLATFORM", "docker")
+            .env("HIVE_WORKLOAD_TOKEN", "test-workload-token")
             .env_remove(CLOUD_AGENT_OTLP_TOKEN)
             .output().unwrap();
         let stdout = String::from_utf8_lossy(&output.stdout);
@@ -588,10 +588,10 @@ fn assignment_rearms_refresh_with_run_api_credential() {
     // App initialization installs other mocks on this process-global server.
     drop(server);
 
-    warpui::App::test((), |mut app| async move {
+    hiveui::App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         app.add_singleton_model(|_| {
-            warp_server_client::network_logging::NetworkLogModel::default()
+            hive_server_client::network_logging::NetworkLogModel::default()
         });
         let state = app.read(|ctx| AuthStateProvider::as_ref(ctx).get().clone());
         ServerApiProvider::handle(&app).update(&mut app, |provider, ctx| {

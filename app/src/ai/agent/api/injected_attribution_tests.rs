@@ -6,14 +6,14 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ai::skills::{ParsedSkill, SkillProvider, SkillScope};
-use warp_multi_agent_api as api;
-use warp_terminal::model::BlockId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_multi_agent_api as api;
+use hive_terminal::model::BlockId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::convert_conversation::ConvertToExchanges;
 use super::convert_from::user_inputs_from_messages;
 use super::convert_to::convert_input;
-use crate::ai::agent::base_user_query::warp_client_origin;
+use crate::ai::agent::base_user_query::hive_client_origin;
 use crate::ai::agent::{
     AIAgentInput, BaseUserQuery, InvokeSkillUserQuery, RunningCommand, UserQueryMode,
 };
@@ -28,7 +28,7 @@ fn attributed_query(author_uid: &str) -> api::message::UserQuery {
             )),
         }),
         author: Some(api::QueryAuthor {
-            principal: Some(api::query_author::Principal::User(api::WarpUser {
+            principal: Some(api::query_author::Principal::User(api::HiveUser {
                 uid: author_uid.into(),
                 email: format!("{author_uid}@example.com"),
                 team_uid: "team".into(),
@@ -159,7 +159,7 @@ fn converted_skill_query(input: AIAgentInput) -> api::request::input::UserQuery 
 #[test]
 fn a_locally_typed_skill_query_carries_the_fresh_marker() {
     let query = converted_skill_query(skill_query_input(&api::message::UserQuery::default(), None));
-    assert_eq!(query.origin, Some(warp_client_origin()));
+    assert_eq!(query.origin, Some(hive_client_origin()));
     assert!(query.author.is_none());
 }
 

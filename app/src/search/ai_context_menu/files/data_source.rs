@@ -8,10 +8,10 @@ use fuzzy_match::FuzzyMatchResult;
 use itertools::Itertools;
 #[cfg(feature = "local_fs")]
 use repo_metadata::repositories::DetectedRepositories;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::DataSourceRunErrorWrapper;
-use warpui::{AppContext, SingletonEntity};
-use warpui_core::r#async::BoxFuture;
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::DataSourceRunErrorWrapper;
+use hiveui::{AppContext, SingletonEntity};
+use hiveui_core::r#async::BoxFuture;
 
 use super::search_item::FileSearchItem;
 #[cfg(feature = "local_fs")]

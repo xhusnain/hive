@@ -1,26 +1,26 @@
 use cloud_object_models::{CloudTemplatableMCPServer, MCPServerState};
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::external_product_icon::ExternalProductIcon;
-use warp_core::ui::icons::{ICON_DIMENSIONS, Icon};
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::accessibility::ActionAccessibilityContent;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::external_product_icon::ExternalProductIcon;
+use hive_core::ui::icons::{ICON_DIMENSIONS, Icon};
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::accessibility::ActionAccessibilityContent;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded, Fill, Flex,
     FormattedTextElement, HighlightedHyperlink, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseState, MouseStateHandle, Padding, ParentElement, Radius, Text, Wrap,
 };
-use warpui::fonts::Weight;
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::chip::Chip;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::fonts::Weight;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::chip::Chip;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::ai::mcp::TemplatableMCPServerManager;
 use crate::cloud_object::{CloudObject, CloudObjectUuidLookup as _};
@@ -506,7 +506,7 @@ impl ServerCardView {
                 .with_child(
                     Container::new(
                         ConstrainedBox::new(
-                            chevron_icon.to_warpui_icon(text_color.into()).finish(),
+                            chevron_icon.to_hiveui_icon(text_color.into()).finish(),
                         )
                         .with_width(chevron_dimensions)
                         .with_height(chevron_dimensions)
@@ -543,7 +543,7 @@ impl ServerCardView {
                 .with_cross_axis_alignment(CrossAxisAlignment::Center)
                 .with_spacing(2.)
                 .with_child(
-                    ConstrainedBox::new(icon.to_warpui_icon(chip_color.into()).finish())
+                    ConstrainedBox::new(icon.to_hiveui_icon(chip_color.into()).finish())
                         .with_width(style::TITLE_CHIP_FONT_SIZE)
                         .with_height(style::TITLE_CHIP_FONT_SIZE)
                         .finish(),
@@ -853,7 +853,7 @@ impl ServerCardView {
         }
 
         if self.render_options.show_add_icon {
-            let add_icon = warpui::elements::Icon::new(
+            let add_icon = hiveui::elements::Icon::new(
                 Icon::Plus.into(),
                 internal_colors::text_main(appearance.theme(), appearance.theme().background()),
             );

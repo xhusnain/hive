@@ -7,9 +7,9 @@ use async_io::block_on;
 use serde_json::json;
 use tempfile::NamedTempFile;
 use vec1::vec1;
-use warp_core::telemetry::TelemetryEvent;
-use warp_server_auth::auth_state::AuthState;
-use warpui::App;
+use hive_core::telemetry::TelemetryEvent;
+use hive_server_auth::auth_state::AuthState;
+use hiveui::App;
 
 use super::*;
 use crate::ai::agent::AIIdentifiers;

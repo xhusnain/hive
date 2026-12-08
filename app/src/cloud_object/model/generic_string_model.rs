@@ -12,10 +12,10 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{GenericStringObjectId, ServerId, SyncId};
-use warp_core::ui::appearance::Appearance;
+use hive_core::ui::appearance::Appearance;
 
 use crate::cloud_object::{CloudModelType, CloudObject};
-use crate::drive::items::WarpDriveItem;
+use crate::drive::items::HiveDriveItem;
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
 use crate::server::sync_queue::QueueItem;
@@ -69,8 +69,8 @@ pub trait StringModel: Clone + Debug + PartialEq + Send + Sync + 'static {
     /// Returns the display name for this model.
     fn display_name(&self) -> String;
 
-    /// Returns whether to render this model as a WarpDriveItem.
-    fn renders_in_warp_drive(&self) -> bool {
+    /// Returns whether to render this model as a HiveDriveItem.
+    fn renders_in_hive_drive(&self) -> bool {
         false
     }
 
@@ -87,14 +87,14 @@ pub trait StringModel: Clone + Debug + PartialEq + Send + Sync + 'static {
     /// Sets the display name for this model
     fn set_display_name(&mut self, _name: &str) {}
 
-    /// Creates a new warp drive item for this model type. Returns None
-    /// if this object does not render in Warp Drive.
-    fn to_warp_drive_item(
+    /// Creates a new hive drive item for this model type. Returns None
+    /// if this object does not render in Hive Drive.
+    fn to_hive_drive_item(
         &self,
         _id: SyncId,
         _appearance: &Appearance,
         _object: &Self::CloudObjectType,
-    ) -> Option<Box<dyn WarpDriveItem>> {
+    ) -> Option<Box<dyn HiveDriveItem>> {
         None
     }
 
@@ -311,16 +311,16 @@ where
         })
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
-        self.string_model.renders_in_warp_drive()
+    fn renders_in_hive_drive(&self) -> bool {
+        self.string_model.renders_in_hive_drive()
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         id: SyncId,
         appearance: &Appearance,
         object: &GenericCloudObject<GenericStringObjectId, Self>,
-    ) -> Option<Box<dyn WarpDriveItem>> {
-        self.string_model.to_warp_drive_item(id, appearance, object)
+    ) -> Option<Box<dyn HiveDriveItem>> {
+        self.string_model.to_hive_drive_item(id, appearance, object)
     }
 }

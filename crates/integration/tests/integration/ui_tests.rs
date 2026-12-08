@@ -99,15 +99,15 @@ integration_tests! {
     #[ignore = "Affected by agent_view feature flag UI changes"]
     test_accepting_completion_inserts_space,
     test_palette_opens_when_theme_chooser_is_open,
-    test_launch_warp_with_theme_in_warp_config,
+    test_launch_hive_with_theme_in_hive_config,
     #[cfg(target_os="macos")]
     test_preview_config_dir_migration,
     #[ignore = "Flakes in CI"]
-    test_add_launch_config_to_warp_config,
+    test_add_launch_config_to_hive_config,
     #[ignore = "Flakes in CI"]
-    test_add_workflows_to_warp_config,
+    test_add_workflows_to_hive_config,
     #[ignore = "Flakes in CI"]
-    test_add_theme_to_warp_config,
+    test_add_theme_to_hive_config,
     test_loading_project_workflows,
     test_completions_as_you_type,
     test_completions_as_you_type_one_matching_entry_tab,
@@ -243,7 +243,7 @@ integration_tests! {
 
     test_notebook_pane_tracking,
     test_close_notebook_tab,
-    test_open_in_warp_banner,
+    test_open_in_hive_banner,
     test_close_notebook_window,
     test_backspace_inside_raw_mermaid_block_edits_text_without_removing_block,
 
@@ -342,7 +342,7 @@ integration_tests! {
     test_rule_pane_opening,
     test_undo_close_stack_timeout_cleanup,
 
-    test_file_tree_opens_files_in_warp,
+    test_file_tree_opens_files_in_hive,
     test_file_tree_open_in_new_pane,
     test_file_tree_open_in_new_tab,
     test_file_tree_keyboard_navigation,

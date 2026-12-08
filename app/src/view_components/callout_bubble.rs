@@ -1,15 +1,15 @@
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::phenomenon::PhenomenonStyle;
-use warpui::Element;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::phenomenon::PhenomenonStyle;
+use hiveui::Element;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Stack,
 };
-use warpui::ui_components::checkbox::Checkbox;
-use warpui::ui_components::components::UiComponentStyles;
+use hiveui::ui_components::checkbox::Checkbox;
+use hiveui::ui_components::components::UiComponentStyles;
 
 /// Which direction the callout arrow points.
 #[derive(Debug, Clone, Copy)]
@@ -114,7 +114,7 @@ pub fn render_callout_bubble(
         .with_child(
             ConstrainedBox::new(
                 border_icon
-                    .to_warpui_icon(Fill::Solid(border_color))
+                    .to_hiveui_icon(Fill::Solid(border_color))
                     .finish(),
             )
             .with_width(24.)
@@ -122,7 +122,7 @@ pub fn render_callout_bubble(
             .finish(),
         )
         .with_child(
-            ConstrainedBox::new(fill_icon.to_warpui_icon(background).finish())
+            ConstrainedBox::new(fill_icon.to_hiveui_icon(background).finish())
                 .with_width(24.)
                 .with_height(24.)
                 .finish(),

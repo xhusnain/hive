@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use fuzzy_match::FuzzyMatchResult;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, SingletonEntity};
 
 use super::ConversationContextItem;
 use super::search_item::ConversationSearchItem;

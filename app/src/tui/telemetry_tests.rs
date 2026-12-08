@@ -1,7 +1,7 @@
 use anyhow::anyhow;
 use serde_json::json;
-use warp_core::telemetry::TelemetryEvent as _;
-use warp_server_client::auth::UserAuthenticationError;
+use hive_core::telemetry::TelemetryEvent as _;
+use hive_server_client::auth::UserAuthenticationError;
 
 use super::{
     AbandonmentPhase, AuthenticationAttempt, AuthenticationEntrypoint, AuthenticationFailureReason,

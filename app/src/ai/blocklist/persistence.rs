@@ -15,8 +15,8 @@ use anyhow::anyhow;
 use chrono::{DateTime, Local};
 use serde::{Deserialize, Deserializer, Serialize};
 use uuid::Uuid;
-use warp_terminal::model::BlockId;
-use warpui::{AppContext, EntityId, SingletonEntity};
+use hive_terminal::model::BlockId;
+use hiveui::{AppContext, EntityId, SingletonEntity};
 
 use super::history_model::{
     AIQueryHistoryOutputStatus, BlocklistAIHistoryEvent, BlocklistAIHistoryModel,

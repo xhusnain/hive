@@ -1,13 +1,13 @@
 use input_classifier::InputType;
 use settings::Setting;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, ChildView, Container, CornerRadius, DropTarget, Element, Flex, Hoverable,
     ParentElement, Radius, SavePosition, Stack,
 };
-use warpui::{AppContext, SingletonEntity};
+use hiveui::{AppContext, SingletonEntity};
 
 use super::Input;
 use super::common::{

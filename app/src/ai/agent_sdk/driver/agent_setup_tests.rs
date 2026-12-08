@@ -11,8 +11,8 @@ use cloud_object_models::CodeForge;
 #[cfg(all(unix, feature = "local_tty"))]
 use futures::FutureExt as _;
 use tempfile::TempDir;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{App, ModelHandle};
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{App, ModelHandle};
 
 use super::super::AgentDriverOptions;
 use super::super::cloud_provider::{
@@ -88,12 +88,12 @@ fn driver_without_a_task_keeps_preparation_inputs_without_run_state() {
         let mut options = AgentDriverOptions {
             working_dir: root.path().to_path_buf(),
             environment_variables: HashMap::from([
-                ("WARP_FACTORY_REPO_DIR".into(), "factory".into()),
-                ("WARP_SKILL_DIRS".into(), "ignored".into()),
+                ("HIVE_FACTORY_REPO_DIR".into(), "factory".into()),
+                ("HIVE_SKILL_DIRS".into(), "ignored".into()),
             ]),
             secrets: HashMap::from([(
-                "WARP_PREPARATION_TEST_SECRET".into(),
-                warp_managed_secrets::ManagedSecretValue::raw_value("test-value"),
+                "HIVE_PREPARATION_TEST_SECRET".into(),
+                hive_managed_secrets::ManagedSecretValue::raw_value("test-value"),
             )]),
             computer_use_config: Some((true, None)),
             ..Default::default()
@@ -110,15 +110,15 @@ fn driver_without_a_task_keeps_preparation_inputs_without_run_state() {
             assert!(driver.computer_use_configured);
             assert_eq!(driver.skill_dirs, [PathBuf::from("skills")]);
             assert_eq!(
-                driver.resolved_env_vars[&OsString::from("WARP_FACTORY_REPO_DIR")],
+                driver.resolved_env_vars[&OsString::from("HIVE_FACTORY_REPO_DIR")],
                 "factory"
             );
             assert_eq!(
-                driver.resolved_env_vars[&OsString::from("WARP_SKILL_DIRS")],
+                driver.resolved_env_vars[&OsString::from("HIVE_SKILL_DIRS")],
                 "skills"
             );
             assert_eq!(
-                driver.resolved_env_vars[&OsString::from("WARP_PREPARATION_TEST_SECRET")],
+                driver.resolved_env_vars[&OsString::from("HIVE_PREPARATION_TEST_SECRET")],
                 "test-value"
             );
             driver
@@ -834,7 +834,7 @@ fn the_first_hook_gets_the_login_shell_path() {
         HookRuntime::handle(&app).update(&mut app, |runtime, _| {
             runtime.set_login_shell_path_capture_for_test(
                 async {
-                    warpui::r#async::Timer::after(Duration::from_millis(200)).await;
+                    hiveui::r#async::Timer::after(Duration::from_millis(200)).await;
                     Some("/login/bin:/usr/bin:/bin".to_owned())
                 }
                 .boxed(),

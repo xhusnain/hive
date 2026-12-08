@@ -77,10 +77,10 @@ fn test_offset_map_placeholders() {
 fn test_end_to_end() {
     // Group imports here so they don't cause "unused import" warnings on other targets.
 
-    use warpui_core::App;
-    use warpui_core::color::ColorU;
-    use warpui_core::elements::Fill;
-    use warpui_core::fonts::Cache as FontCache;
+    use hiveui_core::App;
+    use hiveui_core::color::ColorU;
+    use hiveui_core::elements::Fill;
+    use hiveui_core::fonts::Cache as FontCache;
 
     use crate::content::buffer::{Buffer, BufferEditAction, EditOrigin};
     use crate::content::selection_model::BufferSelectionModel;
@@ -93,7 +93,7 @@ fn test_end_to_end() {
     };
 
     App::test((), |mut app| async move {
-        let mut font_cache = FontCache::new(Box::new(warpui::platform::current::FontDB::new()));
+        let mut font_cache = FontCache::new(Box::new(hiveui::platform::current::FontDB::new()));
         let paragraph_styles = ParagraphStyles {
             font_family: font_cache
                 .load_system_font("Arial")

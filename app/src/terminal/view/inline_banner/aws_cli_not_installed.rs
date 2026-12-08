@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::Element;
-use warpui::elements::MouseStateHandle;
+use hive_core::ui::appearance::Appearance;
+use hiveui::Element;
+use hiveui::elements::MouseStateHandle;
 
 use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerIcon,
@@ -66,7 +66,7 @@ pub fn render_aws_cli_not_installed_banner(
         mouse_state_handle: state.dismiss_button_mouse_state.clone(),
     });
 
-    let description_text = warpui::elements::Text::new(
+    let description_text = hiveui::elements::Text::new(
         "The AWS CLI is required to authenticate with your organization's AWS Bedrock. Install it to continue.",
         appearance.ui_font_family(),
         appearance.monospace_font_size() - 2.,
@@ -83,7 +83,7 @@ pub fn render_aws_cli_not_installed_banner(
             buttons,
             close_button: Some(close_button),
             header_icon: Some(InlineBannerIcon {
-                asset_path: warp_core::ui::icons::Icon::AlertTriangle.into(),
+                asset_path: hive_core::ui::icons::Icon::AlertTriangle.into(),
                 aspect_ratio: 1.0,
                 color_override: None,
             }),

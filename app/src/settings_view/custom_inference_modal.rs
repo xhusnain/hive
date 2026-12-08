@@ -1,18 +1,18 @@
 use ::ai::api_keys::{CustomEndpoint, CustomEndpointSchema, validate_custom_endpoint_url};
-use warp_core::ui::appearance::{Appearance, AppearanceEvent};
-use warp_core::ui::icons::Icon;
-use warp_editor::editor::NavigationKey;
-use warpui::elements::{
+use hive_core::ui::appearance::{Appearance, AppearanceEvent};
+use hive_core::ui::icons::Icon;
+use hive_editor::editor::NavigationKey;
+use hiveui::elements::{
     Border, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Empty, Expanded, Flex, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, SavePosition, ScrollTarget, ScrollToPositionMode, ScrollbarWidth,
     Shrinkable, Stack, Text,
 };
-use warpui::fonts::FamilyId;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::units::Pixels;
-use warpui::{
+use hiveui::fonts::FamilyId;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::units::Pixels;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -1040,7 +1040,7 @@ impl View for CustomEndpointModal {
             ScrollbarWidth::Custom(MODAL_SCROLLBAR_WIDTH),
             theme.nonactive_ui_text_color().into(),
             theme.active_ui_text_color().into(),
-            warpui::elements::Fill::None,
+            hiveui::elements::Fill::None,
         )
         .with_overlayed_scrollbar()
         .with_padding_start(0.)

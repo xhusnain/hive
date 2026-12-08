@@ -1,14 +1,14 @@
-// Plumbing for harnesses that run outside Warp's agent loop but render through a native
+// Plumbing for harnesses that run outside Hive's agent loop but render through a native
 // conversation: the harness translates its own protocol into MAA response events, which flow
 // through the same controller path as events from the MAA server. The conversation stays owned
 // by this client (so task status syncing keeps working); only the turn itself is the harness's.
 use ai_types::AIConversationId;
 use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
 use uuid::Uuid;
-use warp_errors::report_error;
-use warp_multi_agent_api::response_event::{StreamFinished, StreamInit, stream_finished};
-use warp_multi_agent_api::{ResponseEvent, response_event};
-use warpui::{ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hive_multi_agent_api::response_event::{StreamFinished, StreamInit, stream_finished};
+use hive_multi_agent_api::{ResponseEvent, response_event};
+use hiveui::{ModelContext, SingletonEntity};
 
 use super::response_stream::ResponseStreamId;
 use super::{BlocklistAIController, RequestInput};
@@ -35,7 +35,7 @@ pub(in crate::ai) struct ExternalHarnessPrompt {
     /// The shared-session participant who injected the prompt, so the turn it opens is
     /// attributed to them for viewers.
     pub participant_id: ParticipantId,
-    /// The `Request.Input.UserQuery` warp-server injected with the prompt, when it sent one.
+    /// The `Request.Input.UserQuery` hive-server injected with the prompt, when it sent one.
     /// Its attribution is copied onto the user query echoed into the conversation.
     pub base: Option<BaseUserQuery>,
     /// Signalled only after ACP accepts the prompt, not when the conversation queues it.
@@ -77,7 +77,7 @@ impl BlocklistAIController {
     /// (the conversation is bound at driver construction, long before the harness is up) are
     /// relayed first, in arrival order, so the harness sees them ahead of anything injected
     /// later. The native setup barrier is left in place: nothing may dispatch from the queue
-    /// to Warp's agent while the harness owns the conversation.
+    /// to Hive's agent while the harness owns the conversation.
     pub(in crate::ai) fn set_external_harness_prompt_sink(
         &mut self,
         sink: async_channel::Sender<ExternalHarnessPrompt>,

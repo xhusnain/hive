@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warpui::platform::WindowStyle;
-use warpui::{App, Entity, Event, TypedActionView, View};
-use warpui_core::event::ModifiersState;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, Entity, Event, TypedActionView, View};
+use hiveui_core::event::ModifiersState;
 
 use super::super::{
     CurrentImageState, Lightbox, LightboxImage, LightboxImageSource, Options, Params,

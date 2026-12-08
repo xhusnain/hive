@@ -12,19 +12,19 @@
         "repositories": [
           {
             "forge": "GITHUB",
-            "owner": "warpdotdev",
-            "name": "warp",
+            "owner": "xhusnain",
+            "name": "hive",
             "ref": { "type": "BRANCH", "value": "main" },
-            "cloneFrom": { "codeForge": "GITHUB", "owner": "warpdotdev", "repo": "warp-fork" },
+            "cloneFrom": { "codeForge": "GITHUB", "owner": "xhusnain", "repo": "hive-fork" },
             "preserveOrigin": true
           }
         ],
         "deferredRepositories": [
-          { "codeForge": "GITHUB", "owner": "warpdotdev", "repo": "warp-server" }
+          { "codeForge": "GITHUB", "owner": "xhusnain", "repo": "hive-server" }
         ],
         "setupCommands": ["./script/bootstrap"],
-        "mcpServersJson": "{\"linear\":{\"warp_id\":\"7f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a6b\"}}",
-        "skills": ["warpdotdev/warp:review"],
+        "mcpServersJson": "{\"linear\":{\"hive_id\":\"7f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a6b\"}}",
+        "skills": ["xhusnain/hive:review"],
         "factorySkillDirs": [".agents/skills"],
         "computerUseEnabled": true,
         "providers": {
@@ -37,7 +37,7 @@
           "aws": { "roleArn": "arn:aws:iam::123456789012:role/OzAgent" }
         }
       },
-      "environmentVariables": [{ "name": "WARP_FACTORY_REPO_DIR", "value": "factory" }],
+      "environmentVariables": [{ "name": "HIVE_FACTORY_REPO_DIR", "value": "factory" }],
       "gitCredentials": [
         { "host": "github.com", "username": "x-access-token", "token": "ghs_secret", "email": null, "expiresAt": null, "repositoryScope": null }
       ],

@@ -12,10 +12,10 @@ use cloud_objects::cloud_object::{
 use cloud_objects::ids::GenericStringObjectId;
 use lazy_static::lazy_static;
 use regex::Regex;
-use warp_features::FeatureFlag;
-use warp_graphql::generic_string_object::GenericStringObjectFormat as GraphQLFormat;
-use warp_terminal::model::BlockId;
-use warpui::{AppContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_graphql::generic_string_object::GenericStringObjectFormat as GraphQLFormat;
+use hive_terminal::model::BlockId;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::ai::agent::{
     AIAgentAttachment, AIAgentContext, DocumentContentAttachmentSource, DriveObjectPayload,
@@ -35,7 +35,7 @@ lazy_static! {
     // Regex to match <block:[block_id]> patterns
     pub static ref BLOCK_CONTEXT_ATTACHMENT_REGEX: Regex = Regex::new(r"<block:([^>]+)>")
         .expect("Block context attachment regex should be parsed");
-    // Regex to match warp drive objects inserted via at-context. Ex: <notebook:[workflow_id]>
+    // Regex to match hive drive objects inserted via at-context. Ex: <notebook:[workflow_id]>
     pub static ref DRIVE_OBJECT_ATTACHMENT_REGEX: Regex = Regex::new(r"<(workflow|notebook|plan|rule):([^>]+)>")
         .expect("Drive object attachment regex should be parsed");
     // Regex to match <change:filename:line_start-line_end> patterns

@@ -19,22 +19,22 @@ use instant::Instant;
 use itertools::Itertools as _;
 use oneshot::Canceled;
 use uuid::Uuid;
-use warp_cli::agent::Harness;
-use warp_cli::mcp::MCPSpec;
-use warp_cli::{
+use hive_cli::agent::Harness;
+use hive_cli::mcp::MCPSpec;
+use hive_cli::{
     OZ_RUN_ID_ENV, SERVER_ROOT_URL_OVERRIDE_ENV, SESSION_SHARING_SERVER_URL_OVERRIDE_ENV,
     WS_SERVER_URL_OVERRIDE_ENV,
 };
-use warp_core::execution_mode::AppExecutionMode;
-use warp_features::FeatureFlag;
-use warp_graphql::mutations::create_managed_mcp_client_config::CreateManagedMcpClientConfigOutput;
-use warp_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::credentials::Credentials;
-use warp_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
-use warpui::r#async::{FutureExt as _, TimeoutError};
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
+use hive_core::execution_mode::AppExecutionMode;
+use hive_features::FeatureFlag;
+use hive_graphql::mutations::create_managed_mcp_client_config::CreateManagedMcpClientConfigOutput;
+use hive_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::credentials::Credentials;
+use hive_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
+use hiveui::r#async::{FutureExt as _, TimeoutError};
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
 
 use super::harness::{HarnessMcpSettings, ResolvedMCPServers};
 use super::managed_mcp_refresh::{self, ManagedMcpLease, ManagedMcpRefresh};
@@ -61,7 +61,7 @@ const MCP_SERVER_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(20);
 /// (`ManagedMcpClient::create_managed_mcp_client_config`) in
 /// [`AgentDriver::resolve_mcp_specs_with_local_uuids`].
 ///
-/// A transient warp-server 5xx during this call otherwise fails the whole run (see
+/// A transient hive-server 5xx during this call otherwise fails the whole run (see
 /// `AgentDriverError::ManagedMcpResolutionFailed`), so this needs a larger budget than the
 /// shared [`crate::server::retry_strategies::MAX_ATTEMPTS`] default (~2s), which is too short
 /// to ride out even a brief backend blip. Against the shared exponential backoff schedule
@@ -146,9 +146,9 @@ impl ResolvedMcpSpec {
     fn managed(
         config: &CreateManagedMcpClientConfigOutput,
         installations: Vec<TemplatableMCPServerInstallation>,
-        warp_id: &str,
+        hive_id: &str,
     ) -> Self {
-        let leases = managed_mcp_refresh::leases_for_installations(config, &installations, warp_id);
+        let leases = managed_mcp_refresh::leases_for_installations(config, &installations, hive_id);
         Self::ManagedInstallations {
             installations,
             leases,
@@ -254,14 +254,14 @@ async fn resolve_mcp_specs(
 }
 
 /// Resolves the ambient headers (workload token, cloud-agent ID) to attach to the
-/// built-in MCP servers, so warp-server can verify the caller is this run's
+/// built-in MCP servers, so hive-server can verify the caller is this run's
 /// own worker instead of soft-failing the check on a missing token. Returns an empty list
 /// when this host has no active ambient task or header resolution fails. A task-ID header
 /// may still be present when no isolation platform can issue a workload token.
 ///
 /// These headers are pinned into the MCP transport for the life of the run, so the
 /// workload token is resolved against the sandbox deadline: a token that would expire
-/// first is left off entirely rather than pinned, because warp-server rejects an expired
+/// first is left off entirely rather than pinned, because hive-server rejects an expired
 /// workload token but tolerates a missing one.
 async fn builtin_mcp_ambient_headers(
     task_id: Option<AmbientAgentTaskId>,
@@ -299,7 +299,7 @@ pub(crate) enum McpStartupMode {
     Run,
 }
 
-/// Appends the built-in Warp-hosted MCP servers to `installations`.
+/// Appends the built-in Hive-hosted MCP servers to `installations`.
 ///
 /// Interactive clients attach built-ins via `TemplatableMCPServerManager::sync_builtin_servers`,
 /// which skips CLI agent runs, so setup injects the same code-owned installations here, scoped to
@@ -389,7 +389,7 @@ pub(crate) async fn start_task_and_profile_mcp_servers(
     let mut existing_uuids = resolved_mcp_specs.local_uuids;
     let mut ephemeral_installations = resolved_mcp_specs.ephemeral_installations;
     if matches!(mode, McpStartupMode::Standby) {
-        ephemeral_installations.retain(|installation| installation.warp_id() != Some("github"));
+        ephemeral_installations.retain(|installation| installation.hive_id() != Some("github"));
         existing_uuids = foreground
             .spawn(move |_, ctx| {
                 let manager = TemplatableMCPServerManager::as_ref(ctx);
@@ -398,7 +398,7 @@ pub(crate) async fn start_task_and_profile_mcp_servers(
                     .filter(|uuid| {
                         manager
                             .get_installed_server(uuid)
-                            .is_none_or(|installation| installation.warp_id() != Some("github"))
+                            .is_none_or(|installation| installation.hive_id() != Some("github"))
                     })
                     .collect::<Vec<_>>()
             })
@@ -436,7 +436,7 @@ pub(crate) async fn start_task_and_profile_mcp_servers(
                     !matches!(mode, McpStartupMode::Standby)
                         || manager
                             .get_installed_server(uuid)
-                            .is_none_or(|installation| installation.warp_id() != Some("github"))
+                            .is_none_or(|installation| installation.hive_id() != Some("github"))
                 })
                 .collect::<Vec<_>>()
         })
@@ -479,11 +479,11 @@ fn start_mcp_servers_concurrently(
         && !matches!(mode, McpStartupMode::Standby)
         && !ephemeral_installations
             .iter()
-            .any(|installation| installation.warp_id() == Some("github"))
+            .any(|installation| installation.hive_id() == Some("github"))
         && !task_uuids.iter().any(|uuid| {
             TemplatableMCPServerManager::as_ref(ctx)
                 .get_installed_server(uuid)
-                .is_some_and(|installation| installation.warp_id() == Some("github"))
+                .is_some_and(|installation| installation.hive_id() == Some("github"))
         })
     {
         return Either::Right(future::ready(Err(AgentDriverError::MCPStartupFailed {
@@ -830,9 +830,9 @@ impl AgentDriver {
 
     fn require_managed_github_mcp(resolved: &ResolvedMCPServers) -> Result<(), AgentDriverError> {
         if resolved
-            .warp_ids
+            .hive_ids
             .iter()
-            .any(|(name, warp_id)| warp_id == "github" && resolved.configs.contains_key(name))
+            .any(|(name, hive_id)| hive_id == "github" && resolved.configs.contains_key(name))
         {
             Ok(())
         } else {
@@ -862,10 +862,10 @@ impl AgentDriver {
             let servers: HashMap<String, JSONMCPServer> = serde_json::from_str(&resolved)
                 .map_err(|e| AgentDriverError::MCPJsonParseError(e.to_string()))?;
             for name in servers.keys() {
-                match installation.warp_id() {
-                    Some(warp_id) => result.warp_ids.insert(name.clone(), warp_id.to_owned()),
+                match installation.hive_id() {
+                    Some(hive_id) => result.hive_ids.insert(name.clone(), hive_id.to_owned()),
                     // A later server of the same name replaces the earlier one's identity too.
-                    None => result.warp_ids.remove(name),
+                    None => result.hive_ids.remove(name),
                 };
                 result
                     .installation_ids
@@ -1030,12 +1030,12 @@ impl AgentDriver {
     /// Returns the built-in Factory MCP server installation to attach to this
     /// run, or `None` when it should not be attached.
     ///
-    /// Interactive clients (GUI/TUI) attach built-in Warp-hosted servers via
+    /// Interactive clients (GUI/TUI) attach built-in Hive-hosted servers via
     /// [`TemplatableMCPServerManager::sync_builtin_servers`], which skips CLI
     /// agent runs. The driver mirrors the same eligibility rules for its
     /// run-scoped ephemeral startup path: the `FactoryMcp` feature flag, a
     /// usable bearer token, and no configured server already named
-    /// `warp-factory` (an explicit configuration wins over the built-in).
+    /// `hive-factory` (an explicit configuration wins over the built-in).
     ///
     /// The bearer token is pinned into the transport at spawn time and is not
     /// refreshed mid-run: cloud runs authenticate with API keys, which do not
@@ -1167,7 +1167,7 @@ impl AgentDriver {
                     &templatable_mcp_server.name,
                 );
                 // The spec token is the managed uid or well-known id the config
-                // was resolved from, i.e. the run config's `warp_id`; keep it so
+                // was resolved from, i.e. the run config's `hive_id`; keep it so
                 // the request's MCPContext can carry it alongside the opaque
                 // installation id.
                 Ok(TemplatableMCPServerInstallation::new(
@@ -1175,7 +1175,7 @@ impl AgentDriver {
                     templatable_mcp_server,
                     variable_values,
                 )
-                .with_warp_id(Some(spec_token.to_string())))
+                .with_hive_id(Some(spec_token.to_string())))
             })
             .collect()
     }
@@ -1514,7 +1514,7 @@ impl AgentDriver {
         })
     }
 
-    /// Await the one-time initial global home-config MCP scan (e.g. `~/.warp/.mcp.json`,
+    /// Await the one-time initial global home-config MCP scan (e.g. `~/.hive/.mcp.json`,
     /// `~/.claude.json`, `~/.codex/config.toml`), returning the UUIDs of servers that were
     /// actually auto-start requested while it ran.
     ///
@@ -1617,14 +1617,14 @@ const COMPUTER_USE_MCP_ENV_VARS: &[&str] = &[
     "DBUS_SESSION_BUS_ADDRESS",
 ];
 
-/// Variables the computer use MCP server needs from the harness's environment: the Warp CLI that
+/// Variables the computer use MCP server needs from the harness's environment: the Hive CLI that
 /// uploads recordings and screenshots authenticates with the API key, proves it belongs to the
 /// run with the workload token on platforms that supply one through the environment, only reaches
 /// a server behind IAP as the run it finds in its environment, and honors the server URL
 /// overrides.
 const COMPUTER_USE_MCP_FORWARDED_ENV_VARS: &[&str] = &[
-    "WARP_API_KEY",
-    "WARP_WORKLOAD_TOKEN",
+    "HIVE_API_KEY",
+    "HIVE_WORKLOAD_TOKEN",
     OZ_RUN_ID_ENV,
     SERVER_ROOT_URL_OVERRIDE_ENV,
     WS_SERVER_URL_OVERRIDE_ENV,
@@ -1653,7 +1653,7 @@ impl AgentDriver {
     /// Returns the computer use MCP server to give `harness`, or `None` when computer use isn't
     /// enabled for this run. This mirrors the gate Oz applies before offering its own computer use
     /// tools, with two exceptions. The run must allow computer use without asking: a third-party
-    /// harness can't surface Warp's approval prompt. And a team policy can't enable computer use
+    /// harness can't surface Hive's approval prompt. And a team policy can't enable computer use
     /// for a run that didn't select it: the run's selection is how the server says whether it set
     /// this run up for computer use on a third-party harness.
     fn builtin_computer_use_mcp_for_run(

@@ -1,7 +1,7 @@
 use ai::document::{AIDocumentId, AIDocumentVersion};
 use chrono::Local;
-use warpui::integration::{AssertionCallback, TestStep};
-use warpui::{App, SingletonEntity, TypedActionView, ViewHandle, WindowId, async_assert};
+use hiveui::integration::{AssertionCallback, TestStep};
+use hiveui::{App, SingletonEntity, TypedActionView, ViewHandle, WindowId, async_assert};
 
 use crate::ai::ai_document_view::{AIDocumentAction, AIDocumentView};
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;

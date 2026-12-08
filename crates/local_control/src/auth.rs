@@ -94,7 +94,7 @@ impl ScopedCredential {
     }
 }
 
-/// Authorization grant issued by the localhost server running inside Warp for a
+/// Authorization grant issued by the localhost server running inside Hive for a
 /// single action.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CredentialGrant {

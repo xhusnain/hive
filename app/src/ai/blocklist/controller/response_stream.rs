@@ -8,13 +8,13 @@ use ai_types::AIConversationId;
 use chrono::{DateTime, Local, TimeDelta};
 use futures::channel::oneshot;
 use uuid::Uuid;
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
 #[cfg(not(target_family = "wasm"))]
-use warp_multi_agent_api as maa_api;
-use warp_multi_agent_api::response_event;
-use warpui::r#async::Timer;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_multi_agent_api as maa_api;
+use hive_multi_agent_api::response_event;
+use hiveui::r#async::Timer;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::ai::agent::api::{self, generate_multi_agent_output};
 use crate::ai::agent::{AIIdentifiers, CancellationReason};
@@ -311,7 +311,7 @@ impl ResponseStream {
     #[cfg(test)]
     pub fn emit_response_event_for_test(
         &mut self,
-        event: warp_multi_agent_api::ResponseEvent,
+        event: hive_multi_agent_api::ResponseEvent,
         ctx: &mut ModelContext<Self>,
     ) {
         let request_id = self
@@ -582,7 +582,7 @@ impl ResponseStream {
         {
             use ::ai::api_keys::{ApiKeyManager, GeapRefreshOutcome, GrokRefreshOutcome};
             use ai::llm_provider::LLMProvider;
-            use warpui::r#async::FutureExt as _;
+            use hiveui::r#async::FutureExt as _;
 
             use crate::ai::llms::{LLMModelHost, LLMPreferences};
             use crate::workspaces::user_workspaces::UserWorkspaces;
@@ -824,23 +824,23 @@ impl ResponseStream {
             Ok(response_event) => {
                 if let Some(event_type) = &response_event.r#type {
                     match event_type {
-                        warp_multi_agent_api::response_event::Type::Init(init_event) => {
+                        hive_multi_agent_api::response_event::Type::Init(init_event) => {
                             // Capture server_output_id from StreamInit event
                             self.ai_identifiers.server_output_id =
                                 Some(crate::ai::agent::ServerOutputId::new(
                                     init_event.request_id.clone(),
                                 ));
                         }
-                        warp_multi_agent_api::response_event::Type::ClientActions(_) => {
+                        hive_multi_agent_api::response_event::Type::ClientActions(_) => {
                             // Mark that we've received client actions
                             self.has_received_client_actions = true;
                         }
-                        warp_multi_agent_api::response_event::Type::Finished(finished_event) => {
+                        hive_multi_agent_api::response_event::Type::Finished(finished_event) => {
                             self.stream_finished_received = true;
                             // Emit retry success telemetry on successful completion
                             if matches!(
                                 finished_event.reason,
-                                Some(warp_multi_agent_api::response_event::stream_finished::Reason::Done(_)) | None
+                                Some(hive_multi_agent_api::response_event::stream_finished::Reason::Done(_)) | None
                             ) {
                                 // Emit retry success telemetry if this was a successful completion after retries
                                 if self.retries_sent > 0

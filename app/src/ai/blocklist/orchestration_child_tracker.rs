@@ -30,8 +30,8 @@ use std::collections::{HashMap, HashSet};
 
 use ai_types::AmbientAgentTaskId;
 use session_sharing_protocol::common::SessionId;
-use warp_multi_agent_api as api;
-use warpui::{ModelContext, SingletonEntity};
+use hive_multi_agent_api as api;
+use hiveui::{ModelContext, SingletonEntity};
 
 use super::history_model::BlocklistAIHistoryModel;
 use super::orchestration_event_streamer::{

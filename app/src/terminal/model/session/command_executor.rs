@@ -30,12 +30,12 @@ pub use noop_command_executor::NoOpCommandExecutor;
 #[cfg(feature = "local_tty")]
 pub use remote_command_executor::RemoteCommandExecutor;
 pub use shared::ExecutorCommandEvent;
-use warp_completer::completer::CommandOutput;
+use hive_completer::completer::CommandOutput;
 #[cfg(feature = "local_tty")]
-use warp_errors::report_error;
-use warp_terminal::event::ExecutedExecutorCommandEvent;
-use warp_terminal::shell::Shell;
-use warpui::ModelContext;
+use hive_errors::report_error;
+use hive_terminal::event::ExecutedExecutorCommandEvent;
+use hive_terminal::shell::Shell;
+use hiveui::ModelContext;
 
 use super::SessionInfo;
 use crate::terminal::model::session::Sessions;
@@ -152,9 +152,9 @@ fn new_command_executor_for_local_tty_session(
     use msys2_command_executor::MSYS2CommandExecutor;
     use remote_server_executor::RemoteServerCommandExecutor;
     use settings::Setting as _;
-    use warp_features::FeatureFlag;
-    use warp_terminal::shell::{ShellLaunchData, ShellType};
-    use warpui::SingletonEntity as _;
+    use hive_features::FeatureFlag;
+    use hive_terminal::shell::{ShellLaunchData, ShellType};
+    use hiveui::SingletonEntity as _;
     use wsl_command_executor::WslCommandExecutor;
 
     use super::IsSSHWrapperSession;
@@ -211,7 +211,7 @@ fn new_command_executor_for_local_tty_session(
     //
     // TODO(advait): For production this should be a dedicated
     // `SandboxCommandExecutor` that runs generators via
-    // `sbx exec warp-sandbox-<id> -- sh -c "<cmd>"` (analogous to
+    // `sbx exec hive-sandbox-<id> -- sh -c "<cmd>"` (analogous to
     // how `LocalCommandExecutor` spawns fresh subprocesses for the
     // host-shell path). That would avoid serializing generators
     // through the user's live PTY (slower, blocked by long-running
@@ -291,7 +291,7 @@ fn new_command_executor_for_local_tty_session(
                 }
             }
         }
-        BootstrapSessionType::WarpifiedRemote
+        BootstrapSessionType::HiveifiedRemote
             if is_ssh_wrapper_session
                 && !FeatureFlag::InBandGeneratorsForSSH.is_enabled()
                 && !force_use_in_band_generators =>
@@ -318,7 +318,7 @@ fn new_command_executor_for_local_tty_session(
                 // This code path exists as a fail-safe for disabling in-band
                 // generators if some unforeseen severe issue surfaces during or
                 // shortly after subshells launch. The setting that triggers this
-                // codepath is only accessible via a user defaults command that a Warp
+                // codepath is only accessible via a user defaults command that a Hive
                 // engineer would have given to the user via some first-hand
                 // correspondence (e.g. GitHub issues).
                 log::info!("creating a no-op executor!");
@@ -353,8 +353,8 @@ fn new_command_executor_for_local_tty_session(
 pub mod testing {
     use anyhow::anyhow;
     use command::r#async::Command;
-    use warp_completer::completer::CommandOutput;
-    use warp_terminal::shell::ShellType;
+    use hive_completer::completer::CommandOutput;
+    use hive_terminal::shell::ShellType;
 
     use super::*;
 

@@ -11,18 +11,18 @@ pub(crate) use modal_shell::{
 };
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CrossAxisAlignment, Dash, DispatchEventResult, Draggable,
     DraggableState, Element, Empty, EventHandler, Flex, Hoverable, MouseStateHandle,
     OffsetPositioning, ParentElement, ParentOffsetBounds, SavePosition, Stack, Text, Wrap,
 };
-use warpui::fonts::Properties;
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent;
-use warpui::{Action, View, ViewContext};
+use hiveui::fonts::Properties;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{Action, View, ViewContext};
 
 use crate::ai::blocklist::agent_view::toolbar_item::AgentToolbarItemKind;
 use crate::context_chips::display_chip::{chip_container, udi_font_size};
@@ -123,7 +123,7 @@ impl ConfigurableItem {
 pub struct ControlItemRenderer {
     kind: Option<AgentToolbarItemKind>,
     custom_label: Option<String>,
-    custom_icon: Option<warp_core::ui::icons::Icon>,
+    custom_icon: Option<hive_core::ui::icons::Icon>,
     /// An opaque string identifier for round-tripping items through the configurator.
     /// Used by the header toolbar editor to recover the `HeaderToolbarItemKind`.
     identifier: Option<String>,
@@ -147,7 +147,7 @@ impl ControlItemRenderer {
         }
     }
 
-    pub fn new_with_label_and_icon(label: String, icon: warp_core::ui::icons::Icon) -> Self {
+    pub fn new_with_label_and_icon(label: String, icon: hive_core::ui::icons::Icon) -> Self {
         Self {
             kind: None,
             custom_label: Some(label),
@@ -183,7 +183,7 @@ impl ControlItemRenderer {
         let button = Hoverable::new(self.remove_button_state_handle.clone(), |_| {
             ConstrainedBox::new(
                 icons::Icon::X
-                    .to_warpui_icon(appearance.theme().ui_error_color().into())
+                    .to_hiveui_icon(appearance.theme().ui_error_color().into())
                     .finish(),
             )
             .with_height(icon_size)
@@ -206,7 +206,7 @@ impl ControlItemRenderer {
         }
     }
 
-    fn display_icon(&self) -> Option<warp_core::ui::icons::Icon> {
+    fn display_icon(&self) -> Option<hive_core::ui::icons::Icon> {
         if let Some(icon) = self.custom_icon {
             Some(icon)
         } else {
@@ -239,7 +239,7 @@ impl ControlItemRenderer {
             if let Some(icon) = icon {
                 content.add_child(
                     Container::new(
-                        ConstrainedBox::new(icon.to_warpui_icon(Fill::Solid(color)).finish())
+                        ConstrainedBox::new(icon.to_hiveui_icon(Fill::Solid(color)).finish())
                             .with_height(font_size)
                             .with_width(font_size)
                             .finish(),
@@ -278,8 +278,8 @@ impl ControlItemRenderer {
                 OffsetPositioning::offset_from_parent(
                     vec2f(0., -2.5 * font_size),
                     ParentOffsetBounds::Unbounded,
-                    warpui::elements::ParentAnchor::Center,
-                    warpui::elements::ChildAnchor::Center,
+                    hiveui::elements::ParentAnchor::Center,
+                    hiveui::elements::ChildAnchor::Center,
                 ),
             );
             stack.finish()

@@ -1,6 +1,6 @@
-use warp_core::ui::Icon;
-use warpui::assets::asset_cache::AssetSource;
-use warpui::elements::MouseStateHandle;
+use hive_core::ui::Icon;
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::elements::MouseStateHandle;
 
 use super::{ChipHorizontalAlignment, MessageItem};
 

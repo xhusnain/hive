@@ -13,12 +13,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tempfile::NamedTempFile;
 use uuid::Uuid;
-use warp_cli::agent::Harness;
-use warp_core::safe_info;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_terminal::model::BlockId;
-use warp_terminal::shell::{ShellType, shell_quote_arg};
-use warpui::{ModelHandle, ModelSpawner};
+use hive_cli::agent::Harness;
+use hive_core::safe_info;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_terminal::model::BlockId;
+use hive_terminal::shell::{ShellType, shell_quote_arg};
+use hiveui::{ModelHandle, ModelSpawner};
 
 use super::super::terminal::{CommandHandle, TerminalDriver};
 use super::super::{AgentDriver, AgentDriverError};
@@ -65,7 +65,7 @@ use parent_bridge::{MessageBridge, MessageBridgeCleanupDisposition};
 use shell_words::quote as shell_quote;
 #[cfg(test)]
 use wake_driver::{CLAUDE_WAKE_PROMPT_FILE_NAME, ClaudeWakeRemoteContext};
-use warp_errors::report_error;
+use hive_errors::report_error;
 
 #[cfg(test)]
 use super::super::OZ_MESSAGE_LISTENER_STATE_ROOT_ENV;
@@ -747,7 +747,7 @@ pub(crate) fn prepare_claude_environment_config(
     Ok(())
 }
 
-/// Publish `WARP_SKILL_DIRS` and eligible bundled skills under
+/// Publish `HIVE_SKILL_DIRS` and eligible bundled skills under
 /// `<harness_working_dir>/.claude/skills`.
 ///
 /// Relative source directories are resolved from the workspace root, matching
@@ -759,7 +759,7 @@ pub(crate) fn prepare_claude_environment_config(
 /// existing entry with the same name (see
 /// `skill_dirs_publish::publish_skill`), with the conflict-resolution behavior
 /// depending on whether this run is sandboxed (see
-/// `warp_isolation_platform::detect`).
+/// `hive_isolation_platform::detect`).
 fn publish_skills_for_claude(
     workspace_root: &Path,
     harness_working_dir: &Path,
@@ -768,7 +768,7 @@ fn publish_skills_for_claude(
     harness_support_skills: HarnessSupportSkills,
 ) -> Result<()> {
     let skill_root = harness_working_dir.join(".claude").join("skills");
-    let is_sandbox = warp_isolation_platform::detect().is_some();
+    let is_sandbox = hive_isolation_platform::detect().is_some();
     let published = super::skill_dirs_publish::publish_skills_for_harness(
         &skill_root,
         workspace_root,

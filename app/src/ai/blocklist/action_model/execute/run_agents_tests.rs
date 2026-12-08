@@ -8,12 +8,12 @@ use ai_types::TaskId;
 use cloud_object_models::RunAgentsPermission;
 use cloud_objects::ids::{ServerId, SyncId};
 use settings::Setting;
-use warp_cli::agent::Harness;
-use warp_core::execution_mode::ExecutionMode;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{App, Entity, EntityId, ModelHandle};
+use hive_cli::agent::Harness;
+use hive_core::execution_mode::ExecutionMode;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{App, Entity, EntityId, ModelHandle};
 
 use super::*;
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
@@ -88,7 +88,7 @@ fn persist_plan_config_with_harness(
                     harness_type: harness_type.to_string(),
                     execution_mode: OrchestrationExecutionMode::Remote {
                         environment_id: "env-1".to_string(),
-                        worker_host: "warp".to_string(),
+                        worker_host: "hive".to_string(),
                         runner_id: String::new(),
                     },
                 },
@@ -238,7 +238,7 @@ fn execute_denies_duplicate_launched_agent() {
 
 fn initialize_run_agents_test(app: &mut App, mode: ExecutionMode) -> RunAgentsTestState {
     initialize_settings_for_tests_with_mode(app, mode, false);
-    app.update(warp_core::telemetry::testing::MockTelemetryContextProvider::register);
+    app.update(hive_core::telemetry::testing::MockTelemetryContextProvider::register);
     let global_resource_handles = GlobalResourceHandles::mock(app);
     app.add_singleton_model(|_| GlobalResourceHandlesProvider::new(global_resource_handles));
     let history = app.add_singleton_model(|_| BlocklistAIHistoryModel::new(vec![], vec![], &[]));
@@ -625,7 +625,7 @@ fn remote_run_agents_action(harness_type: &str) -> AIAgentAction {
             harness_type: harness_type.to_string(),
             execution_mode: RunAgentsExecutionMode::Remote {
                 environment_id: "env-1".to_string(),
-                worker_host: "warp".to_string(),
+                worker_host: "hive".to_string(),
                 computer_use_enabled: false,
                 runner_id: String::new(),
             },
@@ -724,7 +724,7 @@ fn should_autoexecute_when_plan_has_approved_orchestration_config() {
 }
 
 #[test]
-fn should_not_autoexecute_approved_remote_non_warp_plan_without_default_auth_secret() {
+fn should_not_autoexecute_approved_remote_non_hive_plan_without_default_auth_secret() {
     App::test((), |mut app| async move {
         let state = initialize_run_agents_test(&mut app, ExecutionMode::App);
         persist_plan_config_with_harness(
@@ -1153,7 +1153,7 @@ fn execute_denies_child_run_agents_when_multi_level_orchestration_disabled() {
 }
 
 #[test]
-fn execute_denies_remote_non_warp_harness_without_default_auth_secret() {
+fn execute_denies_remote_non_hive_harness_without_default_auth_secret() {
     App::test((), |mut app| async move {
         let state = initialize_run_agents_test(&mut app, ExecutionMode::App);
         let action = remote_run_agents_action("codex");
@@ -1184,7 +1184,7 @@ fn execute_denies_remote_non_warp_harness_without_default_auth_secret() {
 }
 
 #[test]
-fn should_autoexecute_remote_non_warp_harness_with_always_allow_even_without_default_auth_secret() {
+fn should_autoexecute_remote_non_hive_harness_with_always_allow_even_without_default_auth_secret() {
     App::test((), |mut app| async move {
         let state = initialize_run_agents_test(&mut app, ExecutionMode::App);
         set_run_agents_permission(&mut app, RunAgentsPermission::AlwaysAllow);
@@ -1205,7 +1205,7 @@ fn should_autoexecute_remote_non_warp_harness_with_always_allow_even_without_def
 }
 
 #[test]
-fn should_autoexecute_remote_non_warp_harness_with_default_auth_secret() {
+fn should_autoexecute_remote_non_hive_harness_with_default_auth_secret() {
     App::test((), |mut app| async move {
         let state = initialize_run_agents_test(&mut app, ExecutionMode::App);
         set_run_agents_permission(&mut app, RunAgentsPermission::AlwaysAllow);
@@ -1227,7 +1227,7 @@ fn should_autoexecute_remote_non_warp_harness_with_default_auth_secret() {
 }
 
 #[test]
-fn should_autoexecute_remote_warp_harness_without_default_auth_secret() {
+fn should_autoexecute_remote_hive_harness_without_default_auth_secret() {
     App::test((), |mut app| async move {
         let state = initialize_run_agents_test(&mut app, ExecutionMode::App);
         set_run_agents_permission(&mut app, RunAgentsPermission::AlwaysAllow);

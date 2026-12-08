@@ -5,12 +5,12 @@ use chrono::{DateTime, Local};
 use cloud_object_client::GuestIdentifier;
 use cloud_objects::ids::ServerId;
 use session_sharing_protocol::common::SessionId;
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warpui::color::ColorU;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, SingletonEntity, WeakViewHandle};
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hiveui::color::ColorU;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, SingletonEntity, WeakViewHandle};
 
 use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::cloud_object::model::persistence::CloudModel;
@@ -29,12 +29,12 @@ use cloud_objects::drive::sharing::{
     LinkSharingSubjectType, SharingAccessLevel, Subject, TeamKind, UserKind,
 };
 
-/// Identifier for an object that's shareable via the Warp Drive ACL model. Not all sharing in Warp
+/// Identifier for an object that's shareable via the Hive Drive ACL model. Not all sharing in Hive
 /// is _currently_ tied into this model (e.g. block sharing).
 #[derive(Debug, Clone)]
 pub enum ShareableObject {
-    /// A shareable Warp Drive object.
-    WarpDriveObject(ServerId),
+    /// A shareable Hive Drive object.
+    HiveDriveObject(ServerId),
     /// A shared terminal session. Shared sessions are identified by the participating terminal
     /// pane.
     Session {
@@ -50,7 +50,7 @@ impl ShareableObject {
     /// The canonical link to this object.
     pub fn link(&self, app: &AppContext) -> Option<String> {
         match self {
-            ShareableObject::WarpDriveObject(id) => CloudModel::as_ref(app)
+            ShareableObject::HiveDriveObject(id) => CloudModel::as_ref(app)
                 .get_by_uid(&id.uid())
                 .and_then(|object| object.object_link()),
             ShareableObject::Session {

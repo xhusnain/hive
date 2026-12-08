@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use fuzzy_match::FuzzyMatchResult;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, SingletonEntity};
 
 use super::search_item::CommandSearchItem;
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
@@ -120,6 +120,6 @@ impl SyncDataSource for CommandDataSource {
     }
 }
 
-impl warpui::Entity for CommandDataSource {
+impl hiveui::Entity for CommandDataSource {
     type Event = ();
 }

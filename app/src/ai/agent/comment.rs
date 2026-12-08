@@ -1,4 +1,4 @@
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use crate::code_review::comments::CommentId;
 

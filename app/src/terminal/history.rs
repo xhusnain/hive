@@ -6,10 +6,10 @@ use cloud_object_models::{Workflow, WorkflowId};
 use cloud_objects::ids::{ClientId, HashableId as _, SyncId};
 use futures::Future;
 use serde::{Deserialize, Serialize};
-use warp_core::command::ExitCode;
-use warp_errors::report_error;
-use warp_terminal::shell::ShellType;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_core::command::ExitCode;
+use hive_errors::report_error;
+use hive_terminal::shell::ShellType;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use super::model::block::{AgentInteractionMetadata, Block, SerializedAIMetadata, SerializedBlock};
 use crate::cloud_object::Space;
@@ -22,7 +22,7 @@ use crate::workflows::{WorkflowSource, WorkflowType};
 
 mod up_arrow;
 pub use up_arrow::UpArrowHistoryConfig;
-use warp_core::SessionId;
+use hive_core::SessionId;
 
 /// Data model for a history command persisted to sqlite, used as an intermediate representation
 /// between the sqlite schema (sqlite::model::Command) and the [`History`] model.

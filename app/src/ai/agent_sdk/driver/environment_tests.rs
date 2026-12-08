@@ -7,11 +7,11 @@ use futures::channel::oneshot;
 use futures::executor::block_on;
 use futures::future::{pending, ready};
 use futures::poll;
-use warp_cli::agent::{
+use hive_cli::agent::{
     RepositoryForge, RepositoryHeadRef, RepositoryIdentity, RepositoryPreparationOverride,
 };
-use warp_core::command::ExitCode;
-use warp_terminal::shell::ShellType;
+use hive_core::command::ExitCode;
+use hive_terminal::shell::ShellType;
 
 use super::super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutOutcome, CheckoutReport, CheckoutRequest,
@@ -155,8 +155,8 @@ fn clone_retry_stops_after_second_failure_and_preserves_identity() {
     assert_ne!(result.command_result.exit_code, 0.into());
     let repos = repository_clone_requests(
         &[
-            repo(CodeForge::GitHub, "warpdotdev", "first"),
-            repo(CodeForge::GitHub, "warpdotdev", "second"),
+            repo(CodeForge::GitHub, "xhusnain", "first"),
+            repo(CodeForge::GitHub, "xhusnain", "second"),
         ],
         &[],
         false,
@@ -164,7 +164,7 @@ fn clone_retry_stops_after_second_failure_and_preserves_identity() {
     .unwrap();
     let error = checkout_failure_error(&repos, result.report, None);
     assert!(
-        matches!(&error, PrepareEnvironmentError::CloneRepo { repo_name, .. } if repo_name == "warpdotdev/first, warpdotdev/second")
+        matches!(&error, PrepareEnvironmentError::CloneRepo { repo_name, .. } if repo_name == "xhusnain/first, xhusnain/second")
     );
     let message = error.to_string();
     assert!(message.contains("first: clone was retried once and still failed"));
@@ -504,25 +504,25 @@ fn reported_heads_are_keyed_by_checkout_name_and_omit_unresolved_heads() {
     assert!(!path.exists());
     assert_eq!(report.outcomes[0].duration_ms, 12);
     assert_eq!(
-        reported_resolved_heads(&report, &checkout_batch(["warp", "invalid"])),
-        ResolvedHeads::from([("warp".to_owned(), sha.to_owned())])
+        reported_resolved_heads(&report, &checkout_batch(["hive", "invalid"])),
+        ResolvedHeads::from([("hive".to_owned(), sha.to_owned())])
     );
 }
 
 #[cfg(unix)]
 #[test]
 fn head_probe_timeout_preserves_later_snapshot_repositories() {
-    if std::env::var_os("WARP_TEST_HEAD_PROBE").is_none() {
+    if std::env::var_os("HIVE_TEST_HEAD_PROBE").is_none() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
                 "ai::agent_sdk::driver::environment::tests::head_probe_timeout_preserves_later_snapshot_repositories",
                 "--nocapture",
             ])
-            .env("WARP_TEST_HEAD_PROBE", "1")
+            .env("HIVE_TEST_HEAD_PROBE", "1")
             .env(super::super::environment_preparation::MODE_ENV, "legacy")
             .env(super::super::environment_preparation::FILE_ENV, "")
-            .env("WARP_EXECUTION_ID", "")
+            .env("HIVE_EXECUTION_ID", "")
             .output()
             .unwrap();
         assert!(
@@ -537,8 +537,8 @@ fn head_probe_timeout_preserves_later_snapshot_repositories() {
 
     use nix::sys::stat::Mode;
     use nix::unistd::mkfifo;
-    use warp_cli::environment_checkout::EnvironmentCheckoutArgs;
-    use warp_features::FeatureFlag;
+    use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
+    use hive_features::FeatureFlag;
 
     let _mirrors = FeatureFlag::GitMirrorCache.override_enabled(false);
     let directory = tempfile::tempdir().unwrap();
@@ -621,12 +621,12 @@ fn head_probe_timeout_preserves_later_snapshot_repositories() {
     );
     let requests = repository_clone_requests(
         &[
-            repo(CodeForge::GitHub, "warpdotdev", "before"),
-            repo(CodeForge::GitHub, "warpdotdev", "slow-1"),
-            repo(CodeForge::GitHub, "warpdotdev", "slow-2"),
-            repo(CodeForge::GitHub, "warpdotdev", "slow-3"),
-            repo(CodeForge::GitHub, "warpdotdev", "slow-4"),
-            repo(CodeForge::GitHub, "warpdotdev", "later"),
+            repo(CodeForge::GitHub, "xhusnain", "before"),
+            repo(CodeForge::GitHub, "xhusnain", "slow-1"),
+            repo(CodeForge::GitHub, "xhusnain", "slow-2"),
+            repo(CodeForge::GitHub, "xhusnain", "slow-3"),
+            repo(CodeForge::GitHub, "xhusnain", "slow-4"),
+            repo(CodeForge::GitHub, "xhusnain", "later"),
         ],
         &[],
         false,
@@ -660,7 +660,7 @@ fn checkout_batch<const COUNT: usize>(checkout_names: [&str; COUNT]) -> Checkout
 
                 source: RepositoryIdentity {
                     code_forge: RepositoryForge::GitHub,
-                    repo_owner: "warpdotdev".to_owned(),
+                    repo_owner: "xhusnain".to_owned(),
                     repo_name: checkout_name.to_owned(),
                 },
                 checkout_name: checkout_name.to_owned(),
@@ -772,7 +772,7 @@ fn setup_timeout_stops_following_work_and_drops_the_pending_command() {
 #[test]
 fn clone_error_includes_short_output() {
     let error = PrepareEnvironmentError::CloneRepo {
-        repo_name: "warpdotdev/warp".to_string(),
+        repo_name: "xhusnain/hive".to_string(),
         output: Some("fatal: repository not found".to_string()),
         identity_diagnostics: CloneFailureIdentityDiagnostics {
             author: None,
@@ -782,7 +782,7 @@ fn clone_error_includes_short_output() {
 
     assert_eq!(
         error.to_string(),
-        "Failed to clone warpdotdev/warp: fatal: repository not found\nGit identity diagnostics:\n  Author: unset"
+        "Failed to clone xhusnain/hive: fatal: repository not found\nGit identity diagnostics:\n  Author: unset"
     );
 }
 
@@ -846,20 +846,20 @@ fn commit_head_override(
 #[test]
 fn substituted_branch_request_preserves_origin_without_affecting_other_repos() {
     let sha = "0123456789abcdef0123456789abcdef01234567";
-    let mut override_for_warp =
-        substitution_override("source", "warp", sha, "copy", "warp-for-benchmarks");
-    override_for_warp.head = RepositoryHeadRef::Branch(format!("benchmark-base/{sha}"));
+    let mut override_for_hive =
+        substitution_override("source", "hive", sha, "copy", "hive-for-benchmarks");
+    override_for_hive.head = RepositoryHeadRef::Branch(format!("benchmark-base/{sha}"));
     let requests = repository_clone_requests(
         &[
-            repo(CodeForge::GitHub, "source", "warp"),
+            repo(CodeForge::GitHub, "source", "hive"),
             repo(CodeForge::GitHub, "source", "other"),
         ],
-        &[override_for_warp],
+        &[override_for_hive],
         true,
     )
     .unwrap();
-    assert_eq!(requests[0].remote.repo, "warp-for-benchmarks");
-    assert_eq!(requests[0].checkout_name, "warp");
+    assert_eq!(requests[0].remote.repo, "hive-for-benchmarks");
+    assert_eq!(requests[0].checkout_name, "hive");
     assert!(requests[0].fetch_branch_only);
     assert!(!requests[0].remove_origin);
     assert!(!requests[1].fetch_branch_only);
@@ -908,7 +908,7 @@ fn parse_resolved_head_sha_accepts_trimmed_valid_object_ids() {
 fn environment_snapshot_matches_resolved_heads_to_requests_by_checkout_name() {
     let requests = vec![
         clone_request(
-            repo(CodeForge::GitHub, "warpdotdev", "warp"),
+            repo(CodeForge::GitHub, "xhusnain", "hive"),
             Some(RepositoryHeadRef::Branch("main".to_string())),
         ),
         clone_request(
@@ -926,13 +926,13 @@ fn environment_snapshot_matches_resolved_heads_to_requests_by_checkout_name() {
         Path::new("/workspace"),
         &ResolvedHeads::from([
             ("api".to_owned(), second_sha.to_owned()),
-            ("warp".to_owned(), first_sha.to_owned()),
+            ("hive".to_owned(), first_sha.to_owned()),
         ]),
     );
 
     assert_eq!(snapshot.repositories.len(), 2);
-    assert_eq!(snapshot.repositories[0].repo_owner, "warpdotdev");
-    assert_eq!(snapshot.repositories[0].checkout_path, "warp");
+    assert_eq!(snapshot.repositories[0].repo_owner, "xhusnain");
+    assert_eq!(snapshot.repositories[0].checkout_path, "hive");
     assert_eq!(
         snapshot.repositories[0].requested_checkout_ref.as_deref(),
         Some("main")
@@ -1007,11 +1007,11 @@ fn environment_with_repos(repos: Vec<SourceRepo>) -> AmbientAgentEnvironment {
 fn single_repo_name_returns_repo_when_exactly_one_repo() {
     let repos = vec![SourceRepo::new(
         CodeForge::GitHub,
-        "warpdotdev".to_string(),
-        "warp-internal".to_string(),
+        "xhusnain".to_string(),
+        "hive-internal".to_string(),
     )];
     let selected_repo = single_repo_name(&repos);
-    assert_eq!(selected_repo, Some("warp-internal".to_string()));
+    assert_eq!(selected_repo, Some("hive-internal".to_string()));
 }
 
 fn repo(forge: CodeForge, owner: &str, name: &str) -> SourceRepo {
@@ -1020,17 +1020,17 @@ fn repo(forge: CodeForge, owner: &str, name: &str) -> SourceRepo {
 
 #[test]
 fn merge_repos_dedupes_case_insensitively_and_preserves_environment_order() {
-    let environment = vec![repo(CodeForge::GitHub, "WarpDotDev", "Warp")];
+    let environment = vec![repo(CodeForge::GitHub, "HiveDotDev", "Hive")];
     let additional = vec![
-        repo(CodeForge::GitHub, "warpdotdev", "warp"),
-        repo(CodeForge::GitHub, "warpdotdev", "warp-server"),
+        repo(CodeForge::GitHub, "xhusnain", "hive"),
+        repo(CodeForge::GitHub, "xhusnain", "hive-server"),
     ];
 
     assert_eq!(
         merge_repos_deduped(environment, additional).unwrap(),
         vec![
-            repo(CodeForge::GitHub, "WarpDotDev", "Warp"),
-            repo(CodeForge::GitHub, "warpdotdev", "warp-server"),
+            repo(CodeForge::GitHub, "HiveDotDev", "Hive"),
+            repo(CodeForge::GitHub, "xhusnain", "hive-server"),
         ]
     );
 }
@@ -1068,7 +1068,7 @@ fn merge_repos_rejects_clone_directory_collisions() {
 
 #[test]
 fn merge_repos_supports_additional_only_and_empty_inputs() {
-    let additional = vec![repo(CodeForge::GitHub, "warpdotdev", "warp")];
+    let additional = vec![repo(CodeForge::GitHub, "xhusnain", "hive")];
     assert_eq!(
         merge_repos_deduped(Vec::new(), additional.clone()).unwrap(),
         additional
@@ -1082,8 +1082,8 @@ fn merge_repos_supports_additional_only_and_empty_inputs() {
 
 #[test]
 fn legacy_workspace_merges_environment_and_task_additions_without_deferred_inventory() {
-    let environment = environment_with_repos(vec![repo(CodeForge::GitHub, "WarpDotDev", "Warp")]);
-    let additional = vec![repo(CodeForge::GitHub, "warpdotdev", "warp-server")];
+    let environment = environment_with_repos(vec![repo(CodeForge::GitHub, "HiveDotDev", "Hive")]);
+    let additional = vec![repo(CodeForge::GitHub, "xhusnain", "hive-server")];
 
     let workspace =
         WorkspaceConfiguration::from_legacy(Some(&environment), additional, Vec::new(), false)
@@ -1091,8 +1091,8 @@ fn legacy_workspace_merges_environment_and_task_additions_without_deferred_inven
     assert_eq!(
         workspace.source_repos,
         vec![
-            repo(CodeForge::GitHub, "WarpDotDev", "Warp"),
-            repo(CodeForge::GitHub, "warpdotdev", "warp-server"),
+            repo(CodeForge::GitHub, "HiveDotDev", "Hive"),
+            repo(CodeForge::GitHub, "xhusnain", "hive-server"),
         ]
     );
     assert!(workspace.deferred_repos.is_empty());
@@ -1175,13 +1175,13 @@ fn single_repo_name_returns_none_for_zero_or_many_repos() {
     let two_repos = vec![
         SourceRepo::new(
             CodeForge::GitHub,
-            "warpdotdev".to_string(),
-            "warp-internal".to_string(),
+            "xhusnain".to_string(),
+            "hive-internal".to_string(),
         ),
         SourceRepo::new(
             CodeForge::GitHub,
-            "warpdotdev".to_string(),
-            "warp-server".to_string(),
+            "xhusnain".to_string(),
+            "hive-server".to_string(),
         ),
     ];
     assert_eq!(single_repo_name(&two_repos), None);
@@ -1191,24 +1191,24 @@ fn single_repo_name_returns_none_for_zero_or_many_repos() {
 fn sparse_substitution_uses_target_remote_and_preserves_source_checkout_name() {
     let source_sha = "0123456789abcdef0123456789abcdef01234567";
     let repos = vec![
-        repo(CodeForge::GitHub, "WarpDotDev", "Warp")
+        repo(CodeForge::GitHub, "HiveDotDev", "Hive")
             .with_checkout_ref(Some("source-default".to_string())),
-        repo(CodeForge::GitHub, "warpdotdev", "common-skills")
+        repo(CodeForge::GitHub, "xhusnain", "common-skills")
             .with_checkout_ref(Some("main".to_string())),
     ];
     let overrides = vec![substitution_override(
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         source_sha,
-        "warpdotdev",
-        "warp-for-benchmarks",
+        "xhusnain",
+        "hive-for-benchmarks",
     )];
 
     let prepared = repository_clone_requests(&repos, &overrides, true).unwrap();
 
-    assert_eq!(prepared[0].remote.owner, "warpdotdev");
-    assert_eq!(prepared[0].remote.repo, "warp-for-benchmarks");
-    assert_eq!(prepared[0].checkout_name, "Warp");
+    assert_eq!(prepared[0].remote.owner, "xhusnain");
+    assert_eq!(prepared[0].remote.repo, "hive-for-benchmarks");
+    assert_eq!(prepared[0].checkout_name, "Hive");
     assert_eq!(
         prepared[0].checkout,
         Some(RepositoryHeadRef::CommitSha(source_sha.to_string()))
@@ -1226,24 +1226,24 @@ fn sparse_substitution_uses_target_remote_and_preserves_source_checkout_name() {
 #[test]
 fn substituted_request_uses_target_identity_and_source_checkout_path() {
     let source_sha = "0123456789abcdef0123456789abcdef01234567";
-    let repos = vec![repo(CodeForge::GitHub, "warpdotdev", "warp")];
+    let repos = vec![repo(CodeForge::GitHub, "xhusnain", "hive")];
     let overrides = vec![substitution_override(
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         source_sha,
-        "warpdotdev",
-        "warp-for-benchmarks",
+        "xhusnain",
+        "hive-for-benchmarks",
     )];
     let requests = repository_clone_requests(&repos, &overrides, true).unwrap();
 
-    assert_eq!(requests[0].checkout_name, "warp");
+    assert_eq!(requests[0].checkout_name, "hive");
     let snapshot = environment_snapshot(
         &requests,
         Path::new("/workspace"),
-        &ResolvedHeads::from([("warp".to_owned(), source_sha.to_owned())]),
+        &ResolvedHeads::from([("hive".to_owned(), source_sha.to_owned())]),
     );
-    assert_eq!(snapshot.repositories[0].repo_name, "warp-for-benchmarks");
-    assert_eq!(snapshot.repositories[0].checkout_path, "warp");
+    assert_eq!(snapshot.repositories[0].repo_name, "hive-for-benchmarks");
+    assert_eq!(snapshot.repositories[0].checkout_path, "hive");
 }
 
 #[test]
@@ -1251,21 +1251,21 @@ fn preparation_overrides_replace_checkout_ref_only_for_matching_repos() {
     let repos = vec![
         SourceRepo::new(
             CodeForge::GitHub,
-            "warpdotdev".to_string(),
-            "warp".to_string(),
+            "xhusnain".to_string(),
+            "hive".to_string(),
         )
         .with_checkout_ref(Some("abc123".to_string())),
         SourceRepo::new(
             CodeForge::GitHub,
-            "warpdotdev".to_string(),
-            "warp-server".to_string(),
+            "xhusnain".to_string(),
+            "hive-server".to_string(),
         )
         .with_checkout_ref(Some("old-pin".to_string())),
     ];
     let overrides = vec![commit_head_override(
         RepositoryForge::GitHub,
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         "0123456789abcdef0123456789abcdef01234567",
     )];
 
@@ -1288,8 +1288,8 @@ fn clone_requests_use_each_repository_host() {
     let repos = vec![
         SourceRepo::new(
             CodeForge::GitHub,
-            "warpdotdev".to_string(),
-            "warp".to_string(),
+            "xhusnain".to_string(),
+            "hive".to_string(),
         ),
         SourceRepo::new(
             CodeForge::GitLab,
@@ -1302,7 +1302,7 @@ fn clone_requests_use_each_repository_host() {
 
     assert_eq!(
         prepared[0].remote.https_clone_url(),
-        "https://github.com/warpdotdev/warp.git"
+        "https://github.com/xhusnain/hive.git"
     );
     assert_eq!(
         prepared[1].remote.https_clone_url(),
@@ -1314,7 +1314,7 @@ fn clone_requests_use_each_repository_host() {
 fn clone_requests_accept_azure_devops_repositories() {
     let repos = vec![SourceRepo::new(
         CodeForge::AzureDevOps,
-        "warpdotdev/test-project".to_string(),
+        "xhusnain/test-project".to_string(),
         "test-project".to_string(),
     )];
 
@@ -1322,7 +1322,7 @@ fn clone_requests_accept_azure_devops_repositories() {
 
     assert_eq!(
         prepared[0].remote.https_clone_url(),
-        "https://dev.azure.com/warpdotdev/test-project/_git/test-project"
+        "https://dev.azure.com/xhusnain/test-project/_git/test-project"
     );
 }
 
@@ -1337,8 +1337,8 @@ fn clone_requests_reject_a_mixed_repository_missing_forge() {
         source_repos: Some(vec![
             SourceRepo::new(
                 CodeForge::GitHub,
-                "warpdotdev".to_string(),
-                "warp".to_string(),
+                "xhusnain".to_string(),
+                "hive".to_string(),
             ),
             SourceRepo {
                 code_forge: None,
@@ -1375,8 +1375,8 @@ fn clone_requests_reject_an_omitted_forge_when_github_is_paired_with_an_unknown_
         source_repos: Some(vec![
             SourceRepo::new(
                 CodeForge::GitHub,
-                "warpdotdev".to_string(),
-                "warp".to_string(),
+                "xhusnain".to_string(),
+                "hive".to_string(),
             ),
             SourceRepo {
                 code_forge: None,
@@ -1411,8 +1411,8 @@ fn clone_requests_reject_a_repository_with_an_unrecognized_forge() {
     // than panic or silently attempt a clone with no host.
     let repos = vec![SourceRepo::new(
         CodeForge::Unknown,
-        "warpdotdev".to_string(),
-        "warp".to_string(),
+        "xhusnain".to_string(),
+        "hive".to_string(),
     )];
 
     let error = repository_clone_requests(&repos, &[], false).unwrap_err();
@@ -1420,7 +1420,7 @@ fn clone_requests_reject_a_repository_with_an_unrecognized_forge() {
     assert!(matches!(
         error,
         PrepareEnvironmentError::UnsupportedRepositoryForge { repo_name }
-            if repo_name == "warpdotdev/warp"
+            if repo_name == "xhusnain/hive"
     ));
 }
 
@@ -1432,19 +1432,19 @@ fn clone_requests_reject_an_unrecognized_forge_repository_even_with_unrelated_ov
     let repos = vec![
         SourceRepo::new(
             CodeForge::GitHub,
-            "warpdotdev".to_string(),
-            "warp".to_string(),
+            "xhusnain".to_string(),
+            "hive".to_string(),
         ),
         SourceRepo::new(
             CodeForge::Unknown,
-            "warpdotdev".to_string(),
-            "warp-server".to_string(),
+            "xhusnain".to_string(),
+            "hive-server".to_string(),
         ),
     ];
     let overrides = vec![commit_head_override(
         RepositoryForge::GitHub,
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         "0123456789abcdef0123456789abcdef01234567",
     )];
 
@@ -1453,7 +1453,7 @@ fn clone_requests_reject_an_unrecognized_forge_repository_even_with_unrelated_ov
     assert!(matches!(
         error,
         PrepareEnvironmentError::UnsupportedRepositoryForge { repo_name }
-            if repo_name == "warpdotdev/warp-server"
+            if repo_name == "xhusnain/hive-server"
     ));
 }
 
@@ -1465,13 +1465,13 @@ fn head_override_validation_treats_an_unrecognized_forge_repository_as_never_mat
     // panicking while checking whether it matches.
     let environment = environment_with_repos(vec![SourceRepo::new(
         CodeForge::Unknown,
-        "warpdotdev".to_string(),
-        "warp".to_string(),
+        "xhusnain".to_string(),
+        "hive".to_string(),
     )]);
     let override_for_it = commit_head_override(
         RepositoryForge::GitHub,
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         "0123456789abcdef0123456789abcdef01234567",
     );
 
@@ -1487,13 +1487,13 @@ fn head_override_validation_treats_an_unrecognized_forge_repository_as_never_mat
 fn repository_head_override_validation_rejects_duplicates_and_mismatches() {
     let environment = environment_with_repos(vec![SourceRepo::new(
         CodeForge::GitHub,
-        "warpdotdev".to_string(),
-        "warp".to_string(),
+        "xhusnain".to_string(),
+        "hive".to_string(),
     )]);
     let github = commit_head_override(
         RepositoryForge::GitHub,
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         "0123456789abcdef0123456789abcdef01234567",
     );
 
@@ -1506,8 +1506,8 @@ fn repository_head_override_validation_rejects_duplicates_and_mismatches() {
 
     let forge_mismatch = commit_head_override(
         RepositoryForge::GitLab,
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         "0123456789abcdef0123456789abcdef01234567",
     );
     let mismatch_error = validate_repository_preparation_overrides(
@@ -1523,8 +1523,8 @@ fn repository_head_override_validation_accepts_partial_multi_repo_sets() {
     let environment = environment_with_repos(vec![
         SourceRepo::new(
             CodeForge::GitHub,
-            "warpdotdev".to_string(),
-            "warp".to_string(),
+            "xhusnain".to_string(),
+            "hive".to_string(),
         ),
         SourceRepo::new(
             CodeForge::GitLab,
@@ -1534,8 +1534,8 @@ fn repository_head_override_validation_accepts_partial_multi_repo_sets() {
     ]);
     let partial_overrides = vec![commit_head_override(
         RepositoryForge::GitHub,
-        "warpdotdev",
-        "warp",
+        "xhusnain",
+        "hive",
         "0123456789abcdef0123456789abcdef01234567",
     )];
 
@@ -1552,7 +1552,7 @@ fn checkout_helper_quotes_paths_without_embedding_repository_payloads() {
         ShellType::PowerShell,
     ] {
         let command = build_checkout_helper_command(
-            Path::new("/Applications/Hive's App/Contents/MacOS/warp"),
+            Path::new("/Applications/Hive's App/Contents/MacOS/hive"),
             Path::new("/private/a path/requests.json"),
             Path::new("/private/a path/report.json"),
             true,
@@ -1577,7 +1577,7 @@ fn checkout_helper_quotes_paths_without_embedding_repository_payloads() {
 #[test]
 fn checkout_helper_renders_a_posix_command_without_a_pipeline() {
     let command = build_checkout_helper_command(
-        Path::new("/Applications/Warp.app/Contents/MacOS/warp"),
+        Path::new("/Applications/Hive.app/Contents/MacOS/hive"),
         Path::new("/private/a path/requests.json"),
         Path::new("/private/a path/report.json"),
         false,
@@ -1586,7 +1586,7 @@ fn checkout_helper_renders_a_posix_command_without_a_pipeline() {
     );
     assert_eq!(
         command,
-        "'/Applications/Warp.app/Contents/MacOS/warp' environment-checkout \
+        "'/Applications/Hive.app/Contents/MacOS/hive' environment-checkout \
          --requests-file '/private/a path/requests.json' \
          --report-file '/private/a path/report.json'"
     );
@@ -1598,7 +1598,7 @@ fn checkout_helper_renders_a_posix_command_without_a_pipeline() {
 #[test]
 fn checkout_helper_pipes_into_the_host_under_powershell() {
     let command = build_checkout_helper_command(
-        Path::new(r"C:\Program Files\Hive\warp.exe"),
+        Path::new(r"C:\Program Files\Hive\hive.exe"),
         Path::new(r"C:\Temp\oz x\requests.json"),
         Path::new(r"C:\Temp\oz x\report.json"),
         false,
@@ -1607,7 +1607,7 @@ fn checkout_helper_pipes_into_the_host_under_powershell() {
     );
     assert_eq!(
         command,
-        r"& 'C:\Program Files\Hive\warp.exe' environment-checkout --requests-file 'C:\Temp\oz x\requests.json' --report-file 'C:\Temp\oz x\report.json' | Out-Host"
+        r"& 'C:\Program Files\Hive\hive.exe' environment-checkout --requests-file 'C:\Temp\oz x\requests.json' --report-file 'C:\Temp\oz x\report.json' | Out-Host"
     );
 }
 
@@ -1675,23 +1675,23 @@ fn clone_failure_errors_preserve_the_original_failure_before_diagnostics() {
         credentials: Vec::new(),
     };
     let clone_error = PrepareEnvironmentError::CloneRepo {
-        repo_name: "warpdotdev/warp".to_string(),
+        repo_name: "xhusnain/hive".to_string(),
         output: None,
         identity_diagnostics: diagnostics.clone(),
     };
     let checkout_error = PrepareEnvironmentError::CheckoutFailed {
-        repo_name: "warpdotdev/warp".to_string(),
+        repo_name: "xhusnain/hive".to_string(),
         checkout_ref: "deadbeef".to_string(),
         identity_diagnostics: diagnostics,
     };
 
     assert_eq!(
         clone_error.to_string(),
-        "Failed to clone warpdotdev/warp\nGit identity diagnostics:\n  Author: unset"
+        "Failed to clone xhusnain/hive\nGit identity diagnostics:\n  Author: unset"
     );
     assert_eq!(
         checkout_error.to_string(),
-        "Failed to check out deadbeef in warpdotdev/warp\nGit identity diagnostics:\n  Author: unset"
+        "Failed to check out deadbeef in xhusnain/hive\nGit identity diagnostics:\n  Author: unset"
     );
 }
 
@@ -1779,7 +1779,7 @@ fn blobless_clone_walks_path_limited_history_without_network() {
 }
 
 const FACTORY_DEFINITION_SHA: &str = "0123456789abcdef0123456789abcdef01234567";
-const FACTORY_DEFINITION_CHECKOUT: &str = "git -C \"$WARP_FACTORY_REPO_DIR\" -c advice.detachedHead=false checkout --quiet --detach 0123456789abcdef0123456789abcdef01234567";
+const FACTORY_DEFINITION_CHECKOUT: &str = "git -C \"$HIVE_FACTORY_REPO_DIR\" -c advice.detachedHead=false checkout --quiet --detach 0123456789abcdef0123456789abcdef01234567";
 
 #[test]
 fn factory_clone_is_prepended_when_clone_values_are_present() {
@@ -1794,7 +1794,7 @@ fn factory_clone_is_prepended_when_clone_values_are_present() {
     assert_eq!(
         setup_commands,
         vec![
-            "git clone \"$WARP_FACTORY_REPO_CLONE_URL\" \"$WARP_FACTORY_REPO_DIR\"".to_string(),
+            "git clone \"$HIVE_FACTORY_REPO_CLONE_URL\" \"$HIVE_FACTORY_REPO_DIR\"".to_string(),
             "make setup".to_string(),
         ]
     );
@@ -1802,9 +1802,9 @@ fn factory_clone_is_prepended_when_clone_values_are_present() {
 
 #[test]
 fn factory_clone_references_env_vars_with_the_session_shells_syntax() {
-    let posix_command = "git clone \"$WARP_FACTORY_REPO_CLONE_URL\" \"$WARP_FACTORY_REPO_DIR\"";
+    let posix_command = "git clone \"$HIVE_FACTORY_REPO_CLONE_URL\" \"$HIVE_FACTORY_REPO_DIR\"";
     let powershell_command =
-        "git clone \"$env:WARP_FACTORY_REPO_CLONE_URL\" \"$env:WARP_FACTORY_REPO_DIR\"";
+        "git clone \"$env:HIVE_FACTORY_REPO_CLONE_URL\" \"$env:HIVE_FACTORY_REPO_DIR\"";
     for (shell_type, expected) in [
         (ShellType::Bash, posix_command),
         (ShellType::Zsh, posix_command),
@@ -1836,7 +1836,7 @@ fn factory_checkout_runs_after_the_clone_and_before_customer_setup() {
     assert_eq!(
         setup_commands,
         vec![
-            "git clone \"$WARP_FACTORY_REPO_CLONE_URL\" \"$WARP_FACTORY_REPO_DIR\"".to_string(),
+            "git clone \"$HIVE_FACTORY_REPO_CLONE_URL\" \"$HIVE_FACTORY_REPO_DIR\"".to_string(),
             FACTORY_DEFINITION_CHECKOUT.to_string(),
             "make setup".to_string(),
         ]
@@ -1846,7 +1846,7 @@ fn factory_checkout_runs_after_the_clone_and_before_customer_setup() {
 #[test]
 fn factory_checkout_references_the_clone_dir_with_the_session_shells_syntax() {
     let powershell_checkout = format!(
-        "git -C \"$env:WARP_FACTORY_REPO_DIR\" -c advice.detachedHead=false checkout --quiet --detach {FACTORY_DEFINITION_SHA}"
+        "git -C \"$env:HIVE_FACTORY_REPO_DIR\" -c advice.detachedHead=false checkout --quiet --detach {FACTORY_DEFINITION_SHA}"
     );
     for (shell_type, expected) in [
         (ShellType::Bash, FACTORY_DEFINITION_CHECKOUT),
@@ -1869,7 +1869,7 @@ fn factory_checkout_references_the_clone_dir_with_the_session_shells_syntax() {
 #[test]
 fn factory_checkout_follows_a_persisted_environment_clone() {
     let persisted =
-        "git clone \"$WARP_FACTORY_REPO_CLONE_URL\" \"$WARP_FACTORY_REPO_DIR\"".to_string();
+        "git clone \"$HIVE_FACTORY_REPO_CLONE_URL\" \"$HIVE_FACTORY_REPO_DIR\"".to_string();
     let mut setup_commands = vec![
         "echo before".to_string(),
         persisted.clone(),
@@ -1927,7 +1927,7 @@ fn factory_clone_defers_to_a_persisted_environment_copy() {
     // not the command's exact shape, so this must still be recognized and
     // left alone rather than duplicated.
     let persisted =
-        "git clone \"$WARP_FACTORY_REPO_CLONE_URL\" \"$WARP_FACTORY_REPO_DIR\"".to_string();
+        "git clone \"$HIVE_FACTORY_REPO_CLONE_URL\" \"$HIVE_FACTORY_REPO_DIR\"".to_string();
     let mut setup_commands = vec![persisted.clone(), "make setup".to_string()];
     super::prepend_factory_definition_clone_for_values(
         "https://t:token@definitions.example.com/team/factory.git",
@@ -1943,7 +1943,7 @@ fn factory_clone_defers_to_a_persisted_environment_copy() {
 fn factory_clone_defers_to_a_persisted_bare_clone_copy() {
     // A persisted copy in the bare (no target dir) shape must also be
     // recognized, since detection is shape-independent.
-    let persisted = "git clone \"$WARP_FACTORY_REPO_CLONE_URL\"".to_string();
+    let persisted = "git clone \"$HIVE_FACTORY_REPO_CLONE_URL\"".to_string();
     let mut setup_commands = vec![persisted.clone(), "make setup".to_string()];
     super::prepend_factory_definition_clone_for_values(
         "https://t:token@definitions.example.com/team/factory.git",

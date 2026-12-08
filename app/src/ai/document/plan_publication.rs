@@ -1,4 +1,4 @@
-//! Publishing plan documents to Warp Drive ahead of child-agent launch.
+//! Publishing plan documents to Hive Drive ahead of child-agent launch.
 //!
 //! Callers first call [`prepare_plan_publications`] to kick off publication of
 //! a conversation's plans, then await [`wait_for_plan_publications`] before
@@ -7,9 +7,9 @@ use std::time::Duration;
 
 use ai::document::AIDocumentId;
 use ai_types::AIConversationId;
-use warp_errors::report_error;
-use warpui::r#async::FutureExt as WarpFutureExt;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hiveui::r#async::FutureExt as HiveFutureExt;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::ai::document::ai_document_model::{AIDocumentModel, AIDocumentModelEvent};
 /// Bounded wait per plan so a failed or slow publication cannot stall callers

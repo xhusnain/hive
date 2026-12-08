@@ -1,8 +1,8 @@
 use settings::Setting as _;
-use warp_terminal::model::BlockIndex;
-use warpui::integration::{AssertionCallback, AssertionOutcome};
-use warpui::units::{IntoPixels, Lines};
-use warpui::{AppContext, SingletonEntity, WindowId, async_assert, async_assert_eq};
+use hive_terminal::model::BlockIndex;
+use hiveui::integration::{AssertionCallback, AssertionOutcome};
+use hiveui::units::{IntoPixels, Lines};
+use hiveui::{AppContext, SingletonEntity, WindowId, async_assert, async_assert_eq};
 
 use crate::integration_testing::terminal::util::ExpectedOutput;
 use crate::integration_testing::view_getters::{

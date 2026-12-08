@@ -1,16 +1,16 @@
 //! Shared styles for notebooks.
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{
     Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment, MouseStateHandle,
     ParentElement,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent as _;
-use warpui::units::{IntoPixels, Pixels};
-use warpui::{Element, fonts};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent as _;
+use hiveui::units::{IntoPixels, Pixels};
+use hiveui::{Element, fonts};
 
 use crate::settings::{FontSettings, derived_notebook_font_size};
 use crate::ui_components::buttons::icon_button;

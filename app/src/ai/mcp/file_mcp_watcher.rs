@@ -15,8 +15,8 @@ use repo_metadata::repositories::{
 use repo_metadata::repository::{Repository, RepositorySubscriber, SubscriberId};
 use repo_metadata::watcher::{DirectoryWatcher, RepositoryUpdate};
 use strum::IntoEnumIterator;
-use warp_core::safe_warn;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::safe_warn;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use watcher::HomeDirectoryWatcherEvent;
 
 use crate::HomeDirectoryWatcher;
@@ -24,21 +24,21 @@ use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
 use crate::ai::mcp::{
     MCPProvider, ParsedTemplatableMCPServerResult, home_config_file_path, home_dir,
 };
-use crate::warp_managed_paths_watcher::{
-    WarpManagedPathsWatcher, WarpManagedPathsWatcherEvent, warp_managed_mcp_config_path,
+use crate::hive_managed_paths_watcher::{
+    HiveManagedPathsWatcher, HiveManagedPathsWatcherEvent, hive_managed_mcp_config_path,
 };
 
 static ENV_VAR_REGEX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\$\{([^}]+)\}").expect("Regex is valid"));
 
 /// Matches home config paths that are exactly one directory deep (e.g. `.codex/config.toml`,
-/// `.warp/.mcp.json`), capturing the parent directory component.
+/// `.hive/.mcp.json`), capturing the parent directory component.
 static HOME_SUBDIR_REGEX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^([^/]+)/[^/]+$").expect("Regex is valid"));
 
 /// Returns the subdirectory under the home directory that needs its own [`DirectoryWatcher`],
 /// inferred from the provider's home config path. Matches paths that are exactly one directory
-/// deep (e.g. `.codex/config.toml` → `.codex`, `.warp/.mcp.json` → `.warp`). Returns `None`
+/// deep (e.g. `.codex/config.toml` → `.codex`, `.hive/.mcp.json` → `.hive`). Returns `None`
 /// when the config file lives directly in the home dir (e.g. `.claude.json`) and is already
 /// covered by `HomeDirectoryWatcher`.
 fn home_subdir_to_watch(provider: MCPProvider) -> Option<PathBuf> {
@@ -137,7 +137,7 @@ struct InFlightParse {
 pub enum PendingScan {
     /// Every provider config file in a cloud-environment repo, keyed by repo root.
     CloudEnvRepo(PathBuf),
-    /// Every global (home-directory and Warp-managed) config source read at startup.
+    /// Every global (home-directory and Hive-managed) config source read at startup.
     InitialGlobal,
 }
 
@@ -201,15 +201,15 @@ impl FileMCPWatcher {
             me.handle_home_directory_watcher_event(event, ctx);
         });
         ctx.subscribe_to_model(
-            &WarpManagedPathsWatcher::handle(ctx),
+            &HiveManagedPathsWatcher::handle(ctx),
             |me, _, event, ctx| {
-                me.handle_warp_managed_paths_event(event, ctx);
+                me.handle_hive_managed_paths_event(event, ctx);
             },
         );
 
         let mut home_provider_watchers = HashMap::new();
         if let Some(home_dir) = home_dir() {
-            for provider in MCPProvider::iter().filter(|provider| *provider != MCPProvider::Warp) {
+            for provider in MCPProvider::iter().filter(|provider| *provider != MCPProvider::Hive) {
                 let Some(subdir) = home_subdir_to_watch(provider) else {
                     continue;
                 };
@@ -265,13 +265,13 @@ impl FileMCPWatcher {
 
     #[cfg(feature = "tui")]
     pub fn reload_global_config(&mut self, ctx: &mut ModelContext<Self>) {
-        let Some(config) = warp_managed_mcp_config_path() else {
+        let Some(config) = hive_managed_mcp_config_path() else {
             return;
         };
         self.update_servers_from_config_file(
             &config.config_path,
             config.root_path,
-            MCPProvider::Warp,
+            MCPProvider::Hive,
             ctx,
         );
     }
@@ -335,7 +335,7 @@ impl FileMCPWatcher {
         }
 
         let Ok(std_path) =
-            warp_util::standardized_path::StandardizedPath::from_local_canonicalized(subdir_path)
+            hive_util::standardized_path::StandardizedPath::from_local_canonicalized(subdir_path)
         else {
             return;
         };
@@ -397,7 +397,7 @@ impl FileMCPWatcher {
         };
 
         for provider in MCPProvider::iter() {
-            if provider == MCPProvider::Warp {
+            if provider == MCPProvider::Hive {
                 continue;
             }
             match home_subdir_to_watch(provider) {
@@ -458,13 +458,13 @@ impl FileMCPWatcher {
         }
     }
 
-    fn handle_warp_managed_paths_event(
+    fn handle_hive_managed_paths_event(
         &mut self,
-        event: &WarpManagedPathsWatcherEvent,
+        event: &HiveManagedPathsWatcherEvent,
         ctx: &mut ModelContext<Self>,
     ) {
-        let WarpManagedPathsWatcherEvent::FilesChanged(update) = event;
-        let Some(mcp_config_path) = warp_managed_mcp_config_path() else {
+        let HiveManagedPathsWatcherEvent::FilesChanged(update) = event;
+        let Some(mcp_config_path) = hive_managed_mcp_config_path() else {
             return;
         };
         let config_path = mcp_config_path.config_path;
@@ -482,7 +482,7 @@ impl FileMCPWatcher {
             || update.moved.keys().any(|target| target.path == config_path);
         self.handle_single_config_update(
             mcp_config_path.root_path,
-            MCPProvider::Warp,
+            MCPProvider::Hive,
             config_path,
             was_deleted,
             was_added,
@@ -721,17 +721,17 @@ fn config_change_flags(update: &RepositoryUpdate, config_path: &Path) -> (bool, 
     (was_deleted, was_added)
 }
 
-/// Every global config source as `(config_path, root_path, provider)`: the Warp-managed config
+/// Every global config source as `(config_path, root_path, provider)`: the Hive-managed config
 /// plus each other provider's home-directory config.
 fn global_config_sources() -> Vec<(PathBuf, PathBuf, MCPProvider)> {
     let mut sources = Vec::new();
-    if let Some(config) = warp_managed_mcp_config_path() {
-        sources.push((config.config_path, config.root_path, MCPProvider::Warp));
+    if let Some(config) = hive_managed_mcp_config_path() {
+        sources.push((config.config_path, config.root_path, MCPProvider::Hive));
     }
     if let Some(home_dir) = home_dir() {
         sources.extend(
             MCPProvider::iter()
-                .filter(|provider| *provider != MCPProvider::Warp)
+                .filter(|provider| *provider != MCPProvider::Hive)
                 .filter_map(|provider| {
                     home_config_file_path(provider)
                         .map(|config_path| (config_path, home_dir.clone(), provider))
@@ -888,7 +888,7 @@ async fn parse_mcp_config_file(
                 });
             }
         },
-        MCPProvider::Claude | MCPProvider::Warp | MCPProvider::Agents => file_contents,
+        MCPProvider::Claude | MCPProvider::Hive | MCPProvider::Agents => file_contents,
     };
 
     let resolved_contents = match substitute_env_vars(&json) {

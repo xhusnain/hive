@@ -1,24 +1,24 @@
 use anyhow::anyhow;
 use lazy_static::lazy_static;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::{Appearance, DEFAULT_COMMAND_PALETTE_FONT_SIZE};
-use warp_core::ui::builder::UiBuilder;
-use warp_core::ui::color::{darken, lighten};
-use warp_core::ui::theme::Fill as ThemeFill;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
-use warpui::clipboard::ClipboardContent;
-use warpui::color::ColorU;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::{Appearance, DEFAULT_COMMAND_PALETTE_FONT_SIZE};
+use hive_core::ui::builder::UiBuilder;
+use hive_core::ui::color::{darken, lighten};
+use hive_core::ui::theme::Fill as ThemeFill;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::accessibility::{AccessibilityContent, HiveA11yRole};
+use hiveui::clipboard::ClipboardContent;
+use hiveui::color::ColorU;
+use hiveui::elements::{
     Align, Border, Container, CornerRadius, CrossAxisAlignment, Dismiss, Fill, Flex,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Stack,
 };
-use warpui::fonts::Weight;
-use warpui::keymap::FixedBinding;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::keymap::FixedBinding;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateModel, View,
     ViewContext, ViewHandle,
 };
@@ -62,7 +62,7 @@ lazy_static! {
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([FixedBinding::new(
         "enter",
@@ -994,7 +994,7 @@ impl View for AuthViewBody {
         Some(AccessibilityContent::new(
             "Welcome to Hive!",
             "Press enter to open your browser to Sign Up or Sign In.",
-            WarpA11yRole::HelpRole,
+            HiveA11yRole::HelpRole,
         ))
     }
 

@@ -44,17 +44,17 @@ use ::remote_server::proto::{
 };
 use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
 use repo_metadata::{RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
-use warp_core::channel::ChannelState;
-use warp_core::{SessionId, safe_error};
-use warp_files::{FileModel, FileModelEvent};
-use warp_terminal::shell::ShellType;
-use warp_util::content_version::ContentVersion;
-use warp_util::file::FileId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::r#async::{Spawnable, SpawnableOutput, SpawnedFutureHandle};
-use warpui::platform::TerminationMode;
-use warpui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::{SessionId, safe_error};
+use hive_files::{FileModel, FileModelEvent};
+use hive_terminal::shell::ShellType;
+use hive_util::content_version::ContentVersion;
+use hive_util::file::FileId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::r#async::{Spawnable, SpawnableOutput, SpawnedFutureHandle};
+use hiveui::platform::TerminationMode;
+use hiveui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::codebase_index_status::{
     codebase_index_status_to_proto, disabled_codebase_index_status,
@@ -85,8 +85,8 @@ const MAX_BRANCH_COUNT_CAP: usize = 500;
 pub type ConnectionId = uuid::Uuid;
 use ::remote_server::protocol::RequestId;
 use ai::agent::FileLocations;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::{AuthState, AuthStateProvider};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::{AuthState, AuthStateProvider};
 
 use crate::ai::blocklist::handoff::snapshot::upload_result_to_proto;
 use crate::ai::blocklist::{ReadFileContextResult, read_local_file_context};
@@ -104,7 +104,7 @@ use crate::util::git;
 /// script (see [`::remote_server::setup::remote_server_bundled_resources_dir`]),
 /// expanding the shell-form `~/` prefix against this process's home directory.
 ///
-/// This deliberately does not use `warp_core::paths::bundled_resources_dir`,
+/// This deliberately does not use `hive_core::paths::bundled_resources_dir`,
 /// whose macOS behavior resolves resources inside an app bundle. The global
 /// location is version-independent: the last install wins, and slight skew
 /// against this daemon's version is accepted.
@@ -117,7 +117,7 @@ fn daemon_bundled_resources_dir() -> Option<PathBuf> {
 fn remote_agent_context_snapshot(
     revision: u64,
     bundled_skills: &[RemoteSkillProto],
-    ctx: &warpui::AppContext,
+    ctx: &hiveui::AppContext,
 ) -> RemoteAgentContextSnapshot {
     let home_dir = dirs::home_dir()
         .map(|path| path.to_string_lossy().into_owned())
@@ -269,7 +269,7 @@ pub struct ServerModel {
     /// Per-connection outbound channels, keyed by `ConnectionId`.
     ///
     /// The daemon can serve multiple proxy connections simultaneously — one
-    /// per SSH session / Warp tab connecting to this host.  Each entry maps
+    /// per SSH session / Hive tab connecting to this host.  Each entry maps
     /// a connection's `Uuid` to the channel the connection task drains to
     /// write `ServerMessage`s back to its proxy.
     connection_senders: HashMap<ConnectionId, async_channel::Sender<ServerMessage>>,
@@ -763,7 +763,7 @@ impl ServerModel {
         model
     }
 
-    fn refresh_remote_agent_context_snapshot(&mut self, ctx: &warpui::AppContext) {
+    fn refresh_remote_agent_context_snapshot(&mut self, ctx: &hiveui::AppContext) {
         let revision = self
             .remote_agent_context_snapshot
             .revision
@@ -3446,7 +3446,7 @@ impl ServerModel {
     }
 
     /// Handles `GitGenerateCommitMessageRequest` — computes the working-tree
-    /// diff locally, then calls the Warp server's code-review content endpoint
+    /// diff locally, then calls the Hive server's code-review content endpoint
     /// via the daemon's authenticated `AIClient` and returns the generated
     /// message.
     fn handle_generate_git_commit_message(

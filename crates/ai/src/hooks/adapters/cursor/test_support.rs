@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ai_types::{AIAgentActionId, AIConversationId};
 use uuid::Uuid;
-use warp_terminal::model::BlockId;
+use hive_terminal::model::BlockId;
 
 use super::config::{ParsedDefinition, parse_cursor_file};
 use super::events::{CursorEvent, declare_bindings};
@@ -28,7 +28,7 @@ pub(super) const CLAUDE_SHAPE_OUTPUT: &str = include_str!("fixtures/claude_shape
 pub(super) struct EventFixture {
     pub event: CursorEvent,
     pub hooks: &'static str,
-    /// The stdin Warp encodes for [`fixture_envelope`].
+    /// The stdin Hive encodes for [`fixture_envelope`].
     pub stdin: &'static str,
     /// A stdout sample Cursor documents for the event.
     pub stdout: &'static str,
@@ -45,7 +45,7 @@ macro_rules! event_fixture {
     };
 }
 
-/// One fixture per event Warp fires in Phase 1.
+/// One fixture per event Hive fires in Phase 1.
 pub(super) static EVENT_FIXTURES: [EventFixture; 13] = [
     event_fixture!(SessionStart, "sessionStart"),
     event_fixture!(PreToolUse, "preToolUse"),
@@ -84,7 +84,7 @@ pub(super) fn fixture_envelope(payload: HookPayload) -> HookEnvelope {
     envelope.roots = vec![PathBuf::from("/work/repo")];
     envelope.model_id = Some(LLMId::from("claude-sonnet".to_owned()));
     envelope.user_email = Some("dev@example.com".to_owned());
-    envelope.warp_version = "v0.2026.01.01".to_owned();
+    envelope.hive_version = "v0.2026.01.01".to_owned();
     envelope.action_id = Some(AIAgentActionId::from("call_1".to_owned()));
     envelope
 }

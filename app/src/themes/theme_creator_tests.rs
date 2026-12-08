@@ -1,4 +1,4 @@
-use warp_core::ui::color::OPAQUE;
+use hive_core::ui::color::OPAQUE;
 
 use super::*;
 

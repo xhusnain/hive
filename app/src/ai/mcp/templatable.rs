@@ -3,12 +3,12 @@ use cloud_objects::cloud_object::{
     GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType, Revision, UniquePer,
 };
 use cloud_objects::ids::SyncId;
-use warp_core::ui::appearance::Appearance;
+use hive_core::ui::appearance::Appearance;
 
 use crate::cloud_object::CloudObjectUuid;
 use crate::cloud_object::model::generic_string_model::StringModel;
 use crate::cloud_object::model::json_model::JsonModel;
-use crate::drive::items::WarpDriveItem;
+use crate::drive::items::HiveDriveItem;
 use crate::server::sync_queue::QueueItem;
 
 const UNIQUENESS_KEY_PREFIX: &str = "templatable_mcp_server";
@@ -65,16 +65,16 @@ impl StringModel for TemplatableMCPServer {
         })
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         false
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         _id: SyncId,
         _appearance: &Appearance,
         _templatable_mcp_server: &CloudTemplatableMCPServer,
-    ) -> Option<Box<dyn WarpDriveItem>> {
+    ) -> Option<Box<dyn HiveDriveItem>> {
         None
     }
 }

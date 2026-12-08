@@ -3,10 +3,10 @@
 //! [`crate::workspaces::user_workspaces::team_workspace_settings`] for the workspace-vs-team
 //! two-layer model and the team-scoped policies that layer on top.
 
-use warp_core::channel::ChannelState;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, SingletonEntity};
 
 use super::UserWorkspaces;
 use crate::workspaces::team::Team;
@@ -73,7 +73,7 @@ impl UserWorkspaces {
             workspace
                 .billing_metadata
                 .tier
-                .warp_ai_policy
+                .hive_ai_policy
                 .is_none_or(|policy| {
                     policy.is_prompt_suggestions_toggleable
                         || policy.is_next_command_enabled
@@ -85,7 +85,7 @@ impl UserWorkspaces {
 
     pub fn ai_allowed_for_team(team: Option<&Team>) -> bool {
         !team.is_some_and(|team| team.billing_metadata.customer_type == CustomerType::Enterprise)
-            || team.is_some_and(|team| team.billing_metadata.is_warp_plan())
+            || team.is_some_and(|team| team.billing_metadata.is_hive_plan())
             || ChannelState::channel().is_dogfood()
     }
 
@@ -98,7 +98,7 @@ impl UserWorkspaces {
                 workspace
                     .billing_metadata
                     .tier
-                    .warp_ai_policy
+                    .hive_ai_policy
                     .is_some_and(|policy| policy.is_prompt_suggestions_toggleable)
             })
     }
@@ -112,7 +112,7 @@ impl UserWorkspaces {
                 workspace
                     .billing_metadata
                     .tier
-                    .warp_ai_policy
+                    .hive_ai_policy
                     .is_some_and(|policy| policy.is_code_suggestions_toggleable)
             })
     }
@@ -126,7 +126,7 @@ impl UserWorkspaces {
                 workspace
                     .billing_metadata
                     .tier
-                    .warp_ai_policy
+                    .hive_ai_policy
                     .is_some_and(|policy| policy.is_next_command_enabled)
             })
     }
@@ -140,7 +140,7 @@ impl UserWorkspaces {
                 workspace
                     .billing_metadata
                     .tier
-                    .warp_ai_policy
+                    .hive_ai_policy
                     .is_some_and(|policy| policy.is_git_operations_ai_enabled)
             })
     }
@@ -157,7 +157,7 @@ impl UserWorkspaces {
                     workspace
                         .billing_metadata
                         .tier
-                        .warp_ai_policy
+                        .hive_ai_policy
                         .is_some_and(|policy| policy.is_voice_enabled)
                 })
     }

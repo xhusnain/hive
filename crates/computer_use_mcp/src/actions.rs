@@ -1,6 +1,6 @@
 //! Translation of tool requests into computer-use primitives.
 //!
-//! Ported from warp-server's provider-native computer-use tools
+//! Ported from hive-server's provider-native computer-use tools
 //! (`logic/ai/multi_agent/agents/computer_use/tools`).
 
 use std::time::Duration;

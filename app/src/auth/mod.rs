@@ -20,14 +20,14 @@ use itertools::Itertools;
 pub use login_failure_notification::LoginFailureReason;
 #[cfg(feature = "tui")]
 use url::Url;
-use warp_core::channel::ChannelState;
-use warp_core::user_preferences::GetUserPreferences as _;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
+use hive_core::channel::ChannelState;
+use hive_core::user_preferences::GetUserPreferences as _;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
 #[cfg(target_family = "wasm")]
-use warp_web_event_bus::{WarpEvent, emit_event};
-use warpui::modals::{AlertDialogWithCallbacks, ModalButton};
-use warpui::{AppContext, SingletonEntity};
+use hive_web_event_bus::{HiveEvent, emit_event};
+use hiveui::modals::{AlertDialogWithCallbacks, ModalButton};
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::ai::agent_conversations_model::AgentConversationsModel;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
@@ -70,7 +70,7 @@ pub fn init(app: &mut AppContext) {
     paste_auth_token_modal::init(app);
 }
 
-/// Returns the configured Warp web logout URL.
+/// Returns the configured Hive web logout URL.
 ///
 /// Keep this derived from the channel's server root so local and non-production
 /// builds log out of the same web session they use for authentication.
@@ -81,9 +81,9 @@ pub fn web_logout_url() -> String {
     )
 }
 
-/// Returns the configured Warp web logout URL with a validated browser continuation.
+/// Returns the configured Hive web logout URL with a validated browser continuation.
 ///
-/// TUI logout only continues to the same Warp web origin's device page. This
+/// TUI logout only continues to the same Hive web origin's device page. This
 /// keeps the logout endpoint from becoming an open redirect if an unexpected
 /// device-authorization response reaches the client.
 #[cfg(feature = "tui")]
@@ -96,7 +96,7 @@ pub fn web_logout_url_with_continue(continue_url: &str) -> Option<String> {
         .any(|(key, value)| key == "user_code" && !value.is_empty())
         && continue_url
             .query_pairs()
-            .any(|(key, value)| key == "source" && value == "warp-agent-cli");
+            .any(|(key, value)| key == "source" && value == "hive-agent-cli");
     if continue_url.origin() != logout_url.origin()
         || continue_url.path() != "/device"
         || !continue_url.username().is_empty()
@@ -243,7 +243,7 @@ pub fn maybe_log_out(app: &mut AppContext) {
         );
 
         // On mac, we show the native platform modal. On platforms that don't support a native modal,
-        // we show the custom warp modal.
+        // we show the custom hive modal.
         if cfg!(all(not(target_family = "wasm"), target_os = "macos")) {
             app.show_native_platform_modal(alert_data);
         } else {
@@ -256,7 +256,7 @@ pub fn maybe_log_out(app: &mut AppContext) {
     }
 }
 
-/// Logs out locally and sends the user to Warp web's logout endpoint.
+/// Logs out locally and sends the user to Hive web's logout endpoint.
 ///
 /// This is intentionally separate from [`log_out`], which is also used for
 /// non-user-initiated auth recovery paths where opening a browser would be
@@ -284,7 +284,7 @@ pub fn log_out(app: &mut AppContext) {
     AuthManager::handle(app).update(app, |auth_manager, ctx| {
         auth_manager.log_out(ctx);
     });
-    // Detach built-in Warp-hosted MCP servers; they authenticate with the
+    // Detach built-in Hive-hosted MCP servers; they authenticate with the
     // credentials that were just cleared.
     #[cfg(not(target_family = "wasm"))]
     TemplatableMCPServerManager::handle(app).update(app, |manager, ctx| {
@@ -362,7 +362,7 @@ pub fn log_out(app: &mut AppContext) {
     }
 
     #[cfg(target_family = "wasm")]
-    emit_event(WarpEvent::LoggedOut);
+    emit_event(HiveEvent::LoggedOut);
 }
 
 // Remove the cloud persisted settings from user defaults.

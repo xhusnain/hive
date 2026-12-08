@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::object::ObjectMetadata;
 use crate::object_permissions::ObjectPermissions;
@@ -244,7 +244,7 @@ pub struct ConversationUsageMetadata {
     pub total_billed_cost_in_cents: Option<f64>,
     pub total_platform_cost_in_cents: Option<f64>,
     pub summarized: bool,
-    pub warp_token_usage: Vec<TokenUsage>,
+    pub hive_token_usage: Vec<TokenUsage>,
     pub byok_token_usage: Vec<TokenUsage>,
     pub tool_usage_metadata: ToolUsageMetadata,
 }
@@ -265,7 +265,7 @@ impl From<&ConversationUsageMetadata> for persistence::model::ConversationUsageM
             // vertical, milestone 3) -- left `None` rather than fabricated.
             charged_usage_for_last_block: None,
             total_charged_usage: None,
-            token_usage: convert_token_usage(&gql.warp_token_usage, &gql.byok_token_usage),
+            token_usage: convert_token_usage(&gql.hive_token_usage, &gql.byok_token_usage),
             tool_usage_metadata: (&gql.tool_usage_metadata).into(),
             context_window_segments: gql.context_window_segments.iter().map(Into::into).collect(),
         }

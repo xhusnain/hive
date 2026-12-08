@@ -13,9 +13,9 @@ use instant::Instant;
 use repo_metadata::Repository;
 #[cfg(feature = "local_fs")]
 use repo_metadata::entry::{BudgetExceededBehavior, IgnoredPathStrategy};
-use warp_core::safe_error;
-use warp_errors::report_error;
-use warpui_core::{Entity, ModelContext, ModelHandle};
+use hive_core::safe_error;
+use hive_errors::report_error;
+use hiveui_core::{Entity, ModelContext, ModelHandle};
 
 use super::fragment_metadata::{
     FragmentMetadata, LeafToFragmentMetadata, LeafToFragmentMetadataUpdates,
@@ -47,11 +47,11 @@ cfg_if::cfg_if! {
         };
         use repo_metadata::{Entry, matches_gitignores};
         use crate::index::full_source_code_embedding::sync_client::CodebaseIndexSyncOperation;
-        use warp_core::send_telemetry_from_ctx;
-        use warp_core::interval_timer::IntervalTimer;
-        use warpui_core::r#async::Timer;
-        use warpui_core::SingletonEntity;
-        use warp_core::sync_queue::SyncQueue;
+        use hive_core::send_telemetry_from_ctx;
+        use hive_core::interval_timer::IntervalTimer;
+        use hiveui_core::r#async::Timer;
+        use hiveui_core::SingletonEntity;
+        use hive_core::sync_queue::SyncQueue;
         use sha2::Digest;
     }
 }
@@ -68,7 +68,7 @@ const MERKLE_TREE_BUILD_TIME: &str = "merkle_tree_build_time";
 const SYNC_TIME: &str = "sync_time";
 
 const SUPPORTED_IGNORES: [&str; 4] = [
-    ".warpindexingignore",
+    ".hiveindexingignore",
     ".cursorignore",
     ".cursorindexingignore",
     ".codeiumignore",
@@ -594,7 +594,7 @@ impl CodebaseIndex {
         let mut flushed_fragment_result = FlushFragmentResult::default();
 
         if !changed_files.deletions().is_empty() {
-            if warp_core::channel::ChannelState::enable_debug_features() {
+            if hive_core::channel::ChannelState::enable_debug_features() {
                 log::info!(
                     "Trying to remove changed files: {:?}",
                     changed_files.deletions()
@@ -660,7 +660,7 @@ impl CodebaseIndex {
         }
 
         if !changed_files.upsertions.is_empty() {
-            if warp_core::channel::ChannelState::enable_debug_features() {
+            if hive_core::channel::ChannelState::enable_debug_features() {
                 log::debug!(
                     "Trying to upsert changed files: {:?}",
                     changed_files.upsertions

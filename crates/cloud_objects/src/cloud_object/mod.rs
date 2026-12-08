@@ -7,19 +7,19 @@ use chrono::{DateTime, Utc};
 use derivative::Derivative;
 use pathfinder_geometry::vector::vec2f;
 use serde::{Deserialize, Serialize};
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warp_features::FeatureFlag;
-use warp_graphql::object_permissions::AccessLevel;
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::user_uid::UserUid;
-use warpui_core::Element;
-use warpui_core::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hive_features::FeatureFlag;
+use hive_graphql::object_permissions::AccessLevel;
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::user_uid::UserUid;
+use hiveui_core::Element;
+use hiveui_core::elements::{
     Align, ChildAnchor, ConstrainedBox, Hoverable, MouseStateHandle, OffsetPositioning,
     ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
 };
-use warpui_core::ui_components::components::UiComponent;
+use hiveui_core::ui_components::components::UiComponent;
 
 use crate::drive::sharing::{SharingAccessLevel, Subject, TeamKind, UserKind};
 use crate::ids::{FolderId, ServerId, SyncId};
@@ -229,35 +229,35 @@ impl TryFrom<&str> for JsonObjectType {
     }
 }
 
-impl TryFrom<warp_graphql::object::ObjectType> for ObjectIdType {
+impl TryFrom<hive_graphql::object::ObjectType> for ObjectIdType {
     type Error = anyhow::Error;
-    fn try_from(object_type: warp_graphql::object::ObjectType) -> Result<Self, Self::Error> {
+    fn try_from(object_type: hive_graphql::object::ObjectType) -> Result<Self, Self::Error> {
         match object_type {
-            warp_graphql::object::ObjectType::AIConversation => Err(anyhow!(
+            hive_graphql::object::ObjectType::AIConversation => Err(anyhow!(
                 "AIConversation is not a supported object type for this operation"
             )),
-            warp_graphql::object::ObjectType::Notebook => Ok(ObjectIdType::Notebook),
-            warp_graphql::object::ObjectType::Workflow => Ok(ObjectIdType::Workflow),
-            warp_graphql::object::ObjectType::Folder => Ok(ObjectIdType::Folder),
-            warp_graphql::object::ObjectType::GenericStringObject => {
+            hive_graphql::object::ObjectType::Notebook => Ok(ObjectIdType::Notebook),
+            hive_graphql::object::ObjectType::Workflow => Ok(ObjectIdType::Workflow),
+            hive_graphql::object::ObjectType::Folder => Ok(ObjectIdType::Folder),
+            hive_graphql::object::ObjectType::GenericStringObject => {
                 Ok(ObjectIdType::GenericStringObject)
             }
-            warp_graphql::object::ObjectType::Unknown => {
+            hive_graphql::object::ObjectType::Unknown => {
                 Err(anyhow!("could not convert unknown cloud object type"))
             }
         }
     }
 }
 
-impl From<ObjectType> for warp_graphql::object::ObjectType {
+impl From<ObjectType> for hive_graphql::object::ObjectType {
     fn from(value: ObjectType) -> Self {
         match value {
-            ObjectType::Notebook => warp_graphql::object::ObjectType::Notebook,
-            ObjectType::Workflow => warp_graphql::object::ObjectType::Workflow,
-            ObjectType::Folder => warp_graphql::object::ObjectType::Folder,
+            ObjectType::Notebook => hive_graphql::object::ObjectType::Notebook,
+            ObjectType::Workflow => hive_graphql::object::ObjectType::Workflow,
+            ObjectType::Folder => hive_graphql::object::ObjectType::Folder,
             ObjectType::GenericStringObject(GenericStringObjectFormat::Json(
                 JsonObjectType::EnvVarCollection,
-            )) => warp_graphql::object::ObjectType::GenericStringObject,
+            )) => hive_graphql::object::ObjectType::GenericStringObject,
             ObjectType::GenericStringObject(gso) => {
                 todo!("Moving is not implemented for {:?}", gso);
             }
@@ -329,7 +329,7 @@ impl Owner {
     /// A mock [`Owner`] ID for testing.
     #[cfg(any(test, feature = "test-util"))]
     pub fn mock_current_user() -> Owner {
-        use warp_server_auth::user_uid::TEST_USER_UID;
+        use hive_server_auth::user_uid::TEST_USER_UID;
 
         Owner::User {
             user_uid: UserUid::new(TEST_USER_UID),
@@ -572,7 +572,7 @@ pub struct CloudObjectMetadata {
     pub trashed_ts: Option<ServerTimestamp>,
     pub folder_id: Option<SyncId>,
     /// Welcome objects are created on the server when a user first receives
-    /// access to Warp Drive as part of onboarding.
+    /// access to Hive Drive as part of onboarding.
     pub is_welcome_object: bool,
     pub last_editor_uid: Option<String>,
     pub creator_uid: Option<String>,
@@ -738,17 +738,17 @@ impl CloudObjectStatuses {
 
         let icon_and_tooltip_text = if should_show_local_only_indicator {
             Some((
-                Icon::Laptop.to_warpui_icon(theme.main_text_color(theme.surface_1())),
+                Icon::Laptop.to_hiveui_icon(theme.main_text_color(theme.surface_1())),
                 SYNC_STATUS_TOOLTIP_LOCAL_ONLY,
             ))
         } else if should_show_syncing_indicator {
             Some((
-                Icon::Refresh.to_warpui_icon(theme.sub_text_color(theme.surface_2())),
+                Icon::Refresh.to_hiveui_icon(theme.sub_text_color(theme.surface_2())),
                 SYNC_STATUS_TOOLTIP_INFLIGHT,
             ))
         } else if should_show_error_indicator {
             Some((
-                Icon::AlertTriangle.to_warpui_icon(Fill::Solid(theme.ui_error_color())),
+                Icon::AlertTriangle.to_hiveui_icon(Fill::Solid(theme.ui_error_color())),
                 SYNC_STATUS_TOOLTIP_ERROR,
             ))
         } else {
@@ -844,10 +844,10 @@ pub struct RevisionAndLastEditor {
 // GraphQL conversion impls.
 
 impl From<GenericStringObjectFormat>
-    for warp_graphql::generic_string_object::GenericStringObjectFormat
+    for hive_graphql::generic_string_object::GenericStringObjectFormat
 {
     fn from(format: GenericStringObjectFormat) -> Self {
-        use warp_graphql::generic_string_object::GenericStringObjectFormat as GraphQLFormat;
+        use hive_graphql::generic_string_object::GenericStringObjectFormat as GraphQLFormat;
         match format {
             GenericStringObjectFormat::Json(JsonObjectType::Preference) => {
                 GraphQLFormat::JsonPreference
@@ -881,9 +881,9 @@ impl From<GenericStringObjectFormat>
     }
 }
 
-impl From<CloudObjectEventEntrypoint> for warp_graphql::object::CloudObjectEventEntrypoint {
+impl From<CloudObjectEventEntrypoint> for hive_graphql::object::CloudObjectEventEntrypoint {
     fn from(entrypoint: CloudObjectEventEntrypoint) -> Self {
-        use warp_graphql::object::CloudObjectEventEntrypoint as GraphQLEntrypoint;
+        use hive_graphql::object::CloudObjectEventEntrypoint as GraphQLEntrypoint;
         match entrypoint {
             CloudObjectEventEntrypoint::TeamSettings => GraphQLEntrypoint::TeamSettings,
             CloudObjectEventEntrypoint::ResourceCenter => GraphQLEntrypoint::ResourceCenter,
@@ -898,10 +898,10 @@ impl From<CloudObjectEventEntrypoint> for warp_graphql::object::CloudObjectEvent
 }
 
 impl From<GenericStringObjectUniqueKey>
-    for warp_graphql::generic_string_object::GenericStringObjectUniqueKey
+    for hive_graphql::generic_string_object::GenericStringObjectUniqueKey
 {
     fn from(key: GenericStringObjectUniqueKey) -> Self {
-        use warp_graphql::generic_string_object::GenericStringObjectUniqueKey as GraphQLKey;
+        use hive_graphql::generic_string_object::GenericStringObjectUniqueKey as GraphQLKey;
         GraphQLKey {
             key: key.key,
             unique_per: key.unique_per.into(),
@@ -909,21 +909,21 @@ impl From<GenericStringObjectUniqueKey>
     }
 }
 
-impl From<UniquePer> for warp_graphql::generic_string_object::UniquePer {
+impl From<UniquePer> for hive_graphql::generic_string_object::UniquePer {
     fn from(unique_per: UniquePer) -> Self {
-        use warp_graphql::generic_string_object::UniquePer as GraphQLUniquePer;
+        use hive_graphql::generic_string_object::UniquePer as GraphQLUniquePer;
         match unique_per {
             UniquePer::User => GraphQLUniquePer::User,
         }
     }
 }
 
-impl TryFrom<warp_graphql::object::ObjectMetadata> for ServerMetadata {
+impl TryFrom<hive_graphql::object::ObjectMetadata> for ServerMetadata {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::object::ObjectMetadata) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::object::ObjectMetadata) -> Result<Self, Self::Error> {
         let folder_id: Option<FolderId> = match value.parent {
-            warp_graphql::object::Container::FolderContainer(folder_container) => {
+            hive_graphql::object::Container::FolderContainer(folder_container) => {
                 Some(folder_container.folder_uid.into_inner().into())
             }
             _ => None,
@@ -943,11 +943,11 @@ impl TryFrom<warp_graphql::object::ObjectMetadata> for ServerMetadata {
     }
 }
 
-impl TryFrom<warp_graphql::object_permissions::ObjectPermissions> for ServerPermissions {
+impl TryFrom<hive_graphql::object_permissions::ObjectPermissions> for ServerPermissions {
     type Error = anyhow::Error;
 
     fn try_from(
-        value: warp_graphql::object_permissions::ObjectPermissions,
+        value: hive_graphql::object_permissions::ObjectPermissions,
     ) -> Result<Self, Self::Error> {
         let server_object_guests: Result<Vec<ServerObjectGuest>, _> = value
             .guests
@@ -967,10 +967,10 @@ impl TryFrom<warp_graphql::object_permissions::ObjectPermissions> for ServerPerm
     }
 }
 
-impl TryFrom<warp_graphql::object_permissions::ObjectGuest> for ServerObjectGuest {
+impl TryFrom<hive_graphql::object_permissions::ObjectGuest> for ServerObjectGuest {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::object_permissions::ObjectGuest) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::object_permissions::ObjectGuest) -> Result<Self, Self::Error> {
         let object_guest = ServerObjectGuest {
             subject: value.subject.try_into()?,
             access_level: value.access_level,
@@ -983,38 +983,38 @@ impl TryFrom<warp_graphql::object_permissions::ObjectGuest> for ServerObjectGues
     }
 }
 
-impl TryFrom<warp_graphql::object_permissions::GuestSubject> for ServerGuestSubject {
+impl TryFrom<hive_graphql::object_permissions::GuestSubject> for ServerGuestSubject {
     type Error = anyhow::Error;
 
     fn try_from(
-        value: warp_graphql::object_permissions::GuestSubject,
+        value: hive_graphql::object_permissions::GuestSubject,
     ) -> Result<Self, Self::Error> {
         match value {
-            warp_graphql::object_permissions::GuestSubject::UserGuest(user_guest) => {
+            hive_graphql::object_permissions::GuestSubject::UserGuest(user_guest) => {
                 let guest_subject = ServerGuestSubject::User {
                     firebase_uid: user_guest.firebase_uid.into_inner(),
                 };
                 Ok(guest_subject)
             }
-            warp_graphql::object_permissions::GuestSubject::PendingUserGuest(guest) => {
+            hive_graphql::object_permissions::GuestSubject::PendingUserGuest(guest) => {
                 Ok(ServerGuestSubject::PendingUser { email: guest.email })
             }
-            warp_graphql::object_permissions::GuestSubject::TeamGuest(team_guest) => {
+            hive_graphql::object_permissions::GuestSubject::TeamGuest(team_guest) => {
                 Ok(ServerGuestSubject::Team {
                     team_uid: ServerId::from_string_lossy(team_guest.uid.inner()),
                 })
             }
-            warp_graphql::object_permissions::GuestSubject::Unknown => {
+            hive_graphql::object_permissions::GuestSubject::Unknown => {
                 anyhow::bail!("Unknown GuestSubject type")
             }
         }
     }
 }
 
-impl TryFrom<warp_graphql::object_permissions::LinkSharing> for ServerLinkSharing {
+impl TryFrom<hive_graphql::object_permissions::LinkSharing> for ServerLinkSharing {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::object_permissions::LinkSharing) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::object_permissions::LinkSharing) -> Result<Self, Self::Error> {
         Ok(ServerLinkSharing {
             access_level: value.access_level,
             source: value.source.map(TryInto::try_into).transpose()?,
@@ -1022,35 +1022,35 @@ impl TryFrom<warp_graphql::object_permissions::LinkSharing> for ServerLinkSharin
     }
 }
 
-impl TryFrom<warp_graphql::object::Container> for ServerObjectContainer {
+impl TryFrom<hive_graphql::object::Container> for ServerObjectContainer {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::object::Container) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::object::Container) -> Result<Self, Self::Error> {
         match value {
-            warp_graphql::object::Container::FolderContainer(folder) => {
+            hive_graphql::object::Container::FolderContainer(folder) => {
                 Ok(ServerObjectContainer::Folder {
                     folder_uid: ServerId::from_string_lossy(folder.folder_uid.inner()),
                 })
             }
-            warp_graphql::object::Container::Space(space) => Ok(ServerObjectContainer::Drive {
+            hive_graphql::object::Container::Space(space) => Ok(ServerObjectContainer::Drive {
                 owner: space.try_into()?,
             }),
-            warp_graphql::object::Container::Unknown => {
+            hive_graphql::object::Container::Unknown => {
                 anyhow::bail!("Unknown Container type")
             }
         }
     }
 }
 
-impl TryFrom<warp_graphql::object::Space> for Owner {
+impl TryFrom<hive_graphql::object::Space> for Owner {
     type Error = anyhow::Error;
 
-    fn try_from(value: warp_graphql::object::Space) -> Result<Self, Self::Error> {
+    fn try_from(value: hive_graphql::object::Space) -> Result<Self, Self::Error> {
         let owner = match value.type_ {
-            warp_graphql::object::SpaceType::Team => Owner::Team {
+            hive_graphql::object::SpaceType::Team => Owner::Team {
                 team_uid: ServerId::from_string_lossy(value.uid.inner()),
             },
-            warp_graphql::object::SpaceType::User => Owner::User {
+            hive_graphql::object::SpaceType::User => Owner::User {
                 user_uid: UserUid::new(value.uid.inner()),
             },
         };
@@ -1058,9 +1058,9 @@ impl TryFrom<warp_graphql::object::Space> for Owner {
     }
 }
 
-impl From<Owner> for warp_graphql::object_permissions::Owner {
+impl From<Owner> for hive_graphql::object_permissions::Owner {
     fn from(owner: Owner) -> Self {
-        use warp_graphql::object_permissions::{Owner as GraphQLOwner, OwnerType};
+        use hive_graphql::object_permissions::{Owner as GraphQLOwner, OwnerType};
         match owner {
             Owner::User { user_uid } => GraphQLOwner {
                 type_: OwnerType::User,

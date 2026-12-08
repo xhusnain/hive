@@ -9,8 +9,8 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use ai_types::AmbientAgentTaskId;
-use warp_multi_agent_api as api;
-use warpui::{App, ModelContext, ModelHandle};
+use hive_multi_agent_api as api;
+use hiveui::{App, ModelContext, ModelHandle};
 
 use super::*;
 use crate::ai::ambient_agents::{AmbientAgentTask, AmbientAgentTaskState};
@@ -36,7 +36,7 @@ fn replayed_lifecycle_preserves_local_child_failure_and_updates_passive_sibling(
         initialize_app_for_terminal_view(&mut app);
         let streamer = OrchestrationEventStreamer::handle(&app);
         let history = BlocklistAIHistoryModel::handle(&app);
-        let surface = warpui::EntityId::new();
+        let surface = hiveui::EntityId::new();
         let parent = AIConversation::new(false, false);
         let parent_id = parent.id();
         let child_id = AIConversationId::new();

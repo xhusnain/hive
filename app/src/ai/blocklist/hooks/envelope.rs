@@ -11,11 +11,11 @@ use ai::llm_id::LLMId;
 use ai_types::{AIAgentActionId, AIConversationId};
 use repo_metadata::repositories::DetectedRepositories;
 use uuid::Uuid;
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{AppContext, ModelHandle, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{AppContext, ModelHandle, SingletonEntity};
 
 use super::{HookRuntime, RunSurface};
 use crate::ai::agent::{AIAgentAction, CancellationReason};
@@ -100,7 +100,7 @@ fn build(site: &EnvelopeSite<'_>, payload: HookPayload, ctx: &AppContext) -> Hoo
         source_revision: runtime.snapshot(ctx).revision,
         model_id,
         user_email,
-        warp_version: ChannelState::app_version().unwrap_or("unknown").to_owned(),
+        hive_version: ChannelState::app_version().unwrap_or("unknown").to_owned(),
         protocol_version: HOOK_PROTOCOL_VERSION,
         permission_facts: PermissionFacts::default(),
         session_env: runtime.session_env_for(site.conversation_id),

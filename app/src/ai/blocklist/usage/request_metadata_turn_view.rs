@@ -3,15 +3,15 @@
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use thousands::Separable;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow, Empty, Flex,
     Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
 };
-use warpui::platform::Cursor;
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::platform::Cursor;
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use super::render_context_window_usage_icon;
 use crate::ai::agent::request_metadata::{
@@ -118,8 +118,8 @@ impl RequestMetadataTurnView {
         let font_size = appearance.ui_font_size() + 2.;
 
         let title = Text::new("Turn".to_string(), appearance.ui_font_family(), font_size)
-            .with_style(warpui::fonts::Properties {
-                weight: warpui::fonts::Weight::Bold,
+            .with_style(hiveui::fonts::Properties {
+                weight: hiveui::fonts::Weight::Bold,
                 ..Default::default()
             })
             .with_color(internal_colors::text_main(theme, background))
@@ -130,7 +130,7 @@ impl RequestMetadataTurnView {
             let icon_color = internal_colors::text_sub(theme, background);
             move |state| {
                 let mut container = Container::new(
-                    ConstrainedBox::new(Icon::X.to_warpui_icon(icon_color.into()).finish())
+                    ConstrainedBox::new(Icon::X.to_hiveui_icon(icon_color.into()).finish())
                         .with_width(close_icon_size)
                         .with_height(close_icon_size)
                         .finish(),
@@ -208,14 +208,14 @@ impl RequestMetadataTurnView {
         };
         let label = Hoverable::new(row_state.mouse.clone(), move |_state| {
             let text_element = Text::new(model_id.clone(), font_family, font_size)
-                .with_style(warpui::fonts::Properties {
-                    weight: warpui::fonts::Weight::Medium,
+                .with_style(hiveui::fonts::Properties {
+                    weight: hiveui::fonts::Weight::Medium,
                     ..Default::default()
                 })
                 .with_color(text_color)
                 .finish();
             let icon_element =
-                ConstrainedBox::new(chevron_icon.to_warpui_icon(text_color.into()).finish())
+                ConstrainedBox::new(chevron_icon.to_hiveui_icon(text_color.into()).finish())
                     .with_width(font_size)
                     .with_height(font_size)
                     .finish();
@@ -328,8 +328,8 @@ impl RequestMetadataTurnView {
             appearance.ui_font_family(),
             header_font_size,
         )
-        .with_style(warpui::fonts::Properties {
-            weight: warpui::fonts::Weight::Bold,
+        .with_style(hiveui::fonts::Properties {
+            weight: hiveui::fonts::Weight::Bold,
             ..Default::default()
         })
         .with_color(internal_colors::text_main(theme, theme.surface_2()))

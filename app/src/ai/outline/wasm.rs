@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::OutlineStatus;
 

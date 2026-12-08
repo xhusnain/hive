@@ -7,11 +7,11 @@ use std::time::{Duration, SystemTime};
 use chrono::{DateTime, Local};
 use itertools::Itertools as _;
 use serde::{Deserialize, Serialize};
-use warp_core::command::ExitCode;
-use warp_multi_agent_api::StoredScreenshotRef;
-use warp_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
-use warp_terminal::event::ObservedExitStatus;
-use warp_terminal::model::BlockId;
+use hive_core::command::ExitCode;
+use hive_multi_agent_api::StoredScreenshotRef;
+use hive_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
+use hive_terminal::event::ObservedExitStatus;
+use hive_terminal::model::BlockId;
 
 use crate::agent::FileLocations;
 use crate::document::{AIDocumentId, AIDocumentVersion};
@@ -811,7 +811,7 @@ impl From<UpdatedFileContext> for Vec<UpdatedFileContent> {
     fn from(value: UpdatedFileContext) -> Self {
         // Note: This method only makes sense for FileContexts that have a string content.
         // TODO: How do we gracefully fail binary files here?
-        let file_content: Vec<warp_multi_agent_api::FileContent> = value.file_context.into();
+        let file_content: Vec<hive_multi_agent_api::FileContent> = value.file_context.into();
 
         file_content
             .into_iter()
@@ -1293,7 +1293,7 @@ pub enum UseComputerResult {
 pub enum ScreenshotSource {
     /// The bytes are inline on the client.
     Inline(computer_use::Screenshot),
-    /// The bytes live in Warp-managed object storage and must be fetched via a
+    /// The bytes live in Hive-managed object storage and must be fetched via a
     /// signed URL.
     Stored {
         stored_ref: StoredScreenshotRef,

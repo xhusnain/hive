@@ -6,13 +6,13 @@ use ::remote_server::manager::{RemoteServerManager, RemoteServerManagerEvent};
 use ::remote_server::proto::{
     RemoteAgentContextSnapshot, RemoteContextFileProto, RemoteSkillProto, remote_skill_proto,
 };
-use warp_core::safe_warn;
-use warp_features::FeatureFlag;
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::remote_path::RemotePath;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_core::safe_warn;
+use hive_features::FeatureFlag;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::remote_path::RemotePath;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::mcp::McpIntegration;
 use super::skills::{BundledSkill, BundledSkillActivation, SkillManager};
@@ -166,7 +166,7 @@ fn bundled_skill_from_protos(host_id: &HostId, skills: &[RemoteSkillProto]) -> B
             proto,
             SkillScope::Bundled,
             None,
-            |_| Some(SkillProvider::Warp),
+            |_| Some(SkillProvider::Hive),
         )?;
         let activation = match metadata.requires_mcp.as_deref() {
             None => BundledSkillActivation::Always,

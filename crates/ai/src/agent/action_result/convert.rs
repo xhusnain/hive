@@ -1,11 +1,11 @@
 use chrono::{DateTime, Local};
-use warp_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
-use warp_multi_agent_api::ask_user_question_result::answer_item::{
+use hive_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
+use hive_multi_agent_api::ask_user_question_result::answer_item::{
     self, Answer as AskUserQuestionAnswer,
 };
-use warp_multi_agent_api::long_running_shell_command_activity::ProcessActivity as ApiProcessActivity;
-use warp_multi_agent_api::long_running_shell_command_activity::process_activity::State as ApiProcessState;
-use warp_multi_agent_api::{self as api};
+use hive_multi_agent_api::long_running_shell_command_activity::ProcessActivity as ApiProcessActivity;
+use hive_multi_agent_api::long_running_shell_command_activity::process_activity::State as ApiProcessState;
+use hive_multi_agent_api::{self as api};
 
 use super::*;
 use crate::agent::action_result::ShellCommandError;

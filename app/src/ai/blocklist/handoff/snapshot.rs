@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use ::remote_server::manager::RemoteServerManager;
 use ::remote_server::proto::UploadHandoffSnapshotResponse;
-use warp_core::SessionId;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::{SingletonEntity, ViewContext};
+use hive_core::SessionId;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::{SingletonEntity, ViewContext};
 
 use crate::ai::agent_sdk::driver::upload_snapshot_for_handoff;
 use crate::ai::blocklist::handoff::touched_repos::{TouchedWorkspace, derive_touched_workspace};

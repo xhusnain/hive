@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use ai::skills::SkillReference;
 use ai_types::AIAgentActionId;
 use serde::{Deserialize, Serialize};
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::path::LineAndColumnArg;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle, WindowId};
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::path::LineAndColumnArg;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle, WindowId};
 
 use super::view::CodeView;
 use crate::ai::skills::SkillOpenOrigin;
@@ -113,7 +113,7 @@ pub enum CodeSource {
     },
     /// Opened from an active AI agent conversation.
     AIAction { id: AIAgentActionId },
-    /// Opened from project rules (WARP.md) file.
+    /// Opened from project rules (HIVE.md) file.
     ProjectRules { location: LocalOrRemotePath },
     /// Opened from file tree (local or remote).
     FileTree { location: LocalOrRemotePath },

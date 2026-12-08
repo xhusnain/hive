@@ -3,8 +3,8 @@
 #![cfg_attr(feature = "release_bundle", windows_subsystem = "windows")]
 
 use anyhow::Result;
-use warp_core::AppId;
-use warp_core::channel::{Channel, ChannelConfig, ChannelState, OzConfig, WarpServerConfig};
+use hive_core::AppId;
+use hive_core::channel::{Channel, ChannelConfig, ChannelState, OzConfig, HiveServerConfig};
 
 // Entry point for Hive.
 fn main() -> Result<()> {
@@ -13,7 +13,7 @@ fn main() -> Result<()> {
         ChannelConfig {
             app_id: AppId::new("dev", "hive", "Hive"),
             logfile_name: "hive.log".into(),
-            server_config: WarpServerConfig::production(),
+            server_config: HiveServerConfig::production(),
             oz_config: OzConfig::production(),
             telemetry_config: None,
             crash_reporting_config: None,
@@ -22,11 +22,11 @@ fn main() -> Result<()> {
         },
     );
     if cfg!(debug_assertions) {
-        state = state.with_additional_features(warp_features::DEBUG_FLAGS);
+        state = state.with_additional_features(hive_features::DEBUG_FLAGS);
     }
     ChannelState::set(state);
 
-    warp::run()
+    hive::run()
 }
 
 // If we're not using an external plist, embed the following as the Info.plist.

@@ -6,24 +6,24 @@ use itertools::Itertools as _;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warp_graphql::billing::AddonCreditsOption;
-use warp_graphql::error::BudgetExceededError;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hive_graphql::billing::AddonCreditsOption;
+use hive_graphql::error::BudgetExceededError;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::{
     Align, Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DropShadow, Expanded, Flex, FormattedTextElement, HighlightedHyperlink,
-    Hoverable, Icon as WarpUiIcon, MainAxisAlignment, MainAxisSize, MouseStateHandle,
+    Hoverable, Icon as HiveUiIcon, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     OffsetPositioning, ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, Shrinkable,
     SizeConstraintCondition, SizeConstraintSwitch, Stack, Text,
 };
-use warpui::fonts::Weight;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent as _, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent as _, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity as _, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
@@ -364,7 +364,7 @@ impl BuyCreditsBanner {
             move |state| {
                 let info_icon_element = Container::new(
                     ConstrainedBox::new(
-                        WarpUiIcon::new("bundled/svg/info.svg", sub_text_color).finish(),
+                        HiveUiIcon::new("bundled/svg/info.svg", sub_text_color).finish(),
                     )
                     .with_width(13.)
                     .with_height(13.)
@@ -483,7 +483,7 @@ impl BuyCreditsBanner {
         let alert_icon = Container::new(
             ConstrainedBox::new(
                 Icon::AlertCircle
-                    .to_warpui_icon(theme.foreground())
+                    .to_hiveui_icon(theme.foreground())
                     .finish(),
             )
             .with_height(16.)
@@ -608,7 +608,7 @@ impl BuyCreditsBanner {
         let alert_icon = Container::new(
             ConstrainedBox::new(
                 Icon::AlertCircle
-                    .to_warpui_icon(theme.foreground())
+                    .to_hiveui_icon(theme.foreground())
                     .finish(),
             )
             .with_height(16.)
@@ -682,7 +682,7 @@ impl BuyCreditsBanner {
             Container::new(
                 ConstrainedBox::new(
                     Icon::AlertCircle
-                        .to_warpui_icon(theme.foreground())
+                        .to_hiveui_icon(theme.foreground())
                         .finish(),
                 )
                 .with_height(16.)
@@ -778,8 +778,8 @@ impl BuyCreditsBanner {
                 .with_hyperlink_font_color(theme.accent().into_solid())
                 .register_default_click_handlers_with_action_support(
                     |hyperlink_lens, event, _ctx| match hyperlink_lens {
-                        warpui::elements::HyperlinkLens::Url(_url) => {}
-                        warpui::elements::HyperlinkLens::Action(action_ref) => {
+                        hiveui::elements::HyperlinkLens::Url(_url) => {}
+                        hiveui::elements::HyperlinkLens::Action(action_ref) => {
                             if let Some(action) = action_ref.as_any().downcast_ref::<Action>() {
                                 event.dispatch_typed_action(action.clone());
                             }
@@ -1017,7 +1017,7 @@ impl View for BuyCreditsBanner {
 
         match display_state {
             BuyCreditsBannerDisplayState::Hidden => {
-                Container::new(warpui::elements::Empty::new().finish()).finish()
+                Container::new(hiveui::elements::Empty::new().finish()).finish()
             }
             BuyCreditsBannerDisplayState::OutOfCredits => {
                 if self.checkout_pending {
@@ -1042,7 +1042,7 @@ pub enum Action {
     ToggleAutoReload,
 }
 
-impl warpui::TypedActionView for BuyCreditsBanner {
+impl hiveui::TypedActionView for BuyCreditsBanner {
     type Action = Action;
 
     fn handle_action(&mut self, action: &Self::Action, ctx: &mut ViewContext<Self>) {

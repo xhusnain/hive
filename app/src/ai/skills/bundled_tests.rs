@@ -1,6 +1,6 @@
 use ai::skills::{ParsedSkill, SkillProvider, SkillScope};
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::*;
 
@@ -14,7 +14,7 @@ fn bundled_skill(content: &str) -> BundledSkill {
             path: LocalOrRemotePath::Local("/bundled/skills/test-skill/SKILL.md".into()),
             content: content.to_string(),
             line_range: None,
-            provider: SkillProvider::Warp,
+            provider: SkillProvider::Hive,
             scope: SkillScope::Bundled,
         },
         BundledSkillActivation::Always,
@@ -96,8 +96,8 @@ fn factory_files_bundled_skill_is_always_active_and_scoped_to_authoring() {
 
 /// The skill must not carry a copy of the Factory file format.
 ///
-/// A bundled copy ships inside a Warp release and goes stale against the
-/// warp-server it is used against. A stale copy does not fail quietly: it
+/// A bundled copy ships inside a Hive release and goes stale against the
+/// hive-server it is used against. A stale copy does not fail quietly: it
 /// reports fields the server accepts as unknown, and an agent clearing that
 /// diagnostic deletes working configuration. An earlier revision did exactly
 /// that to the Linear and Slack trigger aliases. The format is fetched from

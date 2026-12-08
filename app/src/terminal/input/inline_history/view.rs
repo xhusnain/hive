@@ -3,15 +3,15 @@ use std::collections::HashSet;
 
 use ai_types::AIConversationId;
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryFilter};
-use warp_search_core::mixer::{SearchMixer, SearchMixerEvent};
-use warpui::elements::ChildView;
-use warpui::{AppContext, Element, Entity, EntityId, ModelHandle, View, ViewContext, ViewHandle};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryFilter};
+use hive_search_core::mixer::{SearchMixer, SearchMixerEvent};
+use hiveui::elements::ChildView;
+use hiveui::{AppContext, Element, Entity, EntityId, ModelHandle, View, ViewContext, ViewHandle};
 
 use crate::ai::blocklist::agent_view::{AgentViewController, AgentViewControllerEvent};
 use crate::settings_view::SettingsSection;
@@ -268,7 +268,7 @@ impl InlineHistoryMenuView {
                     .on_click(|ctx| {
                         ctx.dispatch_typed_action(WorkspaceAction::ShowSettingsPageWithSearch {
                             search_query: "commands history".into(),
-                            section: Some(SettingsSection::WarpAgent),
+                            section: Some(SettingsSection::HiveAgent),
                         });
                     })
             });
@@ -542,7 +542,7 @@ impl View for InlineHistoryMenuView {
         "InlineHistoryMenuView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
         ChildView::new(&self.menu_view).finish()
     }
 }

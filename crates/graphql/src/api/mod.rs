@@ -21,6 +21,6 @@ pub mod workflow;
 pub mod workspace;
 
 use cynic::impl_scalar;
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 impl_scalar!(crate::scalars::Time, schema::Time);
 impl_scalar!(crate::scalars::Uint32, schema::Uint);

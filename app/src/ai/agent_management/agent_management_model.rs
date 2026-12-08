@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use ai_types::AIConversationId;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle, WindowId};
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle, WindowId};
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::active_agent_views_model::{ActiveAgentViewsEvent, ActiveAgentViewsModel};
@@ -22,7 +22,7 @@ use crate::workspace::{Workspace, WorkspaceRegistry};
 
 /// Singleton model responsible for triggering in-app notifications on blocking conversation
 /// status updates and tracking/storing these notifications for the notifications mailbox.
-/// Tracks and stores notifications for both warp agent conversations and other supported
+/// Tracks and stores notifications for both hive agent conversations and other supported
 /// cli agent sessions.
 pub struct AgentNotificationsModel {
     notifications: NotificationItems,
@@ -506,7 +506,7 @@ impl AgentNotificationsModel {
 
 #[derive(Clone, Debug)]
 pub enum AgentManagementEvent {
-    /// A Warp-native conversation needs attention and is not visible in the current window/tab.
+    /// A Hive-native conversation needs attention and is not visible in the current window/tab.
     ConversationNeedsAttention {
         window_id: WindowId,
         tab_index: usize,

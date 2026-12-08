@@ -4,26 +4,26 @@ use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 use itertools::Itertools;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryFilter, QueryResult};
-use warp_search_core::item::SearchItem;
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryFilter, QueryResult};
+use hive_search_core::item::SearchItem;
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{
     ConstrainedBox, Container, CornerRadius, FormattedTextElement, Highlight, HighlightedHyperlink,
     MouseStateHandle, Radius, Text,
 };
-use warpui::fonts::{Properties, Style, Weight};
-use warpui::keymap::Keystroke;
-use warpui::platform::{Cursor, OperatingSystem};
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::{Properties, Style, Weight};
+use hiveui::keymap::Keystroke;
+use hiveui::platform::{Cursor, OperatingSystem};
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _,
 };
 
@@ -251,7 +251,7 @@ impl ModelSelectorDataSource {
 
     /// Returns whether a model should appear in the inline picker.
     /// Custom-endpoint models are suppressed in Oz cloud agent panes because
-    /// they cannot route through Warp's cloud inference infrastructure.
+    /// they cannot route through Hive's cloud inference infrastructure.
     pub(crate) fn include_model_in_picker(is_cloud_pane: bool, is_custom_endpoint: bool) -> bool {
         !is_cloud_pane || !is_custom_endpoint
     }
@@ -449,7 +449,7 @@ impl SearchItem for ModelSearchItem {
         let icon_size = inline_styles::font_size(appearance);
         let icon_color = inline_styles::icon_color(appearance);
 
-        let icon = self.leading_icon.to_warpui_icon(icon_color).finish();
+        let icon = self.leading_icon.to_hiveui_icon(icon_color).finish();
 
         Container::new(
             ConstrainedBox::new(icon)
@@ -466,8 +466,8 @@ impl SearchItem for ModelSearchItem {
         _highlight_state: ItemHighlightState,
         app: &AppContext,
     ) -> Box<dyn Element> {
-        use warpui::elements::{Flex, ParentElement as _};
-        use warpui::prelude::CrossAxisAlignment;
+        use hiveui::elements::{Flex, ParentElement as _};
+        use hiveui::prelude::CrossAxisAlignment;
 
         let appearance = Appearance::as_ref(app);
         let theme = appearance.theme();
@@ -506,7 +506,7 @@ impl SearchItem for ModelSearchItem {
             .with_child(text.finish());
         if let Some(icon) = self.credential_icon {
             let credential_icon =
-                ConstrainedBox::new(icon.to_warpui_icon(secondary_text_color).finish())
+                ConstrainedBox::new(icon.to_hiveui_icon(secondary_text_color).finish())
                     .with_width(font_size)
                     .with_height(font_size)
                     .finish();
@@ -592,7 +592,7 @@ impl SearchItem for ModelSearchItem {
     }
 
     fn render_details(&self, app: &AppContext) -> Option<Box<dyn Element>> {
-        use warpui::elements::{Flex, ParentElement as _};
+        use hiveui::elements::{Flex, ParentElement as _};
 
         let appearance = Appearance::as_ref(app);
         let theme = appearance.theme();
@@ -669,7 +669,7 @@ impl SearchItem for ModelSearchItem {
                         Some(url) => WorkspaceAction::OpenLink(url.to_string()),
                         None => WorkspaceAction::ShowSettingsPageWithSearch {
                             search_query: search_query.clone(),
-                            section: Some(SettingsSection::WarpAgent),
+                            section: Some(SettingsSection::HiveAgent),
                         },
                     };
                     ctx.dispatch_typed_action(action);
@@ -737,7 +737,7 @@ impl SearchItem for ModelSearchItem {
                     "bring your own key",
                     WorkspaceAction::ShowSettingsPageWithSearch {
                         search_query: "api".to_string(),
-                        section: Some(SettingsSection::WarpAgent),
+                        section: Some(SettingsSection::HiveAgent),
                     },
                 ));
             }
@@ -753,10 +753,10 @@ impl SearchItem for ModelSearchItem {
             .with_hyperlink_font_color(theme.accent().into_solid())
             .register_default_click_handlers_with_action_support(|hyperlink_lens, event, ctx| {
                 match hyperlink_lens {
-                    warpui::elements::HyperlinkLens::Url(url) => {
+                    hiveui::elements::HyperlinkLens::Url(url) => {
                         ctx.open_url(url);
                     }
-                    warpui::elements::HyperlinkLens::Action(action_ref) => {
+                    hiveui::elements::HyperlinkLens::Action(action_ref) => {
                         if let Some(action) = action_ref.as_any().downcast_ref::<WorkspaceAction>()
                         {
                             event.dispatch_typed_action(action.clone());
@@ -817,7 +817,7 @@ impl SearchItem for ModelSearchItem {
 }
 
 /// Returns true when a promo discount chip should be shown for a model.
-/// Discounts only apply when the user is billing through Warp credits,
+/// Discounts only apply when the user is billing through Hive credits,
 /// so we suppress the chip when the user is routing through their own API key.
 fn should_show_discount_chip(discount_percentage: Option<f32>, is_using_byok: bool) -> bool {
     discount_percentage.is_some_and(|p| p > 0.) && !is_using_byok

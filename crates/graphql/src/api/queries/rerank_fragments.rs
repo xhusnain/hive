@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::error::UserFacingError;
 use crate::full_source_code_embedding::ContentHash;

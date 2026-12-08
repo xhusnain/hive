@@ -36,7 +36,7 @@ fn prepare_local_child_with_fetch_failures(
             let attempts = attempts.clone();
             move |token| {
                 if attempts.fetch_add(1, Ordering::SeqCst) < transient_failures {
-                    return Err(warp_graphql::client::GraphQLError::HttpError {
+                    return Err(hive_graphql::client::GraphQLError::HttpError {
                         status: http::StatusCode::SERVICE_UNAVAILABLE,
                         body: "temporary failure".into(),
                     }
@@ -45,8 +45,8 @@ fn prepare_local_child_with_fetch_failures(
                 let mut metadata = test_server_conversation_metadata(None);
                 metadata.server_conversation_token = token;
                 Ok((
-                    warp_multi_agent_api::ConversationData {
-                        tasks: vec![warp_multi_agent_api::Task {
+                    hive_multi_agent_api::ConversationData {
+                        tasks: vec![hive_multi_agent_api::Task {
                             id: "existing-root".into(),
                             ..Default::default()
                         }],
@@ -60,7 +60,7 @@ fn prepare_local_child_with_fetch_failures(
     client.expect_update_agent_task().returning({
         let reported_errors = reported_errors.clone();
         move |_, state, _, _, _, status, _, _| {
-            assert_eq!(state, Some(warp_graphql::ai::AgentTaskState::Error));
+            assert_eq!(state, Some(hive_graphql::ai::AgentTaskState::Error));
             assert!(status.is_some());
             reported_errors.fetch_add(1, Ordering::SeqCst);
             Ok(())

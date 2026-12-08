@@ -39,7 +39,7 @@ fn cursor_hook() -> HookIdentity {
     HookIdentity {
         format: HookFormat::Cursor,
         project_dir: PathBuf::from("/work/repo"),
-        warp_version: "v0.2026.01.01".to_owned(),
+        hive_version: "v0.2026.01.01".to_owned(),
         run_id: None,
         user_email: None,
         remote: false,
@@ -72,10 +72,10 @@ fn build_with_session(
 #[test]
 fn the_identity_variables_and_cursor_aliases_are_set() {
     let variables = build(runner(), cursor_hook());
-    assert_eq!(value_of(&variables, "WARP_PROJECT_DIR"), Some("/work/repo"));
-    assert_eq!(value_of(&variables, "WARP_VERSION"), Some("v0.2026.01.01"));
+    assert_eq!(value_of(&variables, "HIVE_PROJECT_DIR"), Some("/work/repo"));
+    assert_eq!(value_of(&variables, "HIVE_VERSION"), Some("v0.2026.01.01"));
     assert_eq!(
-        value_of(&variables, "WARP_HOOK_PROTOCOL_VERSION"),
+        value_of(&variables, "HIVE_HOOK_PROTOCOL_VERSION"),
         Some("1")
     );
     assert_eq!(
@@ -91,9 +91,9 @@ fn the_identity_variables_and_cursor_aliases_are_set() {
         Some("/work/repo")
     );
     for absent in [
-        "WARP_RUN_ID",
-        "WARP_USER_EMAIL",
-        "WARP_CODE_REMOTE",
+        "HIVE_RUN_ID",
+        "HIVE_USER_EMAIL",
+        "HIVE_CODE_REMOTE",
         "CURSOR_USER_EMAIL",
         "CURSOR_CODE_REMOTE",
         "CURSOR_TRANSCRIPT_PATH",
@@ -109,12 +109,12 @@ fn optional_identity_is_set_only_when_known() {
     hook.user_email = Some("dev@example.com".to_owned());
     hook.remote = true;
     let variables = build(runner(), hook);
-    assert_eq!(value_of(&variables, "WARP_RUN_ID"), Some("run-123"));
+    assert_eq!(value_of(&variables, "HIVE_RUN_ID"), Some("run-123"));
     assert_eq!(
-        value_of(&variables, "WARP_USER_EMAIL"),
+        value_of(&variables, "HIVE_USER_EMAIL"),
         Some("dev@example.com")
     );
-    assert_eq!(value_of(&variables, "WARP_CODE_REMOTE"), Some("true"));
+    assert_eq!(value_of(&variables, "HIVE_CODE_REMOTE"), Some("true"));
     assert_eq!(
         value_of(&variables, "CURSOR_USER_EMAIL"),
         Some("dev@example.com")
@@ -127,29 +127,29 @@ fn optional_identity_is_set_only_when_known() {
 fn the_host_environment_is_kept_except_for_the_scrub_list_and_prefixes() {
     let mut runner = runner();
     runner.variables.extend([
-        var("WARP_API_KEY", "secret"),
-        var("WARP_WORKLOAD_TOKEN", "secret"),
-        var("WARP_CLOUD_AGENT_OTLP_TOKEN", "secret"),
+        var("HIVE_API_KEY", "secret"),
+        var("HIVE_WORKLOAD_TOKEN", "secret"),
+        var("HIVE_CLOUD_AGENT_OTLP_TOKEN", "secret"),
         var(
-            "WARP_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT",
+            "HIVE_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT",
             "2026-10-21T00:00:00Z",
         ),
-        var("WARP_STAGING_IAP_BOOTSTRAP_JWT", "secret"),
+        var("HIVE_STAGING_IAP_BOOTSTRAP_JWT", "secret"),
         var(
-            "WARP_FACTORY_REPO_CLONE_URL",
+            "HIVE_FACTORY_REPO_CLONE_URL",
             "https://x-access-token:secret@github.com/acme/factory.git",
         ),
         var("GITHUB_PERSONAL_ACCESS_TOKEN", "secret"),
         var("ANTHROPIC_API_KEY", "third-party"),
-        var("WARP_IS_LOCAL_SHELL_SESSION", "1"),
-        var("WARP_HONOR_PS1", "0"),
-        var("WARP_TERMINAL_SESSION_UUID", "abc"),
-        var("WARP_CLIENT_VERSION", "v0.2025.12.01"),
+        var("HIVE_IS_LOCAL_SHELL_SESSION", "1"),
+        var("HIVE_HONOR_PS1", "0"),
+        var("HIVE_TERMINAL_SESSION_UUID", "abc"),
+        var("HIVE_CLIENT_VERSION", "v0.2025.12.01"),
         var("SSH_SOCKET_DIR", "/tmp/sockets"),
-        var("WARP_METADATA_TOKEN", "also-secret"),
-        var("WARP_METADATA_", "prefix-only"),
+        var("HIVE_METADATA_TOKEN", "also-secret"),
+        var("HIVE_METADATA_", "prefix-only"),
         var("OZ_RUN_ID", "run-123"),
-        var("WARP_SERVER_ROOT_URL", "https://example.test"),
+        var("HIVE_SERVER_ROOT_URL", "https://example.test"),
     ]);
     let variables = build(runner, cursor_hook());
     for scrubbed in HOST_SCRUB_LIST {
@@ -157,12 +157,12 @@ fn the_host_environment_is_kept_except_for_the_scrub_list_and_prefixes() {
     }
     // Named one by one, so a credential missing from the list fails here and not only in review.
     for credential in [
-        "WARP_API_KEY",
-        "WARP_WORKLOAD_TOKEN",
-        "WARP_CLOUD_AGENT_OTLP_TOKEN",
-        "WARP_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT",
-        "WARP_STAGING_IAP_BOOTSTRAP_JWT",
-        "WARP_FACTORY_REPO_CLONE_URL",
+        "HIVE_API_KEY",
+        "HIVE_WORKLOAD_TOKEN",
+        "HIVE_CLOUD_AGENT_OTLP_TOKEN",
+        "HIVE_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT",
+        "HIVE_STAGING_IAP_BOOTSTRAP_JWT",
+        "HIVE_FACTORY_REPO_CLONE_URL",
         "GITHUB_PERSONAL_ACCESS_TOKEN",
     ] {
         assert!(
@@ -171,13 +171,13 @@ fn the_host_environment_is_kept_except_for_the_scrub_list_and_prefixes() {
         );
         assert_eq!(value_of(&variables, credential), None, "{credential}");
     }
-    assert_eq!(value_of(&variables, "WARP_METADATA_TOKEN"), None);
-    assert_eq!(value_of(&variables, "WARP_METADATA_"), None);
+    assert_eq!(value_of(&variables, "HIVE_METADATA_TOKEN"), None);
+    assert_eq!(value_of(&variables, "HIVE_METADATA_"), None);
     assert_eq!(value_of(&variables, "TERM"), Some("xterm-256color"));
     assert_eq!(value_of(&variables, "LANG"), Some("en_US.UTF-8"));
     assert_eq!(value_of(&variables, "OZ_RUN_ID"), Some("run-123"));
     assert_eq!(
-        value_of(&variables, "WARP_SERVER_ROOT_URL"),
+        value_of(&variables, "HIVE_SERVER_ROOT_URL"),
         Some("https://example.test")
     );
     assert_eq!(
@@ -190,14 +190,14 @@ fn the_host_environment_is_kept_except_for_the_scrub_list_and_prefixes() {
 fn a_protected_variable_inherited_from_the_host_is_replaced_or_removed() {
     let mut runner = runner();
     runner.variables.extend([
-        var("WARP_RUN_ID", "an-outer-run"),
-        var("WARP_PROJECT_DIR", "/somewhere/else"),
+        var("HIVE_RUN_ID", "an-outer-run"),
+        var("HIVE_PROJECT_DIR", "/somewhere/else"),
         var("CURSOR_TRANSCRIPT_PATH", "/tmp/transcript"),
         var("CLAUDE_PROJECT_DIR", "/stale"),
     ]);
     let variables = build(runner, cursor_hook());
-    assert_eq!(value_of(&variables, "WARP_RUN_ID"), None);
-    assert_eq!(value_of(&variables, "WARP_PROJECT_DIR"), Some("/work/repo"));
+    assert_eq!(value_of(&variables, "HIVE_RUN_ID"), None);
+    assert_eq!(value_of(&variables, "HIVE_PROJECT_DIR"), Some("/work/repo"));
     assert_eq!(value_of(&variables, "CURSOR_TRANSCRIPT_PATH"), None);
     assert_eq!(
         value_of(&variables, "CLAUDE_PROJECT_DIR"),
@@ -225,17 +225,17 @@ fn path_and_home_come_from_the_runner_when_it_has_them() {
 #[test]
 fn the_hook_session_environment_is_applied_but_cannot_touch_protected_names() {
     let session_env = session(&[
-        ("WARP_PROJECT_DIR", "/hijacked"),
-        ("WARP_HOOK_PROTOCOL_VERSION", "99"),
+        ("HIVE_PROJECT_DIR", "/hijacked"),
+        ("HIVE_HOOK_PROTOCOL_VERSION", "99"),
         ("CURSOR_VERSION", "9.9.9"),
         ("MY_TOKEN", "from-session-start"),
         ("PATH", "/session/bin"),
         ("TERM", "dumb"),
     ]);
     let variables = build_with_session(runner(), cursor_hook(), session_env);
-    assert_eq!(value_of(&variables, "WARP_PROJECT_DIR"), Some("/work/repo"));
+    assert_eq!(value_of(&variables, "HIVE_PROJECT_DIR"), Some("/work/repo"));
     assert_eq!(
-        value_of(&variables, "WARP_HOOK_PROTOCOL_VERSION"),
+        value_of(&variables, "HIVE_HOOK_PROTOCOL_VERSION"),
         Some("1")
     );
     assert_eq!(
@@ -333,12 +333,12 @@ mod subprocess {
         // SAFETY: nextest runs each test in its own process and this test spawns no other
         // threads before these calls, so nothing reads the environment concurrently.
         unsafe {
-            std::env::set_var("WARP_API_KEY", "must-not-leak");
-            std::env::set_var("WARP_WORKLOAD_TOKEN", "must-not-leak");
-            std::env::set_var("WARP_CLOUD_AGENT_OTLP_TOKEN", "must-not-leak");
-            std::env::set_var("WARP_METADATA_SECRET_TEST", "must-not-leak");
-            std::env::set_var("WARP_IS_LOCAL_SHELL_SESSION", "1");
-            std::env::set_var("WARP_RUN_ID", "an-outer-run");
+            std::env::set_var("HIVE_API_KEY", "must-not-leak");
+            std::env::set_var("HIVE_WORKLOAD_TOKEN", "must-not-leak");
+            std::env::set_var("HIVE_CLOUD_AGENT_OTLP_TOKEN", "must-not-leak");
+            std::env::set_var("HIVE_METADATA_SECRET_TEST", "must-not-leak");
+            std::env::set_var("HIVE_IS_LOCAL_SHELL_SESSION", "1");
+            std::env::set_var("HIVE_RUN_ID", "an-outer-run");
             std::env::set_var("HOOK_ENV_TEST_KEEP", "inherited");
         }
         let dir = TempDir::new().expect("tempdir");
@@ -358,7 +358,7 @@ mod subprocess {
             std::env::set_var("HOOK_ENV_TEST_KEEP", "changed-after-snapshot");
             std::env::set_var("HOOK_ENV_TEST_LATE", "must-not-be-inherited");
         }
-        let session_env = session(&[("FROM_SESSION", "yes"), ("WARP_PROJECT_DIR", "/hijacked")]);
+        let session_env = session(&[("FROM_SESSION", "yes"), ("HIVE_PROJECT_DIR", "/hijacked")]);
         let outcome = block_on(runner.run(HookInvocation {
             binding: test_binding_id(test_source_id("hooks.json"), "sessionStart", 0),
             label: None,
@@ -377,13 +377,13 @@ mod subprocess {
             .map(|(name, value)| (OsString::from(name), OsString::from(value)))
             .collect::<Vec<_>>();
 
-        assert_eq!(value_of(&seen, "WARP_API_KEY"), None);
-        assert_eq!(value_of(&seen, "WARP_WORKLOAD_TOKEN"), None);
-        assert_eq!(value_of(&seen, "WARP_CLOUD_AGENT_OTLP_TOKEN"), None);
-        assert_eq!(value_of(&seen, "WARP_METADATA_SECRET_TEST"), None);
-        assert_eq!(value_of(&seen, "WARP_IS_LOCAL_SHELL_SESSION"), None);
+        assert_eq!(value_of(&seen, "HIVE_API_KEY"), None);
+        assert_eq!(value_of(&seen, "HIVE_WORKLOAD_TOKEN"), None);
+        assert_eq!(value_of(&seen, "HIVE_CLOUD_AGENT_OTLP_TOKEN"), None);
+        assert_eq!(value_of(&seen, "HIVE_METADATA_SECRET_TEST"), None);
+        assert_eq!(value_of(&seen, "HIVE_IS_LOCAL_SHELL_SESSION"), None);
         assert_eq!(
-            value_of(&seen, "WARP_RUN_ID"),
+            value_of(&seen, "HIVE_RUN_ID"),
             None,
             "not inherited from an outer run"
         );
@@ -391,9 +391,9 @@ mod subprocess {
         assert_eq!(value_of(&seen, "HOOK_ENV_TEST_LATE"), None);
         assert_eq!(value_of(&seen, "PATH"), Some("/captured/bin"));
         assert_eq!(value_of(&seen, "HOME"), Some("/custom/home"));
-        assert_eq!(value_of(&seen, "WARP_HOOK_PROTOCOL_VERSION"), Some("1"));
-        assert_eq!(value_of(&seen, "WARP_PROJECT_DIR"), Some("/work/repo"));
-        assert_eq!(value_of(&seen, "WARP_VERSION"), Some("v0.2026.01.01"));
+        assert_eq!(value_of(&seen, "HIVE_HOOK_PROTOCOL_VERSION"), Some("1"));
+        assert_eq!(value_of(&seen, "HIVE_PROJECT_DIR"), Some("/work/repo"));
+        assert_eq!(value_of(&seen, "HIVE_VERSION"), Some("v0.2026.01.01"));
         assert_eq!(value_of(&seen, "CURSOR_PROJECT_DIR"), Some("/work/repo"));
         assert_eq!(value_of(&seen, "CURSOR_VERSION"), Some("v0.2026.01.01"));
         assert_eq!(value_of(&seen, "CLAUDE_PROJECT_DIR"), Some("/work/repo"));

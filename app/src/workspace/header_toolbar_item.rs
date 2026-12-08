@@ -1,9 +1,9 @@
 use serde::{Deserialize, Serialize};
 use settings::Setting as _;
-use warp_core::ui::icons::Icon;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, SingletonEntity};
+use hive_core::ui::icons::Icon;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::settings::AISettings;
 use crate::workspace::tab_settings::TabSettings;

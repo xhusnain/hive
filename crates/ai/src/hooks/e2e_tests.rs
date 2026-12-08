@@ -469,7 +469,7 @@ fn real_subprocess_stdin() {
     );
     assert_eq!(received["tool_use_id"], "call_1");
     assert_eq!(received["cursor_version"], "test");
-    assert_eq!(received["warp_version"], "test");
+    assert_eq!(received["hive_version"], "test");
     assert_eq!(received["transcript_path"], serde_json::Value::Null);
     assert_eq!(received["user_email"], serde_json::Value::Null);
     assert!(received["conversation_id"].is_string());

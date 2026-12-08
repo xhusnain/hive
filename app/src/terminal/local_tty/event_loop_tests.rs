@@ -6,11 +6,11 @@ use std::{io, thread};
 use instant::Instant;
 use mio::Interest;
 use parking_lot::FairMutex;
-use warp_terminal::SizeInfo;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::local_tty::event_loop::{EventLoop, PTY_TOKEN, SIGNALS_TOKEN};
-use warp_terminal::local_tty::{ChildEvent, EventedPty, EventedReadWrite, mio_channel};
-use warp_terminal::writeable_pty::Message;
+use hive_terminal::SizeInfo;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::local_tty::event_loop::{EventLoop, PTY_TOKEN, SIGNALS_TOKEN};
+use hive_terminal::local_tty::{ChildEvent, EventedPty, EventedReadWrite, mio_channel};
+use hive_terminal::writeable_pty::Message;
 
 use crate::terminal::TerminalModel;
 

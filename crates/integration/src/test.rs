@@ -96,38 +96,38 @@ use sysinfo::{Pid, ProcessesToUpdate, System};
 pub use typeahead::*;
 use version_compare::Cmp;
 pub use video_recording::*;
-use warp::integration_testing::assertions::{
+use hive::integration_testing::assertions::{
     assert_binding_display_string, go_offline, go_online, join_a_workspace,
 };
-use warp::integration_testing::block::{
+use hive::integration_testing::block::{
     BlockPosition, LinePosition, assert_block_visible, assert_bottom_of_block_approx_at,
     assert_num_blocks_in_model,
 };
-use warp::integration_testing::clipboard::assert_clipboard_contains_string;
-use warp::integration_testing::command_palette::{
+use hive::integration_testing::clipboard::assert_clipboard_contains_string;
+use hive::integration_testing::command_palette::{
     TestStepsExt, close_command_palette, open_command_palette, open_command_palette_and_run_action,
 };
-use warp::integration_testing::context_chips::assert_working_dir_is_present;
-use warp::integration_testing::find::{Find, FindWithinBlockState};
-use warp::integration_testing::input::{
+use hive::integration_testing::context_chips::assert_working_dir_is_present;
+use hive::integration_testing::find::{Find, FindWithinBlockState};
+use hive::integration_testing::input::{
     input_contains_string, input_is_empty, open_input_context_menu,
 };
-use warp::integration_testing::navigation_palette::{
+use hive::integration_testing::navigation_palette::{
     RecentSession, check_recency, navigate_to_other_session_step, open_navigation_palette_step,
 };
-use warp::integration_testing::pane_group::assert_focused_pane_index;
-use warp::integration_testing::settings::{
+use hive::integration_testing::pane_group::assert_focused_pane_index;
+use hive::integration_testing::settings::{
     assert_theme_chooser_contains, set_window_custom_size, toggle_setting,
 };
-use warp::integration_testing::step::{
+use hive::integration_testing::step::{
     assert_no_pending_model_events, new_step_with_default_assertions,
     new_step_with_default_assertions_for_pane,
 };
-use warp::integration_testing::tab::{assert_pane_title, assert_tab_title, tab_title_step};
-use warp::integration_testing::terminal::util::{
+use hive::integration_testing::tab::{assert_pane_title, assert_tab_title, tab_title_step};
+use hive::integration_testing::terminal::util::{
     ExactLine, ExpectedExitStatus, current_shell_starter_and_version,
 };
-use warp::integration_testing::terminal::{
+use hive::integration_testing::terminal::{
     assert_active_block_output, assert_active_block_output_for_single_terminal_in_tab,
     assert_active_block_received_precmd, assert_alt_grid_active, assert_alt_screen_output,
     assert_command_executed_for_single_terminal_in_tab, assert_context_menu_is_open,
@@ -146,61 +146,61 @@ use warp::integration_testing::terminal::{
     open_context_menu_for_selected_block, performance_test, run_alt_grid_program, run_completer,
     validate_git_branch, wait_until_bootstrapped_pane, wait_until_bootstrapped_single_pane_for_tab,
 };
-use warp::integration_testing::view_getters::{
+use hive::integration_testing::view_getters::{
     pane_group_view, single_input_suggestions_view_for_tab, single_input_view_for_tab,
     single_terminal_pane_view_for_tab, single_terminal_view, single_terminal_view_for_tab,
     workspace_view,
 };
-use warp::integration_testing::warp_drive::{
-    assert_is_left_panel_open, assert_warp_drive_is_closed, assert_warp_drive_is_open,
+use hive::integration_testing::hive_drive::{
+    assert_is_left_panel_open, assert_hive_drive_is_closed, assert_hive_drive_is_open,
 };
-use warp::integration_testing::window::{
+use hive::integration_testing::window::{
     add_and_save_window, add_window, add_window_and_check_bounds, close_window,
     save_active_window_id,
 };
-use warp::integration_testing::workspace::assert_tab_count;
-use warp::integration_testing::{self, view_of_type};
-use warp::pane_group::AGENT_MODE_PANE_DEFAULT_MINIMUM_WIDTH;
-use warp::settings::{
+use hive::integration_testing::workspace::assert_tab_count;
+use hive::integration_testing::{self, view_of_type};
+use hive::pane_group::AGENT_MODE_PANE_DEFAULT_MINIMUM_WIDTH;
+use hive::settings::{
     CompletionsOpenWhileTyping, CtrlTabBehavior, INPUT_MODE, MonospaceFontSize,
     NativeShellCompletionsEnabled, TabBehavior,
 };
-use warp::settings_view::keybindings::KeybindingsView;
-use warp::settings_view::{FeaturesPageAction, SettingsAction, SettingsSection, SettingsView};
-use warp::terminal::TerminalView;
-use warp::terminal::alt_screen_reporting::MouseReportingEnabled;
-use warp::terminal::available_shells::AvailableShells;
-use warp::terminal::block_list_viewport::{InputMode, ScrollLines, ScrollPosition};
-use warp::terminal::find::TerminalFindModel;
-use warp::terminal::input::{Input, InputSuggestionsMode};
-use warp::terminal::keys_settings::KeysSettings;
-use warp::terminal::local_tty::TerminalManager as LocalTtyTerminalManager;
-use warp::terminal::model::blocks::{BlockHeightItem, BlockHeightSummary, TotalIndex};
-use warp::terminal::session_settings::{HonorPS1, SessionSettings, StartupShellOverride};
-use warp::terminal::view::{
+use hive::settings_view::keybindings::KeybindingsView;
+use hive::settings_view::{FeaturesPageAction, SettingsAction, SettingsSection, SettingsView};
+use hive::terminal::TerminalView;
+use hive::terminal::alt_screen_reporting::MouseReportingEnabled;
+use hive::terminal::available_shells::AvailableShells;
+use hive::terminal::block_list_viewport::{InputMode, ScrollLines, ScrollPosition};
+use hive::terminal::find::TerminalFindModel;
+use hive::terminal::input::{Input, InputSuggestionsMode};
+use hive::terminal::keys_settings::KeysSettings;
+use hive::terminal::local_tty::TerminalManager as LocalTtyTerminalManager;
+use hive::terminal::model::blocks::{BlockHeightItem, BlockHeightSummary, TotalIndex};
+use hive::terminal::session_settings::{HonorPS1, SessionSettings, StartupShellOverride};
+use hive::terminal::view::{
     ALIAS_EXPANSION_BANNER_SEEN_KEY, BlockVisibilityMode, TerminalAction, TerminalViewState,
 };
-use warp::util::bindings::CustomAction;
-use warp::workflows::categories::CategoriesView;
-use warp::workspace::{
+use hive::util::bindings::CustomAction;
+use hive::workflows::categories::CategoriesView;
+use hive::workspace::{
     NEW_SESSION_MENU_BUTTON_POSITION_ID, NEW_TAB_BUTTON_POSITION_ID, Workspace, WorkspaceAction,
 };
-use warp::{AgentModeEntrypoint, cmd_or_ctrl_shift};
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::ansi::{Handler, InitShellValue};
-use warp_terminal::model::grid::Dimensions;
-use warp_terminal::model::grid::grid_handler::TermMode;
-use warp_terminal::shell::{self, ShellType};
-use warpui_core::event::KeyState;
-use warpui_core::integration::{AssertionOutcome, StepData, TestStep};
-use warpui_core::keymap::{Keystroke, PerPlatformKeystroke, Trigger};
-use warpui_core::platform::keyboard::KeyCode;
-use warpui_core::platform::{OperatingSystem, TerminationMode};
-use warpui_core::units::Lines;
-use warpui_core::windowing::WindowManager;
-use warpui_core::{
+use hive::{AgentModeEntrypoint, cmd_or_ctrl_shift};
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::ansi::{Handler, InitShellValue};
+use hive_terminal::model::grid::Dimensions;
+use hive_terminal::model::grid::grid_handler::TermMode;
+use hive_terminal::shell::{self, ShellType};
+use hiveui_core::event::KeyState;
+use hiveui_core::integration::{AssertionOutcome, StepData, TestStep};
+use hiveui_core::keymap::{Keystroke, PerPlatformKeystroke, Trigger};
+use hiveui_core::platform::keyboard::KeyCode;
+use hiveui_core::platform::{OperatingSystem, TerminationMode};
+use hiveui_core::units::Lines;
+use hiveui_core::windowing::WindowManager;
+use hiveui_core::{
     AssetProvider, Event, SingletonEntity, UpdateView, ViewHandle, async_assert, async_assert_eq,
 };
 pub use websockets::*;
@@ -233,12 +233,12 @@ fn new_builder() -> Builder {
     Builder::new()
 }
 
-/// Adds a workflow file, containing two workflows, to the mocked out warp
+/// Adds a workflow file, containing two workflows, to the mocked out hive
 /// config directory and verifies that the workflows appear in the workflow menu.
-pub fn test_add_workflows_to_warp_config() -> Builder {
+pub fn test_add_workflows_to_hive_config() -> Builder {
     new_builder()
         .with_setup(move |utils| {
-            utils.set_env("WARP_CONFIG_WATCHER_DELAY_MS", Some((10).to_string()));
+            utils.set_env("HIVE_CONFIG_WATCHER_DELAY_MS", Some((10).to_string()));
 
             std::fs::create_dir_all(integration_testing::workflow::workflows_dir())
                 .expect("Should be able to create workflows dir");
@@ -252,7 +252,7 @@ pub fn test_add_workflows_to_warp_config() -> Builder {
 
                     workflows.read(app, |workflows, _| {
                         // Note that this can be a synchronous assertion because unlike the next test step,
-                        // we don't have concurrency with a WarpConfig watcher thread
+                        // we don't have concurrency with a HiveConfig watcher thread
                         assert_eq!(
                             workflows.local_workflows().count(),
                             0,
@@ -289,10 +289,10 @@ pub fn test_add_workflows_to_warp_config() -> Builder {
         )
 }
 
-pub fn test_launch_warp_with_theme_in_warp_config() -> Builder {
+pub fn test_launch_hive_with_theme_in_hive_config() -> Builder {
     new_builder()
         .with_setup(move |utils| {
-            utils.set_env("WARP_CONFIG_WATCHER_DELAY_MS", Some((10).to_string()));
+            utils.set_env("HIVE_CONFIG_WATCHER_DELAY_MS", Some((10).to_string()));
 
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
@@ -303,12 +303,12 @@ pub fn test_launch_warp_with_theme_in_warp_config() -> Builder {
         .with_step(assert_theme_chooser_contains("Test Theme", 1))
 }
 
-/// Adds a theme to the mocked out warp config directory and verifies that
+/// Adds a theme to the mocked out hive config directory and verifies that
 /// the theme appears in the theme picker.
-pub fn test_add_theme_to_warp_config() -> Builder {
+pub fn test_add_theme_to_hive_config() -> Builder {
     new_builder()
         .with_setup(move |utils| {
-            utils.set_env("WARP_CONFIG_WATCHER_DELAY_MS", Some((10).to_string()));
+            utils.set_env("HIVE_CONFIG_WATCHER_DELAY_MS", Some((10).to_string()));
 
             std::fs::create_dir_all(integration_testing::themes::themes_dir())
                 .expect("Should be able to create themes dir");
@@ -2453,7 +2453,7 @@ precmd_functions+=(_p9k_precmd)
         )
         .with_step(wait_until_bootstrapped_single_pane_for_tab(1))
         .with_step(check_banner_open(1, true))
-        // If the user then switches back to the Warp prompt, we should close the banner.
+        // If the user then switches back to the Hive prompt, we should close the banner.
         .with_step(
             new_step_with_default_assertions("Disable honor_ps1").with_action(|app, _, _| {
                 SessionSettings::handle(app).update(app, |session_settings, ctx| {
@@ -3353,7 +3353,7 @@ pub fn test_custom_ps1_expansion_bash() -> Builder {
         )
 }
 
-/// Default auto title. We test that Warp's auto title is used and verify that
+/// Default auto title. We test that Hive's auto title is used and verify that
 /// DISABLE_AUTO_TITLE is set correctly.
 pub fn test_auto_title() -> Builder {
     new_builder()
@@ -3375,8 +3375,8 @@ pub fn test_auto_title() -> Builder {
         ))
 }
 
-/// Validate that disabling Warp's auto title feature will not mess with oh-my-zsh settings.
-pub fn test_warp_auto_title_disabled() -> Builder {
+/// Validate that disabling Hive's auto title feature will not mess with oh-my-zsh settings.
+pub fn test_hive_auto_title_disabled() -> Builder {
     new_builder()
         .set_should_run_test(|| {
             // Only run this one on bash and zsh
@@ -3391,20 +3391,20 @@ pub fn test_warp_auto_title_disabled() -> Builder {
             write_rc_files_for_test(
                 &dir,
                 r#"
-WARP_DISABLE_AUTO_TITLE="1"
+HIVE_DISABLE_AUTO_TITLE="1"
 "#,
                 [ShellRcType::Bash],
             );
             write_rc_files_for_test(
                 &dir,
                 r#"
-WARP_DISABLE_AUTO_TITLE="true"
+HIVE_DISABLE_AUTO_TITLE="true"
 "#,
                 [ShellRcType::Zsh],
             );
         })
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
-        // If Warp title is disabled, we don't set the DISABLE_AUTO_TITLE env variable
+        // If Hive title is disabled, we don't set the DISABLE_AUTO_TITLE env variable
         .with_step(execute_command_for_single_terminal_in_tab(
             0,
             "echo $DISABLE_AUTO_TITLE".to_string(),
@@ -3416,9 +3416,9 @@ WARP_DISABLE_AUTO_TITLE="true"
         ))
 }
 
-/// Checks that the tab title set by the user takes precedence over the Warp's default title and
+/// Checks that the tab title set by the user takes precedence over the Hive's default title and
 /// doesn't require any additional setting from the user's POV. This is bash-specific test.
-pub fn test_warp_honors_user_title_bash() -> Builder {
+pub fn test_hive_honors_user_title_bash() -> Builder {
     new_builder()
         .set_should_run_test(|| {
             // Only run this one on bash
@@ -3448,9 +3448,9 @@ PROMPT_COMMAND='echo -en "\033]0;TEST_TAB_TITLE\a"'
         ))
 }
 
-/// Checks that the tab title set by the user takes precedence over the Warp's default title and
+/// Checks that the tab title set by the user takes precedence over the Hive's default title and
 /// doesn't require any additional setting from the user's POV. This is zsh-specific test.
-pub fn test_warp_honors_user_title_zsh() -> Builder {
+pub fn test_hive_honors_user_title_zsh() -> Builder {
     new_builder()
         .set_should_run_test(|| {
             // Only run this one on bash
@@ -3482,7 +3482,7 @@ precmd_functions+=(set_title)
 /// Checks that an OSC 7 escape sequence (`\e]7;file://host/path\a`) emitted by
 /// the running command updates the block's current working directory mid-command
 /// without waiting for the next prompt. This lets external tools that change
-/// directory (for example `wt switch` from worktrunk) keep Warp's per-block CWD
+/// directory (for example `wt switch` from worktrunk) keep Hive's per-block CWD
 /// in sync with the shell. See issue #9125.
 pub fn test_osc7_updates_current_working_directory() -> Builder {
     new_builder()
@@ -3528,7 +3528,7 @@ pub fn test_osc7_updates_current_working_directory() -> Builder {
                 // the `WorkingDirectory` prompt chip text (read by
                 // `display_working_directory`, which feeds the vertical-tab
                 // subtitle) must be refreshed after OSC 7. Without
-                // `refresh_warp_prompt` in the `BlockWorkingDirectoryUpdated`
+                // `refresh_hive_prompt` in the `BlockWorkingDirectoryUpdated`
                 // path, the block's `pwd` updates but the chip text stays on
                 // the old CWD until the next `BlockCompleted`.
                 .add_assertion(|app, window_id| {
@@ -4049,7 +4049,7 @@ pub fn test_ctrl_r_multi_cursor() -> Builder {
 }
 
 /// This test ensures that the HISTCONTROL env var is not clobbered by our bootstrap process for bash.
-/// See https://linear.app/warpdotdev/issue/WAR-2592 for more details
+/// See https://linear.app/xhusnain/issue/WAR-2592 for more details
 pub fn test_histcontrol_env_var() -> Builder {
     let histcontrol_val = "ignorespace";
     new_builder()
@@ -5530,7 +5530,7 @@ pub fn test_preferred_shell() -> Builder {
 pub fn test_git_prompt() -> Builder {
     let (starter, _) = current_shell_starter_and_version();
     // Note that we can't use the OUT_DIR for the temp directory
-    // here because that would put us in the warp repo. We need to
+    // here because that would put us in the hive repo. We need to
     // be in a place in the filesystem that's not already a git repo.
     new_builder()
         // TODO(CORE-2734): Unknown failure for Powershell
@@ -5604,7 +5604,7 @@ pub fn test_terminal_announces_capabilities_to_shell() -> Builder {
     };
 
     // Note that we can't use the OUT_DIR for the temp directory
-    // here because that would put us in the warp repo. We need to
+    // here because that would put us in the hive repo. We need to
     // be in a place in the filesystem that's not already a git repo.
     new_builder()
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -5740,7 +5740,7 @@ pub fn test_custom_open_completions_menu_binding() -> Builder {
 }
 
 /// This is a regression test for:
-/// https://linear.app/warpdotdev/issue/WAR-6095/panic-internal-error-entered-unreachable-code-handled-at-model-layer
+/// https://linear.app/xhusnain/issue/WAR-6095/panic-internal-error-entered-unreachable-code-handled-at-model-layer
 pub fn test_color_overrides_in_prompt_dont_crash() -> Builder {
     new_builder()
         .set_should_run_test(|| {
@@ -5866,7 +5866,7 @@ function prompt {{
 }
 
 pub fn test_copy_block_command_and_output_honor_ps1_disabled() -> Builder {
-    let command = "echo WARP_COPY_E2E_OUTPUT";
+    let command = "echo HIVE_COPY_E2E_OUTPUT";
     new_builder()
         .use_tmp_filesystem_for_test_root_directory()
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -5886,14 +5886,14 @@ pub fn test_copy_block_command_and_output_honor_ps1_disabled() -> Builder {
             new_step_with_default_assertions("Copy block copies command and output")
                 .with_click_on_saved_position("Copy")
                 .add_assertion(assert_clipboard_contains_string(format!(
-                    "{command}\nWARP_COPY_E2E_OUTPUT"
+                    "{command}\nHIVE_COPY_E2E_OUTPUT"
                 ))),
         )
 }
 
 pub fn test_copy_block_command_and_output_honor_ps1_enabled() -> Builder {
     let prompt_text = "this is my custom prompt";
-    let command = "echo WARP_PS1_COPY_E2E_OUTPUT";
+    let command = "echo HIVE_PS1_COPY_E2E_OUTPUT";
     new_builder()
         // TODO(CORE-2732): Flakey on linux
         .set_should_run_test(skip_if_powershell_core_2303)
@@ -5955,7 +5955,7 @@ function prompt {{
             new_step_with_default_assertions("Copy block includes PS1 prompt, command, and output")
                 .with_click_on_saved_position("Copy")
                 .add_assertion(assert_clipboard_contains_string(format!(
-                    "{prompt_text}{command}\nWARP_PS1_COPY_E2E_OUTPUT"
+                    "{prompt_text}{command}\nHIVE_PS1_COPY_E2E_OUTPUT"
                 ))),
         )
 }
@@ -5981,7 +5981,7 @@ pub fn test_copy_prompt_from_input_honor_ps1_disabled() -> Builder {
                 .add_assertion(assert_clipboard_contains_string("~".into())),
         )
 }
-pub fn test_warp_prompt_unsets_zsh_rprompt() -> Builder {
+pub fn test_hive_prompt_unsets_zsh_rprompt() -> Builder {
     new_builder()
         .set_should_run_test(|| {
             let (starter, _) = current_shell_starter_and_version();
@@ -6820,7 +6820,7 @@ pub fn test_agent_mode_pane_minimum_size() -> Builder {
 }
 
 // cheating a little bit in this test; it's hard to tell if the create folder dialog is open from
-// the workspace view, but we DO force warp drive open to show the dialog, so we can look for that
+// the workspace view, but we DO force hive drive open to show the dialog, so we can look for that
 pub fn test_create_folder_from_command_palette() -> Builder {
     new_builder()
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -6828,20 +6828,20 @@ pub fn test_create_folder_from_command_palette() -> Builder {
         .with_step(go_offline())
         .with_steps(
             open_command_palette_and_run_action("Create a New Team Folder")
-                .add_assertion(assert_warp_drive_is_closed()),
+                .add_assertion(assert_hive_drive_is_closed()),
         )
         .with_steps(
             open_command_palette_and_run_action("Create a New Personal Folder")
-                .add_assertion(assert_warp_drive_is_closed()),
+                .add_assertion(assert_hive_drive_is_closed()),
         )
         .with_step(go_online())
         .with_steps(
             open_command_palette_and_run_action("Create a New Team Folder")
-                .add_assertion(assert_warp_drive_is_open()),
+                .add_assertion(assert_hive_drive_is_open()),
         )
         .with_steps(
             open_command_palette_and_run_action("Create a New Personal Folder")
-                .add_assertion(assert_warp_drive_is_open()),
+                .add_assertion(assert_hive_drive_is_open()),
         )
 }
 

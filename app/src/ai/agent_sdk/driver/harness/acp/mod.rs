@@ -4,7 +4,7 @@
 //! it inherits the shell state those commands established and shows up as a block in the shared
 //! session; its stdio is bridged to the in-process ACP client over a socket (see [`bridge`]). The
 //! agent's `session/update` stream is translated into MAA client actions and applied to the
-//! driver's native conversation, so viewers and the task status model see an ordinary Warp agent
+//! driver's native conversation, so viewers and the task status model see an ordinary Hive agent
 //! turn.
 //!
 //! The agent is launched in the driver's own terminal session and bridged over a local socket,
@@ -49,17 +49,17 @@ use prost::Message as _;
 use serde_json::Value;
 use session_sharing_protocol::common::ParticipantId;
 use uuid::Uuid;
-use warp_cli::agent::{Harness, HarnessTransport};
-use warp_core::channel::ChannelState;
-use warp_core::safe_warn;
-use warp_errors::report_error;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_multi_agent_api::response_event::StreamFinished;
-use warp_multi_agent_api::{ClientAction, ResponseEvent, response_event};
-use warp_util::path::{EscapeChar, ShellFamily, resolve_executable};
-use warpui::r#async::Timer;
-use warpui::r#async::executor::Background;
-use warpui::{ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
+use hive_cli::agent::{Harness, HarnessTransport};
+use hive_core::channel::ChannelState;
+use hive_core::safe_warn;
+use hive_errors::report_error;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_multi_agent_api::response_event::StreamFinished;
+use hive_multi_agent_api::{ClientAction, ResponseEvent, response_event};
+use hive_util::path::{EscapeChar, ShellFamily, resolve_executable};
+use hiveui::r#async::Timer;
+use hiveui::r#async::executor::Background;
+use hiveui::{ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
 
 use self::attachments::AttachmentResolver;
 use self::bridge::{BridgeListener, bridge_command};
@@ -956,7 +956,7 @@ impl HarnessRunner for AcpHarnessRunner {
                                     terminal: false,
                                 },
                                 client_info: ClientInfo {
-                                    name: "warp".to_owned(),
+                                    name: "hive".to_owned(),
                                     title: "Hive".to_owned(),
                                     version: ChannelState::app_version()
                                         .unwrap_or(env!("CARGO_PKG_VERSION"))
@@ -1621,7 +1621,7 @@ async fn blocking(
         .map_err(RpcError::internal)?
 }
 
-/// Grants the request with the broadest "allow" option unless Warp's permission policy refuses
+/// Grants the request with the broadest "allow" option unless Hive's permission policy refuses
 /// it outright (see [`policy`]), in which case the narrowest "reject" option is chosen.
 async fn answer_permission_request(
     context: &AgentRequestContext,

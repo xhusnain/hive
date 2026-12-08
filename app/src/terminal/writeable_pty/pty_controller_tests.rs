@@ -2,9 +2,9 @@ use crate::terminal::BlockPadding;
 use crate::terminal::color::List;
 use crate::terminal::event::UserBlockCompleted;
 use crate::terminal::model::block::{BlockSize, SerializedBlock};
-use crate::theme::WarpTheme;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::shell::ShellType;
+use crate::theme::HiveTheme;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::shell::ShellType;
 
 use super::*;
 
@@ -24,7 +24,7 @@ impl PtyController {
                 let _ = tx.send(());
             })),
         });
-        let _ = warpui::r#async::block_on(rx);
+        let _ = hiveui::r#async::block_on(rx);
     }
 }
 
@@ -42,7 +42,7 @@ fn terminal_model(background_executor: Arc<Background>) -> Arc<FairMutex<Termina
             max_block_scroll_limit: 1000,
             prompt_height: 1.,
         },
-        List::from(&WarpTheme::default().into()),
+        List::from(&HiveTheme::default().into()),
         ChannelEventListener::new_for_test(),
         background_executor,
         false,

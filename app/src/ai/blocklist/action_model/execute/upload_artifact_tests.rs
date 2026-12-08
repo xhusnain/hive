@@ -6,11 +6,11 @@ use ai::agent::action_result::{AIAgentActionResultType, UploadArtifactResult};
 use ai_types::{AIAgentActionId, TaskId};
 use async_channel::unbounded;
 use cloud_object_models::ActionPermission;
-use warp_core::SessionId;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_terminal::model::BlockIndex;
-use warp_terminal::shell::{ShellLaunchData, ShellType};
-use warpui::{App, EntityId, ModelHandle};
+use hive_core::SessionId;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_terminal::model::BlockIndex;
+use hive_terminal::shell::{ShellLaunchData, ShellType};
+use hiveui::{App, EntityId, ModelHandle};
 
 use super::*;
 use crate::LaunchMode;

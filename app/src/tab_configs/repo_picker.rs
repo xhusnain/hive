@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 
-use warp_core::ui::appearance::Appearance;
-use warp_util::path::user_friendly_path;
-use warpui::elements::{Border, ChildView, Container, Hoverable, MouseStateHandle, Text};
-use warpui::platform::Cursor;
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::components::UiComponentStyles;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_util::path::user_friendly_path;
+use hiveui::elements::{Border, ChildView, Container, Hoverable, MouseStateHandle, Text};
+use hiveui::platform::Cursor;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::components::UiComponentStyles;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

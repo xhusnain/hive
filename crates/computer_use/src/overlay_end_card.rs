@@ -4,9 +4,9 @@ use super::format_ass_timecode;
 
 pub(crate) const DURATION: Duration = Duration::from_secs(2);
 
-// Artwork source: warp-server/client/packages/factory/src/components/foundations/warp/
-// warp-wordmark.tsx (WarpWordmark). SVG coordinates are scaled by 64 and rounded for ASS \p7 units.
-const WORDMARK: &str = include_str!("../assets/warp-wordmark.ass");
+// Artwork source: hive-server/client/packages/factory/src/components/foundations/hive/
+// hive-wordmark.tsx (HiveWordmark). SVG coordinates are scaled by 64 and rounded for ASS \p7 units.
+const WORDMARK: &str = include_str!("../assets/hive-wordmark.ass");
 
 pub(crate) fn append(script: &mut String, dimensions: (u32, u32), start: Duration) {
     let (width, height) = dimensions;

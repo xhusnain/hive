@@ -2,8 +2,8 @@ use ai::agent::action::AIAgentActionType;
 use ai::agent::action_result::{AIAgentActionResultType, UseComputerResult};
 use futures::FutureExt;
 use futures::future::BoxFuture;
-use warp_features::FeatureFlag;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::blocklist::action_model::recording_controller::RecordingController;

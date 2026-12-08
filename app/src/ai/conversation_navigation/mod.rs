@@ -3,7 +3,7 @@ use std::collections::HashSet;
 
 use ai_types::AIConversationId;
 use chrono::TimeZone;
-use warpui::{AppContext, EntityId, SingletonEntity, WindowId};
+use hiveui::{AppContext, EntityId, SingletonEntity, WindowId};
 
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::AIConversation;

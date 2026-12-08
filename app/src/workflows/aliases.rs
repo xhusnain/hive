@@ -7,8 +7,8 @@ use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
 use serde::{Deserialize, Serialize};
 use settings_value::SettingsValue;
-use warp_errors::report_error;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::cloud_object::CloudObject as _;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};

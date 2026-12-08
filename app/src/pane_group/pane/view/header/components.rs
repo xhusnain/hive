@@ -1,14 +1,14 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::{ICON_DIMENSIONS, Icon};
-use warp_core::ui::theme::Fill;
-use warpui::Element;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::{ICON_DIMENSIONS, Icon};
+use hive_core::ui::theme::Fill;
+use hiveui::Element;
+use hiveui::elements::{
     Align, Clipped, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
     Text,
 };
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::components::UiComponent;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::components::UiComponent;
 
 use super::super::header_content::HeaderRenderContext;
 use super::{ActionPayload, PaneHeaderAction};

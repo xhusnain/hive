@@ -33,7 +33,7 @@ pub struct DeclaredBinding {
     pub loop_limit: Option<u32>,
 }
 
-/// Runtime choices that change how an adapter reads a hook's output. They come from Warp's own
+/// Runtime choices that change how an adapter reads a hook's output. They come from Hive's own
 /// settings rather than from the source, so they are passed per decode instead of being stored
 /// on the binding.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -85,7 +85,7 @@ impl HookInput {
     }
 }
 
-/// Reads one vendor's configuration format and translates between Warp's canonical model and that
+/// Reads one vendor's configuration format and translates between Hive's canonical model and that
 /// vendor's wire shapes. Vendor vocabulary stays behind this trait.
 pub trait HookFormatAdapter: Send + Sync {
     fn format(&self) -> HookFormat;

@@ -3,13 +3,13 @@ use std::sync::{Arc, Mutex};
 use chrono::TimeDelta;
 use futures::channel::oneshot;
 use futures::future;
-use warp_features::FeatureFlag;
-use warp_graphql::ai::PlatformErrorCode;
-use warp_graphql::platform_error::PlatformErrorInfo;
-use warp_graphql::queries::execution_config::CodeForge as ConfigCodeForge;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user::{PrincipalType, User};
-use warpui::App;
+use hive_features::FeatureFlag;
+use hive_graphql::ai::PlatformErrorCode;
+use hive_graphql::platform_error::PlatformErrorInfo;
+use hive_graphql::queries::execution_config::CodeForge as ConfigCodeForge;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user::{PrincipalType, User};
+use hiveui::App;
 
 use self::support::*;
 use super::*;
@@ -140,7 +140,7 @@ fn skill_checkout_collisions_fail_before_cloning_or_metadata_access() {
             app.background_executor(),
         );
         for specs in [
-            vec!["another-org/warp:review"],
+            vec!["another-org/hive:review"],
             vec!["first-org/tools:review", "second-org/tools:review"],
         ] {
             let mut config = parse_configuration();
@@ -173,7 +173,7 @@ fn global_skill_checkout_collisions_fail_before_cloning_or_metadata_access() {
             app.background_executor(),
         );
         for (configured, global) in [
-            (vec![], vec!["another-org/warp:review"]),
+            (vec![], vec!["another-org/hive:review"]),
             (
                 vec!["first-org/tools:review"],
                 vec!["second-org/tools:review"],
@@ -232,7 +232,7 @@ fn reports_failed_when_preparation_errors() {
         &client,
         "sandbox",
         "abc123",
-        Err(AgentDriverError::WarpDriveSyncFailed),
+        Err(AgentDriverError::HiveDriveSyncFailed),
     ))
     .expect_err("a failed preparation propagates");
 
@@ -326,7 +326,7 @@ fn heartbeats_cover_preparation_and_status_reporting() {
                 prepared_tx
                     .send(match state {
                         PrewarmedSandboxState::Ready => Ok(7),
-                        PrewarmedSandboxState::Failed => Err(AgentDriverError::WarpDriveSyncFailed),
+                        PrewarmedSandboxState::Failed => Err(AgentDriverError::HiveDriveSyncFailed),
                     })
                     .unwrap();
                 assert_eq!(reports.recv().await.unwrap(), Call::Status(state));
@@ -627,7 +627,7 @@ fn preparation_failure_survives_a_failed_status_report() {
         &client,
         "sandbox",
         "abc123",
-        Err(AgentDriverError::WarpDriveSyncFailed),
+        Err(AgentDriverError::HiveDriveSyncFailed),
     );
     let error = exercise(
         drive(preparation, connections, &clock, &hooks, 600),
@@ -636,7 +636,7 @@ fn preparation_failure_survives_a_failed_status_report() {
     .unwrap_err();
     assert!(matches!(
         error.downcast_ref::<AgentDriverError>(),
-        Some(AgentDriverError::WarpDriveSyncFailed)
+        Some(AgentDriverError::HiveDriveSyncFailed)
     ));
 }
 

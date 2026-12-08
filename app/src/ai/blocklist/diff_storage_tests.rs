@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use ai::agent::FileLocations;
 use ai::agent::action_result::AnyFileContent;
-use warpui::{App, Entity, ModelHandle};
+use hiveui::{App, Entity, ModelHandle};
 
 use super::*;
 

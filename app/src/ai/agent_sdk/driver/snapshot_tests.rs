@@ -8,7 +8,7 @@ use command::blocking::Command as BlockingCommand;
 use mockito::{Matcher, Server, ServerGuard};
 use tempfile::{Builder as TempDirBuilder, TempDir};
 use tokio::runtime::Runtime;
-use warp_cli::agent::Harness;
+use hive_cli::agent::Harness;
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
@@ -198,7 +198,7 @@ impl HarnessSupportClient for TestClient {
 
     async fn report_transport(
         &self,
-        _transport: warp_cli::agent::HarnessTransport,
+        _transport: hive_cli::agent::HarnessTransport,
         _fallback_reason: Option<&'static str>,
     ) -> Result<()> {
         Ok(())

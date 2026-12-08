@@ -5,8 +5,8 @@ use std::collections::{HashMap, HashSet};
 use chrono::NaiveDateTime;
 use diesel::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize};
-use warp_multi_agent_api::response_event::stream_finished;
-use warp_multi_agent_api::{self as api};
+use hive_multi_agent_api::response_event::stream_finished;
+use hive_multi_agent_api::{self as api};
 
 use super::schema::{
     active_mcp_servers, agent_conversations, agent_tasks, ai_document_panes, ai_memory_panes,
@@ -36,9 +36,9 @@ pub struct Window {
     pub origin_y: Option<f32>,
     pub quake_mode: bool,
     pub universal_search_width: Option<f32>,
-    pub warp_ai_width: Option<f32>,
+    pub hive_ai_width: Option<f32>,
     pub voltron_width: Option<f32>,
-    pub warp_drive_index_width: Option<f32>,
+    pub hive_drive_index_width: Option<f32>,
     pub fullscreen_state: i32,
     pub agent_management_filters: Option<String>,
     pub left_panel_open: Option<bool>,
@@ -93,7 +93,7 @@ pub struct Folder {
     pub id: i32,
     pub name: String,
     pub is_open: bool,
-    pub is_warp_pack: bool,
+    pub is_hive_pack: bool,
 }
 
 #[derive(Insertable)]
@@ -101,7 +101,7 @@ pub struct Folder {
 pub struct NewFolder {
     pub name: String,
     pub is_open: bool,
-    pub is_warp_pack: bool,
+    pub is_hive_pack: bool,
 }
 
 #[derive(Identifiable, Insertable, Queryable)]
@@ -340,9 +340,9 @@ pub struct NewWindow {
     pub origin_y: Option<f32>,
     pub quake_mode: bool,
     pub universal_search_width: Option<f32>,
-    pub warp_ai_width: Option<f32>,
+    pub hive_ai_width: Option<f32>,
     pub voltron_width: Option<f32>,
-    pub warp_drive_index_width: Option<f32>,
+    pub hive_drive_index_width: Option<f32>,
     pub fullscreen_state: i32,
     pub agent_management_filters: Option<String>,
     pub left_panel_open: Option<bool>,
@@ -770,7 +770,7 @@ pub struct Block {
     pub host: Option<String>,
     pub is_background: bool,
     pub rprompt: Option<String>,
-    /// JSON-serialized representation of the Warp prompt snapshot (Context Chips). Note that this
+    /// JSON-serialized representation of the Hive prompt snapshot (Context Chips). Note that this
     /// is different from PS1 and RPROMPT1
     pub prompt_snapshot: Option<String>,
     pub block_id: String,
@@ -1227,10 +1227,10 @@ pub struct AgentConversationData {
     /// pill bar. Orchestrator conversations always serialize as `false`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub pinned: bool,
-    /// Whether the user chose Warp-funded inference for this conversation after a ChatGPT
+    /// Whether the user chose Hive-funded inference for this conversation after a ChatGPT
     /// token-sharing failure. Sent as `skip_chatgpt_subscription` on every request.
     #[serde(default, skip_serializing_if = "is_false")]
-    pub use_warp_credits_instead_of_chatgpt: bool,
+    pub use_hive_credits_instead_of_chatgpt: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -1269,20 +1269,20 @@ pub fn token_usage_category_display_name(category: &str) -> String {
 
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct ModelTokenUsage {
-    /// Identifier used for both display and replay. For warp/byok rows this is the
+    /// Identifier used for both display and replay. For hive/byok rows this is the
     /// server-known model id; for custom endpoint rows this is the resolved alias
     /// (or fallback label) — the upstream `config_key` is translated into this
     /// label once at ingestion time and is not retained separately.
     pub model_id: String,
-    /// Alias for backward compat: old persisted data used `total_tokens` for warp usage.
+    /// Alias for backward compat: old persisted data used `total_tokens` for hive usage.
     #[serde(default, alias = "total_tokens")]
-    pub warp_tokens: u32,
+    pub hive_tokens: u32,
     #[serde(default)]
     pub byok_tokens: u32,
     #[serde(default)]
     pub custom_endpoint_tokens: u32,
     #[serde(default)]
-    pub warp_token_usage_by_category: HashMap<TokenUsageCategory, u32>,
+    pub hive_token_usage_by_category: HashMap<TokenUsageCategory, u32>,
     #[serde(default)]
     pub byok_token_usage_by_category: HashMap<TokenUsageCategory, u32>,
     #[serde(default)]
@@ -1312,8 +1312,8 @@ impl ModelTokenUsage {
         ))
     }
 
-    pub fn to_proto_warp_usage(&self) -> Option<(String, stream_finished::ModelTokenUsage)> {
-        self.to_proto_usage(self.warp_tokens, &self.warp_token_usage_by_category)
+    pub fn to_proto_hive_usage(&self) -> Option<(String, stream_finished::ModelTokenUsage)> {
+        self.to_proto_usage(self.hive_tokens, &self.hive_token_usage_by_category)
     }
 
     pub fn to_proto_byok_usage(&self) -> Option<(String, stream_finished::ModelTokenUsage)> {
@@ -1344,11 +1344,11 @@ impl ModelTokenUsage {
     pub fn to_proto_combined(&self) -> stream_finished::ModelTokenUsage {
         stream_finished::ModelTokenUsage {
             model_id: self.model_id.clone(),
-            total_tokens: u64::from(self.warp_tokens)
+            total_tokens: u64::from(self.hive_tokens)
                 + u64::from(self.byok_tokens)
                 + u64::from(self.custom_endpoint_tokens),
             token_usage_by_category: self
-                .warp_token_usage_by_category
+                .hive_token_usage_by_category
                 .iter()
                 .chain(self.byok_token_usage_by_category.iter())
                 .chain(self.custom_endpoint_token_usage_by_category.iter())
@@ -1632,7 +1632,7 @@ impl From<&ContextWindowSegment> for stream_finished::ContextWindowSegment {
 /// A flat breakdown of charged usage — input/output/cache-read/cache-write
 /// inference cost (in US cents) plus platform cost, and the matching token
 /// counts — summed across every usage category and model. Mirrors the Go
-/// `SumChargedUsage` helper (`warp-server` `logic/ai/multi_agent/usage`);
+/// `SumChargedUsage` helper (`hive-server` `logic/ai/multi_agent/usage`);
 /// computed client-side from the wire's category/model-keyed
 /// `RequestCharges` map so downstream displays don't need to walk the map
 /// themselves.
@@ -1664,7 +1664,7 @@ pub struct ChargedUsageTotals {
     pub web_search_count: u32,
     /// Cumulative cost of web searches performed, in US cents. Included in
     /// [`Self::total_cost_in_cents`] since it's part of the real, actually-
-    /// charged dollar total (see `warp-proto-apis` PR #363).
+    /// charged dollar total (see `hive-proto-apis` PR #363).
     #[serde(default)]
     pub web_search_cost_in_cents: f32,
     #[serde(default)]
@@ -1764,7 +1764,7 @@ impl From<&api::RequestCharges> for ChargedUsageTotals {
     /// into a single flat breakdown, mirroring the Go `SumChargedUsage`
     /// helper. Categories and models are summed together; per-category/
     /// per-model detail is discarded, matching the single
-    /// pricing-breakdown-section display convention (`warp` PR #15015).
+    /// pricing-breakdown-section display convention (`hive` PR #15015).
     fn from(charges: &api::RequestCharges) -> Self {
         let mut totals = Self::default();
         for usage in charges.usage_by_category.values() {

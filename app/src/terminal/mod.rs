@@ -3,15 +3,15 @@ use model::alt_screen::AltScreen;
 use model::blocks::BlockList;
 pub use model::terminal_model::TerminalModel;
 use ordered_float::Float;
-use warp_terminal::SizeInfo;
+use hive_terminal::SizeInfo;
 mod package_installers;
 pub use history::{
     History, HistoryEntry, HistoryEvent, LinkedWorkflowData, ShellHost, UpArrowHistoryConfig,
 };
 pub use view::{Event, TerminalView};
-use warpui::geometry::vector::Vector2F;
-use warpui::units::Lines;
-use warpui::{AppContext, SingletonEntity, WindowId};
+use hiveui::geometry::vector::Vector2F;
+use hiveui::units::Lines;
+use hiveui::{AppContext, SingletonEntity, WindowId};
 mod block_list_settings;
 
 mod alias;
@@ -75,7 +75,7 @@ pub mod ssh;
 pub mod terminal_manager;
 mod terminal_size_element;
 pub mod view;
-pub mod warpify;
+pub mod hiveify;
 mod waterfall_gap_element;
 mod writeable_pty;
 #[cfg(feature = "tui")]

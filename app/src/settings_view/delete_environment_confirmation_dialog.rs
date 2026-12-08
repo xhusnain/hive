@@ -1,8 +1,8 @@
 use cloud_objects::ids::SyncId;
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{ChildView, Container, Dismiss, Empty};
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{ChildView, Container, Dismiss, Empty};
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

@@ -1,5 +1,5 @@
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui_core::ModelContext;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui_core::ModelContext;
 
 use super::model::{ProjectContextModel, ProjectRule};
 

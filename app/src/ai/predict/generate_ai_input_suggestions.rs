@@ -1,11 +1,11 @@
 //! This module contains all auxiliary code for hitting the GenerateAIInputSuggestions endpoint in
-//! warp-server that serves Agent Predict.
+//! hive-server that serves Agent Predict.
 
 mod api;
 
 use std::sync::Arc;
 
-use ai_types::WarpAiExecutionContext;
+use ai_types::HiveAiExecutionContext;
 pub use api::*;
 use chrono::NaiveDateTime;
 use itertools::Itertools;
@@ -45,7 +45,7 @@ pub struct HistoryContext {
 #[derive(Clone)]
 pub struct NextCommandContext {
     pub history_contexts: Vec<HistoryContext>,
-    pub ai_execution_context: WarpAiExecutionContext,
+    pub ai_execution_context: HiveAiExecutionContext,
     pub context_messages: Vec<ContextMessageInput>,
 }
 

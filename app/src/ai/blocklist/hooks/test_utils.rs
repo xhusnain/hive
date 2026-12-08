@@ -10,16 +10,16 @@ use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use async_channel::unbounded;
 use chrono::Local;
 use parking_lot::FairMutex;
-use warp_multi_agent_api::client_action::{AddMessagesToTask, CreateTask};
-use warp_multi_agent_api::message::tool_call::{RunShellCommand, Tool};
-use warp_multi_agent_api::message::{AgentOutput, Message as MessageKind, ToolCall};
-use warp_multi_agent_api::response_event::{StreamFinished, StreamInit, stream_finished};
-use warp_multi_agent_api::{
+use hive_multi_agent_api::client_action::{AddMessagesToTask, CreateTask};
+use hive_multi_agent_api::message::tool_call::{RunShellCommand, Tool};
+use hive_multi_agent_api::message::{AgentOutput, Message as MessageKind, ToolCall};
+use hive_multi_agent_api::response_event::{StreamFinished, StreamInit, stream_finished};
+use hive_multi_agent_api::{
     ClientAction, Message, ResponseEvent, Task, client_action, response_event,
 };
-use warp_terminal::model::BlockIndex;
-use warpui::r#async::Timer;
-use warpui::{
+use hive_terminal::model::BlockIndex;
+use hiveui::r#async::Timer;
+use hiveui::{
     App, AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, ViewHandle,
 };
 
@@ -71,7 +71,7 @@ impl ControllerHarness {
         app: &mut App,
         update: impl FnOnce(
             &mut BlocklistAIController,
-            &mut warpui::ModelContext<BlocklistAIController>,
+            &mut hiveui::ModelContext<BlocklistAIController>,
         ) -> T,
     ) -> T {
         let controller = self.controller(app);
@@ -384,14 +384,14 @@ pub(crate) struct HookTestApp {
     #[cfg_attr(not(unix), allow(dead_code))]
     pub sessions: ModelHandle<Sessions>,
     pub conversation_id: AIConversationId,
-    pub terminal_view_id: warpui::EntityId,
+    pub terminal_view_id: hiveui::EntityId,
 }
 
 pub(crate) fn hook_test_app(app: &mut App) -> HookTestApp {
     initialize_app_for_terminal_view(app);
     let hooks = app.update(install_test_hooks);
     let (active_session, dispatcher, sessions) = mock_session(app);
-    let terminal_view_id = warpui::EntityId::new();
+    let terminal_view_id = hiveui::EntityId::new();
     let conversation = AIConversation::new(false, false);
     let conversation_id = conversation.id();
     app.update(|ctx| {

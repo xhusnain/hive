@@ -4,12 +4,12 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use warp_core::ui::appearance::Appearance;
+use hive_core::ui::appearance::Appearance;
 
 use crate::cloud_object::model::generic_string_model::StringModel;
 use crate::cloud_object::model::json_model::JsonModel;
-use crate::drive::items::WarpDriveItem;
-use crate::drive::items::ai_fact::WarpDriveAIFact;
+use crate::drive::items::HiveDriveItem;
+use crate::drive::items::ai_fact::HiveDriveAIFact;
 use crate::server::sync_queue::QueueItem;
 
 pub mod manager;
@@ -62,17 +62,17 @@ impl StringModel for AIFact {
         None
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         false
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         id: SyncId,
         _appearance: &Appearance,
         ai_fact: &CloudAIFact,
-    ) -> Option<Box<dyn WarpDriveItem>> {
-        Some(Box::new(WarpDriveAIFact::new(
+    ) -> Option<Box<dyn HiveDriveItem>> {
+        Some(Box::new(HiveDriveAIFact::new(
             CloudObjectTypeAndId::GenericStringObject {
                 object_type: GenericStringObjectFormat::Json(JsonObjectType::AIFact),
                 id,

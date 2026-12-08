@@ -1,9 +1,9 @@
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_search_core::item::SearchItem;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{Empty, Text};
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_search_core::item::SearchItem;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{Empty, Text};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 

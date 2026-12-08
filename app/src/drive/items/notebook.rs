@@ -1,24 +1,24 @@
 use cloud_object_models::CloudNotebook;
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{Flex, MouseStateHandle, ParentElement};
-use warpui::fonts::Weight;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{Flex, MouseStateHandle, ParentElement};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element};
 
-use super::{WarpDriveItem, WarpDriveItemId};
+use super::{HiveDriveItem, HiveDriveItemId};
 use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
 #[derive(Clone)]
-pub struct WarpDriveNotebook {
+pub struct HiveDriveNotebook {
     id: CloudObjectTypeAndId,
     notebook: CloudNotebook,
     is_ai_document: bool,
 }
 
-impl WarpDriveNotebook {
+impl HiveDriveNotebook {
     pub fn new(id: CloudObjectTypeAndId, notebook: CloudNotebook, is_ai_document: bool) -> Self {
         Self {
             id,
@@ -28,7 +28,7 @@ impl WarpDriveNotebook {
     }
 }
 
-impl WarpDriveItem for WarpDriveNotebook {
+impl HiveDriveItem for HiveDriveNotebook {
     fn display_name(&self) -> Option<String> {
         if self.notebook.model().title.is_empty() {
             None
@@ -82,8 +82,8 @@ impl WarpDriveItem for WarpDriveNotebook {
         Some(Flex::column().with_child(title).finish())
     }
 
-    fn warp_drive_id(&self) -> WarpDriveItemId {
-        WarpDriveItemId::Object(self.id)
+    fn hive_drive_id(&self) -> HiveDriveItemId {
+        HiveDriveItemId::Object(self.id)
     }
 
     fn sync_status_icon(
@@ -103,7 +103,7 @@ impl WarpDriveItem for WarpDriveNotebook {
         None
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem> {
+    fn clone_box(&self) -> Box<dyn HiveDriveItem> {
         Box::new(self.clone())
     }
 }

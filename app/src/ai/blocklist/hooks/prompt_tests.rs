@@ -6,7 +6,7 @@ use std::sync::Arc;
 use ai::agent::action_result::{AnyFileContent, FileContext};
 use ai::hooks::test_util::{ScriptedRunner, test_binding, test_source_id};
 use ai::hooks::{DeclaredBinding, HookBoundary, HookNoticeKind, HookPayload, PromptProvenance};
-use warpui::{App, SingletonEntity};
+use hiveui::{App, SingletonEntity};
 
 use super::*;
 use crate::ai::agent::conversation::{AIConversation, ConversationStatus};
@@ -190,7 +190,7 @@ fn attachments_are_the_inputs_file_references_then_its_active_rules() {
             root_path: "/work/repo".to_owned(),
             active_rules: vec![
                 rule_file("/home/dev/.agents/AGENTS.md"),
-                rule_file("/work/repo/WARP.md"),
+                rule_file("/work/repo/HIVE.md"),
             ],
             additional_rule_paths: vec!["/work/repo/crates/x/AGENTS.md".to_owned()],
         },
@@ -212,7 +212,7 @@ fn attachments_are_the_inputs_file_references_then_its_active_rules() {
             file_attachment("/work/repo/src/a.rs"),
             file_attachment("/work/repo/src/b.rs"),
             rule_attachment("/home/dev/.agents/AGENTS.md"),
-            rule_attachment("/work/repo/WARP.md"),
+            rule_attachment("/work/repo/HIVE.md"),
         ],
         "files in path order, then the rules whose content went out; an image, a text \
          attachment, and a rule only listed by path are not files the model reads"

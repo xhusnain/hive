@@ -1,13 +1,13 @@
 use ::ai::api_keys::ApiKeyManager;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, HyperlinkUrl,
     MainAxisAlignment, MainAxisSize, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::{AppContext, Element, SingletonEntity, View, ViewHandle};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::{AppContext, Element, SingletonEntity, View, ViewHandle};
 
 use crate::ai::llms::CHATGPT_USAGE_URL;
 use crate::settings_view::billing_and_usage_page::BillingAndUsagePageAction;
@@ -25,7 +25,7 @@ pub(crate) fn chatgpt_manage_usage_button() -> ActionButton {
 }
 
 /// Points a user with a connected ChatGPT subscription at OpenAI's usage page, since requests
-/// billed to that subscription don't show up in Warp's own usage reporting. Renders nothing
+/// billed to that subscription don't show up in Hive's own usage reporting. Renders nothing
 /// when no subscription is connected.
 pub(crate) fn render_chatgpt_usage_card(
     manage_button: &ViewHandle<ActionButton>,
@@ -41,7 +41,7 @@ pub(crate) fn render_chatgpt_usage_card(
     let theme = appearance.theme();
     let text_color = theme.active_ui_text_color();
 
-    let logo = ConstrainedBox::new(Icon::OpenAILogo.to_warpui_icon(text_color).finish())
+    let logo = ConstrainedBox::new(Icon::OpenAILogo.to_hiveui_icon(text_color).finish())
         .with_width(16.)
         .with_height(16.)
         .finish();

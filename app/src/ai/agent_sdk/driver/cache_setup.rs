@@ -6,16 +6,16 @@ use std::time::Duration;
 use build_cache::metadata::CacheUsage;
 use build_cache::{CacheSetupError, CacheSetupReport, RepoIdentity, RepositoryCacheSource};
 use cloud_object_models::SourceRepo;
-use warp_completer::completer::CommandExitStatus;
-use warp_errors::report_error;
-use warp_isolation_platform::IsolationPlatformType;
-use warp_terminal::shell::{ShellType, shell_escape_single_quotes};
-use warpui::ModelSpawner;
+use hive_completer::completer::CommandExitStatus;
+use hive_errors::report_error;
+use hive_isolation_platform::IsolationPlatformType;
+use hive_terminal::shell::{ShellType, shell_escape_single_quotes};
+use hiveui::ModelSpawner;
 
 use super::environment::RepositoryCloneRequest;
 use super::terminal::TerminalDriver;
 
-const BUILD_CACHE_ROOT_ENV: &str = "WARP_BUILD_CACHE_ROOT";
+const BUILD_CACHE_ROOT_ENV: &str = "HIVE_BUILD_CACHE_ROOT";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
 #[error("build cache setup completed with degraded results")]
@@ -34,7 +34,7 @@ pub(crate) fn should_setup_cache(
 /// Returns the persistent cache location, if enabled.
 pub(crate) fn enabled_cache_root() -> Option<PathBuf> {
     let root = std::env::var_os(BUILD_CACHE_ROOT_ENV);
-    if should_setup_cache(warp_isolation_platform::detect(), root.as_deref()) {
+    if should_setup_cache(hive_isolation_platform::detect(), root.as_deref()) {
         root.map(Into::into)
     } else {
         None

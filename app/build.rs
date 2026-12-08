@@ -1,5 +1,5 @@
 // We can use `std::process:Command` here because this is invoked within a build script,
-// _not_ within the Warp binary (where it could cause a terminal to temporarily flash on
+// _not_ within the Hive binary (where it could cause a terminal to temporarily flash on
 // Windows).
 #![allow(clippy::disallowed_types)]
 
@@ -11,11 +11,11 @@ use anyhow::Result;
 use cfg_aliases::cfg_aliases;
 use sha2::Digest;
 use walkdir::WalkDir;
-use warp_util::assets::{
+use hive_util::assets::{
     ASSETS_DIR, ASYNC_ASSETS_DIR, CONPTY_DLL_FILE, DXCOMPILER_DLL_FILE, DXIL_DLL_FILE,
     OPEN_CONSOLE_EXE_FILE, REMOTE_ASSETS_DIR, WINDOWS_ASSETS_DIR,
 };
-use warp_util::path::app_target_dir;
+use hive_util::path::app_target_dir;
 
 fn main() -> Result<()> {
     cfg_aliases! {
@@ -42,7 +42,7 @@ fn main() -> Result<()> {
 
         cc::Build::new()
             .file("src/platform/mac/objc/services.m")
-            .compile("warp_objc");
+            .compile("hive_objc");
 
         // In standalone mode, embed the Info.plist file. We don't use embed_plist! for this
         // because the plist file is dynamically generated.
@@ -66,7 +66,7 @@ fn main() -> Result<()> {
         println!("cargo:rerun-if-env-changed=CARGO_FULL_PROFILE");
         println!("cargo:rerun-if-env-changed=CARGO_BIN_NAME");
         println!("cargo:rerun-if-env-changed=GIT_RELEASE_TAG");
-        println!("cargo:rerun-if-env-changed=WARP_APP_NAME");
+        println!("cargo:rerun-if-env-changed=HIVE_APP_NAME");
         // Retrieve the Cargo profile name so that we can put a copy of ConPTY in
         // the correct target subdirectory.
         //
@@ -97,7 +97,7 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-/// If `warp-channel-config` is available on PATH and the `release_bundle` feature is enabled,
+/// If `hive-channel-config` is available on PATH and the `release_bundle` feature is enabled,
 /// invoke the config generator binary and write the JSON output to `OUT_DIR` so it can be
 /// embedded via `include_str!` in the binary entry points.
 fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
@@ -106,10 +106,10 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
         return;
     }
 
-    let config_bin = "warp-channel-config";
+    let config_bin = "hive-channel-config";
 
     // Check if the config binary is available on PATH. If not, we can't generate embedded
-    // configs. This is expected for external contributors building Warp OSS.
+    // configs. This is expected for external contributors building Hive OSS.
     if Command::new(config_bin)
         .arg("--help")
         .stdout(std::process::Stdio::null())
@@ -218,7 +218,7 @@ fn build_and_link_sentry() {
         // remote macOS hosts fail with:
         //   dyld: Library not loaded: @rpath/libswiftCore.dylib
         //   Reason: no LC_RPATH's found
-        // See: https://github.com/warpdotdev/warp/issues/12631
+        // See: https://github.com/xhusnain/hive/issues/12631
         println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
     }
 
@@ -269,7 +269,7 @@ fn compile_sentry_objc_lib(sentry_framework_path: &str) {
     cc::Build::new()
         .file("src/platform/mac/objc/crash_reporting.m")
         .flag(format!("-F{sentry_framework_path}").as_str())
-        .compile("warp_sentry_objc");
+        .compile("hive_sentry_objc");
 }
 
 #[cfg(unix)]
@@ -328,7 +328,7 @@ fn copy_async_assets() {
                 let mut hasher = sha2::Sha256::new();
                 hasher.update(&contents);
                 let hash: [u8; 32] = hasher.finalize().into();
-                let new_relative_path = warp_util::assets::hashed_asset_path(
+                let new_relative_path = hive_util::assets::hashed_asset_path(
                     asset_path
                         .strip_prefix(&asset_dir)
                         .expect("asset in unexpected location"),
@@ -344,7 +344,7 @@ fn copy_async_assets() {
     }
 }
 
-/// Copies the DLLs needed to run Warp on Windows.
+/// Copies the DLLs needed to run Hive on Windows.
 ///
 /// They are organized as follows:
 /// - `conpty.dll`
@@ -404,7 +404,7 @@ fn embed_resource_file(target_dir: &Path) {
     use std::io::Write;
 
     let version = env::var("GIT_RELEASE_TAG").unwrap_or("v0".to_owned());
-    let app_name = env::var("WARP_APP_NAME").unwrap_or("Warp".to_owned());
+    let app_name = env::var("HIVE_APP_NAME").unwrap_or("Hive".to_owned());
     let bin_name = env::var("CARGO_BIN_NAME").unwrap_or("local".to_owned());
 
     let icon_path = Path::new("channels")
@@ -445,7 +445,7 @@ BEGIN
             VALUE "LegalCopyright",   "© 2026 Hive contributors\0"
             VALUE "InternalName",     "\0"
             VALUE "OriginalFilename", "\0"
-            VALUE "ProductName",      "Warp\0"
+            VALUE "ProductName",      "Hive\0"
             VALUE "ProductVersion",   "{version}\0"
         END
     END

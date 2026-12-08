@@ -1,7 +1,7 @@
 use std::io::Write;
 
 use tempfile::NamedTempFile;
-use warp_terminal::shell::ShellType;
+use hive_terminal::shell::ShellType;
 
 /// Represents a temporary file used for bootstrap.
 pub struct TempBootstrapFile {

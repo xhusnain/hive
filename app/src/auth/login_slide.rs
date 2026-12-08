@@ -4,29 +4,29 @@ use onboarding::components::feature_optout_dialog::{
     FeatureOptOutDialog, render_feature_optout_dialog,
 };
 use onboarding::slides::{layout, onboarding_bottom_nav, slide_content};
-use onboarding::{OnboardingEvent, OnboardingIntention, WARP_DRIVE_FEATURES};
+use onboarding::{OnboardingEvent, OnboardingIntention, HIVE_DRIVE_FEATURES};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use ui_components::{Component as _, Options as _, button};
-use warp_core::ui::Icon;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill as ThemeFill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::{safe_error, send_telemetry_from_ctx};
-use warp_features::FeatureFlag;
-use warpui::actions::StandardAction;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill as ThemeFill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::{safe_error, send_telemetry_from_ctx};
+use hive_features::FeatureFlag;
+use hiveui::actions::StandardAction;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     Align, Border, CacheOption, ChildAnchor, ClippedScrollStateHandle, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Dismiss, Fill, Flex, FormattedTextElement,
     HighlightedHyperlink, Image, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Shrinkable, Stack,
 };
-use warpui::fonts::Weight;
-use warpui::keymap::{FixedBinding, Keystroke};
-use warpui::text_layout::TextAlignment;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::keymap::{FixedBinding, Keystroke};
+use hiveui::text_layout::TextAlignment;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateModel, View,
     ViewContext, ViewHandle,
 };
@@ -50,7 +50,7 @@ const TOS_URL: &str = "https://github.com/xhusnain/hive#readme";
 // ---------------------------------------------------------------------------
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([
         FixedBinding::new(
@@ -92,11 +92,11 @@ pub fn init(app: &mut AppContext) {
 impl LoginPurpose {
     fn copy(self) -> (&'static str, &'static str) {
         match self {
-            LoginPurpose::WarpDrive => (
+            LoginPurpose::HiveDrive => (
                 "Get started with Drive",
                 "Connect your account to save and share notebooks, workflows, and more across devices.",
             ),
-            LoginPurpose::WarpAgent => (
+            LoginPurpose::HiveAgent => (
                 "Get started with AI",
                 "Connect your account to enable AI-powered planning, coding, and automation.",
             ),
@@ -185,14 +185,14 @@ enum LoginSlideOverlay {
 }
 
 /// Why the login slide is being shown, which drives its copy. All paths
-/// need an account: Terminal+Drive for cloud sync, and the Warp-agent and
-/// third-party paths because Warp's AI features run on a Warp account. Skipping
+/// need an account: Terminal+Drive for cloud sync, and the Hive-agent and
+/// third-party paths because Hive's AI features run on a Hive account. Skipping
 /// therefore defers sign-in and leaves the gated features off until the user
 /// creates an account.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum LoginPurpose {
-    WarpAgent,
-    WarpDrive,
+    HiveAgent,
+    HiveDrive,
     ThirdParty,
     AccountFirst,
 }
@@ -207,18 +207,18 @@ pub struct LoginSlideView {
     /// Whether this path wants AI (agent intent) vs. not (terminal intention).
     /// Used to gate the cloud-conversation-storage toggle and AI wording in the
     /// privacy settings step. This reflects intent, not the final state: AI runs
-    /// on a Warp account, so skipping login leaves it off even when this is true.
+    /// on a Hive account, so skipping login leaves it off even when this is true.
     /// The actual `AISettings` value is written when settings are applied.
     ai_enabled: bool,
     /// Whether the user chose third-party (BYO) agents during onboarding. Drives
     /// the agent-path login copy ("Create an account" for third-party vs. "Get
-    /// started with AI" for Warp Agent); it does not affect whether AI is
+    /// started with AI" for Hive Agent); it does not affect whether AI is
     /// enabled, which depends on the user creating an account.
     uses_third_party_agents: bool,
     /// Onboarding intention selected by the user, used to render Drive-focused
     /// copy on the Terminal+Drive path. On the login slide, `intention ==
     /// OnboardingIntention::Terminal` is equivalent to "Terminal+Drive":
-    /// `RootView` only routes Terminal-intent users here when Warp Drive is
+    /// `RootView` only routes Terminal-intent users here when Hive Drive is
     /// enabled.
     intention: OnboardingIntention,
     theme_visual_path: &'static str,
@@ -423,7 +423,7 @@ impl LoginSlideView {
     fn handle_auth_manager_event(&mut self, event: &AuthManagerEvent, ctx: &mut ViewContext<Self>) {
         match event {
             AuthManagerEvent::AuthFailed(err) => {
-                use warp_server_client::auth::UserAuthenticationError;
+                use hive_server_client::auth::UserAuthenticationError;
                 if let UserAuthenticationError::InvalidStateParameter = err {
                     self.last_login_failure_reason =
                         Some(LoginFailureReason::InvalidStateParameter);
@@ -596,12 +596,12 @@ impl LoginSlideView {
             return LoginPurpose::AccountFirst;
         }
         match self.intention {
-            OnboardingIntention::Terminal => LoginPurpose::WarpDrive,
+            OnboardingIntention::Terminal => LoginPurpose::HiveDrive,
             OnboardingIntention::AgentDrivenDevelopment => {
                 if self.uses_third_party_agents {
                     LoginPurpose::ThirdParty
                 } else {
-                    LoginPurpose::WarpAgent
+                    LoginPurpose::HiveAgent
                 }
             }
         }
@@ -729,7 +729,7 @@ impl LoginSlideView {
     ) -> Box<dyn Element> {
         let theme = appearance.theme();
         let background = theme.background().into_solid();
-        let icon = ConstrainedBox::new(Icon::Lightbulb.to_warpui_icon(theme.accent()).finish())
+        let icon = ConstrainedBox::new(Icon::Lightbulb.to_hiveui_icon(theme.accent()).finish())
             .with_width(20.)
             .with_height(20.)
             .finish();
@@ -796,8 +796,8 @@ impl LoginSlideView {
 
         let cmd_enter = Keystroke::parse("cmdorctrl-enter").unwrap_or_default();
         let skip_label = match self.login_purpose() {
-            LoginPurpose::WarpDrive => "Disable Drive",
-            LoginPurpose::WarpAgent => "Skip for now",
+            LoginPurpose::HiveDrive => "Disable Drive",
+            LoginPurpose::HiveAgent => "Skip for now",
             LoginPurpose::ThirdParty => "Skip for now",
             LoginPurpose::AccountFirst => "Skip",
         };
@@ -963,7 +963,7 @@ impl LoginSlideView {
             } else {
                 // First call (narrow layout fallback): placeholder.
                 editor_rendered.set(true);
-                Container::new(warpui::elements::Empty::new().finish())
+                Container::new(hiveui::elements::Empty::new().finish())
                     .with_padding_top(12.)
                     .with_padding_bottom(12.)
                     .with_padding_left(16.)
@@ -1106,13 +1106,13 @@ impl LoginSlideView {
             &'static [&'static str],
             &'static str,
         ) = match self.login_purpose() {
-            LoginPurpose::WarpDrive => (
+            LoginPurpose::HiveDrive => (
                 "Are you sure you want to disable Drive?",
                 "Drive lets you save workflows and knowledge across devices and share them with your team. By continuing, you won't have access to the following features:",
-                WARP_DRIVE_FEATURES,
+                HIVE_DRIVE_FEATURES,
                 "Enable Drive",
             ),
-            LoginPurpose::WarpAgent | LoginPurpose::ThirdParty | LoginPurpose::AccountFirst => (
+            LoginPurpose::HiveAgent | LoginPurpose::ThirdParty | LoginPurpose::AccountFirst => (
                 "Continue without signing in?",
                 "Without an account, you won't have access to Hive's AI features. Sign in anytime to unlock agents and other AI features.",
                 &[],
@@ -1220,14 +1220,14 @@ impl View for LoginSlideView {
                 );
                 let overlay_opacity = (100u8).saturating_sub(img.opacity);
                 stack.add_child(
-                    warpui::elements::Rect::new()
+                    hiveui::elements::Rect::new()
                         .with_background(theme.background().with_opacity(overlay_opacity))
                         .finish(),
                 );
             }
             _ => {
                 stack.add_child(
-                    Container::new(warpui::elements::Empty::new().finish())
+                    Container::new(hiveui::elements::Empty::new().finish())
                         .with_background(theme.background())
                         .finish(),
                 );
@@ -1248,9 +1248,9 @@ impl View for LoginSlideView {
         if matches!(self.active_overlay, Some(LoginSlideOverlay::SkipDialog)) {
             let dialog = self.render_skip_dialog(appearance);
             stack.add_child(
-                warpui::elements::Rect::new()
+                hiveui::elements::Rect::new()
                     .with_background(
-                        warp_core::ui::theme::Fill::Solid(ColorU::black()).with_opacity(60),
+                        hive_core::ui::theme::Fill::Solid(ColorU::black()).with_opacity(60),
                     )
                     .finish(),
             );

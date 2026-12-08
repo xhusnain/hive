@@ -1,9 +1,9 @@
 use cloud_object_models::CloudFolder;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use warpui::AppContext;
+use hiveui::AppContext;
 
 use super::{CloudObject, Space};
-use crate::drive::items::WarpDriveItemId;
+use crate::drive::items::HiveDriveItemId;
 use crate::ui_components::breadcrumb::Breadcrumb;
 
 // Encapsulates an object that can contain other objects, and keeps
@@ -49,10 +49,10 @@ pub enum ContainingObjectKind {
 }
 
 impl ContainingObjectKind {
-    pub fn into_item_id(self) -> WarpDriveItemId {
+    pub fn into_item_id(self) -> HiveDriveItemId {
         match self {
-            ContainingObjectKind::Space(space) => WarpDriveItemId::Space(space),
-            ContainingObjectKind::Object(object) => WarpDriveItemId::Object(object),
+            ContainingObjectKind::Space(space) => HiveDriveItemId::Space(space),
+            ContainingObjectKind::Object(object) => HiveDriveItemId::Object(object),
         }
     }
 }

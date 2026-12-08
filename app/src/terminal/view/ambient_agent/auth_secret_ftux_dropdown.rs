@@ -1,15 +1,15 @@
-use warp_cli::agent::Harness;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::editor::NavigationKey;
-use warpui::elements::{
+use hive_cli::agent::Harness;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::editor::NavigationKey;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Empty, Expanded, Flex, Hoverable, MainAxisSize, MouseStateHandle, OffsetPositioning,
     ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, Stack, Text,
 };
-use warpui::{
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
@@ -468,13 +468,13 @@ impl AuthSecretFtuxDropdown {
 
         let icon_color: Fill = internal_colors::text_sub(theme, theme.surface_1()).into();
 
-        let search_icon = ConstrainedBox::new(Icon::Search.to_warpui_icon(icon_color).finish())
+        let search_icon = ConstrainedBox::new(Icon::Search.to_hiveui_icon(icon_color).finish())
             .with_height(SELECT_ICON_SIZE)
             .with_width(SELECT_ICON_SIZE)
             .finish();
 
         let right_icon_element =
-            ConstrainedBox::new(right_icon.to_warpui_icon(icon_color).finish())
+            ConstrainedBox::new(right_icon.to_hiveui_icon(icon_color).finish())
                 .with_height(SELECT_ICON_SIZE)
                 .with_width(SELECT_ICON_SIZE)
                 .finish();
@@ -510,7 +510,7 @@ impl AuthSecretFtuxDropdown {
 
         if self.display_label.is_some() {
             Hoverable::new(self.label_mouse_state.clone(), move |_| container)
-                .with_cursor(warpui::platform::Cursor::PointingHand)
+                .with_cursor(hiveui::platform::Cursor::PointingHand)
                 .on_click(|ctx, _, _| {
                     ctx.dispatch_typed_action(FtuxDropdownAction::ClearDisplayLabel);
                 })
@@ -540,7 +540,7 @@ impl AuthSecretFtuxDropdown {
 
     fn menu_positioning(&self) -> OffsetPositioning {
         OffsetPositioning::offset_from_parent(
-            warpui::geometry::vector::vec2f(0., 0.),
+            hiveui::geometry::vector::vec2f(0., 0.),
             ParentOffsetBounds::WindowByPosition,
             ParentAnchor::BottomLeft,
             ChildAnchor::TopLeft,

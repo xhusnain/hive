@@ -6,13 +6,13 @@ use std::collections::HashMap;
 use ai_types::{AIAgentActionId, AIConversationId, AmbientAgentTaskId, EntrypointType};
 use itertools::Itertools;
 use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api::client_action::Action;
-use warp_multi_agent_api::message::Message;
-use warp_multi_agent_api::response_event::{ClientActions, stream_finished};
-use warpui::r#async::Timer;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_multi_agent_api::client_action::Action;
+use hive_multi_agent_api::message::Message;
+use hive_multi_agent_api::response_event::{ClientActions, stream_finished};
+use hiveui::r#async::Timer;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use super::response_stream::ResponseStreamId;
 use super::startup_queue::{ATTACHMENT_PREPARATION_TIMEOUT, await_attachment_preparation};
@@ -118,20 +118,20 @@ impl BlocklistAIController {
     /// Apply agent session events to the current conversation state.
     pub fn handle_shared_session_response_event(
         &mut self,
-        resp: warp_multi_agent_api::ResponseEvent,
+        resp: hive_multi_agent_api::ResponseEvent,
         ctx: &mut ModelContext<Self>,
     ) {
         let Some(kind) = resp.r#type else {
             return;
         };
         match kind {
-            warp_multi_agent_api::response_event::Type::Init(init) => {
+            hive_multi_agent_api::response_event::Type::Init(init) => {
                 self.on_shared_init(init, ctx)
             }
-            warp_multi_agent_api::response_event::Type::ClientActions(actions) => {
+            hive_multi_agent_api::response_event::Type::ClientActions(actions) => {
                 self.on_shared_client_actions(actions, ctx)
             }
-            warp_multi_agent_api::response_event::Type::Finished(finished) => {
+            hive_multi_agent_api::response_event::Type::Finished(finished) => {
                 self.on_shared_finished(finished, ctx);
             }
         }
@@ -139,7 +139,7 @@ impl BlocklistAIController {
 
     fn on_shared_init(
         &mut self,
-        init_event: warp_multi_agent_api::response_event::StreamInit,
+        init_event: hive_multi_agent_api::response_event::StreamInit,
         ctx: &mut ModelContext<Self>,
     ) {
         let stream_id = ResponseStreamId::for_shared_session(&init_event);
@@ -325,7 +325,7 @@ impl BlocklistAIController {
 
     fn on_shared_client_actions(
         &mut self,
-        actions: warp_multi_agent_api::response_event::ClientActions,
+        actions: hive_multi_agent_api::response_event::ClientActions,
         ctx: &mut ModelContext<Self>,
     ) {
         if self
@@ -446,7 +446,7 @@ impl BlocklistAIController {
 
     fn on_shared_finished(
         &mut self,
-        finished: warp_multi_agent_api::response_event::StreamFinished,
+        finished: hive_multi_agent_api::response_event::StreamFinished,
         ctx: &mut ModelContext<Self>,
     ) {
         if self
@@ -531,7 +531,7 @@ impl BlocklistAIController {
     /// Resolves which local conversation a shared-session-injected prompt should target, given
     /// an optional server-supplied `server_token` and this controller's native startup binding
     /// (if any). Computed once so `route_native_startup_injection` and
-    /// `execute_warp_agent_prompt_from_shared_session_injection` agree on the same precedence: a
+    /// `execute_hive_agent_prompt_from_shared_session_injection` agree on the same precedence: a
     /// `server_token` that resolves locally is authoritative over the native binding, and an
     /// explicit token that *doesn't* resolve locally is never treated the same as no token at
     /// all -- see [`SharedSessionPromptTarget::NoToken`].
@@ -597,10 +597,10 @@ impl BlocklistAIController {
                         .map(|u| u.to_proto_combined())
                         .collect(),
                     tool_usage_metadata: Some(conversation.tool_usage_metadata().into()),
-                    warp_token_usage: conversation
+                    hive_token_usage: conversation
                         .token_usage()
                         .iter()
-                        .filter_map(|u| u.to_proto_warp_usage())
+                        .filter_map(|u| u.to_proto_hive_usage())
                         .collect(),
                     byok_token_usage: conversation
                         .token_usage()
@@ -624,9 +624,9 @@ impl BlocklistAIController {
         // We use "Done" reason rather than a specific cancellation reason because
         // the proto doesn't have explicit variants for UserCommandExecuted or ManuallyCancelled.
         // TODO: we should probably add representations for said variants in the proto for this usecase.
-        let finished_event = warp_multi_agent_api::ResponseEvent {
-            r#type: Some(warp_multi_agent_api::response_event::Type::Finished(
-                warp_multi_agent_api::response_event::StreamFinished {
+        let finished_event = hive_multi_agent_api::ResponseEvent {
+            r#type: Some(hive_multi_agent_api::response_event::Type::Finished(
+                hive_multi_agent_api::response_event::StreamFinished {
                     reason: Some(stream_finished::Reason::Done(stream_finished::Done {})),
                     conversation_usage_metadata: usage_metadata,
                     token_usage: vec![],
@@ -698,12 +698,12 @@ impl BlocklistAIController {
     pub fn link_forked_conversation_token(
         &mut self,
         forked_from_token: &str,
-        event: &warp_multi_agent_api::ResponseEvent,
+        event: &hive_multi_agent_api::ResponseEvent,
         ctx: &mut ModelContext<Self>,
     ) {
         // Extract the new server conversation id from the StreamInit event
         let new_conversation_id = match &event.r#type {
-            Some(warp_multi_agent_api::response_event::Type::Init(init)) => {
+            Some(hive_multi_agent_api::response_event::Type::Init(init)) => {
                 init.conversation_id.as_str()
             }
             // Only StreamInit events have conversation_id.
@@ -785,16 +785,16 @@ impl BlocklistAIController {
         self.native_prompt_conversation_id = Some(debug_id);
     }
 
-    /// Execute an agent prompt on behalf of the viewer, against Warp's native Oz harness.
+    /// Execute an agent prompt on behalf of the viewer, against Hive's native Oz harness.
     ///
     /// Callers must have already routed away third-party-harness-backed tasks: this method (and
-    /// `send_warp_agent_prompt_from_shared_session_injection`, which it feeds into) can only
+    /// `send_hive_agent_prompt_from_shared_session_injection`, which it feeds into) can only
     /// resolve or create *native* `AIConversation`s, so calling it for a task whose canonical
     /// representation is a CLI-harness session would either miss (its conversation is never in
     /// `BlocklistAIHistoryModel`) or, on the no-token fallback path, wrongly create one. See
     /// `accept_agent_prompt` (`terminal_view_adaptor.rs`) for the routing choke point that
     /// guarantees this.
-    pub fn execute_warp_agent_prompt_from_shared_session_injection(
+    pub fn execute_hive_agent_prompt_from_shared_session_injection(
         &mut self,
         prompt: String,
         server_conversation_token: Option<ServerConversationToken>,
@@ -889,7 +889,7 @@ impl BlocklistAIController {
 
         // If there are no file downloads (or the feature is disabled), send the query immediately.
         if file_downloads.is_empty() || !FeatureFlag::CloudModeImageContext.is_enabled() {
-            self.send_warp_agent_prompt_from_shared_session_injection(
+            self.send_hive_agent_prompt_from_shared_session_injection(
                 prompt,
                 conversation_id,
                 participant_id,
@@ -905,7 +905,7 @@ impl BlocklistAIController {
             report_error!(
                 "No attachments_download_dir set on controller, cannot process file attachments"
             );
-            self.send_warp_agent_prompt_from_shared_session_injection(
+            self.send_hive_agent_prompt_from_shared_session_injection(
                 prompt,
                 conversation_id,
                 participant_id,
@@ -917,7 +917,7 @@ impl BlocklistAIController {
         };
         let Some(task_id) = self.ambient_agent_task_id else {
             report_error!("No task_id available to download attachments");
-            self.send_warp_agent_prompt_from_shared_session_injection(
+            self.send_hive_agent_prompt_from_shared_session_injection(
                 prompt,
                 conversation_id,
                 participant_id,
@@ -944,7 +944,7 @@ impl BlocklistAIController {
             ),
             move |controller, downloaded, ctx| {
                 let file_attachments = build_file_attachment_map(&downloaded);
-                controller.send_warp_agent_prompt_from_shared_session_injection(
+                controller.send_hive_agent_prompt_from_shared_session_injection(
                     prompt,
                     conversation_id,
                     participant_id,
@@ -1007,11 +1007,11 @@ impl BlocklistAIController {
         });
     }
 
-    /// Helper to send a prompt against Warp's native Oz harness, used both for immediate sends
+    /// Helper to send a prompt against Hive's native Oz harness, used both for immediate sends
     /// (no file attachments) and deferred sends (after file downloads complete). Only ever
     /// resolves or creates a native `AIConversation` — see the doc comment on
-    /// `execute_warp_agent_prompt_from_shared_session_injection`, this method's sole caller.
-    fn send_warp_agent_prompt_from_shared_session_injection(
+    /// `execute_hive_agent_prompt_from_shared_session_injection`, this method's sole caller.
+    fn send_hive_agent_prompt_from_shared_session_injection(
         &mut self,
         prompt: String,
         conversation_id: Option<AIConversationId>,

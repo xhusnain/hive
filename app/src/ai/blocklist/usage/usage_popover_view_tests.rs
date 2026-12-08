@@ -6,10 +6,10 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::ids::ServerId;
 use persistence::model::{AgentConversationData, ChargedUsageTotals, ConversationUsageMetadata};
-use warp_server_auth::user::TEST_USER_UID;
-use warpui::elements::ChildView;
-use warpui::platform::WindowStyle;
-use warpui::{App, SingletonEntity, ViewHandle};
+use hive_server_auth::user::TEST_USER_UID;
+use hiveui::elements::ChildView;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, SingletonEntity, ViewHandle};
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
@@ -24,11 +24,11 @@ fn identity_labels(config_key: &str) -> String {
     config_key.to_string()
 }
 
-fn model(id: &str, warp_tokens: u32, category: &str) -> ModelTokenUsage {
+fn model(id: &str, hive_tokens: u32, category: &str) -> ModelTokenUsage {
     ModelTokenUsage {
         model_id: id.to_string(),
-        warp_tokens,
-        warp_token_usage_by_category: HashMap::from([(category.to_string(), warp_tokens)]),
+        hive_tokens,
+        hive_token_usage_by_category: HashMap::from([(category.to_string(), hive_tokens)]),
         ..Default::default()
     }
 }

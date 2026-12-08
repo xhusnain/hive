@@ -3,8 +3,8 @@ use async_trait::async_trait;
 use cynic::QueryBuilder;
 #[cfg(test)]
 use mockall::automock;
-use warp_graphql::client::{get_request_context, get_user_facing_error_message};
-use warp_graphql::queries::tui_onboarding_markers::{
+use hive_graphql::client::{get_request_context, get_user_facing_error_message};
+use hive_graphql::queries::tui_onboarding_markers::{
     TuiOnboardingMarkers, TuiOnboardingMarkersResult, TuiOnboardingMarkersVariables,
 };
 

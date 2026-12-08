@@ -4,8 +4,8 @@ use std::time::Duration;
 use ai_types::AmbientAgentTaskId;
 use async_channel::{Receiver, Sender};
 use session_sharing_protocol::common::ParticipantId;
-use warpui::r#async::Timer;
-use warpui::r#async::executor::Background;
+use hiveui::r#async::Timer;
+use hiveui::r#async::executor::Background;
 
 use crate::ai::agent::BaseUserQuery;
 use crate::ai::blocklist::ExternalHarnessPrompt;

@@ -11,9 +11,9 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use url::Url;
 use uuid::Uuid;
-use warp_core::channel::ChannelState;
-use warp_errors::report_error;
-use warpui_extras::secure_storage::AppContextExt as _;
+use hive_core::channel::ChannelState;
+use hive_errors::report_error;
+use hiveui_extras::secure_storage::AppContextExt as _;
 mod loopback;
 
 pub const TEMPLATABLE_MCP_CREDENTIALS_KEY: &str = "TemplatableMcpCredentials";
@@ -111,7 +111,7 @@ impl OAuthCallbackReceiver {
 }
 
 /// A credential store that wraps [`InMemoryCredentialStore`] and persists token
-/// updates to Warp's secure storage via a channel.
+/// updates to Hive's secure storage via a channel.
 ///
 /// When rmcp auto-refreshes an expired access token at runtime, the rotated
 /// tokens are only saved to the in-memory store by default. This wrapper
@@ -186,7 +186,7 @@ impl CredentialStore for PersistingCredentialStore {
 }
 
 /// Installs a [`PersistingCredentialStore`] on the given auth manager so that
-/// runtime token auto-refreshes are written back to Warp's secure storage.
+/// runtime token auto-refreshes are written back to Hive's secure storage.
 ///
 /// A background tokio task is spawned to receive credential updates and persist
 /// them via the provided callback. The task terminates when the auth manager (and
@@ -333,7 +333,7 @@ pub async fn make_authenticated_client(
         // act on.
         return Err(AuthError::AuthorizationFailed(
             "This MCP server asked for interactive OAuth, which cannot run in a headless or \
-             cloud agent. Either attach the server as a Warp-managed MCP so the platform \
+             cloud agent. Either attach the server as a Hive-managed MCP so the platform \
              supplies its credentials, or configure a static credential header backed by a \
              managed secret. Authenticating the server in the Hive desktop app also works for \
              runs on that same machine."
@@ -447,13 +447,13 @@ pub async fn make_authenticated_client(
 
 /// Loads credentials from secure storage at the provided key.
 pub fn load_credentials_from_secure_storage<T: DeserializeOwned + Default>(
-    app: &mut warpui::AppContext,
+    app: &mut hiveui::AppContext,
     key: &str,
 ) -> T {
     app.secure_storage()
         .read_value(key)
         .inspect_err(|err| {
-            if !matches!(err, warpui_extras::secure_storage::Error::NotFound) {
+            if !matches!(err, hiveui_extras::secure_storage::Error::NotFound) {
                 log::warn!("Failed to read MCP credentials from secure storage: {err:#}");
             }
         })
@@ -464,7 +464,7 @@ pub fn load_credentials_from_secure_storage<T: DeserializeOwned + Default>(
 
 /// Writes credentials to secure storage at the provided key.
 pub fn write_to_secure_storage<T: Serialize>(
-    app: &mut warpui::AppContext,
+    app: &mut hiveui::AppContext,
     key: &str,
     credentials: &T,
 ) {

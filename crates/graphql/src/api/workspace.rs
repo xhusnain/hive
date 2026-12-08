@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use super::billing::{BillingCycleUsageHistory, BillingMetadata, BonusGrantsInfo};
 use crate::user::DiscoverableTeamData;
@@ -136,7 +136,7 @@ pub struct CodebaseContextSettings {
 
 #[derive(cynic::QueryFragment, Debug, Clone)]
 pub struct AmbientAgentSettings {
-    pub enable_warp_attribution: AdminEnablementSetting,
+    pub enable_hive_attribution: AdminEnablementSetting,
     pub default_host_slug: Option<String>,
 }
 

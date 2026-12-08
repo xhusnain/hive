@@ -4,15 +4,15 @@ use std::sync::Arc;
 use bytes::Bytes;
 use chrono::{TimeZone, Utc};
 use cloud_objects::ids::ServerId;
-use warp_cli::SortOrderArg;
-use warp_cli::json_filter::{JsonOutput, parse_jq_filter};
-use warp_cli::scope::TeamSelection;
-use warp_cli::task::{
+use hive_cli::SortOrderArg;
+use hive_cli::json_filter::{JsonOutput, parse_jq_filter};
+use hive_cli::scope::TeamSelection;
+use hive_cli::task::{
     ArtifactTypeArg, ExecutionLocationArg, ListTasksArgs, RunSortByArg, RunSourceArg, RunStateArg,
 };
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_client::HttpStatusError;
-use warpui::App;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_client::HttpStatusError;
+use hiveui::App;
 
 use super::*;
 use crate::network::NetworkStatus;
@@ -402,12 +402,12 @@ fn task_id_from_run_id_ignores_non_task_ids() {
 #[serial_test::serial]
 fn task_id_for_message_send_prefers_sender_run_id() {
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { std::env::set_var(warp_cli::OZ_RUN_ID_ENV, OTHER_TASK_ID) };
+    unsafe { std::env::set_var(hive_cli::OZ_RUN_ID_ENV, OTHER_TASK_ID) };
     let task_id = task_id_for_message_send(TASK_ID)
         .expect("valid task id")
         .expect("task id");
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { std::env::remove_var(warp_cli::OZ_RUN_ID_ENV) };
+    unsafe { std::env::remove_var(hive_cli::OZ_RUN_ID_ENV) };
 
     assert_eq!(task_id.to_string(), TASK_ID);
 }
@@ -416,12 +416,12 @@ fn task_id_for_message_send_prefers_sender_run_id() {
 #[serial_test::serial]
 fn task_id_for_message_send_falls_back_to_oz_run_id() {
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { std::env::set_var(warp_cli::OZ_RUN_ID_ENV, TASK_ID) };
+    unsafe { std::env::set_var(hive_cli::OZ_RUN_ID_ENV, TASK_ID) };
     let task_id = task_id_for_message_send("local-child-run")
         .expect("valid env task id")
         .expect("task id");
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { std::env::remove_var(warp_cli::OZ_RUN_ID_ENV) };
+    unsafe { std::env::remove_var(hive_cli::OZ_RUN_ID_ENV) };
 
     assert_eq!(task_id.to_string(), TASK_ID);
 }
@@ -430,10 +430,10 @@ fn task_id_for_message_send_falls_back_to_oz_run_id() {
 #[serial_test::serial]
 fn task_id_from_oz_run_id_env_rejects_invalid_value() {
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { std::env::set_var(warp_cli::OZ_RUN_ID_ENV, "not-a-task-id") };
+    unsafe { std::env::set_var(hive_cli::OZ_RUN_ID_ENV, "not-a-task-id") };
     let err = task_id_from_oz_run_id_env().expect_err("invalid task id");
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { std::env::remove_var(warp_cli::OZ_RUN_ID_ENV) };
+    unsafe { std::env::remove_var(hive_cli::OZ_RUN_ID_ENV) };
 
     assert!(err.to_string().contains("Invalid OZ_RUN_ID"));
 }
@@ -446,7 +446,7 @@ fn http_error(status: u16, body: &str) -> anyhow::Error {
 fn operation_not_supported_error() -> anyhow::Error {
     http_error(
         422,
-        r#"{"type":"https://docs.warp.dev/errors/operation_not_supported","title":"normalized conversations are only supported for Warp-native transcripts"}"#,
+        r#"{"type":"https://docs.hive.dev/errors/operation_not_supported","title":"normalized conversations are only supported for Hive-native transcripts"}"#,
     )
 }
 
@@ -468,7 +468,7 @@ fn normalized_conversation_unsupported_matches_rfc7807_type() {
 fn normalized_conversation_unsupported_matches_type_regardless_of_title() {
     assert!(is_normalized_conversation_unsupported(&http_error(
         422,
-        r#"{"type":"https://docs.warp.dev/errors/operation_not_supported","title":"forking is not supported"}"#,
+        r#"{"type":"https://docs.hive.dev/errors/operation_not_supported","title":"forking is not supported"}"#,
     )));
 }
 
@@ -476,7 +476,7 @@ fn normalized_conversation_unsupported_matches_type_regardless_of_title() {
 fn normalized_conversation_unsupported_rejects_title_only_rfc7807() {
     assert!(!is_normalized_conversation_unsupported(&http_error(
         422,
-        r#"{"title":"normalized conversations are only supported for Warp-native transcripts"}"#,
+        r#"{"title":"normalized conversations are only supported for Hive-native transcripts"}"#,
     )));
 }
 
@@ -484,7 +484,7 @@ fn normalized_conversation_unsupported_rejects_title_only_rfc7807() {
 fn normalized_conversation_unsupported_rejects_arbitrary_substrings() {
     assert!(!is_normalized_conversation_unsupported(&http_error(
         422,
-        "https://docs.warp.dev/errors/operation_not_supported normalized conversations are only supported for Warp-native transcripts",
+        "https://docs.hive.dev/errors/operation_not_supported normalized conversations are only supported for Hive-native transcripts",
     )));
     assert!(!is_normalized_conversation_unsupported(&http_error(
         422,
@@ -499,7 +499,7 @@ fn normalized_conversation_unsupported_rejects_arbitrary_substrings() {
 fn normalized_conversation_unsupported_rejects_wrong_problem_type() {
     assert!(!is_normalized_conversation_unsupported(&http_error(
         422,
-        r#"{"type":"https://docs.warp.dev/errors/invalid_request","title":"normalized conversations are only supported for Warp-native transcripts"}"#,
+        r#"{"type":"https://docs.hive.dev/errors/invalid_request","title":"normalized conversations are only supported for Hive-native transcripts"}"#,
     )));
 }
 
@@ -507,7 +507,7 @@ fn normalized_conversation_unsupported_rejects_wrong_problem_type() {
 fn normalized_conversation_unsupported_rejects_non_422_status() {
     assert!(!is_normalized_conversation_unsupported(&http_error(
         404,
-        r#"{"type":"https://docs.warp.dev/errors/operation_not_supported","title":"normalized conversations are only supported for Warp-native transcripts"}"#,
+        r#"{"type":"https://docs.hive.dev/errors/operation_not_supported","title":"normalized conversations are only supported for Hive-native transcripts"}"#,
     )));
 }
 
@@ -613,7 +613,7 @@ async fn load_run_conversation_preserves_not_found() {
         .returning(|_| {
             Err(http_error(
                 404,
-                r#"{"type":"https://docs.warp.dev/errors/resource_not_found","title":"conversation not found"}"#,
+                r#"{"type":"https://docs.hive.dev/errors/resource_not_found","title":"conversation not found"}"#,
             ))
         });
     mock.expect_download_run_transcript().times(0);
@@ -637,7 +637,7 @@ async fn load_run_conversation_reports_missing_raw_transcript() {
         .returning(|_| {
             Err(http_error(
                 404,
-                r#"{"type":"https://docs.warp.dev/errors/resource_not_found","title":"no transcript path in manifest"}"#,
+                r#"{"type":"https://docs.hive.dev/errors/resource_not_found","title":"no transcript path in manifest"}"#,
             ))
         });
 
@@ -722,7 +722,7 @@ async fn load_public_conversation_reports_missing_raw_transcript() {
         .returning(|_| {
             Err(http_error(
                 404,
-                r#"{"type":"https://docs.warp.dev/errors/resource_not_found","title":"no transcript path in manifest"}"#,
+                r#"{"type":"https://docs.hive.dev/errors/resource_not_found","title":"no transcript path in manifest"}"#,
             ))
         });
 

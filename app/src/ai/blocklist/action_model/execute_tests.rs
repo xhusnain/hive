@@ -239,9 +239,9 @@ mod hooks {
     use ai::hooks::{APPROVAL_UNAVAILABLE_PREFIX, HookBoundary, HookNoticeKind, HookRegistry};
     use ai_types::AIConversationId;
     use parking_lot::FairMutex;
-    use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-    use warp_multi_agent_api::{self as api};
-    use warpui::{App, ModelHandle, SingletonEntity as _};
+    use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+    use hive_multi_agent_api::{self as api};
+    use hiveui::{App, ModelHandle, SingletonEntity as _};
 
     use super::super::{
         BlocklistAIActionExecutor, BlocklistAIActionExecutorEvent, NotExecutedReason,
@@ -588,7 +588,7 @@ mod hooks {
     }
 
     #[test]
-    fn allow_and_no_opinion_leave_warps_own_decision_in_place() {
+    fn allow_and_no_opinion_leave_hives_own_decision_in_place() {
         App::test((), |mut app| async move {
             let harness = hook_test_app(&mut app);
             let (executor, events) = build_executor(&mut app, &harness);
@@ -630,7 +630,7 @@ mod hooks {
                     .install_bindings(vec![allow_shell, silent_all], ctx)
             });
 
-            // Allow on an action Warp would not auto-run: Warp still asks.
+            // Allow on an action Hive would not auto-run: Hive still asks.
             let shell = shell_action("id-shell", "ls");
             let first = try_execute(&mut app, &executor, &shell, harness.conversation_id, false);
             assert_eq!(reason_of(&first), Some(NotExecutedReason::WaitingOnHooks));
@@ -639,7 +639,7 @@ mod hooks {
             let second = try_execute(&mut app, &executor, &shell, harness.conversation_id, false);
             assert_eq!(reason_of(&second), shell_baseline);
 
-            // The same cached verdict with user approval: Warp runs it, as it would without hooks.
+            // The same cached verdict with user approval: Hive runs it, as it would without hooks.
             let third = try_execute(&mut app, &executor, &shell, harness.conversation_id, true);
             assert!(matches!(third, TryExecuteResult::ExecutedAsync));
             assert_eq!(
@@ -648,7 +648,7 @@ mod hooks {
                 "both bindings ran once; the verdict was reused afterwards"
             );
 
-            // No opinion on an action Warp auto-runs: it runs.
+            // No opinion on an action Hive auto-runs: it runs.
             let init = init_project_action("id-init");
             let first = try_execute(&mut app, &executor, &init, harness.conversation_id, false);
             assert_eq!(reason_of(&first), Some(NotExecutedReason::WaitingOnHooks));
@@ -699,7 +699,7 @@ mod hooks {
             app.update(|ctx| harness.hooks.install_bindings(vec![binding], ctx));
             let (executor, events) = build_executor(&mut app, &harness);
 
-            // Warp would run project initialization on its own; the hook holds it for the user.
+            // Hive would run project initialization on its own; the hook holds it for the user.
             let init = init_project_action("id-init");
             let held = execute_through_hooks(
                 &mut app,
@@ -827,7 +827,7 @@ mod hooks {
         use ai::hooks::test_util::worker_source;
         use ai::hooks::{HookRegistry, HookSourceKind, HookSourcePolicy, load_explicit_sources};
         use tempfile::TempDir;
-        use warpui::{App, SingletonEntity};
+        use hiveui::{App, SingletonEntity};
 
         use super::super::super::{NotExecutedReason, TryExecuteResult};
         use super::{build_executor, reason_of, shapes, try_execute};
@@ -907,7 +907,7 @@ mod hooks {
 }
 
 mod path_shell_quoting {
-    use warp_terminal::shell::ShellType;
+    use hive_terminal::shell::ShellType;
 
     use super::super::{build_is_file_path_command, build_is_git_repository_command};
 
@@ -921,9 +921,9 @@ mod path_shell_quoting {
     #[test]
     fn is_file_path_neutralizes_posix_substitutions() {
         let command =
-            build_is_file_path_command("/tmp/x$(touch /tmp/warp-poc)`id`", ShellType::Bash);
+            build_is_file_path_command("/tmp/x$(touch /tmp/hive-poc)`id`", ShellType::Bash);
 
-        assert_eq!(command, "test -f '/tmp/x$(touch /tmp/warp-poc)`id`'");
+        assert_eq!(command, "test -f '/tmp/x$(touch /tmp/hive-poc)`id`'");
     }
 
     #[test]

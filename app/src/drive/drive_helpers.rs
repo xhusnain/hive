@@ -1,7 +1,7 @@
-use warp_server_auth::AuthStateProvider;
-use warp_server_auth::auth_state::AuthState;
-use warp_server_auth::user::PersonalObjectLimits;
-use warpui::{AppContext, SingletonEntity};
+use hive_server_auth::AuthStateProvider;
+use hive_server_auth::auth_state::AuthState;
+use hive_server_auth::user::PersonalObjectLimits;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::auth::auth_manager::AuthManager;
 use crate::cloud_object::Space;

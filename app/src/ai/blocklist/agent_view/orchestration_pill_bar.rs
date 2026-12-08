@@ -10,18 +10,18 @@ use std::hash::{Hash, Hasher};
 use ai_types::AIConversationId;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_cli::agent::Harness;
-use warp_core::channel::ChannelState;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::blend::Blend;
-use warp_core::ui::color::coloru_with_opacity;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{Fill, WarpTheme};
-use warp_features::FeatureFlag;
-use warpui::elements::new_scrollable::{NewScrollable, ScrollableAppearance, SingleAxisConfig};
-use warpui::elements::{
+use hive_cli::agent::Harness;
+use hive_core::channel::ChannelState;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::blend::Blend;
+use hive_core::ui::color::coloru_with_opacity;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{Fill, HiveTheme};
+use hive_features::FeatureFlag;
+use hiveui::elements::new_scrollable::{NewScrollable, ScrollableAppearance, SingleAxisConfig};
+use hiveui::elements::{
     Align, AnchorPair, ChildAnchor, ChildView, ClippedScrollStateHandle, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, DEFAULT_UI_LINE_HEIGHT_RATIO, Element, Empty,
     Fill as ElementFill, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
@@ -29,12 +29,12 @@ use warpui::elements::{
     PositionedElementOffsetBounds, PositioningAxis, Radius, SavePosition, ScrollbarWidth, Stack,
     Text, XAxisAnchor, YAxisAnchor,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::{Cursor, LineStyle};
-use warpui::text_layout::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::{Cursor, LineStyle};
+use hiveui::text_layout::{
     ClipConfig, ClipDirection, ClipStyle, DEFAULT_TOP_BOTTOM_RATIO, StyleAndFont, TextStyle,
 };
-use warpui::{
+use hiveui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -102,7 +102,7 @@ const PILL_BAR_SCROLLBAR_GAP: f32 = 1.;
 const PILL_BAR_SCROLLBAR_GUTTER: f32 = PILL_BAR_SCROLLBAR_GAP + PILL_BAR_SCROLLBAR_WIDTH + 2.;
 
 /// Stable palette used to color child agent avatars deterministically by name.
-fn pill_palette(theme: &WarpTheme) -> [ColorU; 6] {
+fn pill_palette(theme: &HiveTheme) -> [ColorU; 6] {
     [
         theme.ansi_fg_blue(),
         theme.ansi_fg_magenta(),
@@ -113,7 +113,7 @@ fn pill_palette(theme: &WarpTheme) -> [ColorU; 6] {
     ]
 }
 
-pub(crate) fn pill_avatar_color(name: &str, theme: &WarpTheme) -> ColorU {
+pub(crate) fn pill_avatar_color(name: &str, theme: &HiveTheme) -> ColorU {
     let palette = pill_palette(theme);
     let mut hasher = DefaultHasher::new();
     name.hash(&mut hasher);
@@ -133,7 +133,7 @@ pub(crate) fn pill_initial(name: &str) -> char {
 /// surfaces.
 pub(crate) fn render_orchestrator_avatar_disc(
     size: f32,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     render_avatar_disc(
@@ -150,7 +150,7 @@ pub(crate) fn render_orchestrator_avatar_disc(
 pub(crate) fn render_agent_avatar_disc(
     name: &str,
     size: f32,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     render_avatar_disc(
@@ -1517,7 +1517,7 @@ fn render_hover_card(
     //
     // Use `dirs::home_dir()` (cross-platform: `$HOME` on unix,
     // `%USERPROFILE%` on Windows) to find the home prefix, then defer to
-    // the shared `warp_util::path::user_friendly_path` helper so the cwd
+    // the shared `hive_util::path::user_friendly_path` helper so the cwd
     // displays as `~/foo` regardless of OS — and matches the same
     // tilde-substitution behaviour used by the tab title, prompt header,
     // and pwd chip.
@@ -1529,7 +1529,7 @@ fn render_hover_card(
         .filter(|s| !s.is_empty())
         .map(|cwd| {
             Text::new(
-                warp_util::path::user_friendly_path(&cwd, home_dir_str).into_owned(),
+                hive_util::path::user_friendly_path(&cwd, home_dir_str).into_owned(),
                 appearance.ui_font_family(),
                 appearance.monospace_font_size() - 1.,
             )
@@ -1656,7 +1656,7 @@ fn render_hover_card(
         .with_padding_top(HOVER_CARD_VERTICAL_PADDING)
         .with_padding_bottom(HOVER_CARD_VERTICAL_PADDING)
         .with_background(bg)
-        .with_border(warpui::elements::Border::all(1.).with_border_fill(outline))
+        .with_border(hiveui::elements::Border::all(1.).with_border_fill(outline))
         .with_corner_radius(CornerRadius::with_all(Radius::Pixels(8.)))
         .finish();
 
@@ -1674,11 +1674,11 @@ fn render_hover_card(
 /// the card and the side panel can't drift.
 fn render_status_badge(
     status: &ConversationStatus,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let (icon, color) = status.status_icon_and_color(theme, StatusColorStyle::Standard);
-    let icon_el = ConstrainedBox::new(icon.to_warpui_icon(color.into()).finish())
+    let icon_el = ConstrainedBox::new(icon.to_hiveui_icon(color.into()).finish())
         .with_width(12.)
         .with_height(12.)
         .finish();
@@ -1729,10 +1729,10 @@ fn render_chip(
     label: String,
     icon_color: ColorU,
     text_color: ColorU,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
-    let icon_el = ConstrainedBox::new(icon.to_warpui_icon(icon_color.into()).finish())
+    let icon_el = ConstrainedBox::new(icon.to_hiveui_icon(icon_color.into()).finish())
         .with_width(12.)
         .with_height(12.)
         .finish();
@@ -1820,7 +1820,7 @@ fn render_breadcrumb_pill(
             pill_rest_bg
         };
         let chevron =
-            ConstrainedBox::new(Icon::ChevronLeft.to_warpui_icon(text_color.into()).finish())
+            ConstrainedBox::new(Icon::ChevronLeft.to_hiveui_icon(text_color.into()).finish())
                 .with_width(PILL_ICON_SIZE)
                 .with_height(PILL_ICON_SIZE)
                 .finish();
@@ -1891,7 +1891,7 @@ fn subtree_rollup_badge_slot_width(
 /// child's subtree, tinted with the subtree's aggregated status color.
 fn render_subtree_rollup_badge(
     rollup: &LoadedSubtreeRollup,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let (_, color) = rollup
@@ -1963,7 +1963,7 @@ fn render_pin_button(
         Icon::Pin
     };
     let button = Hoverable::new(mouse_state, move |hover_state| {
-        let glyph = ConstrainedBox::new(icon.to_warpui_icon(icon_color.into()).finish())
+        let glyph = ConstrainedBox::new(icon.to_hiveui_icon(icon_color.into()).finish())
             .with_width(glyph_size)
             .with_height(glyph_size)
             .finish();
@@ -1996,7 +1996,7 @@ fn render_pill(
     overflow_mouse_state: MouseStateHandle,
     pin_button_mouse_state: MouseStateHandle,
     menu_is_open_for_this: bool,
-    self_terminal_view_id: warpui::EntityId,
+    self_terminal_view_id: hiveui::EntityId,
     app: &AppContext,
 ) -> Box<dyn Element> {
     let appearance = Appearance::as_ref(app);
@@ -2041,7 +2041,7 @@ fn render_pill(
     let pill_text_color = internal_colors::fg_overlay_6(theme).into_solid();
 
     // `Hoverable::new`'s build closure is `FnOnce` (see
-    // `crates/warpui_core/src/elements/hoverable.rs`). We can therefore move
+    // `crates/hiveui_core/src/elements/hoverable.rs`). We can therefore move
     // `label` into the closure by value rather than cloning it on every
     // build.
     let pill_body = Hoverable::new(mouse_state, move |hover_state| {
@@ -2314,7 +2314,7 @@ fn render_overflow_button(
     mouse_state: MouseStateHandle,
     conversation_id: AIConversationId,
     text_color: Fill,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
 ) -> Box<dyn Element> {
     let button = Hoverable::new(mouse_state, move |hover_state| {
         // The button's own surface gets a subtle filled background when
@@ -2325,7 +2325,7 @@ fn render_overflow_button(
         } else {
             None
         };
-        let icon = ConstrainedBox::new(Icon::DotsVertical.to_warpui_icon(text_color).finish())
+        let icon = ConstrainedBox::new(Icon::DotsVertical.to_hiveui_icon(text_color).finish())
             .with_width(PILL_ICON_SIZE)
             .with_height(PILL_ICON_SIZE)
             .finish();
@@ -2439,7 +2439,7 @@ fn render_avatar_lockup_box(disc: Box<dyn Element>) -> Box<dyn Element> {
 fn render_pill_avatar(
     avatar_color: ColorU,
     glyph: AvatarGlyph,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     render_avatar_slot(render_avatar_lockup_box(render_avatar_disc(
@@ -2480,7 +2480,7 @@ fn render_avatar_with_status_overlay(
     status: ConversationStatus,
     is_remote_child: bool,
     pill_background: ColorU,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let avatar = render_avatar_lockup_box(render_avatar_disc(
@@ -2515,7 +2515,7 @@ fn render_avatar_disc(
     avatar_color: ColorU,
     glyph: AvatarGlyph,
     size: f32,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let disc = ConstrainedBox::new(
@@ -2545,7 +2545,7 @@ fn render_avatar_disc(
                 .finish()
         }
         AvatarGlyph::Icon(icon) => {
-            ConstrainedBox::new(icon.to_warpui_icon(theme.background()).finish())
+            ConstrainedBox::new(icon.to_hiveui_icon(theme.background()).finish())
                 .with_width(glyph_size)
                 .with_height(glyph_size)
                 .finish()
@@ -2593,7 +2593,7 @@ const CRUMB_HORIZONTAL_PADDING: f32 = 6.;
 /// `parent_crumb_mouse_state` must be a `MouseStateHandle` owned by the caller
 /// (e.g. on a TerminalView field) so hover and click events persist across
 /// renders. Inline `MouseStateHandle::default()` would zero state every frame
-/// and silently break clicks (per the WarpUI mouse-state guidance).
+/// and silently break clicks (per the HiveUI mouse-state guidance).
 pub fn render_orchestration_breadcrumbs(
     agent_view_controller: &AgentViewController,
     parent_crumb_mouse_state: MouseStateHandle,
@@ -2658,7 +2658,7 @@ pub fn render_orchestration_breadcrumbs(
         .unwrap_or("Agent");
     let child_label = child_name.to_string();
 
-    // Parent crumb uses the Warp logo on a neutral disc to match the
+    // Parent crumb uses the Hive logo on a neutral disc to match the
     // orchestrator pill in the pill bar.
     let parent_spec = CrumbSpec {
         conversation_id: parent_id,
@@ -2681,7 +2681,7 @@ pub fn render_orchestration_breadcrumbs(
     let chevron_color = internal_colors::text_sub(theme, theme.background());
     let chevron = ConstrainedBox::new(
         Icon::ChevronRight
-            .to_warpui_icon(chevron_color.into())
+            .to_hiveui_icon(chevron_color.into())
             .finish(),
     )
     .with_width(16.)
@@ -2760,7 +2760,7 @@ fn render_crumb(
     spec: CrumbSpec,
     mouse_state: Option<MouseStateHandle>,
     self_terminal_view_id: EntityId,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let conversation_id = spec.conversation_id;
@@ -2869,7 +2869,7 @@ fn build_crumb_inner(
     avatar_glyph: AvatarGlyph,
     is_active: bool,
     is_hovered: bool,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let text_color = if is_active || is_hovered {

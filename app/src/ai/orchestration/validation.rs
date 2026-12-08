@@ -1,8 +1,8 @@
 //! Frontend-neutral validation predicates for orchestration edit flows.
 
 use ai::agent::action::RunAgentsExecutionMode;
-use warp_cli::agent::Harness;
-use warpui::{AppContext, SingletonEntity as _};
+use hive_cli::agent::Harness;
+use hiveui::{AppContext, SingletonEntity as _};
 
 use super::config_state::{AuthSecretSelection, OrchestrationConfigState};
 use crate::ai::auth_secret_types::auth_secret_types_for_harness;
@@ -10,7 +10,7 @@ use crate::ai::harness_availability::HarnessAvailabilityModel;
 use crate::ai::local_harness_setup::{
     LocalHarnessSetupState, local_harness_is_product_enabled, local_harness_setup_state,
 };
-use crate::ai::orchestration::providers::ORCHESTRATION_WARP_WORKER_HOST;
+use crate::ai::orchestration::providers::ORCHESTRATION_HIVE_WORKER_HOST;
 
 /// Whether a harness's local setup allows selecting it: always true for
 /// Cloud, otherwise requires the local CLI to be installed and the
@@ -109,7 +109,7 @@ pub fn accept_disabled_reason_with_auth(
     None
 }
 
-/// Soft recommendation copy shown when a Warp-hosted Cloud run has no
+/// Soft recommendation copy shown when a Hive-hosted Cloud run has no
 /// environment selected. `None` when not applicable.
 pub fn empty_env_recommendation_message(
     execution_mode: &RunAgentsExecutionMode,
@@ -126,7 +126,7 @@ pub fn empty_env_recommendation_message(
     if !environment_id.trim().is_empty() {
         return None;
     }
-    if !worker_host.eq_ignore_ascii_case(ORCHESTRATION_WARP_WORKER_HOST) {
+    if !worker_host.eq_ignore_ascii_case(ORCHESTRATION_HIVE_WORKER_HOST) {
         return None;
     }
     Some(if has_visible_environment {

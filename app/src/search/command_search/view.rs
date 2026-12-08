@@ -7,24 +7,24 @@ use itertools::Itertools;
 use lazy_static::lazy_static;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::ui::appearance::Appearance;
-use warp_core::{SessionId, send_telemetry_from_ctx};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::QueryFilter;
-use warp_search_core::mixer::AddAsyncSourceOptions;
-use warp_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
-use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::{SessionId, send_telemetry_from_ctx};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::QueryFilter;
+use hive_search_core::mixer::AddAsyncSourceOptions;
+use hive_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
+use hiveui::accessibility::{AccessibilityContent, HiveA11yRole};
+use hiveui::elements::{
     Align, AnchorPair, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Dismiss, Fill, Flex, OffsetPositioning, OffsetType, ParentElement, ParentOffsetBounds,
     PositionedElementOffsetBounds, PositioningAxis, Radius, Resizable, ResizableStateHandle,
     SavePosition, ScrollStateHandle, Scrollable, ScrollableElement, Shrinkable, Stack, UniformList,
     UniformListState, XAxisAnchor, YAxisAnchor, resizable_state_handle,
 };
-use warpui::presenter::ChildView;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
@@ -35,7 +35,7 @@ use super::history::history_data_source_for_session;
 use super::workflows::{WorkflowsDataSource, cloud_workflows_data_source};
 use super::zero_state::{CommandSearchZeroStateEvent, CommandSearchZeroStateView};
 use crate::completer::SessionContext;
-use crate::drive::settings::WarpDriveSettings;
+use crate::drive::settings::HiveDriveSettings;
 use crate::search::command_search::searcher::{CommandSearchItemAction, CommandSearchMixer};
 use crate::search::search_bar::{SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering};
 use crate::server::telemetry::TelemetryEvent;
@@ -207,7 +207,7 @@ impl CommandSearchView {
             // Add data sources in lowest->highest priority order.  If results from two
             // data sources produce the same ranking score, the data source added first
             // will show up higher in the list (i.e.: further away from the input).
-            if WarpDriveSettings::is_warp_drive_enabled(ctx) {
+            if HiveDriveSettings::is_hive_drive_enabled(ctx) {
                 mixer.add_sync_source(
                     WorkflowsDataSource::new(session_context.as_ref(), ctx),
                     HashSet::from([QueryFilter::Workflows]),
@@ -455,7 +455,7 @@ impl CommandSearchView {
             ctx.emit_a11y_content(AccessibilityContent::new(
                 a11y_content,
                 a11y_help_content,
-                WarpA11yRole::UserAction,
+                HiveA11yRole::UserAction,
             ));
 
             // Recompute the result index - the incoming index is the index in the
@@ -513,7 +513,7 @@ impl CommandSearchView {
             .build()
             .finish();
         let row = Flex::row()
-            .with_main_axis_size(warpui::elements::MainAxisSize::Max)
+            .with_main_axis_size(hiveui::elements::MainAxisSize::Max)
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_child(Shrinkable::new(1., text).finish());
 
@@ -542,7 +542,7 @@ impl CommandSearchView {
 
         Container::new(
             Flex::row()
-                .with_main_axis_size(warpui::elements::MainAxisSize::Max)
+                .with_main_axis_size(hiveui::elements::MainAxisSize::Max)
                 .with_cross_axis_alignment(CrossAxisAlignment::Center)
                 .with_child(Shrinkable::new(1., text).finish())
                 .finish(),
@@ -782,11 +782,11 @@ impl View for CommandSearchView {
         Some(AccessibilityContent::new(
             "Command Search".to_owned(),
             "Search your history, workflows, and more.  Use the Up and Down arrows to browse search results after typing.  Press Enter to accept a selected result, inserting it into the terminal input.  Press Escape to close.".to_owned(),
-            WarpA11yRole::MenuRole,
+            HiveA11yRole::MenuRole,
         ))
     }
 
-    fn render(&self, app: &AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, app: &AppContext) -> Box<dyn hiveui::Element> {
         let appearance = Appearance::as_ref(app);
         let mixer = self.mixer.as_ref(app);
 
@@ -904,9 +904,9 @@ impl CommandSearchView {
 pub mod styles {
     use lazy_static::lazy_static;
     use pathfinder_color::ColorU;
-    use warp_core::ui::appearance::Appearance;
-    use warp_core::ui::theme::Fill;
-    use warpui::elements::{Border, DropShadow, ScrollbarWidth};
+    use hive_core::ui::appearance::Appearance;
+    use hive_core::ui::theme::Fill;
+    use hiveui::elements::{Border, DropShadow, ScrollbarWidth};
 
     pub const CORNER_RADIUS: f32 = 8.;
     pub const VIEW_WIDTH: f32 = 700.;

@@ -2,17 +2,17 @@ pub mod feature_section;
 pub use feature_section::FeatureSectionView;
 pub mod content_section;
 pub use content_section::ContentSectionView;
-use warp_features::FeatureFlag;
+use hive_features::FeatureFlag;
 pub mod changelog_section;
 pub use changelog_section::ChangelogSectionView;
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     Align, Border, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Hoverable, Icon,
     MouseStateHandle, ParentElement, ScrollbarWidth, Shrinkable,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, ViewContext, ViewHandle};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, ViewContext, ViewHandle};
 
 use crate::resource_center::TipAction;
 use crate::resource_center::section_views::feature_section::FeatureSection;

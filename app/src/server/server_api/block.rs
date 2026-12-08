@@ -6,15 +6,15 @@ use chrono::Utc;
 use cynic::{MutationBuilder, QueryBuilder};
 #[cfg(test)]
 use mockall::automock;
-use warp_core::channel::{Channel, ChannelState};
-use warp_graphql::client::{get_request_context, get_user_facing_error_message};
-use warp_graphql::mutations::share_block::{
+use hive_core::channel::{Channel, ChannelState};
+use hive_graphql::client::{get_request_context, get_user_facing_error_message};
+use hive_graphql::mutations::share_block::{
     BlockInput, ShareBlock, ShareBlockResult, ShareBlockVariables,
 };
-use warp_graphql::mutations::unshare_block::{
+use hive_graphql::mutations::unshare_block::{
     UnshareBlock, UnshareBlockInput, UnshareBlockResult, UnshareBlockVariables,
 };
-use warp_graphql::queries::get_blocks_for_user::{
+use hive_graphql::queries::get_blocks_for_user::{
     Block as GqlBlock, GetBlocksForUser, GetBlocksForUserVariables,
 };
 
@@ -124,7 +124,7 @@ impl BlockClient for ServerApi {
         let response = self.send_graphql_request(operation, None).await?;
 
         match response.user {
-            warp_graphql::queries::get_blocks_for_user::UserResult::UserOutput(user_output) => {
+            hive_graphql::queries::get_blocks_for_user::UserResult::UserOutput(user_output) => {
                 Ok(user_output
                     .user
                     .blocks
@@ -132,7 +132,7 @@ impl BlockClient for ServerApi {
                     .filter_map(|block| block.try_into().ok())
                     .collect())
             }
-            warp_graphql::queries::get_blocks_for_user::UserResult::Unknown => {
+            hive_graphql::queries::get_blocks_for_user::UserResult::Unknown => {
                 Err(anyhow!("Unable to fetch blocks"))
             }
         }

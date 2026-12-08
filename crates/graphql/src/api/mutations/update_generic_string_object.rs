@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::error::UserFacingError;
 use crate::generic_string_object::GenericStringObject;

@@ -1,4 +1,4 @@
-use warp_graphql::queries::execution_config::{
+use hive_graphql::queries::execution_config::{
     ExecutionRepositoryRef, FactoryBranchExecutionConfig, SessionSharingAccessLevel,
     SessionSharingSubjectType,
 };

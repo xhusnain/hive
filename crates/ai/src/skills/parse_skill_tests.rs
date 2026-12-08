@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use tempfile::TempDir;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::*;
 

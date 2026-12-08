@@ -7,8 +7,8 @@ use std::time::Duration;
 use chrono::Utc;
 use futures::executor::block_on;
 use serde_json::{Value, json};
-use warp_cli::agent::HarnessTransport;
-use warpui::r#async::executor::Background;
+use hive_cli::agent::HarnessTransport;
+use hiveui::r#async::executor::Background;
 
 use super::{AcpActionEvent, OzRunTimelineEvent, SetupClientEventReporter, SetupScope, SetupStep};
 use crate::server::server_api::ai::MockAIClient;
@@ -16,7 +16,7 @@ use crate::server::server_api::ai::MockAIClient;
 /// Expected scope classification for every setup step.
 const EXPECTED: &[(SetupStep, SetupScope)] = &[
     (SetupStep::TeamMetadataRefresh, SetupScope::Agent),
-    (SetupStep::WarpDriveSync, SetupScope::Agent),
+    (SetupStep::HiveDriveSync, SetupScope::Agent),
     (SetupStep::AgentCredentialsFetch, SetupScope::Agent),
     (SetupStep::EnvironmentResolution, SetupScope::Agent),
     (SetupStep::SkillRepoClone, SetupScope::Agent),

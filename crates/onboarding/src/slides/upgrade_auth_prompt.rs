@@ -1,12 +1,12 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warpui_core::Element;
-use warpui_core::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hiveui_core::Element;
+use hiveui_core::elements::{
     Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle,
     ParentElement,
 };
-use warpui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
-use warpui_core::ui_components::link::OnClickFn;
+use hiveui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
+use hiveui_core::ui_components::link::OnClickFn;
 
 pub(super) fn render_upgrade_auth_prompt_bar(
     appearance: &Appearance,
@@ -22,7 +22,7 @@ pub(super) fn render_upgrade_auth_prompt_bar(
     let theme = appearance.theme();
     let bar_bg = theme.surface_1();
     let bar_bg_solid = bar_bg.into_solid();
-    let text_color = warp_core::ui::theme::color::internal_colors::text_sub(theme, bar_bg_solid);
+    let text_color = hive_core::ui::theme::color::internal_colors::text_sub(theme, bar_bg_solid);
     let ui_builder = appearance.ui_builder();
 
     let text_styles = UiComponentStyles {
@@ -36,7 +36,7 @@ pub(super) fn render_upgrade_auth_prompt_bar(
     };
 
     let icon = ConstrainedBox::new(Box::new(
-        Icon::AlertCircle.to_warpui_icon(text_color.into()),
+        Icon::AlertCircle.to_hiveui_icon(text_color.into()),
     ))
     .with_width(ICON_SIZE)
     .with_height(ICON_SIZE)
@@ -108,7 +108,7 @@ pub(super) fn render_upgrade_auth_prompt_bar(
         Container::new(row)
             .with_background(bar_bg)
             .with_border(Border::top(1.).with_border_color(
-                warp_core::ui::theme::color::internal_colors::neutral_4(theme),
+                hive_core::ui::theme::color::internal_colors::neutral_4(theme),
             ))
             .with_horizontal_padding(16.)
             .finish(),

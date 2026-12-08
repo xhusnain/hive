@@ -1,5 +1,5 @@
 [package]
-authors = ["Warp Team <dev@warp.dev>"]
+authors = ["Hive contributors"]
 edition = "2024"
 name = "secret_redaction"
 publish.workspace = true
@@ -14,5 +14,5 @@ regex.workspace = true
 regex-automata.workspace = true
 regex_dfas.workspace = true
 string-offset.workspace = true
-warp_core.workspace = true
-warp_errors.workspace = true
+hive_core.workspace = true
+hive_errors.workspace = true

@@ -1,7 +1,7 @@
 use cloud_objects::cloud_object::{GenericCloudObject, Revision};
 use cloud_objects::ids::{HashableId, ServerId, SyncId, ToServerId};
-use warpui::async_assert;
-use warpui::integration::AssertionCallback;
+use hiveui::async_assert;
+use hiveui::integration::AssertionCallback;
 
 use crate::cloud_object::CloudModelType;
 use crate::cloud_object::model::persistence::CloudModel;

@@ -1,6 +1,6 @@
-use warpui_core::assets::asset_cache::{AssetCache, AssetSource, AssetState};
-use warpui_core::image_cache::ImageType;
-use warpui_core::{App, SingletonEntity};
+use hiveui_core::assets::asset_cache::{AssetCache, AssetSource, AssetState};
+use hiveui_core::image_cache::ImageType;
+use hiveui_core::{App, SingletonEntity};
 
 use super::*;
 use crate::render::layout::TextLayout;

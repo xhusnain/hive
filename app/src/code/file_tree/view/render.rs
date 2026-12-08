@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warpui::elements::{DraggableState, MouseStateHandle};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hiveui::elements::{DraggableState, MouseStateHandle};
 
 use super::FileTreeItem;
 use crate::code::icon_from_file_path;

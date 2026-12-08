@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use ai_types::AIConversationId;
 use itertools::Itertools;
-use warpui::{AppContext, ModelContext, ModelHandle, SingletonEntity};
+use hiveui::{AppContext, ModelContext, ModelHandle, SingletonEntity};
 
 use super::BlocklistAIController;
 use super::response_stream::{ResponseStream, ResponseStreamId};

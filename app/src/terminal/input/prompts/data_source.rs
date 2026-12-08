@@ -2,22 +2,22 @@ use cloud_object_models::CloudWorkflow;
 use cloud_objects::ids::SyncId;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
-use warp_search_core::item::SearchItem;
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::{ConstrainedBox, Container, Highlight, Text};
-use warpui::fonts::{Properties, Weight};
-use warpui::text_layout::ClipConfig;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
+use hive_search_core::item::SearchItem;
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::{ConstrainedBox, Container, Highlight, Text};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::text_layout::ClipConfig;
+use hiveui::{
     AppContext, Element, Entity, ModelContext, ModelHandle, SingletonEntity as _, WindowId,
 };
 
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::search::command_palette::warp_drive;
+use crate::search::command_palette::hive_drive;
 use crate::terminal::input::inline_menu::{
     InlineMenuAction, InlineMenuMessageArgs, InlineMenuType, default_navigation_message_items,
     styles as inline_styles,
@@ -39,7 +39,7 @@ impl InlineMenuAction for AcceptPrompt {
 }
 
 pub struct PromptsMenuDataSource {
-    warp_drive_data_source: ModelHandle<warp_drive::DataSource>,
+    hive_drive_data_source: ModelHandle<hive_drive::DataSource>,
     window_id: WindowId,
 }
 
@@ -49,16 +49,16 @@ impl PromptsMenuDataSource {
         // currently its implementation is not well-setup for async use.
         //
         // TODO(zachbai): Revert to full-text search and make this an `AsyncDataSource`.
-        let warp_drive_data_source =
-            ctx.add_model(|ctx| warp_drive::DataSource::new_fuzzy(window_id, ctx));
+        let hive_drive_data_source =
+            ctx.add_model(|ctx| hive_drive::DataSource::new_fuzzy(window_id, ctx));
         Self {
-            warp_drive_data_source,
+            hive_drive_data_source,
             window_id,
         }
     }
 
     /// The short-query paths read the cloud model directly instead of going through
-    /// `warp_drive_data_source`, so they restrict it to the window's spaces themselves.
+    /// `hive_drive_data_source`, so they restrict it to the window's spaces themselves.
     fn prompts_in_window<'a>(
         &self,
         app: &'a AppContext,
@@ -107,7 +107,7 @@ impl SyncDataSource for PromptsMenuDataSource {
                 .collect());
         }
 
-        self.warp_drive_data_source
+        self.hive_drive_data_source
             .as_ref(app)
             .search_workflows(query, true, false, app)
             .map(|results| {
@@ -181,7 +181,7 @@ impl SearchItem for PromptSearchItem {
         let icon_color = inline_styles::icon_color(appearance);
         let icon_size = inline_styles::font_size(appearance);
 
-        let icon = Icon::Prompt.to_warpui_icon(icon_color).finish();
+        let icon = Icon::Prompt.to_hiveui_icon(icon_color).finish();
 
         Container::new(
             ConstrainedBox::new(icon)
@@ -226,7 +226,7 @@ impl SearchItem for PromptSearchItem {
         &self,
         highlight_state: ItemHighlightState,
         appearance: &Appearance,
-    ) -> Option<warp_core::ui::theme::Fill> {
+    ) -> Option<hive_core::ui::theme::Fill> {
         inline_styles::item_background(highlight_state, appearance)
     }
 

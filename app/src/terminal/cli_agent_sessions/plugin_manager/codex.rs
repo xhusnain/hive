@@ -5,8 +5,8 @@ use std::{env, fs, io};
 
 use async_trait::async_trait;
 use serde_json::Value;
-use warp_features::FeatureFlag;
-use warp_terminal::shell::ShellType;
+use hive_features::FeatureFlag;
+use hive_terminal::shell::ShellType;
 
 use super::{
     CliAgentPluginManager, PluginInstallError, PluginInstructionStep, PluginInstructions,
@@ -63,7 +63,7 @@ impl CodexPluginManager {
     async fn ensure_marketplace(&self, log: &mut String) -> Result<(), PluginInstallError> {
         match codex_home_dir()
             .ok()
-            .and_then(|dir| codex_warp_marketplace_config(&dir))
+            .and_then(|dir| codex_hive_marketplace_config(&dir))
         {
             Some(config) if config.is_git() => {
                 self.run_logged(&["plugin", "marketplace", "upgrade", MARKETPLACE_NAME], log)
@@ -109,7 +109,7 @@ impl CliAgentPluginManager for CodexPluginManager {
         let Ok(codex_dir) = codex_home_dir() else {
             return false;
         };
-        if codex_warp_marketplace_config(&codex_dir).is_some_and(|config| !config.is_git()) {
+        if codex_hive_marketplace_config(&codex_dir).is_some_and(|config| !config.is_git()) {
             return false;
         }
         plugin_needs_update(&codex_dir, PLUGIN_NAME, PLUGIN_KEY, MINIMUM_PLUGIN_VERSION)
@@ -132,7 +132,7 @@ impl CliAgentPluginManager for CodexPluginManager {
         let Ok(codex_dir) = codex_home_dir() else {
             return false;
         };
-        if codex_warp_marketplace_config(&codex_dir).is_some_and(|config| !config.is_git()) {
+        if codex_hive_marketplace_config(&codex_dir).is_some_and(|config| !config.is_git()) {
             return false;
         }
         plugin_needs_update(
@@ -147,7 +147,7 @@ impl CliAgentPluginManager for CodexPluginManager {
         let Ok(codex_dir) = codex_home_dir() else {
             return false;
         };
-        codex_warp_marketplace_config(&codex_dir).is_some_and(|config| !config.is_git())
+        codex_hive_marketplace_config(&codex_dir).is_some_and(|config| !config.is_git())
     }
 
     async fn install(&self) -> Result<(), PluginInstallError> {
@@ -371,7 +371,7 @@ fn check_plugin_enabled(codex_dir: &Path, plugin_key: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// Reads the latest cached Warp plugin version, if present.
+/// Reads the latest cached Hive plugin version, if present.
 fn installed_version(codex_dir: &Path) -> Option<String> {
     installed_plugin_version(codex_dir, PLUGIN_NAME)
 }
@@ -438,22 +438,22 @@ fn plugin_needs_update(
     }
 }
 
-struct CodexWarpMarketplaceConfig {
+struct CodexHiveMarketplaceConfig {
     source_type: Option<String>,
 }
 
-impl CodexWarpMarketplaceConfig {
+impl CodexHiveMarketplaceConfig {
     fn is_git(&self) -> bool {
         self.source_type.as_deref() == Some("git")
     }
 }
 
-fn codex_warp_marketplace_config(codex_dir: &Path) -> Option<CodexWarpMarketplaceConfig> {
+fn codex_hive_marketplace_config(codex_dir: &Path) -> Option<CodexHiveMarketplaceConfig> {
     let config_path = codex_dir.join("config.toml");
     let contents = fs::read_to_string(config_path).ok()?;
     let parsed = contents.parse::<toml_edit::DocumentMut>().ok()?;
     let marketplace = parsed.get("marketplaces")?.get(MARKETPLACE_NAME)?;
-    Some(CodexWarpMarketplaceConfig {
+    Some(CodexHiveMarketplaceConfig {
         source_type: marketplace
             .get("source_type")
             .and_then(|source_type| source_type.as_str())

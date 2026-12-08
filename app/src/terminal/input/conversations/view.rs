@@ -3,11 +3,11 @@
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryFilter};
-use warp_search_core::mixer::SearchMixer;
-use warpui::elements::ChildView;
-use warpui::{Element, Entity, ModelHandle, SingletonEntity, View, ViewContext, ViewHandle};
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryFilter};
+use hive_search_core::mixer::SearchMixer;
+use hiveui::elements::ChildView;
+use hiveui::{Element, Entity, ModelHandle, SingletonEntity, View, ViewContext, ViewHandle};
 
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
 use crate::ai::agent_conversations_model::AgentConversationEntryId;
@@ -217,7 +217,7 @@ impl View for InlineConversationMenuView {
         "InlineConversationMenuView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
         ChildView::new(&self.menu_view).finish()
     }
 }

@@ -2,13 +2,13 @@ use std::sync::Arc;
 
 use ai::llm_id::LLMId;
 use itertools::Itertools;
-use warp_core::ui::Icon;
-use warpui::elements::{
+use hive_core::ui::Icon;
+use hiveui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, ParentElement, SavePosition, Shrinkable,
     Text,
 };
-use warpui::fonts::{Properties, Style};
-use warpui::{Action, AppContext, Element, SingletonEntity as _};
+use hiveui::fonts::{Properties, Style};
+use hiveui::{Action, AppContext, Element, SingletonEntity as _};
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::custom_model_routers::is_custom_router_id;
@@ -134,7 +134,7 @@ fn make_item_fields<A: Action + Clone>(
                 let icon_container = Container::new(
                     ConstrainedBox::new(
                         leading_icon
-                            .to_warpui_icon(appearance.theme().foreground())
+                            .to_hiveui_icon(appearance.theme().foreground())
                             .finish(),
                     )
                     .with_height(appearance.ui_font_size())
@@ -161,7 +161,7 @@ fn make_item_fields<A: Action + Clone>(
                 if let Some(icon) = trailing_credential_icon {
                     let credential_icon = Container::new(
                         ConstrainedBox::new(
-                            icon.to_warpui_icon(appearance.theme().disabled_ui_text_color())
+                            icon.to_hiveui_icon(appearance.theme().disabled_ui_text_color())
                                 .finish(),
                         )
                         .with_height(appearance.ui_font_size())

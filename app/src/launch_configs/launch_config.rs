@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use serde::{Deserialize, Deserializer, Serialize};
-use warp_core::ui::theme::AnsiColorIdentifier;
+use hive_core::ui::theme::AnsiColorIdentifier;
 
 use crate::app_state::{
     AppState, LeafContents, PaneNodeSnapshot, SplitDirection as StateSplitDirection,

@@ -5,9 +5,9 @@ use ai::agent::action_result::{AIAgentActionResultType, RecordingStarted, StartR
 use futures::FutureExt;
 use futures::future::BoxFuture;
 use uuid::Uuid;
-use warp_core::send_telemetry_from_ctx;
-use warp_features::FeatureFlag;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_core::send_telemetry_from_ctx;
+use hive_features::FeatureFlag;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::blocklist::action_model::RecordingTelemetryEvent;

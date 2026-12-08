@@ -29,8 +29,8 @@ use futures::channel::oneshot;
 use futures::future::AbortHandle;
 use instant::Instant;
 use parking_lot::Mutex;
-use warpui::r#async::Timer;
-use warpui::r#async::executor::Background;
+use hiveui::r#async::Timer;
+use hiveui::r#async::executor::Background;
 
 use super::super::claude_transcript::{ClaudeTranscriptEnvelope, rehydrate_claude_transcript};
 use super::super::codex_transcript::{CodexTranscriptEnvelope, rehydrate_codex_transcript};

@@ -8,18 +8,18 @@
 //!   error *and* the user has dismissed the workspace banner.
 //! * Otherwise, a plain bordered "Open settings file" button.
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::coloru_with_opacity;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::coloru_with_opacity;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{
     Border, Clipped, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Element, Empty, Expanded, Flex, Highlight, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, ScrollbarWidth, Text,
     Wrap,
 };
-use warpui::fonts::{FamilyId, Properties, Weight};
-use warpui::platform::Cursor;
+use hiveui::fonts::{FamilyId, Properties, Weight};
+use hiveui::platform::Cursor;
 
 use crate::WorkspaceAction;
 use crate::settings::SettingsFileError;
@@ -35,7 +35,7 @@ const OPEN_BUTTON_HEIGHT: f32 = 32.;
 const ALERT_ACTION_BUTTON_HEIGHT: f32 = 24.;
 /// Size of the leading icons (search-sm, code-02, alert-circle, oz).
 const FOOTER_ICON_SIZE: f32 = 16.;
-/// Size of the Warp Agent brand mark inside the "Fix with Agent" button. Matches the
+/// Size of the Hive Agent brand mark inside the "Fix with Agent" button. Matches the
 /// Figma spec and the workspace banner's secondary-button icon sizing.
 const ALERT_OZ_ICON_SIZE: f32 = 14.;
 /// Horizontal padding inside the "Open file" / "Fix with Agent" action buttons.
@@ -81,7 +81,7 @@ impl SettingsFooterKind {
 
 /// Per-render-persistent handles for the footer. The `MouseStateHandle`s
 /// back the three clickable surfaces and must be created once and reused
-/// across renders per `WARP.md`; the scroll state handle serves the same
+/// across renders per `HIVE.md`; the scroll state handle serves the same
 /// purpose for the error alert's scrollable text region.
 #[derive(Clone, Default)]
 pub struct SettingsFooterMouseStates {
@@ -108,7 +108,7 @@ pub fn render_open_settings_file_button(
     let ui_font_family = appearance.ui_font_family();
 
     Hoverable::new(mouse_state, move |state| {
-        let icon = ConstrainedBox::new(Icon::Code2.to_warpui_icon(text_fill).finish())
+        let icon = ConstrainedBox::new(Icon::Code2.to_hiveui_icon(text_fill).finish())
             .with_width(FOOTER_ICON_SIZE)
             .with_height(FOOTER_ICON_SIZE)
             .finish();
@@ -187,7 +187,7 @@ pub fn render_settings_error_alert(
 
     let alert_icon = ConstrainedBox::new(
         Icon::AlertCircle
-            .to_warpui_icon(Fill::Solid(text_color))
+            .to_hiveui_icon(Fill::Solid(text_color))
             .finish(),
     )
     .with_width(FOOTER_ICON_SIZE)
@@ -206,7 +206,7 @@ pub fn render_settings_error_alert(
     // action buttons below stay fixed and always actionable. Scrollbar thumb
     // colors are derived from `text_color` (which already contrasts against
     // the yellow alert background) so they remain visible in both themes.
-    // `ClippedScrollable` wants `warpui::elements::Fill` (not the theme
+    // `ClippedScrollable` wants `hiveui::elements::Fill` (not the theme
     // `Fill` used elsewhere in this file), so the three fills below are
     // fully qualified to avoid an import alias.
     let scrollable_text = ConstrainedBox::new(
@@ -214,9 +214,9 @@ pub fn render_settings_error_alert(
             mouse_states.alert_text_scroll_state.clone(),
             text_row,
             ScrollbarWidth::Auto,
-            warpui::elements::Fill::Solid(coloru_with_opacity(text_color, 30)),
-            warpui::elements::Fill::Solid(coloru_with_opacity(text_color, 60)),
-            warpui::elements::Fill::None,
+            hiveui::elements::Fill::Solid(coloru_with_opacity(text_color, 30)),
+            hiveui::elements::Fill::Solid(coloru_with_opacity(text_color, 60)),
+            hiveui::elements::Fill::None,
         )
         .finish(),
     )
@@ -333,7 +333,7 @@ fn render_alert_action_button(
         if let Some(icon) = icon {
             row.add_child(
                 Container::new(
-                    ConstrainedBox::new(icon.to_warpui_icon(Fill::Solid(text_color)).finish())
+                    ConstrainedBox::new(icon.to_hiveui_icon(Fill::Solid(text_color)).finish())
                         .with_width(ALERT_OZ_ICON_SIZE)
                         .with_height(ALERT_OZ_ICON_SIZE)
                         .finish(),

@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
 use ai_types::AIConversationId;
-use warpui::elements::ClippedScrollStateHandle;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::elements::ClippedScrollStateHandle;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 

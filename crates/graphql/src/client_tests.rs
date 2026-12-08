@@ -17,7 +17,7 @@ pub(crate) fn assert_valid_operation<Q: QueryFragment, V: QueryVariables>() {
     static SCHEMA: OnceLock<Valid<Schema>> = OnceLock::new();
     let schema = SCHEMA.get_or_init(|| {
         Schema::parse_and_validate(
-            include_str!("../../warp_graphql_schema/api/schema.graphql"),
+            include_str!("../../hive_graphql_schema/api/schema.graphql"),
             "schema.graphql",
         )
         .unwrap()
@@ -39,8 +39,8 @@ pub(crate) fn assert_valid_operation<Q: QueryFragment, V: QueryVariables>() {
 }
 
 #[test]
-fn warp_drive_subscription_is_valid() {
-    assert_valid_operation::<crate::subscriptions::get_warp_drive_updates::GetWarpDriveUpdates, ()>(
+fn hive_drive_subscription_is_valid() {
+    assert_valid_operation::<crate::subscriptions::get_hive_drive_updates::GetHiveDriveUpdates, ()>(
     );
 }
 

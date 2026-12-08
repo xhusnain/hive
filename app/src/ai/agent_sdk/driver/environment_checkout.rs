@@ -17,9 +17,9 @@ use tokio::fs;
 use tokio::io::{AsyncRead, AsyncReadExt as _};
 use tracing::Instrument as _;
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
-use warp_cli::agent::{RepositoryForge, RepositoryHeadRef};
-use warp_cli::environment_checkout::EnvironmentCheckoutArgs;
-use warp_features::FeatureFlag;
+use hive_cli::agent::{RepositoryForge, RepositoryHeadRef};
+use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
+use hive_features::FeatureFlag;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use super::cache_setup;
@@ -248,7 +248,7 @@ async fn identity_query(cwd: &Path, args: &[&str], input: Option<&str>) -> Optio
     tokio::time::timeout(IDENTITY_QUERY_TIMEOUT, async {
         let mut child = Command::new("git")
             .current_dir(cwd)
-            .env_remove("WARP_CLOUD_AGENT_OTLP_TOKEN")
+            .env_remove("HIVE_CLOUD_AGENT_OTLP_TOKEN")
             .env("GIT_TERMINAL_PROMPT", "0")
             .env("GCM_INTERACTIVE", "never")
             .args(args)
@@ -683,7 +683,7 @@ impl Git {
                 .env("GIT_TERMINAL_PROMPT", "0")
                 .env("GCM_INTERACTIVE", "never")
                 .envs(env.iter().copied())
-                .env_remove("WARP_CLOUD_AGENT_OTLP_TOKEN")
+                .env_remove("HIVE_CLOUD_AGENT_OTLP_TOKEN")
                 .args(args)
                 .stdin(Stdio::null())
                 .stdout(Stdio::piped())

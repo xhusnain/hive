@@ -1,10 +1,10 @@
 use base64::Engine as _;
 use prost::Message as _;
 use session_sharing_protocol::common::ProfileData;
-use warp_multi_agent_api as api;
-use warp_multi_agent_api::external_message::Platform;
-use warp_multi_agent_api::user_query_origin::Variant;
-use warp_multi_agent_api::{AgentType, IdentityResolution};
+use hive_multi_agent_api as api;
+use hive_multi_agent_api::external_message::Platform;
+use hive_multi_agent_api::user_query_origin::Variant;
+use hive_multi_agent_api::{AgentType, IdentityResolution};
 
 use super::BaseUserQuery;
 use crate::ai::agent::UserQueryMode;
@@ -180,7 +180,7 @@ fn seed_keeps_the_text_verbatim_when_the_server_classified_the_mode_differently(
 
 fn external_author() -> api::QueryAuthor {
     api::QueryAuthor {
-        principal: Some(api::query_author::Principal::User(api::WarpUser {
+        principal: Some(api::query_author::Principal::User(api::HiveUser {
             uid: "external-author".into(),
             email: "author@example.com".into(),
             team_uid: "author-team".into(),
@@ -239,11 +239,11 @@ fn a_viewer_with_a_profile_is_recorded_as_the_author_without_a_team() {
 
     let query = BaseUserQuery::for_viewer(Some(&viewer)).to_proto();
 
-    assert_eq!(query.origin, Some(super::warp_client_origin()));
+    assert_eq!(query.origin, Some(super::hive_client_origin()));
     assert_eq!(
         query.author,
         Some(api::QueryAuthor {
-            principal: Some(api::query_author::Principal::User(api::WarpUser {
+            principal: Some(api::query_author::Principal::User(api::HiveUser {
                 uid: "viewer".into(),
                 email: "viewer@example.com".into(),
                 team_uid: String::new(),
@@ -372,8 +372,8 @@ fn third_party_prompt_requires_a_resolved_author() {
 fn third_party_prompt_credits_only_human_query_origins() {
     for (variant, origin, human) in [
         (
-            Some(Variant::WarpClient(Default::default())),
-            "warp_client",
+            Some(Variant::HiveClient(Default::default())),
+            "hive_client",
             true,
         ),
         (
@@ -547,7 +547,7 @@ fn slack_automation_query(kind: &str, uid: &str) -> api::request::input::UserQue
             })),
         }),
         author: Some(api::QueryAuthor {
-            principal: Some(api::query_author::Principal::User(api::WarpUser {
+            principal: Some(api::query_author::Principal::User(api::HiveUser {
                 uid: uid.into(),
                 ..Default::default()
             })),

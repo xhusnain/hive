@@ -1,19 +1,19 @@
-use warp_cli::agent::Harness;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon as UiIcon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::editor::NavigationKey;
-use warp_managed_secrets::client::SecretOwner;
-use warpui::elements::{
+use hive_cli::agent::Harness;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon as UiIcon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::editor::NavigationKey;
+use hive_managed_secrets::client::SecretOwner;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Empty, Expanded, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement as _, ParentOffsetBounds,
     Radius, Stack, Text, Wrap,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
@@ -417,7 +417,7 @@ impl AuthSecretFtuxView {
 
         let leading_icon = ConstrainedBox::new(
             harness_display::icon_for(harness)
-                .to_warpui_icon(icon_color)
+                .to_hiveui_icon(icon_color)
                 .finish(),
         )
         .with_width(16.)
@@ -435,7 +435,7 @@ impl AuthSecretFtuxView {
 
         let chevron = ConstrainedBox::new(
             UiIcon::ChevronDown
-                .to_warpui_icon(internal_colors::text_sub(theme, theme.surface_1()).into())
+                .to_hiveui_icon(internal_colors::text_sub(theme, theme.surface_1()).into())
                 .finish(),
         )
         .with_width(12.)
@@ -463,7 +463,7 @@ impl AuthSecretFtuxView {
             }
             container.finish()
         })
-        .with_cursor(warpui::platform::Cursor::PointingHand)
+        .with_cursor(hiveui::platform::Cursor::PointingHand)
         .on_click(|ctx, _, _| {
             ctx.dispatch_typed_action(AuthSecretFtuxAction::ToggleHarnessMenu);
         })
@@ -477,7 +477,7 @@ impl AuthSecretFtuxView {
             stack.add_positioned_overlay_child(
                 ChildView::new(menu).finish(),
                 OffsetPositioning::offset_from_parent(
-                    warpui::geometry::vector::vec2f(0., 4.),
+                    hiveui::geometry::vector::vec2f(0., 4.),
                     ParentOffsetBounds::WindowByPosition,
                     ParentAnchor::BottomLeft,
                     ChildAnchor::TopLeft,
@@ -799,7 +799,7 @@ impl AuthSecretFtuxView {
             .soft_wrap(true)
             .finish()
         })
-        .with_cursor(warpui::platform::Cursor::PointingHand)
+        .with_cursor(hiveui::platform::Cursor::PointingHand)
         .on_click(move |ctx, _, _| {
             ctx.dispatch_typed_action(AuthSecretFtuxAction::LearnMore(learn_more_url));
         })
@@ -885,7 +885,7 @@ impl AuthSecretFtuxView {
             .on_click(|ctx, _, _| {
                 ctx.dispatch_typed_action(AuthSecretFtuxAction::ToggleTeamScope);
             })
-            .with_cursor(warpui::platform::Cursor::PointingHand)
+            .with_cursor(hiveui::platform::Cursor::PointingHand)
             .finish();
 
         let theme = appearance.theme();
@@ -985,9 +985,9 @@ impl AuthSecretFtuxView {
             inner.finish()
         })
         .with_cursor(if disabled {
-            warpui::platform::Cursor::Arrow
+            hiveui::platform::Cursor::Arrow
         } else {
-            warpui::platform::Cursor::PointingHand
+            hiveui::platform::Cursor::PointingHand
         })
         .on_click(move |ctx, _, _| {
             if disabled {

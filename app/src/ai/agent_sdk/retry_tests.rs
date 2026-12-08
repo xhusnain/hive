@@ -4,8 +4,8 @@ use std::rc::Rc;
 use anyhow::{Result, anyhow};
 use futures::executor::block_on;
 use http::StatusCode;
-use warp_graphql::client::GraphQLError;
-use warp_server_client::HttpStatusError;
+use hive_graphql::client::GraphQLError;
+use hive_server_client::HttpStatusError;
 
 use super::*;
 

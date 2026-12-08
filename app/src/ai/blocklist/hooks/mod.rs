@@ -42,10 +42,10 @@ use futures::FutureExt as _;
 use futures::future::{BoxFuture, Shared};
 #[cfg(feature = "local_tty")]
 use parking_lot::Mutex;
-use warp_core::execution_mode::AppExecutionMode;
+use hive_core::execution_mode::AppExecutionMode;
 #[cfg(feature = "local_tty")]
-use warpui::r#async::TimeoutError;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hiveui::r#async::TimeoutError;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use self::pre_tool::PreToolVerdictCache;
 use self::prompt::PendingPrompts;
@@ -70,7 +70,7 @@ pub(crate) enum RunSurface {
         expect(dead_code, reason = "Oz runs are unavailable in WASM builds")
     )]
     Oz,
-    /// A `warp agent run` started from a command line.
+    /// A `hive agent run` started from a command line.
     #[default]
     CommandLine,
 }
@@ -134,7 +134,7 @@ pub enum HookRuntimeEvent {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct PendingDeferredHookSource {
     pub manifest_index: usize,
-    pub repo: warp_cli::agent::RepositoryIdentity,
+    pub repo: hive_cli::agent::RepositoryIdentity,
     pub path: String,
     pub format: ai::hooks::HookFormat,
     pub kind: ai::hooks::HookSourceKind,
@@ -144,14 +144,14 @@ pub(crate) struct PendingDeferredHookSource {
 #[cfg(feature = "local_fs")]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct RepoIdentityKey {
-    forge: warp_cli::agent::RepositoryForge,
+    forge: hive_cli::agent::RepositoryForge,
     owner: String,
     repo: String,
 }
 
 #[cfg(feature = "local_fs")]
 impl RepoIdentityKey {
-    fn from_identity(identity: &warp_cli::agent::RepositoryIdentity) -> Self {
+    fn from_identity(identity: &hive_cli::agent::RepositoryIdentity) -> Self {
         let (forge, owner, repo) = identity.identity();
         Self { forge, owner, repo }
     }

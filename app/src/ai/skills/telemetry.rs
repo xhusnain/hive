@@ -2,8 +2,8 @@ use ai::skills::{SkillProvider, SkillReference, SkillScope};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use strum_macros::{EnumDiscriminants, EnumIter};
-use warp_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use warp_features::FeatureFlag;
+use hive_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use hive_features::FeatureFlag;
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "snake_case")]
@@ -30,7 +30,7 @@ pub enum SkillTelemetryEvent {
         name: Option<String>,
         /// Specifies the scope of the skill (home or project)
         scope: Option<SkillScope>,
-        /// Specifies the provider of the skill (Warp, Claude, Codex, etc.)
+        /// Specifies the provider of the skill (Hive, Claude, Codex, etc.)
         provider: Option<SkillProvider>,
         /// Whether the ReadSkill lookup failed (reference could not be resolved)
         error: bool,
@@ -93,7 +93,7 @@ impl TelemetryEvent for SkillTelemetryEvent {
     }
 
     fn event_descs() -> impl Iterator<Item = Box<dyn TelemetryEventDesc>> {
-        warp_core::telemetry::enum_events::<Self>()
+        hive_core::telemetry::enum_events::<Self>()
     }
 }
 
@@ -117,4 +117,4 @@ impl TelemetryEventDesc for SkillTelemetryEventDiscriminants {
     }
 }
 
-warp_core::register_telemetry_event!(SkillTelemetryEvent);
+hive_core::register_telemetry_event!(SkillTelemetryEvent);

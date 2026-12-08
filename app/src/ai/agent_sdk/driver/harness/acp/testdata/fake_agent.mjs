@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A minimal Agent Client Protocol agent for exercising Warp's ACP harness without a model.
+// A minimal Agent Client Protocol agent for exercising Hive's ACP harness without a model.
 // Speaks newline-delimited JSON-RPC 2.0 over stdio and replays a scripted turn:
 // thought chunk -> message chunks -> execute tool call (with a permission request) -> plan ->
 // client fs write + read round trip -> think tool call -> edit tool call with a diff -> final

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use tempfile::tempdir;
-use warp_cli::agent::Harness;
+use hive_cli::agent::Harness;
 
 use super::{
     MANIFEST_FILE, default_adapter, default_manifest, discover, read_manifest,

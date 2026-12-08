@@ -11,7 +11,7 @@ use async_io::Timer;
 use command::r#async::Command;
 #[cfg(unix)]
 use instant::Instant;
-use warp_errors::ErrorExt as _;
+use hive_errors::ErrorExt as _;
 
 use super::{
     CacheConfiguration, CacheScope, CacheSetupError, CacheSetupPlan, CacheSetupReport,
@@ -306,18 +306,18 @@ fn modes_response(modes: &[&str]) -> Vec<u8> {
 
 #[test]
 fn repo_cache_key_is_stable_for_canonical_identity() {
-    let first = RepoCacheKey::derive(&identity(" GitHub.COM ", "WarpDev", "Warp"));
-    let second = RepoCacheKey::derive(&identity("github.com", "warpdev", "warp"));
+    let first = RepoCacheKey::derive(&identity(" GitHub.COM ", "HiveDev", "Hive"));
+    let second = RepoCacheKey::derive(&identity("github.com", "hivedev", "hive"));
     assert_eq!(first, second);
     assert_eq!(first.as_str().len(), 64);
 }
 
 #[test]
 fn repo_cache_key_distinguishes_forge_owner_and_repo() {
-    let base = RepoCacheKey::derive(&identity("github.com", "warp", "client"));
+    let base = RepoCacheKey::derive(&identity("github.com", "hive", "client"));
     assert_ne!(
         base,
-        RepoCacheKey::derive(&identity("gitlab.com", "warp", "client"))
+        RepoCacheKey::derive(&identity("gitlab.com", "hive", "client"))
     );
     assert_ne!(
         base,
@@ -325,7 +325,7 @@ fn repo_cache_key_distinguishes_forge_owner_and_repo() {
     );
     assert_ne!(
         base,
-        RepoCacheKey::derive(&identity("github.com", "warp", "server"))
+        RepoCacheKey::derive(&identity("github.com", "hive", "server"))
     );
 }
 
@@ -363,7 +363,7 @@ fn plan_orders_repository_keys_and_places_single_global_last() {
 #[test]
 fn plan_uses_only_relative_repo_and_shared_cache_directories() {
     let temp = tempfile::tempdir().unwrap();
-    let repo = source(temp.path(), "github.com", "warp", "client");
+    let repo = source(temp.path(), "github.com", "hive", "client");
     let plan = construct_plan(
         temp.path().join("cache"),
         vec![detection(repo, &["cargo"])],
@@ -390,7 +390,7 @@ fn plan_uses_only_relative_repo_and_shared_cache_directories() {
 #[test]
 fn plan_sorts_and_deduplicates_configuration_modes() {
     let temp = tempfile::tempdir().unwrap();
-    let repo = source(temp.path(), "github.com", "warp", "client");
+    let repo = source(temp.path(), "github.com", "hive", "client");
     let plan = construct_plan(
         temp.path().join("cache"),
         vec![detection(repo, &["cargo", "go"])],
@@ -408,8 +408,8 @@ fn plan_sorts_and_deduplicates_configuration_modes() {
 #[test]
 fn global_modes_are_union_of_successful_repo_detections() {
     let temp = tempfile::tempdir().unwrap();
-    let one = source(temp.path(), "github.com", "warp", "one");
-    let two = source(temp.path(), "github.com", "warp", "two");
+    let one = source(temp.path(), "github.com", "hive", "one");
+    let two = source(temp.path(), "github.com", "hive", "two");
     let plan = construct_plan(
         temp.path().join("cache"),
         vec![
@@ -472,8 +472,8 @@ fn empty_mode_union_produces_no_executable_plan() {
 fn json_parse_failure_is_classified_and_does_not_abort_later_repos() {
     let temp = tempfile::tempdir().unwrap();
     let repositories = vec![
-        source(temp.path(), "github.com", "warp", "one"),
-        source(temp.path(), "github.com", "warp", "two"),
+        source(temp.path(), "github.com", "hive", "one"),
+        source(temp.path(), "github.com", "hive", "two"),
     ];
     let calls = Arc::new(Mutex::new(0usize));
     let report = block_on(setup_cache(
@@ -510,7 +510,7 @@ fn destructive_execution_uses_resolved_modes_without_redetection() {
     let commands = Arc::new(Mutex::new(Vec::new()));
     let report = block_on(setup_cache(
         temp.path().join("cache"),
-        vec![source(temp.path(), "github.com", "warp", "client")],
+        vec![source(temp.path(), "github.com", "hive", "client")],
         Vec::new(),
         {
             let commands = Arc::clone(&commands);
@@ -542,8 +542,8 @@ fn repo_failure_continues_and_global_still_executes() {
     let report = block_on(setup_cache(
         temp.path().join("cache"),
         vec![
-            source(temp.path(), "github.com", "warp", "one"),
-            source(temp.path(), "github.com", "warp", "two"),
+            source(temp.path(), "github.com", "hive", "one"),
+            source(temp.path(), "github.com", "hive", "two"),
         ],
         Vec::new(),
         {
@@ -582,8 +582,8 @@ fn spacectl_calls_are_bounded_by_two_repos_plus_one_global() {
     let report = block_on(setup_cache(
         temp.path().join("cache"),
         vec![
-            source(temp.path(), "github.com", "warp", "one"),
-            source(temp.path(), "github.com", "warp", "two"),
+            source(temp.path(), "github.com", "hive", "one"),
+            source(temp.path(), "github.com", "hive", "two"),
         ],
         Vec::new(),
         {
@@ -601,8 +601,8 @@ fn spacectl_calls_are_bounded_by_two_repos_plus_one_global() {
 fn nested_roots_share_one_bounded_detection_pool_and_mount_serially() {
     let temp = tempfile::tempdir().unwrap();
     let repositories = vec![
-        source(temp.path(), "github.com", "warp", "client-a"),
-        source(temp.path(), "github.com", "warp", "client-b"),
+        source(temp.path(), "github.com", "hive", "client-a"),
+        source(temp.path(), "github.com", "hive", "client-b"),
     ];
     for repository in &repositories {
         for index in 0..6 {
@@ -715,7 +715,7 @@ fn nested_roots_share_one_bounded_detection_pool_and_mount_serially() {
 #[test]
 fn plan_accepts_repeated_repo_keys_with_distinct_roots_and_cache_paths() {
     let temp = tempfile::tempdir().unwrap();
-    let root = source(temp.path(), "github.com", "warp", "client");
+    let root = source(temp.path(), "github.com", "hive", "client");
     let mut child = root.clone();
     child.cwd = root.cwd.join("nested");
     fs::create_dir_all(&child.cwd).unwrap();
@@ -756,9 +756,9 @@ fn plan_accepts_repeated_repo_keys_with_distinct_roots_and_cache_paths() {
 #[test]
 fn plan_keeps_roots_and_children_with_unclaimed_destinations() {
     let temp = tempfile::tempdir().unwrap();
-    let workspace = source(temp.path(), "github.com", "warp", "workspace");
-    let global_only = source(temp.path(), "github.com", "warp", "global-only");
-    let unknown = source(temp.path(), "github.com", "warp", "unknown");
+    let workspace = source(temp.path(), "github.com", "hive", "workspace");
+    let global_only = source(temp.path(), "github.com", "hive", "global-only");
+    let unknown = source(temp.path(), "github.com", "hive", "unknown");
     let plan = construct_plan(
         temp.path().join("cache"),
         vec![
@@ -823,8 +823,8 @@ struct WorkspaceLayout {
 /// plus a Go repository with a nested Go module.
 fn workspace_layout() -> WorkspaceLayout {
     let temp = tempfile::tempdir().unwrap();
-    let workspace = source(temp.path(), "github.com", "warp", "workspace");
-    let tools = source(temp.path(), "github.com", "warp", "tools");
+    let workspace = source(temp.path(), "github.com", "hive", "workspace");
+    let tools = source(temp.path(), "github.com", "hive", "tools");
     for (repository, directory, marker) in [
         (&workspace, "", "Cargo.toml"),
         (&workspace, "crates/a", "Cargo.toml"),
@@ -1023,7 +1023,7 @@ fn mode_queries_reach_the_same_plan_with_fewer_dry_runs() {
 #[test]
 fn child_cache_survives_when_concurrent_root_planning_fails() {
     let temp = tempfile::tempdir().unwrap();
-    let repo = source(temp.path(), "github.com", "warp", "tools");
+    let repo = source(temp.path(), "github.com", "hive", "tools");
     let root = repo.cwd.clone();
     let child = root.join("sub");
     fs::create_dir_all(&child).unwrap();
@@ -1252,7 +1252,7 @@ fn global_mount_reports_every_mode_when_all_fail() {
 #[test]
 fn external_target_directories_keep_roots_and_distinct_child_mounts() {
     let temp = tempfile::tempdir().unwrap();
-    let repo = source(temp.path(), "github.com", "warp", "project");
+    let repo = source(temp.path(), "github.com", "hive", "project");
     let root = repo.cwd.clone();
     let first_child = root.join("crates/a");
     let second_child = root.join("crates/b");
@@ -1354,7 +1354,7 @@ fn repository_mount_paths_accept_symlink_resolved_destinations() {
 #[test]
 fn plan_rejects_duplicate_repository_working_or_cache_directories() {
     let temp = tempfile::tempdir().unwrap();
-    let repo = source(temp.path(), "github.com", "warp", "client");
+    let repo = source(temp.path(), "github.com", "hive", "client");
     let key = RepoCacheKey::derive(&repo.identity);
     let configuration = CacheConfiguration {
         scope: CacheScope::Repository {
@@ -1386,7 +1386,7 @@ fn shared_success_replaces_complete_repo_env_overlay() {
     let temp = tempfile::tempdir().unwrap();
     let report = block_on(setup_cache(
         temp.path().join("cache"),
-        vec![source(temp.path(), "github.com", "warp", "client")],
+        vec![source(temp.path(), "github.com", "hive", "client")],
         Vec::new(),
         move |command| {
             futures::future::ready(Ok(if is_detect(&command) {
@@ -1409,7 +1409,7 @@ fn shared_failure_keeps_canonical_repo_env_overlay() {
     let temp = tempfile::tempdir().unwrap();
     let report = block_on(setup_cache(
         temp.path().join("cache"),
-        vec![source(temp.path(), "github.com", "warp", "client")],
+        vec![source(temp.path(), "github.com", "hive", "client")],
         Vec::new(),
         move |command| {
             futures::future::ready(if is_detect(&command) {
@@ -1435,7 +1435,7 @@ fn only_successful_real_mounts_contribute_usage_paths() {
     let mounted_path_json = serde_json::to_value(&mounted_path).unwrap();
     let report = block_on(setup_cache(
         cache_root.clone(),
-        vec![source(temp.path(), "github.com", "warp", "client")],
+        vec![source(temp.path(), "github.com", "hive", "client")],
         Vec::new(),
         move |command| {
             futures::future::ready(if is_detect(&command) {
@@ -1481,7 +1481,7 @@ fn only_successful_real_mounts_contribute_usage_paths() {
             .unwrap();
     assert_eq!(
         document["user_request"],
-        serde_json::json!({"repos/real/target": {"source": "warp", "cache_framework": "rust", "mount_target": ["/work/target"]}})
+        serde_json::json!({"repos/real/target": {"source": "hive", "cache_framework": "rust", "mount_target": ["/work/target"]}})
     );
 }
 
@@ -1491,7 +1491,7 @@ fn no_detected_modes_still_allows_additional_usage_metadata() {
     let cache_root = temp.path().join("cache");
     let report = block_on(setup_cache(
         cache_root.clone(),
-        vec![source(temp.path(), "github.com", "warp", "client")],
+        vec![source(temp.path(), "github.com", "hive", "client")],
         Vec::new(),
         |_command| futures::future::ready(Ok(response(&[], &[], &[]))),
     ));
@@ -1517,7 +1517,7 @@ fn no_detected_modes_still_allows_additional_usage_metadata() {
             .unwrap();
     assert_eq!(
         document["user_request"],
-        serde_json::json!({"git-mirrors": {"source": "warp", "cache_framework": "git", "mount_target": []}})
+        serde_json::json!({"git-mirrors": {"source": "hive", "cache_framework": "git", "mount_target": []}})
     );
 }
 
@@ -1568,8 +1568,8 @@ fn usage_rejects_mounts_outside_cache_volume() {
 fn repo_env_conflict_resolves_by_key_order() {
     let temp = tempfile::tempdir().unwrap();
     let repositories = vec![
-        source(temp.path(), "github.com", "warp", "one"),
-        source(temp.path(), "github.com", "warp", "two"),
+        source(temp.path(), "github.com", "hive", "one"),
+        source(temp.path(), "github.com", "hive", "two"),
     ];
     let keys = repositories
         .iter()
@@ -1609,7 +1609,7 @@ fn invalid_env_names_are_rejected_individually() {
     let temp = tempfile::tempdir().unwrap();
     let report = block_on(setup_cache(
         temp.path().join("cache"),
-        vec![source(temp.path(), "github.com", "warp", "client")],
+        vec![source(temp.path(), "github.com", "hive", "client")],
         Vec::new(),
         move |command| {
             futures::future::ready(Ok(if is_detect(&command) {
@@ -1683,7 +1683,7 @@ fn scratch_directories_are_unique_0700_outside_repo_and_retained() {
             .file_name()
             .unwrap()
             .to_string_lossy()
-            .starts_with("warp-spacectl-")
+            .starts_with("hive-spacectl-")
     );
     #[cfg(unix)]
     {
@@ -1819,7 +1819,7 @@ fn failure_categories_are_preserved() {
             vec![source(
                 temp.path(),
                 "github.com",
-                "warp",
+                "hive",
                 &format!("repo-{}", error.kind()),
             )],
             Vec::new(),
@@ -1835,7 +1835,7 @@ fn failure_categories_are_preserved() {
     fs::write(&cache_root_file, "not a directory").unwrap();
     let report = block_on(setup_cache(
         cache_root_file,
-        vec![source(temp.path(), "github.com", "warp", "root-failure")],
+        vec![source(temp.path(), "github.com", "hive", "root-failure")],
         Vec::new(),
         |_| futures::future::ready(Ok(Vec::new())),
     ));
@@ -1855,8 +1855,8 @@ fn queued_executor_can_return_each_failure_category() {
     let report = block_on(setup_cache(
         temp.path().join("cache"),
         vec![
-            source(temp.path(), "github.com", "warp", "one"),
-            source(temp.path(), "github.com", "warp", "two"),
+            source(temp.path(), "github.com", "hive", "one"),
+            source(temp.path(), "github.com", "hive", "two"),
         ],
         Vec::new(),
         {

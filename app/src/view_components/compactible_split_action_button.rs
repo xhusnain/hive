@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use warp_core::ui::icons::Icon;
-use warpui::elements::{ChildView, Flex, ParentElement, SavePosition};
-use warpui::{Action, Element, TypedActionView, View, ViewContext, ViewHandle};
+use hive_core::ui::icons::Icon;
+use hiveui::elements::{ChildView, Flex, ParentElement, SavePosition};
+use hiveui::{Action, Element, TypedActionView, View, ViewContext, ViewHandle};
 
 use crate::view_components::action_button::{
     ActionButton, AdjoinedSide, ButtonSize, KeystrokeSource, NakedTheme, PrimaryRightBiasedTheme,

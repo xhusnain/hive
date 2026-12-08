@@ -2,11 +2,11 @@ use ai_types::{AIConversationId, AmbientAgentTaskId};
 use chrono::{DateTime, Utc};
 use cloud_object_models::UserProfileWithUID;
 use session_sharing_protocol::common::SessionId;
-use warp_cli::agent::Harness;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{AppContext, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{AppContext, SingletonEntity};
 
 use super::{
     AgentManagementFilters, AgentRunDisplayStatus, ArtifactFilter, ConversationMetadata,

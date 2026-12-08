@@ -1,7 +1,7 @@
 use fuzzy_match::FuzzyMatchResult;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, SingletonEntity};
 
 use super::search_item::NotebookSearchItem;
 use crate::cloud_object::CloudModelType;
@@ -153,7 +153,7 @@ impl SyncDataSource for NotebookDataSource {
     }
 }
 
-impl warpui::Entity for NotebookDataSource {
+impl hiveui::Entity for NotebookDataSource {
     type Event = ();
 }
 

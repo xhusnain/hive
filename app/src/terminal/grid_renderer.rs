@@ -10,32 +10,32 @@ use std::ops::{Range, RangeInclusive};
 use lazy_static::lazy_static;
 use num_traits::Float as _;
 use unicode_width::UnicodeWidthChar;
-use warp_core::ui::color::ContrastingColor;
-use warp_core::ui::color::contrast::MinimumAllowedContrast;
-use warp_core::ui::theme::WarpTheme;
-use warp_errors::{ReportErrorLogMode, report_error};
-use warp_features::FeatureFlag;
-use warp_terminal::model::RangeInModel;
-use warp_terminal::model::ansi::{Color, CursorShape, CursorStyle};
-use warp_terminal::model::cell::{Cell, Flags};
-use warp_terminal::model::char_or_str::CharOrStr;
-use warp_terminal::model::grid::grid_handler::{ContainsPoint, GridHandler, Link};
-use warp_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
-use warp_terminal::model::image_map::{ImagePlacementData, StoredImageMetadata};
-use warp_terminal::model::index::Point;
-use warp_terminal::model::secrets::{ObfuscateSecrets, SecretHandle};
-use warp_terminal::model::selection::SelectionPoint;
-use warpui::assets::asset_cache::{AssetCache, AssetSource, AssetState};
-use warpui::color::ColorU;
-use warpui::elements::{Border, CornerRadius, DEFAULT_UI_LINE_HEIGHT_RATIO, Fill, Radius};
-use warpui::fonts::{FamilyId, FontId, Properties, Style, Weight};
-use warpui::geometry::rect::RectF;
-use warpui::geometry::vector::{Vector2F, vec2f};
-use warpui::image_cache::{AnimatedImageBehavior, CacheOption, FitType, Image, ImageCache};
-use warpui::platform::LineStyle;
-use warpui::text_layout::{DEFAULT_TOP_BOTTOM_RATIO, Line, StyleAndFont, TextStyle};
-use warpui::units::{IntoLines as _, Lines, Pixels};
-use warpui::{AppContext, Element, EntityId, PaintContext, Scene, SingletonEntity};
+use hive_core::ui::color::ContrastingColor;
+use hive_core::ui::color::contrast::MinimumAllowedContrast;
+use hive_core::ui::theme::HiveTheme;
+use hive_errors::{ReportErrorLogMode, report_error};
+use hive_features::FeatureFlag;
+use hive_terminal::model::RangeInModel;
+use hive_terminal::model::ansi::{Color, CursorShape, CursorStyle};
+use hive_terminal::model::cell::{Cell, Flags};
+use hive_terminal::model::char_or_str::CharOrStr;
+use hive_terminal::model::grid::grid_handler::{ContainsPoint, GridHandler, Link};
+use hive_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
+use hive_terminal::model::image_map::{ImagePlacementData, StoredImageMetadata};
+use hive_terminal::model::index::Point;
+use hive_terminal::model::secrets::{ObfuscateSecrets, SecretHandle};
+use hive_terminal::model::selection::SelectionPoint;
+use hiveui::assets::asset_cache::{AssetCache, AssetSource, AssetState};
+use hiveui::color::ColorU;
+use hiveui::elements::{Border, CornerRadius, DEFAULT_UI_LINE_HEIGHT_RATIO, Fill, Radius};
+use hiveui::fonts::{FamilyId, FontId, Properties, Style, Weight};
+use hiveui::geometry::rect::RectF;
+use hiveui::geometry::vector::{Vector2F, vec2f};
+use hiveui::image_cache::{AnimatedImageBehavior, CacheOption, FitType, Image, ImageCache};
+use hiveui::platform::LineStyle;
+use hiveui::text_layout::{DEFAULT_TOP_BOTTOM_RATIO, Line, StyleAndFont, TextStyle};
+use hiveui::units::{IntoLines as _, Lines, Pixels};
+use hiveui::{AppContext, Element, EntityId, PaintContext, Scene, SingletonEntity};
 
 pub use self::cell_glyph_cache::CellGlyphCache;
 use self::cell_type::{CellType, IsFocused, Secret};
@@ -291,7 +291,7 @@ pub fn render_grid<'a>(
     end_row: usize,
     colors: &color::List,
     override_colors: &color::OverrideList,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     default_font_properties: Properties,
     font_family: FamilyId,
     font_size: f32,
@@ -471,7 +471,7 @@ fn render_grid_without_ligatures<'a>(
     used_displayed_output_rows: bool,
     colors: &color::List,
     override_colors: &color::OverrideList,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     default_font_properties: Properties,
     font_family: FamilyId,
     font_size: f32,
@@ -591,7 +591,7 @@ fn render_grid_without_ligatures<'a>(
         }
 
         if !foreground_image_ids.is_empty() {
-            ctx.scene.start_layer(warpui::ClipBounds::ActiveLayer);
+            ctx.scene.start_layer(hiveui::ClipBounds::ActiveLayer);
             for image_placement in foreground_image_ids {
                 if let Some((image_metadata, image_placement_data)) = image_metadata
                     .get(&image_placement.image_id)
@@ -645,7 +645,7 @@ fn render_grid_without_ligatures<'a>(
 
             // Skip the cursor cell when CLI agent rich input is open
             // AND the agent draws its own cursor (SHOW_CURSOR is off).
-            // When Warp draws the cursor (SHOW_CURSOR on), we keep the cell
+            // When Hive draws the cursor (SHOW_CURSOR on), we keep the cell
             // and only suppress the draw_cursor call.
             if hide_cursor_cell
                 && visible_cursor_shape.is_none()
@@ -985,7 +985,7 @@ fn render_grid_with_ligatures<'a>(
     used_displayed_output_rows: bool,
     colors: &color::List,
     override_colors: &color::OverrideList,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     default_font_properties: Properties,
     font_family: FamilyId,
     font_size: f32,
@@ -1100,7 +1100,7 @@ fn render_grid_with_ligatures<'a>(
         }
 
         if !foreground_image_ids.is_empty() {
-            ctx.scene.start_layer(warpui::ClipBounds::ActiveLayer);
+            ctx.scene.start_layer(hiveui::ClipBounds::ActiveLayer);
             for image_placement in foreground_image_ids {
                 if let Some((image_metadata, image_placement_data)) = image_metadata
                     .get(&image_placement.image_id)
@@ -1188,7 +1188,7 @@ fn render_grid_with_ligatures<'a>(
 
             // Skip the cursor cell when CLI agent rich input is open
             // AND the agent draws its own cursor (SHOW_CURSOR is off).
-            // When Warp draws the cursor (SHOW_CURSOR on), we keep the cell
+            // When Hive draws the cursor (SHOW_CURSOR on), we keep the cell
             // and only suppress the draw_cursor call.
             if hide_cursor_cell
                 && visible_cursor_shape.is_none()

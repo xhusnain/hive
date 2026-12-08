@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{App, AppContext, Element, Entity, ModelHandle, TypedActionView, View, ViewContext};
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, AppContext, Element, Entity, ModelHandle, TypedActionView, View, ViewContext};
 
 use super::command_executor::testing::TestCommandExecutor;
 use super::{BootstrapSessionType, Session, SessionId, SessionInfo, Sessions, SessionsEvent};
@@ -105,20 +105,20 @@ fn test_set_env_var_emits_no_event_when_no_change() {
 #[test]
 fn test_malicious_histfile_path_does_not_execute_injected_commands() {
     App::test((), |_app| async move {
-        // If escaping is missing, `touch /tmp/warp_injection_test` would execute
+        // If escaping is missing, `touch /tmp/hive_injection_test` would execute
         // as a side effect of reading history.
-        let marker = "/tmp/warp_injection_test";
+        let marker = "/tmp/hive_injection_test";
         // Clean up in case a previous broken run left the marker.
         let _ = std::fs::remove_file(marker);
 
         let malicious_histfile = format!("/tmp/x'; touch {marker}; echo '");
 
         let session_info = SessionInfo::new_for_test()
-            .with_session_type(BootstrapSessionType::WarpifiedRemote)
+            .with_session_type(BootstrapSessionType::HiveifiedRemote)
             .with_histfile(Some(malicious_histfile));
         let session = Session::new(session_info, Arc::new(TestCommandExecutor::default()));
 
-        // read_history for a WarpifiedRemote session calls read_history_from_file,
+        // read_history for a HiveifiedRemote session calls read_history_from_file,
         // which builds `cat '{escaped_path}'` and executes it via TestCommandExecutor
         let _ = session.read_history(false).await;
 
@@ -147,7 +147,7 @@ fn can_resolve_cwd_to_native_path_accepts_windows_drive_path() {
 #[test]
 fn can_resolve_cwd_to_native_path_rejects_unix_encoded_path_on_windows() {
     let session_info =
-        SessionInfo::new_for_test().with_shell_type(warp_terminal::shell::ShellType::Bash);
+        SessionInfo::new_for_test().with_shell_type(hive_terminal::shell::ShellType::Bash);
     let session = Session::new(session_info, Arc::new(TestCommandExecutor::default()));
     assert!(!session.can_resolve_cwd_to_native_path("/E:/CLAUDE-BASE"));
 }

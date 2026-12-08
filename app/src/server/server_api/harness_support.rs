@@ -10,14 +10,14 @@ use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use cynic::MutationBuilder;
 #[cfg(test)]
 use mockall::automock;
-use warp_cli::agent::{Harness, HarnessTransport};
-use warp_graphql::mutations::report_harness_transport::{
+use hive_cli::agent::{Harness, HarnessTransport};
+use hive_graphql::mutations::report_harness_transport::{
     HarnessTransport as GraphQLHarnessTransport, HarnessTransportFallbackReason,
     ReportHarnessTransport, ReportHarnessTransportInput, ReportHarnessTransportResult,
     ReportHarnessTransportVariables,
 };
 #[cfg(not(target_family = "wasm"))]
-use warp_server_client::PresignedDownloadResponse;
+use hive_server_client::PresignedDownloadResponse;
 
 #[path = "harness_usage/publication.rs"]
 mod publication;
@@ -27,7 +27,7 @@ pub use publication::HarnessUsageCapability;
 use publication::parse_harness_usage_retry_after;
 #[cfg(not(target_family = "wasm"))]
 pub use publication::{HarnessUsageError, HarnessUsageErrorKind, HarnessUsagePublicationStatus};
-use warp_graphql::client::{get_request_context, get_user_facing_error_message};
+use hive_graphql::client::{get_request_context, get_user_facing_error_message};
 
 use super::ServerApi;
 #[cfg(feature = "local_fs")]
@@ -71,7 +71,7 @@ pub enum UploadFieldValue {
     /// Client should compute CRC32C of the upload, base64-encode the 4-byte
     /// big-endian result, and send it as this field's value.
     // `snake_case` would derive `content_crc32_c`, which does not match the
-    // `ContentCRC32CFieldValue` discriminator in warp-server's OpenAPI schema.
+    // `ContentCRC32CFieldValue` discriminator in hive-server's OpenAPI schema.
     #[serde(rename = "content_crc32c")]
     ContentCrc32C,
     /// Client should use the raw upload bytes as this field's value.
@@ -212,7 +212,7 @@ pub struct SnapshotFileInfo {
 /// list in the request, so callers match each upload target back to the filename
 /// they requested by position. The server does not include filenames on the
 /// response entries — see the `UploadSnapshotResponse` schema in
-/// `warp-server`'s `public_api/openapi.yaml`.
+/// `hive-server`'s `public_api/openapi.yaml`.
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct SnapshotUploadResponse {
     pub uploads: Vec<UploadTarget>,

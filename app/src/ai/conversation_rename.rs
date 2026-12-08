@@ -1,5 +1,5 @@
 use ai_types::AIConversationId;
-use warpui::{SingletonEntity, View, ViewContext};
+use hiveui::{SingletonEntity, View, ViewContext};
 
 use crate::ai::blocklist::{BeginConversationRenameError, BlocklistAIHistoryModel};
 use crate::server::server_api::ServerApiProvider;

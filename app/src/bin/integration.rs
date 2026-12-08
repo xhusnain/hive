@@ -1,11 +1,11 @@
 use anyhow::Result;
 use clap::Parser;
-use warp_cli::WorkerCommand;
-use warp_core::AppId;
-use warp_core::channel::{Channel, ChannelConfig, ChannelState, OzConfig, WarpServerConfig};
+use hive_cli::WorkerCommand;
+use hive_core::AppId;
+use hive_core::channel::{Channel, ChannelConfig, ChannelState, OzConfig, HiveServerConfig};
 
 #[derive(Debug, Default, Parser, Clone)]
-#[command(name = "warp-integration")]
+#[command(name = "hive-integration")]
 #[clap(args_conflicts_with_subcommands = true)]
 pub struct Args {
     #[command(subcommand)]
@@ -18,15 +18,15 @@ pub fn main() -> Result<()> {
         ChannelConfig {
             app_id: AppId::new(
                 "dev",
-                "warp",
+                "hive",
                 if cfg!(target_os = "macos") {
-                    "Warp-Integration"
+                    "Hive-Integration"
                 } else {
-                    "WarpIntegration"
+                    "HiveIntegration"
                 },
             ),
-            logfile_name: "warp_integration.log".into(),
-            server_config: WarpServerConfig {
+            logfile_name: "hive_integration.log".into(),
+            server_config: HiveServerConfig {
                 firebase_auth_api_key: "".into(),
                 // Use an IP in the IANA testing range, with the TCP discard port, to
                 // black-hole server traffic.
@@ -59,17 +59,17 @@ pub fn main() -> Result<()> {
                 // GUI application), do so.  This must occur before init_logging, as the
                 // terminal server sets up its own logger, and attempting to set a second
                 // logger leads to a panic.
-                warp::terminal::local_tty::run_terminal_server(args);
+                hive::terminal::local_tty::run_terminal_server(args);
                 return Ok(());
             }
             #[cfg(not(target_family = "wasm"))]
             WorkerCommand::RemoteServerProxy(_) | WorkerCommand::RemoteServerDaemon(_) => {
-                return warp::run();
+                return hive::run();
             }
             #[allow(unreachable_patterns)]
             other => panic!("Worker not supported in integration tests: {other:?}"),
         }
     }
 
-    warp::run()
+    hive::run()
 }

@@ -4,7 +4,7 @@ use std::time::Duration;
 use ai::hooks::test_util::{ScriptedRunner, test_binding, test_source_id};
 use ai::hooks::{DeclaredBinding, HookBoundary, HookPayload, HookTurnId, PromptProvenance};
 use instant::Instant;
-use warpui::{App, SingletonEntity};
+use hiveui::{App, SingletonEntity};
 
 use super::*;
 use crate::ai::agent::conversation::ConversationStatus;

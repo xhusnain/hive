@@ -9,7 +9,7 @@ define_settings_group!(CodeSettings, settings: [
         sync_to_cloud: SyncToCloud::Never,
         surface: settings::SettingSurfaces::GUI,
         private: false,
-        toml_path: "code.editor.use_warp_as_default_editor",
+        toml_path: "code.editor.use_hive_as_default_editor",
         description: "Whether Hive is used as the default code editor.",
     }
     codebase_context_enabled: CodebaseContextEnabled {
@@ -87,9 +87,9 @@ define_settings_group!(CodeSettings, settings: [
         toml_path: "code.editor.format_on_save",
         description: "Whether the language server automatically formats the file on save. Other LSP features (hover, go-to-definition, references, diagnostics) are unaffected.",
     },
-    // Controls whether the Warp text editor automatically saves file changes as the
+    // Controls whether the Hive text editor automatically saves file changes as the
     // user types (debounced) and when the editor loses focus. Only applies to the
-    // Warp text editor, not the command line or AI input.
+    // Hive text editor, not the command line or AI input.
     auto_save: AutoSave {
         type: bool,
         default: false,

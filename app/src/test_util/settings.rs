@@ -1,9 +1,9 @@
 #[cfg(test)]
-use warpui::App;
+use hiveui::App;
 
 #[cfg(test)]
 pub fn initialize_settings_for_tests(app: &mut App) {
-    use warp_core::execution_mode::ExecutionMode;
+    use hive_core::execution_mode::ExecutionMode;
     initialize_settings_for_tests_with_mode(app, ExecutionMode::App, false);
 }
 
@@ -20,10 +20,10 @@ pub fn initialize_history_persistence_for_tests(app: &mut App) {
 #[cfg(test)]
 pub fn initialize_settings_for_tests_with_mode(
     app: &mut App,
-    mode: warp_core::execution_mode::ExecutionMode,
+    mode: hive_core::execution_mode::ExecutionMode,
     is_sandboxed: bool,
 ) {
-    use warp_core::execution_mode::ExecutionMode;
+    use hive_core::execution_mode::ExecutionMode;
 
     let is_headless = match mode {
         ExecutionMode::App | ExecutionMode::Tui => false,
@@ -35,16 +35,16 @@ pub fn initialize_settings_for_tests_with_mode(
 #[cfg(test)]
 pub fn initialize_settings_for_tests_with_mode_and_headlessness(
     app: &mut App,
-    mode: warp_core::execution_mode::ExecutionMode,
+    mode: hive_core::execution_mode::ExecutionMode,
     is_sandboxed: bool,
     is_headless: bool,
 ) {
     use settings::manager::SettingsManager;
-    use warp_core::execution_mode::AppExecutionMode;
-    use warp_core::semantic_selection::SemanticSelection;
+    use hive_core::execution_mode::AppExecutionMode;
+    use hive_core::semantic_selection::SemanticSelection;
 
     use crate::ai::cloud_agent_settings::CloudAgentSettings;
-    use crate::drive::settings::WarpDriveSettings;
+    use crate::drive::settings::HiveDriveSettings;
     use crate::search::command_search::settings::CommandSearchSettings;
     use crate::settings::app_icon::AppIconSettings;
     use crate::settings::{
@@ -64,9 +64,9 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
     use crate::terminal::session_settings::SessionSettings;
     use crate::terminal::settings::TerminalSettings;
     use crate::terminal::shared_session::settings::SharedSessionSettings;
-    use crate::terminal::warpify::settings::WarpifySettings;
+    use crate::terminal::hiveify::settings::HiveifySettings;
     use crate::undo_close::UndoCloseSettings;
-    use crate::user_config::WarpConfig;
+    use crate::user_config::HiveConfig;
     use crate::window_settings::WindowSettings;
     use crate::workspace::tab_settings::TabSettings;
     app.add_singleton_model(|ctx| {
@@ -75,10 +75,10 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
 
     app.update(init_and_register_user_preferences);
     app.add_singleton_model(|_ctx| SettingsManager::default());
-    app.add_singleton_model(WarpConfig::mock);
+    app.add_singleton_model(HiveConfig::mock);
     app.update(|ctx| {
         // Register a no-op secure storage provider for testing.
-        warpui_extras::secure_storage::register_noop("test", ctx);
+        hiveui_extras::secure_storage::register_noop("test", ctx);
     });
 
     AccessibilitySettings::register(app);
@@ -107,7 +107,7 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
     InputSettings::register(app);
     KeysSettings::register(app);
     LigatureSettings::register(app);
-    if warp_features::FeatureFlag::WarpControlCli.is_enabled() {
+    if hive_features::FeatureFlag::HiveControlCli.is_enabled() {
         LocalControlSettings::register(app);
     }
 
@@ -123,7 +123,7 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
     ScrollSettings::register(app);
     SelectionSettings::register(app);
     app.update(|ctx| {
-        WarpifySettings::register(ctx);
+        HiveifySettings::register(ctx);
     });
     SessionSettings::register(app);
     SshSettings::register(app);
@@ -135,7 +135,7 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
     UndoCloseSettings::register(app);
     VimBannerSettings::register(app);
     SharedObjectLimitBannerSettings::register(app);
-    WarpDriveSettings::register(app);
+    HiveDriveSettings::register(app);
     WindowSettings::register(app);
     SharedSessionSettings::register(app);
     CodeSettings::register(app);

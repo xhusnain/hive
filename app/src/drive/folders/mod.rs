@@ -11,10 +11,10 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{FolderId, ServerId, SyncId};
-use warp_core::ui::appearance::Appearance;
+use hive_core::ui::appearance::Appearance;
 
-use super::items::WarpDriveItem;
-use super::items::folder::WarpDriveFolder;
+use super::items::HiveDriveItem;
+use super::items::folder::HiveDriveFolder;
 use crate::cloud_object::{CloudModelType, Space};
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
@@ -119,17 +119,17 @@ impl CloudModelType for CloudFolderModel {
             .await
     }
 
-    fn renders_in_warp_drive(&self) -> bool {
+    fn renders_in_hive_drive(&self) -> bool {
         true
     }
 
-    fn to_warp_drive_item(
+    fn to_hive_drive_item(
         &self,
         id: SyncId,
         _appearance: &Appearance,
         folder: &CloudFolder,
-    ) -> Option<Box<dyn WarpDriveItem>> {
-        Some(Box::new(WarpDriveFolder::new(
+    ) -> Option<Box<dyn HiveDriveItem>> {
+        Some(Box::new(HiveDriveFolder::new(
             self.cloud_object_type_and_id(id),
             folder.clone(),
         )))

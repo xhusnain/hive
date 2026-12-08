@@ -2,9 +2,9 @@ use cloud_object_models::{CloudNotebookModel, CloudPreferenceModel, NotebookId, 
 use cloud_objects::ids::{GenericStringObjectId, SyncId};
 use itertools::Itertools;
 use string_offset::CharOffset;
-use warp_editor::render::model::BlockItem;
-use warpui::integration::{AssertionCallback, AssertionOutcome, AssertionWithDataCallback};
-use warpui::{App, ViewHandle, async_assert, async_assert_eq};
+use hive_editor::render::model::BlockItem;
+use hiveui::integration::{AssertionCallback, AssertionOutcome, AssertionWithDataCallback};
+use hiveui::{App, ViewHandle, async_assert, async_assert_eq};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::integration_testing::cloud_object::assert_metadata_revision;
@@ -144,12 +144,12 @@ fn notebook_views(app: &App, id: SyncId) -> impl Iterator<Item = ViewHandle<Note
         .filter(move |view| view.read(app, |view, ctx| view.notebook_id(ctx)) == Some(id))
 }
 
-pub fn assert_open_in_warp_banner_open(tab_index: usize, pane_index: usize) -> AssertionCallback {
+pub fn assert_open_in_hive_banner_open(tab_index: usize, pane_index: usize) -> AssertionCallback {
     Box::new(move |app, window_id| {
         let terminal = terminal_view(app, window_id, tab_index, pane_index);
         terminal.read(app, |view, _ctx| {
             async_assert!(
-                view.is_open_in_warp_banner_open(),
+                view.is_open_in_hive_banner_open(),
                 "Expected the 'Open in Hive' banner to be open"
             )
         })

@@ -3,7 +3,7 @@
 # field.
 
 input=$(cat)
-project_dir=${WARP_PROJECT_DIR:-.}
+project_dir=${HIVE_PROJECT_DIR:-.}
 
 # Keep the latest input, so a person (or a test) can see exactly what the hook received.
 printf '%s\n' "$input" > "$project_dir/.hook-last-shell-input.json"

@@ -20,11 +20,11 @@ use session_sharing_protocol::sharer::{
     QuotaType, RemoveGuestResponse, SessionEndedReason, SessionSourceType,
     TeamAccessLevelUpdateResponse, UpdatePendingUserRoleResponse,
 };
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::{
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::{
     AppContext, ModelContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle, WindowId,
 };
 
@@ -103,7 +103,7 @@ fn should_skip_sharer_op(is_ambient_session: bool, op: &CrdtOperation) -> bool {
 async fn is_setup_failure_debug_prompt_authorized(
     ai_client: &Arc<dyn crate::server::server_api::ai::AIClient>,
     task_id: ai_types::AmbientAgentTaskId,
-    participant_firebase_uid: Option<warp_server_auth::user_uid::UserUid>,
+    participant_firebase_uid: Option<hive_server_auth::user_uid::UserUid>,
     workload_token: Option<String>,
 ) -> bool {
     let (Some(participant_firebase_uid), Some(workload_token)) =
@@ -136,7 +136,7 @@ fn accept_agent_prompt(
     participant_id: ParticipantId,
     ctx: &mut AppContext,
 ) {
-    // warp-server-injected follow-ups carry the query itself. Viewer-typed prompts and older
+    // hive-server-injected follow-ups carry the query itself. Viewer-typed prompts and older
     // relays leave it unset; those are attributed to the viewer from presence so the server
     // never records them as the sharer's own input. A payload that does not decode is sent
     // with an explicit unavailable origin and falls back to `prompt` + `attachments`.
@@ -217,7 +217,7 @@ fn accept_agent_prompt(
     terminal_view.update(ctx, |view, ctx| {
         // Restore the sharer's frozen visual state. The buffer is cleared by
         // system_clear_buffer when SentRequest fires from
-        // execute_warp_agent_prompt_from_shared_session_injection.
+        // execute_hive_agent_prompt_from_shared_session_injection.
         view.input().update(ctx, |input, ctx| {
             input.unfreeze_agent_input(false, ctx);
         });
@@ -227,7 +227,7 @@ fn accept_agent_prompt(
                 "event=prompt_routed terminal_id={terminal_view_id:?} participant_id={participant_id} destination=native bound_conversation_id={:?}",
                 ai_controller.native_prompt_conversation_id(),
             );
-            ai_controller.execute_warp_agent_prompt_from_shared_session_injection(
+            ai_controller.execute_hive_agent_prompt_from_shared_session_injection(
                 request.prompt.clone(),
                 request.server_conversation_token,
                 request.attachments.clone(),
@@ -412,9 +412,9 @@ fn wire_up_terminal_view_session_sharing(
     let session_sharer: Rc<RefCell<Option<ModelHandle<Network>>>> = Rc::new(RefCell::new(None));
     let session_sharer_clone = session_sharer.clone();
 
-    // Send warp prompt updates.
+    // Send hive prompt updates.
     ctx.observe_model(&current_prompt, move |current_prompt, ctx| {
-        // If for some reason ctx.notify() was called on the warp prompt but we're using ps1, do nothing.
+        // If for some reason ctx.notify() was called on the hive prompt but we're using ps1, do nothing.
         if *SessionSettings::as_ref(ctx).honor_ps1 {
             return
         }
@@ -427,7 +427,7 @@ fn wire_up_terminal_view_session_sharing(
                 return
             };
             network.update(ctx, |network, _| {
-                network.send_active_prompt_update_if_changed(session_sharing_protocol::common::ActivePrompt::WarpPrompt(serialized_prompt))
+                network.send_active_prompt_update_if_changed(session_sharing_protocol::common::ActivePrompt::HivePrompt(serialized_prompt))
             });
         }
     });
@@ -436,8 +436,8 @@ fn wire_up_terminal_view_session_sharing(
     ctx.subscribe_to_model(&SessionSettings::handle(ctx), move |_, event, ctx| {
         if let SessionSettingsChangedEvent::HonorPS1 { .. } = event {
             if !*SessionSettings::as_ref(ctx).honor_ps1 {
-                // We don't need to send a WarpPrompt message here when turning off PS1 because this will be sent
-                // as part of observing the warp prompt and sending messages on updates.
+                // We don't need to send a HivePrompt message here when turning off PS1 because this will be sent
+                // as part of observing the hive prompt and sending messages on updates.
                 return;
             }
             if let Some(network) = session_sharer_clone.borrow().as_ref() {
@@ -904,7 +904,7 @@ impl TerminalManager<TerminalView> {
                 );
                 return;
             };
-            ActivePrompt::WarpPrompt(serialized_prompt)
+            ActivePrompt::HivePrompt(serialized_prompt)
         };
 
         let selection = terminal_view.read(ctx, |view, ctx| {
@@ -1622,7 +1622,7 @@ impl TerminalManager<TerminalView> {
                                 ctx.spawn(
                                     async move {
                                         let workload_token =
-                                            warp_isolation_platform::issue_workload_token(Some(
+                                            hive_isolation_platform::issue_workload_token(Some(
                                                 std::time::Duration::from_secs(60),
                                             ))
                                             .await
@@ -2257,7 +2257,7 @@ impl TerminalManagerTrait for TerminalManager<TerminalView> {
 
     fn on_session_bootstrapped(
         &mut self,
-        session_id: warp_core::SessionId,
+        session_id: hive_core::SessionId,
         ctx: &mut ModelContext<Box<dyn TerminalManagerTrait>>,
     ) {
         TerminalManager::on_session_bootstrapped(self, session_id, ctx);

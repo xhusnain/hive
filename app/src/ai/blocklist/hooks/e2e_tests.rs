@@ -29,19 +29,19 @@ use cloud_object_models::{
 };
 use instant::Instant;
 use serde_json::{Value, json};
-use warp_cli::agent::OutputFormat;
-use warp_core::SessionId;
-use warp_core::execution_mode::{AppExecutionMode, ExecutionMode};
-use warp_multi_agent_api::message::{AgentReasoning, Message as MessageKind};
-use warp_multi_agent_api::request::input::tool_call_result::Result as WireResult;
-use warp_multi_agent_api::request::input::user_inputs::user_input::Input as WireInput;
-use warp_multi_agent_api::{self as api, Message};
-use warp_terminal::model::BlockIndex;
-use warp_terminal::shell::{ShellLaunchData, ShellType};
-use warpui::r#async::Timer;
-use warpui::elements::Empty;
-use warpui::platform::WindowStyle;
-use warpui::{
+use hive_cli::agent::OutputFormat;
+use hive_core::SessionId;
+use hive_core::execution_mode::{AppExecutionMode, ExecutionMode};
+use hive_multi_agent_api::message::{AgentReasoning, Message as MessageKind};
+use hive_multi_agent_api::request::input::tool_call_result::Result as WireResult;
+use hive_multi_agent_api::request::input::user_inputs::user_input::Input as WireInput;
+use hive_multi_agent_api::{self as api, Message};
+use hive_terminal::model::BlockIndex;
+use hive_terminal::shell::{ShellLaunchData, ShellType};
+use hiveui::r#async::Timer;
+use hiveui::elements::Empty;
+use hiveui::platform::WindowStyle;
+use hiveui::{
     App, AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
 };
 
@@ -377,7 +377,7 @@ fn is_denylisted(result: &AIAgentActionResultType) -> bool {
 }
 
 /// §11 "permission matrix under run-to-completion": an explicitly configured hook cannot bypass
-/// Warp's command policy, and its asks and denials still hold when Warp would run the command.
+/// Hive's command policy, and its asks and denials still hold when Hive would run the command.
 #[test]
 fn permission_matrix_run_to_completion() {
     App::test((), |mut app| async move {
@@ -411,14 +411,14 @@ esac"#,
         );
         let model = action_model(&mut app, &harness);
 
-        // The explicit hook allows the command, and Warp runs it under the active profile.
+        // The explicit hook allows the command, and Hive runs it under the active profile.
         let conversation = new_conversation(&mut app, &harness);
         let make = shell_action("make-before", "make docs");
         queue(&mut app, &model, conversation, vec![make.clone()]);
         wait_until_running(&mut app, &model, &make).await;
         end_running_command(&mut app, &model, conversation, &make).await;
 
-        // Adding the same command to Warp's denylist still refuses it.
+        // Adding the same command to Hive's denylist still refuses it.
         add_to_denylist(&mut app, &harness, "make .*");
         let conversation = new_conversation(&mut app, &harness);
         let make = shell_action("make", "make docs");

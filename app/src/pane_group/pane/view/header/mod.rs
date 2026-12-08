@@ -4,19 +4,19 @@ use ::settings::Setting;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use sharing::SharedPaneContent;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     AcceptedByDropTarget, Align, Border, ChildAnchor, Clipped, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Dismiss, Draggable, DraggableState, Empty, Flex, Hoverable,
     Icon, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, PositionedElementAnchor, PositionedElementOffsetBounds,
     Radius, SavePosition, Shrinkable, Stack, Text,
 };
-use warpui::presenter::ChildView;
-use warpui::{
+use hiveui::presenter::ChildView;
+use hiveui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -439,7 +439,7 @@ impl<P: BackingView> PaneHeader<P> {
         // Check if tooltip has been dismissed already.
         // We should only trigger this if we are in a git repository,
         // but the pane header will only render if we are already in one.
-        let auth_state = warp_server_auth::auth_state::AuthStateProvider::as_ref(app).get();
+        let auth_state = hive_server_auth::auth_state::AuthStateProvider::as_ref(app).get();
         let should_show_tooltip = FeatureFlag::CodeLaunchModal.is_enabled()
             && !auth_state.is_onboarded().unwrap_or_default() // We only want to show the tooltip for new users.
             && !*CodeSettings::as_ref(app)
@@ -795,7 +795,7 @@ impl<P: BackingView> View for PaneHeader<P> {
         let element = match header_content {
             HeaderContent::Standard(mut header) => {
                 // On mobile devices, always show icons since hover effects don't work with touch
-                if warpui::platform::is_mobile_device() {
+                if hiveui::platform::is_mobile_device() {
                     header.options.always_show_icons = true;
                 }
                 self.render_standard_header(header, app)

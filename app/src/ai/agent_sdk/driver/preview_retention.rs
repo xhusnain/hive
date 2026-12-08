@@ -3,10 +3,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::AmbientAgentTaskId;
-use warp_features::FeatureFlag;
-use warp_isolation_platform::IsolationPlatformType;
-use warpui::r#async::executor::Background;
-use warpui::r#async::{BoxFuture, FutureExt as _, Timer};
+use hive_features::FeatureFlag;
+use hive_isolation_platform::IsolationPlatformType;
+use hiveui::r#async::executor::Background;
+use hiveui::r#async::{BoxFuture, FutureExt as _, Timer};
 
 use crate::server::server_api::ai::{AIClient, ListRunPreviewsResponse};
 

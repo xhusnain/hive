@@ -10,10 +10,10 @@ use futures::FutureExt;
 use futures::channel::oneshot;
 use futures::future::BoxFuture;
 use itertools::Itertools;
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::{
     ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput,

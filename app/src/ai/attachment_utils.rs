@@ -5,14 +5,14 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use session_sharing_protocol::common::AgentAttachment;
-use warp_core::safe_warn;
-use warp_errors::report_error;
+use hive_core::safe_warn;
+use hive_errors::report_error;
 
 /// Max file attachment size is 10 MB.
 pub(crate) const MAX_ATTACHMENT_SIZE_BYTES: usize = 10 * 1024 * 1024;
 
 use ai_types::AmbientAgentTaskId;
-use warp_terminal::model::BlockId;
+use hive_terminal::model::BlockId;
 
 use crate::ai::agent::AIAgentAttachment;
 use crate::server::server_api::ai::AIClient;
@@ -21,7 +21,7 @@ use crate::server::server_api::ai::AIClient;
 /// based on the agent's working directory.
 #[cfg_attr(target_family = "wasm", allow(dead_code))]
 pub(crate) fn attachments_download_dir(working_dir: &Path) -> PathBuf {
-    working_dir.join(".warp").join("attachments")
+    working_dir.join(".hive").join("attachments")
 }
 
 /// Extracts the filename component from a path, stripping any directory prefixes.

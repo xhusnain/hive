@@ -5,11 +5,11 @@ use std::sync::Arc;
 use channel_versions::{Changelog, MarkdownSection};
 use itertools::Itertools;
 use markdown_parser::{FormattedText, parse_markdown};
-use warp_core::channel::{Channel, ChannelState};
-use warp_features::{FeatureFlag, PREVIEW_FLAGS};
-use warpui::assets::asset_cache::{AssetCache, AssetSource};
-use warpui::image_cache::ImageType;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_core::channel::{Channel, ChannelState};
+use hive_features::{FeatureFlag, PREVIEW_FLAGS};
+use hiveui::assets::asset_cache::{AssetCache, AssetSource};
+use hiveui::image_cache::ImageType;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::server::server_api::ServerApi;
 
@@ -50,7 +50,7 @@ impl ChangelogModel {
                 // There is already a request pending, so no-op while we wait for the response
             }
             ChangelogState::None => {
-                // Warp's changelog came from Warp's servers; Hive has none, so
+                // Hive's changelog came from Hive's servers; Hive has none, so
                 // there is never a changelog to show.
                 self.handle_changelog_check((request_type, Ok(None)), ctx);
             }
@@ -123,7 +123,7 @@ impl ChangelogModel {
             _ => return,
         };
 
-        // For WarpPreview, add a section at the beginning describing
+        // For HivePreview, add a section at the beginning describing
         // preview-exclusive flags.
         if ChannelState::channel() == Channel::Preview && !PREVIEW_FLAGS.is_empty() {
             let preview_flags_vec: Vec<String> = PREVIEW_FLAGS

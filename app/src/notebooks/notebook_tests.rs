@@ -11,16 +11,16 @@ use cloud_objects::ids::ClientId;
 use cloud_objects::ids::SyncId::ServerId;
 use futures_util::future::BoxFuture;
 use itertools::Itertools;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::editor::EditorView;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user::{TEST_USER_EMAIL, TEST_USER_UID};
-use warp_server_auth::user_uid::UserUid;
-use warpui::r#async::Timer;
-use warpui::platform::WindowStyle;
-use warpui::presenter::ChildView;
-use warpui::telemetry::EventPayload;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_editor::editor::EditorView;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user::{TEST_USER_EMAIL, TEST_USER_UID};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::r#async::Timer;
+use hiveui::platform::WindowStyle;
+use hiveui::presenter::ChildView;
+use hiveui::telemetry::EventPayload;
+use hiveui::{
     AddSingletonModel, App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
     ViewHandle, WindowId,
 };
@@ -30,7 +30,7 @@ use crate::auth::auth_manager::AuthManager;
 use crate::cloud_object::model::actions::ObjectActions;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::model::view::{CloudViewModel, Editor, EditorState};
-use crate::drive::OpenWarpDriveObjectSettings;
+use crate::drive::OpenHiveDriveObjectSettings;
 use crate::editor::{DisplayPoint, EditorAction, InteractionState, SelectAction};
 use crate::network::NetworkStatus;
 use crate::notebooks::NotebookLocation;
@@ -136,7 +136,7 @@ fn open_notebook(
     notebook: CloudNotebook,
 ) -> BoxFuture<'static, ()> {
     let load_future = handle.update(app, |view, ctx| {
-        view.load(notebook, &OpenWarpDriveObjectSettings::default(), ctx)
+        view.load(notebook, &OpenHiveDriveObjectSettings::default(), ctx)
     });
     app.update(|ctx| ctx.await_spawned_future(load_future.future_id()))
 }
@@ -396,7 +396,7 @@ fn test_focus_tracking() {
 #[ignore]
 fn test_edit_telemetry() {
     fn edit_events() -> Vec<serde_json::Value> {
-        warpui::telemetry::flush_events()
+        hiveui::telemetry::flush_events()
             .into_iter()
             .filter_map(|event| match event.payload {
                 EventPayload::NamedEvent { name, value, .. } if name == "Notebook Edited" => value,
@@ -534,8 +534,8 @@ fn test_not_eager_baton_grab_different_editor() {
         // Complete the initial load so that grab-the-baton behavior applies.
         initial_load(&mut app, vec![]).await;
 
-        let uid = "ian@warp.dev".to_string();
-        let email = "ian@warp.dev".to_string();
+        let uid = "ian@hive.dev".to_string();
+        let email = "ian@hive.dev".to_string();
 
         let (_, notebook_view, _) = create_notebook(&mut app);
         let mut cloud_notebook = cloud_notebook("Test Notebook", r#"A notebook"#);
@@ -581,14 +581,14 @@ fn test_not_eager_baton_grab_different_editor() {
 }
 
 /// Test to make sure we do not eagerly enter edit mode when another editor took the baton
-/// while Warp was closed.
+/// while Hive was closed.
 #[test]
 fn test_baton_grab_editor_changed_offline() {
     App::test((), |mut app| async move {
         initialize_app(&mut app);
 
-        let other_uid = "ben@warp.dev";
-        let other_email = "ben@warp.dev";
+        let other_uid = "ben@hive.dev";
+        let other_email = "ben@hive.dev";
 
         let (_, notebook_view, _) = create_notebook(&mut app);
 
@@ -643,7 +643,7 @@ fn test_baton_grab_editor_left_offline() {
     App::test((), |mut app| async move {
         initialize_app(&mut app);
 
-        let other_uid = "ben@warp.dev";
+        let other_uid = "ben@hive.dev";
 
         let (_, notebook_view, _) = create_notebook(&mut app);
 

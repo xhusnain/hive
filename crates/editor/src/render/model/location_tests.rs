@@ -5,10 +5,10 @@ use markdown_parser::FormattedTable;
 use pathfinder_color::ColorU;
 use string_offset::CharOffset;
 use sum_tree::SumTree;
-use warpui_core::assets::asset_cache::AssetSource;
-use warpui_core::fonts::FamilyId;
-use warpui_core::text_layout::{CaretPosition, TextFrame};
-use warpui_core::units::IntoPixels;
+use hiveui_core::assets::asset_cache::AssetSource;
+use hiveui_core::fonts::FamilyId;
+use hiveui_core::text_layout::{CaretPosition, TextFrame};
+use hiveui_core::units::IntoPixels;
 
 use crate::content::text::{BufferBlockStyle, CodeBlockType, table_cell_offset_maps};
 use crate::render::model::location::{HitTestBlockType, HitTestOptions, WrapDirection};

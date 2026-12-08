@@ -1,6 +1,6 @@
-use warp_core::telemetry::{TelemetryContextModel, TelemetryContextProvider};
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_core::telemetry::{TelemetryContextModel, TelemetryContextProvider};
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 pub struct AppTelemetryContextProvider {}
 

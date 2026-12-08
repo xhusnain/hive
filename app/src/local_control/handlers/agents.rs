@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use ::local_control::protocol::{AgentInputParams, AgentStartParams, TargetSelector};
 use ::local_control::{ActionKind, ControlError, ErrorCode, InstanceId};
 use serde_json::json;
-use warpui::{EntityId, ModelContext, SingletonEntity};
+use hiveui::{EntityId, ModelContext, SingletonEntity};
 
 use crate::agents::launch::{
     LaunchAgent, LaunchRequest, MAX_AGENTS_PER_KIND, MAX_AGENTS_PER_LAUNCH,

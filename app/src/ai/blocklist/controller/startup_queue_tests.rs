@@ -9,16 +9,16 @@ use futures::executor::block_on;
 use futures::future::{pending, ready};
 use serde_json::json;
 use uuid::Uuid;
-use warp_core::command::ExitCode;
-use warp_multi_agent_api::request::input::UserQuery as ApiUserQuery;
-use warp_multi_agent_api::response_event::{StreamFinished, stream_finished};
-use warp_multi_agent_api::user_query_origin::Variant as UserQueryOriginVariant;
-use warp_multi_agent_api::{AgentType, ResponseEvent, UserQueryOrigin, response_event};
-use warp_terminal::model::BlockId;
-use warpui::{App, ModelContext};
+use hive_core::command::ExitCode;
+use hive_multi_agent_api::request::input::UserQuery as ApiUserQuery;
+use hive_multi_agent_api::response_event::{StreamFinished, stream_finished};
+use hive_multi_agent_api::user_query_origin::Variant as UserQueryOriginVariant;
+use hive_multi_agent_api::{AgentType, ResponseEvent, UserQueryOrigin, response_event};
+use hive_terminal::model::BlockId;
+use hiveui::{App, ModelContext};
 
 use super::*;
-use crate::ai::agent::base_user_query::warp_client_origin;
+use crate::ai::agent::base_user_query::hive_client_origin;
 use crate::ai::agent::conversation::{ConversationStatus, TaskSyncMode};
 use crate::ai::agent::{AIAgentActionResult, AIAgentContext, AIAgentInput, CancellationReason};
 use crate::ai::agent_conversations_model::AgentConversationsModel;
@@ -69,7 +69,7 @@ fn blocked_shared_session_followup_starts_one_new_turn() {
                     },
                 );
             });
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "continue".into(),
                 None,
                 vec![],
@@ -113,7 +113,7 @@ fn cancelled_shared_session_followup_has_no_admission_side_effects() {
             });
             let (sink, receiver) = unbounded();
             controller.external_harness_prompt_sink = Some(sink);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "late prompt".into(),
                 None,
                 vec![AgentAttachment::FileReference {
@@ -167,7 +167,7 @@ fn queued_prompt_prepared_after_cancellation_does_not_restart_the_run() {
             QueuedQueryModel::handle(ctx).update(ctx, |queue, ctx| {
                 queue.complete_preparation(id, row_id, HashMap::new(), ctx);
             });
-            controller.dispatch_queued_warp_agent_prompt(id, Some(row_id), ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, Some(row_id), ctx);
             assert_eq!(
                 user_queries_in_order(BlocklistAIHistoryModel::as_ref(ctx), id),
                 ["initial"]
@@ -208,7 +208,7 @@ fn retained_setup_debug_bootstraps_outside_the_original_setup_barrier() {
                     task_id.to_string(),
                 );
             });
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "why did setup fail".into(),
                 Some(ServerConversationToken::from_uuid(
                     Uuid::parse_str(&task_id.to_string()).unwrap(),
@@ -244,7 +244,7 @@ fn retained_setup_debug_bootstraps_outside_the_original_setup_barrier() {
                     .unwrap()
                     .set_status_for_test(ConversationStatus::Error);
             });
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "try another diagnostic".into(),
                 None,
                 vec![],
@@ -1139,7 +1139,7 @@ fn prepared_file() -> HashMap<String, AIAgentAttachment> {
         AIAgentAttachment::FilePathReference {
             file_id: "attachment-id".into(),
             file_name: "event-payload.json".into(),
-            file_path: "/workspace/.warp/attachments/attachment-id_event-payload.json".into(),
+            file_path: "/workspace/.hive/attachments/attachment-id_event-payload.json".into(),
         },
     )])
 }
@@ -1151,9 +1151,9 @@ fn prepared_file_prompt_steers_without_interrupting_or_redownloading() {
         let terminal = add_window_with_terminal(&mut app, None);
         let controller = terminal.read(&app, |terminal, _| terminal.ai_controller().clone());
         let participant = ParticipantId::new();
-        let base = BaseUserQuery::from_proto(warp_multi_agent_api::request::input::UserQuery {
+        let base = BaseUserQuery::from_proto(hive_multi_agent_api::request::input::UserQuery {
             query: "server followup".into(),
-            origin: Some(warp_multi_agent_api::UserQueryOrigin::default()),
+            origin: Some(hive_multi_agent_api::UserQueryOrigin::default()),
             ..Default::default()
         });
         let (id, query_id, streams) = controller.update(&mut app, |controller, ctx| {
@@ -1176,7 +1176,7 @@ fn prepared_file_prompt_steers_without_interrupting_or_redownloading() {
                     .steer_head_prompt_for_request(id, &task_id, false, ctx)
                     .is_none()
             );
-            controller.dispatch_queued_warp_agent_prompt(id, Some(query_id), ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, Some(query_id), ctx);
             assert_eq!(QueuedQueryModel::as_ref(ctx).queue(id).len(), 1);
             (
                 id,
@@ -1203,7 +1203,7 @@ fn prepared_file_prompt_steers_without_interrupting_or_redownloading() {
                 referenced_attachments.get("event-payload.json"),
                 Some(AIAgentAttachment::FilePathReference { file_id, file_path, .. })
                     if file_id == "attachment-id"
-                        && file_path == "/workspace/.warp/attachments/attachment-id_event-payload.json"
+                        && file_path == "/workspace/.hive/attachments/attachment-id_event-payload.json"
             ));
             assert_eq!(controller.get_current_response_initiator(), Some(participant));
             assert!(!QueuedQueryModel::as_ref(ctx).has_queue(id));
@@ -1273,7 +1273,7 @@ fn delayed_file_prompt_dispatches_after_promptless_startup_setup_finishes() {
             QueuedQueryModel::handle(ctx).update(ctx, |queue, ctx| {
                 queue.finish_native_setup(id, ctx);
             });
-            controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
 
             let conversation = BlocklistAIHistoryModel::as_ref(ctx)
                 .conversation(&id)
@@ -1305,7 +1305,7 @@ fn missing_download_configuration_settles_eagerly_without_waiting_for_dispatch()
         let controller = terminal.read(&app, |terminal, _| terminal.ai_controller().clone());
         controller.update(&mut app, |controller, ctx| {
             let id = controller.bind_native_prompt_conversation(None, ctx);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "followup".into(),
                 None,
                 vec![AgentAttachment::FileReference {
@@ -1334,7 +1334,7 @@ fn startup_injections_preserve_the_initial_stream_until_a_request_boundary() {
         let participant = ParticipantId::new();
         let id = controller.update(&mut app, |controller, ctx| {
             let id = controller.bind_native_prompt_conversation(None, ctx);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "prompt2".into(),
                 None,
                 vec![],
@@ -1342,7 +1342,7 @@ fn startup_injections_preserve_the_initial_stream_until_a_request_boundary() {
                 None,
                 ctx,
             );
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "prompt3".into(),
                 None,
                 vec![],
@@ -1370,7 +1370,7 @@ fn startup_injections_preserve_the_initial_stream_until_a_request_boundary() {
             let streams = controller
                 .in_flight_response_streams
                 .stream_ids_for_conversation(id, ctx);
-            controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
             assert_eq!(
                 controller
                     .in_flight_response_streams
@@ -1443,11 +1443,11 @@ const WAKE_PROMPT: &str = "You have received new agent messages. Read all unread
 
 /// A base whose origin is the server's agent-message wake.
 fn agent_message_wake_base() -> BaseUserQuery {
-    BaseUserQuery::from_proto(warp_multi_agent_api::request::input::UserQuery {
-        origin: Some(warp_multi_agent_api::UserQueryOrigin {
+    BaseUserQuery::from_proto(hive_multi_agent_api::request::input::UserQuery {
+        origin: Some(hive_multi_agent_api::UserQueryOrigin {
             variant: Some(
-                warp_multi_agent_api::user_query_origin::Variant::AgentMessageWake(
-                    warp_multi_agent_api::user_query_origin::AgentMessageWake { message_count: 1 },
+                hive_multi_agent_api::user_query_origin::Variant::AgentMessageWake(
+                    hive_multi_agent_api::user_query_origin::AgentMessageWake { message_count: 1 },
                 ),
             ),
         }),
@@ -1487,7 +1487,7 @@ fn agent_message_wake_origin_becomes_an_agent_wake_input_not_a_query() {
         let participant = ParticipantId::new();
         let id = controller.update(&mut app, |controller, ctx| {
             let id = controller.bind_native_prompt_conversation(None, ctx);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 WAKE_PROMPT.to_owned(),
                 None,
                 vec![],
@@ -1504,7 +1504,7 @@ fn agent_message_wake_origin_becomes_an_agent_wake_input_not_a_query() {
         controller.update(&mut app, |controller, ctx| {
             controller.send_user_query_in_conversation("prompt1".into(), id, None, ctx);
             settle_native_request(controller, id, ctx);
-            controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
         });
 
         BlocklistAIHistoryModel::handle(&app).read(&app, |history, _| {
@@ -1525,7 +1525,7 @@ fn agent_message_wake_origin_is_recognized_when_steered_into_a_follow_up() {
             let id = controller.bind_native_prompt_conversation(None, ctx);
             // Sending the initial prompt first queues the wake behind it instead of dispatching it.
             controller.send_user_query_in_conversation("prompt1".into(), id, None, ctx);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 WAKE_PROMPT.to_owned(),
                 None,
                 vec![],
@@ -1575,8 +1575,8 @@ fn wake_text_without_the_wake_origin_stays_a_user_query() {
     for base in [
         None,
         Some(BaseUserQuery::from_proto(
-            warp_multi_agent_api::request::input::UserQuery {
-                origin: Some(warp_client_origin()),
+            hive_multi_agent_api::request::input::UserQuery {
+                origin: Some(hive_client_origin()),
                 ..Default::default()
             },
         )),
@@ -1588,7 +1588,7 @@ fn wake_text_without_the_wake_origin_stays_a_user_query() {
             let controller = terminal.read(&app, |terminal, _| terminal.ai_controller().clone());
             let id = controller.update(&mut app, |controller, ctx| {
                 let id = controller.bind_native_prompt_conversation(None, ctx);
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     WAKE_PROMPT.to_owned(),
                     None,
                     vec![],
@@ -1605,7 +1605,7 @@ fn wake_text_without_the_wake_origin_stays_a_user_query() {
             controller.update(&mut app, |controller, ctx| {
                 controller.send_user_query_in_conversation("prompt1".into(), id, None, ctx);
                 settle_native_request(controller, id, ctx);
-                controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+                controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
             });
 
             BlocklistAIHistoryModel::handle(&app).read(&app, |history, _| {
@@ -1857,7 +1857,7 @@ fn live_injection_while_a_turn_is_active_is_queued_instead_of_interrupting_it() 
         });
         let initial_streams = controller.update(&mut app, |controller, ctx| {
             controller.send_user_query_in_conversation("prompt1".into(), id, None, ctx);
-            controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
             assert!(!QueuedQueryModel::as_ref(ctx).has_queue(id));
             controller
                 .in_flight_response_streams
@@ -1869,7 +1869,7 @@ fn live_injection_while_a_turn_is_active_is_queued_instead_of_interrupting_it() 
         // dispatched immediately -- dispatching now would interrupt prompt1's turn before it
         // produced any output, silently dropping it.
         controller.update(&mut app, |controller, ctx| {
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "prompt2".into(),
                 None,
                 vec![],
@@ -1907,7 +1907,7 @@ fn live_injection_while_a_turn_is_active_is_queued_instead_of_interrupting_it() 
 }
 
 #[test]
-fn dispatch_queued_warp_agent_prompt_with_an_explicit_id_targets_that_row_not_the_head() {
+fn dispatch_queued_hive_agent_prompt_with_an_explicit_id_targets_that_row_not_the_head() {
     // Regression test: "Send now" on a specific queued row must dispatch that exact row, even
     // when it isn't the head, rather than silently substituting whatever's at the head.
     App::test((), |mut app| async move {
@@ -1918,7 +1918,7 @@ fn dispatch_queued_warp_agent_prompt_with_an_explicit_id_targets_that_row_not_th
         let participant = ParticipantId::new();
         let (id, second_row_id) = controller.update(&mut app, |controller, ctx| {
             let id = controller.bind_native_prompt_conversation(None, ctx);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "prompt2".into(),
                 None,
                 vec![],
@@ -1926,7 +1926,7 @@ fn dispatch_queued_warp_agent_prompt_with_an_explicit_id_targets_that_row_not_th
                 None,
                 ctx,
             );
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "prompt3".into(),
                 None,
                 vec![],
@@ -1946,7 +1946,7 @@ fn dispatch_queued_warp_agent_prompt_with_an_explicit_id_targets_that_row_not_th
             let streams = controller
                 .in_flight_response_streams
                 .stream_ids_for_conversation(id, ctx);
-            controller.dispatch_queued_warp_agent_prompt(id, Some(second_row_id), ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, Some(second_row_id), ctx);
             assert_ne!(
                 controller
                     .in_flight_response_streams
@@ -1978,7 +1978,7 @@ fn dispatch_queued_warp_agent_prompt_with_an_explicit_id_targets_that_row_not_th
 }
 
 #[test]
-fn dispatch_queued_warp_agent_prompt_respects_fifo_order_across_mixed_row_kinds() {
+fn dispatch_queued_hive_agent_prompt_respects_fifo_order_across_mixed_row_kinds() {
     // Regression test: the automatic (head-only) dispatch path must not special-case shared-
     // session rows -- a local prompt sitting ahead of a shared-session row in the queue must
     // still be the one dispatched, not silently skipped.
@@ -1996,7 +1996,7 @@ fn dispatch_queued_warp_agent_prompt_respects_fifo_order_across_mixed_row_kinds(
                     ctx,
                 );
             });
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "shared prompt".into(),
                 None,
                 vec![],
@@ -2013,7 +2013,7 @@ fn dispatch_queued_warp_agent_prompt_respects_fifo_order_across_mixed_row_kinds(
         controller.update(&mut app, |controller, ctx| {
             controller.send_user_query_in_conversation("initial".into(), id, None, ctx);
             settle_native_request(controller, id, ctx);
-            controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
         });
 
         QueuedQueryModel::handle(&app).read(&app, |queue, _| {
@@ -2060,7 +2060,7 @@ fn route_native_startup_injection_rejects_a_prompt_targeting_a_different_convers
         terminal.update(&mut app, |terminal, ctx| {
             terminal.ai_controller().update(ctx, |controller, ctx| {
                 let id = controller.bind_native_prompt_conversation(None, ctx);
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "wrong target".into(),
                     Some(other_token),
                     vec![],
@@ -2104,7 +2104,7 @@ fn unmapped_token_never_bootstraps_a_new_conversation_when_not_bound() {
         terminal.update(&mut app, |terminal, ctx| {
             terminal.ai_controller().update(ctx, |controller, ctx| {
                 assert_eq!(controller.native_prompt_conversation_id(), None);
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "prompt".into(),
                     Some(unmapped_token),
                     vec![],
@@ -2137,7 +2137,7 @@ fn drained_injection_stages_attachments_and_attributes_the_exchange_to_its_parti
         let participant = ParticipantId::new();
         let id = controller.update(&mut app, |controller, ctx| {
             let id = controller.bind_native_prompt_conversation(None, ctx);
-            controller.execute_warp_agent_prompt_from_shared_session_injection(
+            controller.execute_hive_agent_prompt_from_shared_session_injection(
                 "prompt2".into(),
                 None,
                 vec![AgentAttachment::PlainText {
@@ -2155,7 +2155,7 @@ fn drained_injection_stages_attachments_and_attributes_the_exchange_to_its_parti
         controller.update(&mut app, |controller, ctx| {
             controller.send_user_query_in_conversation("prompt1".into(), id, None, ctx);
             settle_native_request(controller, id, ctx);
-            controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+            controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
         });
 
         BlocklistAIHistoryModel::handle(&app).read(&app, |history, _| {
@@ -2207,7 +2207,7 @@ fn startup_injections_reuse_the_restored_conversation() {
                     controller.bind_native_prompt_conversation(None, ctx),
                     restored
                 );
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "followup".into(),
                     None,
                     vec![],
@@ -2239,7 +2239,7 @@ fn native_initial_prompt_uses_its_bound_conversation_without_agent_view() {
         terminal.update(&mut app, |terminal, ctx| {
             terminal.ai_controller().update(ctx, |controller, ctx| {
                 let id = controller.bind_native_prompt_conversation(None, ctx);
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "followup".into(),
                     None,
                     vec![],
@@ -2261,7 +2261,7 @@ fn native_initial_prompt_uses_its_bound_conversation_without_agent_view() {
                     .in_flight_response_streams
                     .stream_ids_for_conversation(id, ctx);
                 assert_eq!(streams.len(), 1);
-                controller.dispatch_queued_warp_agent_prompt(id, None, ctx);
+                controller.dispatch_queued_hive_agent_prompt(id, None, ctx);
                 assert_eq!(
                     controller
                         .in_flight_response_streams
@@ -2314,7 +2314,7 @@ fn unbind_native_prompt_conversation_drops_any_prompts_still_queued() {
         terminal.update(&mut app, |terminal, ctx| {
             terminal.ai_controller().update(ctx, |controller, ctx| {
                 let id = controller.bind_native_prompt_conversation(None, ctx);
-                controller.execute_warp_agent_prompt_from_shared_session_injection(
+                controller.execute_hive_agent_prompt_from_shared_session_injection(
                     "pending".into(),
                     None,
                     vec![],

@@ -1,7 +1,7 @@
 // Hard coded constants to divide keybindings into their respective categories/sections.
-// This should always align with documentation: https://docs.warp.dev/getting-started/keyboard-shortcuts
+// This should always align with documentation: https://docs.hive.dev/getting-started/keyboard-shortcuts
 
-use warpui::keymap::Keystroke;
+use hiveui::keymap::Keystroke;
 
 use crate::util::bindings::CommandBinding;
 
@@ -107,9 +107,9 @@ pub const TERMINAL_KEYBINDINGS: &[&str] = &[
 
 pub const FUNDAMENTALS_KEYBINDINGS: &[&str] = &[
     "workspace:new_window",
-    "workspace:hide_warp",
+    "workspace:hide_hive",
     "workspace:hide_others",
-    "workspace:quit_warp",
+    "workspace:quit_hive",
     "workspace:minimize",
 ];
 
@@ -118,7 +118,7 @@ pub const FUNDAMENTALS_KEYBINDINGS: &[&str] = &[
 pub fn get_additional_keybindings() -> Vec<CommandBinding> {
     vec![
         CommandBinding::new(
-            "workspace:hide_warp".into(),
+            "workspace:hide_hive".into(),
             "Hide Hive".into(),
             Some(Keystroke::parse("cmd-h").expect("Valid keystroke")),
         ),
@@ -128,7 +128,7 @@ pub fn get_additional_keybindings() -> Vec<CommandBinding> {
             Some(Keystroke::parse("alt-cmd-h").expect("Valid keystroke")),
         ),
         CommandBinding::new(
-            "workspace:quit_warp".into(),
+            "workspace:quit_hive".into(),
             "Quit Hive".into(),
             Some(Keystroke::parse("cmd-q").expect("Valid keystroke")),
         ),

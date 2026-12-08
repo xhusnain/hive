@@ -3,7 +3,7 @@ use ai::agent::action_result::{DocumentContext, ReadDocumentsResult};
 use ai::document::AIDocumentId;
 use futures::FutureExt;
 use futures::future::BoxFuture;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::agent::AIAgentAction;
@@ -41,7 +41,7 @@ impl ReadDocumentsExecutor {
             return ActionExecution::<ReadDocumentsResult>::InvalidAction;
         };
 
-        // A requested plan may live in Warp Drive without being loaded into this conversation's
+        // A requested plan may live in Hive Drive without being loaded into this conversation's
         // document model (e.g. orchestration children reading parent plans, or plan IDs
         // copy-pasted from another conversation), so fall back to hydrating it on a miss.
         let mut documents = Vec::with_capacity(document_ids.len());
@@ -51,7 +51,7 @@ impl ReadDocumentsExecutor {
             if document.is_none() {
                 AIDocumentModel::handle(ctx).update(ctx, |model, ctx| {
                     if let Err(error) =
-                        model.hydrate_saved_plan_from_warp_drive(*id, conversation_id, ctx)
+                        model.hydrate_saved_plan_from_hive_drive(*id, conversation_id, ctx)
                     {
                         log::warn!(
                             "Failed to hydrate requested plan document {id} from Drive: {error}"

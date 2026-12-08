@@ -107,7 +107,7 @@ class TuiUpdatesTest(unittest.TestCase):
                         "category": "TUI",
                         "text": "Added inline menus",
                         "pr_number": 123,
-                        "url": "https://github.com/warpdotdev/warp/pull/123",
+                        "url": "https://github.com/xhusnain/hive/pull/123",
                     }
                 ]
             }
@@ -116,7 +116,7 @@ class TuiUpdatesTest(unittest.TestCase):
             release["tui_updates"],
             [
                 "Added inline menus "
-                "([#123](https://github.com/warpdotdev/warp/pull/123))"
+                "([#123](https://github.com/xhusnain/hive/pull/123))"
             ],
         )
 

@@ -8,9 +8,9 @@ use num_traits::Zero;
 use ordered_float::OrderedFloat;
 use serde::Serialize;
 use sysinfo::ProcessesToUpdate;
-use warp_core::channel::ChannelState;
-use warp_core::send_telemetry_from_app_ctx;
-use warpui::{App, AppContext, Entity, ModelContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::send_telemetry_from_app_ctx;
+use hiveui::{App, AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::server::telemetry;
 use crate::system::memory_footprint;
@@ -134,7 +134,7 @@ impl SystemInfo {
     fn schedule_refresh(ctx: &mut ModelContext<Self>) {
         ctx.spawn(
             async {
-                warpui::r#async::Timer::after(REFRESH_INTERVAL).await;
+                hiveui::r#async::Timer::after(REFRESH_INTERVAL).await;
             },
             |me, _, ctx| {
                 me.refresh(ctx);

@@ -1,9 +1,9 @@
 use chrono::Utc;
 use settings::schema::SettingSchemaEntry;
 use settings::{Setting, SettingSurfaces, SettingsMode};
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{App, SingletonEntity};
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{App, SingletonEntity};
 
 use super::*;
 use crate::ai::request_usage_model::{RequestLimitInfo, RequestLimitRefreshDuration};
@@ -41,13 +41,13 @@ fn auto_approve_denylist_bypass_defaults_on_and_is_available_in_gui_and_tui_sett
     assert!(*setting.value());
     assert_eq!(
         AutoApproveBypassesCommandDenylist::toml_path(),
-        Some("agents.warp_agent.other.auto_approve_bypasses_command_denylist")
+        Some("agents.hive_agent.other.auto_approve_bypasses_command_denylist")
     );
 
     let entry = inventory::iter::<SettingSchemaEntry>
         .into_iter()
         .find(|entry| {
-            entry.hierarchy == Some("agents.warp_agent.other")
+            entry.hierarchy == Some("agents.hive_agent.other")
                 && entry.storage_key == "auto_approve_bypasses_command_denylist"
         })
         .expect("expected auto-approve denylist bypass schema entry");
@@ -526,7 +526,7 @@ fn usage_display_unit_defaults_to_credits_and_round_trips() {
 fn usage_display_unit_toml_path() {
     assert_eq!(
         UsageDisplayUnit::toml_path(),
-        Some("agents.warp_agent.other.usage_display_unit")
+        Some("agents.hive_agent.other.usage_display_unit")
     );
 }
 

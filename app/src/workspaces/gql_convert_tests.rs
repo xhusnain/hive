@@ -177,7 +177,7 @@ fn tier_conversion_maps_the_charge_unit() {
         name: "Build".to_string(),
         description: "Build tier".to_string(),
         charge_unit,
-        warp_ai_policy: None,
+        hive_ai_policy: None,
         team_size_policy: None,
         shared_notebooks_policy: None,
         shared_workflows_policy: None,
@@ -236,7 +236,7 @@ fn bonus_grant_conversion_preserves_usage_cents() {
         created_at: chrono::Utc::now().into(),
         cost_cents: 1000,
         expiration: None,
-        grant_type: warp_graphql::billing::BonusGrantType::Any,
+        grant_type: hive_graphql::billing::BonusGrantType::Any,
         scope: GqlBonusGrantScope::User,
         reason: "purchase".to_string(),
         user_facing_message: None,
@@ -257,7 +257,7 @@ fn bonus_grant_conversion_preserves_usage_cents() {
 }
 
 mod pending_email_invites_conversion {
-    use warp_graphql::workspace::EmailInvite as GqlEmailInvite;
+    use hive_graphql::workspace::EmailInvite as GqlEmailInvite;
 
     use crate::workspaces::gql_convert::team_pending_email_invites_from_gql;
 
@@ -314,7 +314,7 @@ mod pending_email_invites_conversion {
 
 mod team_settings_conversion {
     use cloud_object_models::{ActionPermission, ComputerUsePermission, WriteToPtyPermission};
-    use warp_graphql::workspace as gqlws;
+    use hive_graphql::workspace as gqlws;
 
     use crate::workspaces::gql_convert::team_settings_from_gql;
     use crate::workspaces::workspace::{
@@ -432,7 +432,7 @@ mod team_settings_conversion {
                 selected_auto_reload_usage_cents: None,
             },
             ambient_agent_settings: Some(gqlws::AmbientAgentSettings {
-                enable_warp_attribution: gqlws::AdminEnablementSetting::Enable,
+                enable_hive_attribution: gqlws::AdminEnablementSetting::Enable,
                 default_host_slug: Some("my-host".to_string()),
             }),
             team_byo: None,
@@ -536,7 +536,7 @@ mod team_settings_conversion {
 
         // Ambient agent settings surface attribution + default host slug.
         assert_eq!(
-            settings.enable_warp_attribution,
+            settings.enable_hive_attribution,
             AdminEnablementSetting::Enable
         );
         assert_eq!(settings.default_host_slug.as_deref(), Some("my-host"));
@@ -594,7 +594,7 @@ mod team_settings_conversion {
 }
 
 mod team_visibility_conversion {
-    use warp_graphql::workspace::TeamVisibility as GqlTeamVisibility;
+    use hive_graphql::workspace::TeamVisibility as GqlTeamVisibility;
 
     use crate::workspaces::team::TeamVisibility;
 

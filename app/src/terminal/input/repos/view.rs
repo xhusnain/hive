@@ -7,12 +7,12 @@ use std::path::PathBuf;
 #[cfg(feature = "local_fs")]
 use std::sync::{Arc, Mutex};
 
-use warp_search_core::data_source::{Query, QueryFilter};
-use warp_search_core::mixer::{AddAsyncSourceOptions, SearchMixer};
+use hive_search_core::data_source::{Query, QueryFilter};
+use hive_search_core::mixer::{AddAsyncSourceOptions, SearchMixer};
 #[cfg(feature = "local_fs")]
-use warpui::SingletonEntity;
-use warpui::elements::ChildView;
-use warpui::{Element, Entity, ModelHandle, View, ViewContext, ViewHandle};
+use hiveui::SingletonEntity;
+use hiveui::elements::ChildView;
+use hiveui::{Element, Entity, ModelHandle, View, ViewContext, ViewHandle};
 
 use crate::ai::blocklist::agent_view::AgentViewController;
 #[cfg(feature = "local_fs")]
@@ -224,7 +224,7 @@ impl View for InlineReposMenuView {
         "InlineReposMenuView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
         ChildView::new(&self.menu_view).finish()
     }
 }

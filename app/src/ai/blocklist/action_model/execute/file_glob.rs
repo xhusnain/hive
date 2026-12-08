@@ -11,11 +11,11 @@ use ai_types::AIConversationId;
 use futures::FutureExt;
 use futures::future::BoxFuture;
 use itertools::Itertools;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_features::FeatureFlag;
-use warp_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
-use warpui::r#async::FutureExt as AsyncFutureExt;
-use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::send_telemetry_from_app_ctx;
+use hive_features::FeatureFlag;
+use hive_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
+use hiveui::r#async::FutureExt as AsyncFutureExt;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::TelemetryEvent;
 use crate::ai::agent::AIAgentAction;
@@ -26,7 +26,7 @@ use crate::workspaces::user_workspaces::TeamContext;
 
 const FILE_GLOB_TIMEOUT: Duration = Duration::from_secs(10);
 
-use warp_errors::report_error;
+use hive_errors::report_error;
 
 use super::{
     ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput,

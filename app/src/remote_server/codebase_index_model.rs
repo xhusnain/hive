@@ -7,11 +7,11 @@ use ::remote_server::manager::{
 };
 use ai::index::full_source_code_embedding::NodeHash;
 use remote_server::codebase_index_proto::{RemoteCodebaseIndexState, RemoteCodebaseIndexStatus};
-use warp_core::{SessionId, send_telemetry_from_ctx};
-use warp_util::host_id::HostId;
-use warp_util::remote_path::RemotePath;
-use warp_util::standardized_path::StandardizedPath;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_core::{SessionId, send_telemetry_from_ctx};
+use hive_util::host_id::HostId;
+use hive_util::remote_path::RemotePath;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::TelemetryEvent;
 use crate::ai::blocklist::SessionContext;

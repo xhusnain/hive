@@ -4,13 +4,13 @@ use parking_lot::FairMutex;
 use session_sharing_protocol::common::{
     OrderedTerminalEvent, OrderedTerminalEventType, Scrollback, ScrollbackBlock, WindowSize,
 };
-use warp_core::command::ExitCode;
-use warp_features::FeatureFlag;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::BlockId;
-use warpui::platform::WindowStyle;
-use warpui::units::Lines;
-use warpui::{App, SingletonEntity, ViewHandle};
+use hive_core::command::ExitCode;
+use hive_features::FeatureFlag;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::BlockId;
+use hiveui::platform::WindowStyle;
+use hiveui::units::Lines;
+use hiveui::{App, SingletonEntity, ViewHandle};
 
 use crate::ai::blocklist::{BlocklistAIHistoryModel, QueuedQueryModel};
 use crate::terminal::TerminalView;

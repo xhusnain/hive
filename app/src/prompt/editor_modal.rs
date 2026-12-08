@@ -2,23 +2,23 @@ use itertools::Itertools;
 use pathfinder_geometry::vector::vec2f;
 use serde::Serialize;
 use settings::Setting as _;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::{Appearance, AppearanceEvent};
-use warp_core::ui::theme::Fill;
-use warp_errors::report_if_error;
-use warp_terminal::SizeInfo;
-use warp_terminal::model::blockgrid::BlockGrid;
-use warp_terminal::model::secrets::ObfuscateSecrets;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::{Appearance, AppearanceEvent};
+use hive_core::ui::theme::Fill;
+use hive_errors::report_if_error;
+use hive_terminal::SizeInfo;
+use hive_terminal::model::blockgrid::BlockGrid;
+use hive_terminal::model::secrets::ObfuscateSecrets;
+use hiveui::elements::{
     Align, Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Empty, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Stack,
 };
-use warpui::keymap::FixedBinding;
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::keymap::FixedBinding;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -29,7 +29,7 @@ use crate::context_chips::{
     ChipAvailability, ChipRuntimeCapabilities, ContextChipKind, available_chips,
 };
 use crate::server::telemetry::{PromptChoice, TelemetryEvent};
-use crate::settings::{FontSettings, WarpPromptSeparator};
+use crate::settings::{FontSettings, HivePromptSeparator};
 use crate::terminal::blockgrid_element::BlockGridElement;
 use crate::terminal::session_settings::SessionSettings;
 use crate::view_components::{Dropdown, DropdownItem};
@@ -54,12 +54,12 @@ const MODAL_CONTENT_FONT_SIZE: f32 = 14.;
 const CHECKBOX_SIZE: f32 = 16.;
 
 const MODAL_TITLE: &str = "Edit prompt";
-const WARP_PROMPT_SECTION_HEADER: &str = "Hive terminal prompt";
+const HIVE_PROMPT_SECTION_HEADER: &str = "Hive terminal prompt";
 const SHELL_PROMPT_SECTION_HEADER: &str = "Shell prompt (PS1)";
 const RESTORE_DEFAULT_BUTTON: &str = "Restore default";
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([FixedBinding::new(
         "escape",
@@ -83,8 +83,8 @@ pub enum EditorModalEvent {
 struct MouseStateHandles {
     cancel_button_handle: MouseStateHandle,
     save_button_handle: MouseStateHandle,
-    restore_default_warp_prompt_handle: MouseStateHandle,
-    warp_prompt_mouse_state_handle: MouseStateHandle,
+    restore_default_hive_prompt_handle: MouseStateHandle,
+    hive_prompt_mouse_state_handle: MouseStateHandle,
     ps1_mouse_state_handle: MouseStateHandle,
     same_line_prompt_checkbox_state_handle: MouseStateHandle,
 }
@@ -110,11 +110,11 @@ pub struct EditorModal {
     /// used for saving changes.
     same_line_prompt_enabled: bool,
 
-    /// Dropdown to select the separator for the Warp prompt, in the case of
-    /// same line prompt. This separator is added at the end of the Warp prompt.
-    warp_prompt_separator_dropdown: ViewHandle<Dropdown<EditorModalAction>>,
-    /// The separator currently selected for the Warp prompt.
-    warp_prompt_separator: WarpPromptSeparator,
+    /// Dropdown to select the separator for the Hive prompt, in the case of
+    /// same line prompt. This separator is added at the end of the Hive prompt.
+    hive_prompt_separator_dropdown: ViewHandle<Dropdown<EditorModalAction>>,
+    /// The separator currently selected for the Hive prompt.
+    hive_prompt_separator: HivePromptSeparator,
 
     /// True if there was any change while the modal was open.
     is_dirty: bool,
@@ -125,17 +125,17 @@ pub struct EditorModal {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PromptType {
     PS1,
-    Warp,
-    WarpDefault,
+    Hive,
+    HiveDefault,
 }
 
 impl PromptType {
-    fn warp_prompt_from_settings(app: &AppContext) -> PromptType {
+    fn hive_prompt_from_settings(app: &AppContext) -> PromptType {
         let session_settings = SessionSettings::as_ref(app);
         if matches!(*session_settings.saved_prompt, PromptSelection::Default) {
-            PromptType::WarpDefault
+            PromptType::HiveDefault
         } else {
-            PromptType::Warp
+            PromptType::Hive
         }
     }
 
@@ -144,7 +144,7 @@ impl PromptType {
         if *session_settings.honor_ps1 {
             PromptType::PS1
         } else {
-            Self::warp_prompt_from_settings(app)
+            Self::hive_prompt_from_settings(app)
         }
     }
 }
@@ -155,10 +155,10 @@ pub enum EditorModalAction {
     Save,
     Chip(ChipConfiguratorAction),
     UsePS1,
-    UseWarpPrompt,
-    ResetWarpPrompt,
+    UseHivePrompt,
+    ResetHivePrompt,
     ToggleSameLinePrompt,
-    SetWarpPromptSeparator { separator: WarpPromptSeparator },
+    SetHivePromptSeparator { separator: HivePromptSeparator },
 }
 
 impl EditorModal {
@@ -170,40 +170,40 @@ impl EditorModal {
             .value()
             .same_line_prompt_enabled();
 
-        let warp_prompt_separator = match SessionSettings::as_ref(ctx).saved_prompt.value() {
+        let hive_prompt_separator = match SessionSettings::as_ref(ctx).saved_prompt.value() {
             PromptSelection::CustomChipSelection(config) => config.separator(),
-            // If the "default Hive prompt" i.e. no context chips, is selected, then default to no Warp prompt separator.
-            _ => WarpPromptSeparator::None,
+            // If the "default Hive prompt" i.e. no context chips, is selected, then default to no Hive prompt separator.
+            _ => HivePromptSeparator::None,
         };
-        let warp_prompt_separator_label = warp_prompt_separator.dropdown_item_label().to_owned();
+        let hive_prompt_separator_label = hive_prompt_separator.dropdown_item_label().to_owned();
 
-        let warp_prompt_separator_dropdown = ctx.add_typed_action_view(|ctx| {
+        let hive_prompt_separator_dropdown = ctx.add_typed_action_view(|ctx| {
             let mut dropdown = Dropdown::new(ctx);
             dropdown.set_top_bar_max_width(DROPDOWN_WIDTH);
             dropdown.set_menu_width(DROPDOWN_WIDTH, ctx);
             let items = vec![
                 DropdownItem::new(
-                    WarpPromptSeparator::None.dropdown_item_label(),
-                    EditorModalAction::SetWarpPromptSeparator {
-                        separator: WarpPromptSeparator::None,
+                    HivePromptSeparator::None.dropdown_item_label(),
+                    EditorModalAction::SetHivePromptSeparator {
+                        separator: HivePromptSeparator::None,
                     },
                 ),
                 DropdownItem::new(
-                    WarpPromptSeparator::PercentSign.dropdown_item_label(),
-                    EditorModalAction::SetWarpPromptSeparator {
-                        separator: WarpPromptSeparator::PercentSign,
+                    HivePromptSeparator::PercentSign.dropdown_item_label(),
+                    EditorModalAction::SetHivePromptSeparator {
+                        separator: HivePromptSeparator::PercentSign,
                     },
                 ),
                 DropdownItem::new(
-                    WarpPromptSeparator::DollarSign.dropdown_item_label(),
-                    EditorModalAction::SetWarpPromptSeparator {
-                        separator: WarpPromptSeparator::DollarSign,
+                    HivePromptSeparator::DollarSign.dropdown_item_label(),
+                    EditorModalAction::SetHivePromptSeparator {
+                        separator: HivePromptSeparator::DollarSign,
                     },
                 ),
                 DropdownItem::new(
-                    WarpPromptSeparator::ChevronSymbol.dropdown_item_label(),
-                    EditorModalAction::SetWarpPromptSeparator {
-                        separator: WarpPromptSeparator::ChevronSymbol,
+                    HivePromptSeparator::ChevronSymbol.dropdown_item_label(),
+                    EditorModalAction::SetHivePromptSeparator {
+                        separator: HivePromptSeparator::ChevronSymbol,
                     },
                 ),
             ];
@@ -215,7 +215,7 @@ impl EditorModal {
             }
 
             dropdown.set_items(items, ctx);
-            dropdown.set_selected_by_name(warp_prompt_separator_label, ctx);
+            dropdown.set_selected_by_name(hive_prompt_separator_label, ctx);
             dropdown
         });
 
@@ -246,8 +246,8 @@ impl EditorModal {
             prompt_type,
             chip_runtime_capabilities: Default::default(),
             same_line_prompt_enabled,
-            warp_prompt_separator_dropdown,
-            warp_prompt_separator,
+            hive_prompt_separator_dropdown,
+            hive_prompt_separator,
         }
     }
 
@@ -308,16 +308,16 @@ impl EditorModal {
         ctx.notify();
     }
 
-    /// Updates the state of the Warp prompt separator dropdown to be enabled/disabled based on the current state of the modal.
-    fn update_warp_separator_dropdown_state(&mut self, ctx: &mut ViewContext<Self>) {
-        // If we are using the Warp prompt and SLP is enabled, then we enable the dropdown. Otherwise, disable it.
+    /// Updates the state of the Hive prompt separator dropdown to be enabled/disabled based on the current state of the modal.
+    fn update_hive_separator_dropdown_state(&mut self, ctx: &mut ViewContext<Self>) {
+        // If we are using the Hive prompt and SLP is enabled, then we enable the dropdown. Otherwise, disable it.
         if self.prompt_type != PromptType::PS1 && self.same_line_prompt_enabled {
-            self.warp_prompt_separator_dropdown
+            self.hive_prompt_separator_dropdown
                 .update(ctx, |dropdown, ctx| {
                     dropdown.set_enabled(ctx);
                 });
         } else {
-            self.warp_prompt_separator_dropdown
+            self.hive_prompt_separator_dropdown
                 .update(ctx, |dropdown, ctx| {
                     dropdown.set_disabled(ctx);
                 });
@@ -328,17 +328,17 @@ impl EditorModal {
         if self.is_dirty {
             match self.prompt_type {
                 PromptType::PS1 => {
-                    // TODO: we need to stop the Warp prompt generators from running at this point
+                    // TODO: we need to stop the Hive prompt generators from running at this point
                     SessionSettings::handle(ctx).update(ctx, |settings, ctx| {
                         report_if_error!(settings.honor_ps1.set_value(true, ctx));
                     });
                 }
-                PromptType::WarpDefault => {
+                PromptType::HiveDefault => {
                     Prompt::handle(ctx).update(ctx, |prompt, ctx| {
                         report_if_error!(prompt.reset(ctx));
                     });
                 }
-                PromptType::Warp => {
+                PromptType::Hive => {
                     let new_setup = self
                         .chip_configurator
                         .used_chips
@@ -362,7 +362,7 @@ impl EditorModal {
                         report_if_error!(prompt.update(
                             new_setup,
                             self.same_line_prompt_enabled,
-                            self.warp_prompt_separator,
+                            self.hive_prompt_separator,
                             ctx
                         ));
                     });
@@ -371,8 +371,8 @@ impl EditorModal {
 
             let prompt_info = match self.prompt_type {
                 PromptType::PS1 => PromptChoice::PS1,
-                PromptType::WarpDefault => PromptChoice::Default,
-                PromptType::Warp => PromptChoice::Custom {
+                PromptType::HiveDefault => PromptChoice::Default,
+                PromptType::Hive => PromptChoice::Custom {
                     builtin_chips: self
                         .chip_configurator
                         .used_chips
@@ -419,33 +419,33 @@ impl TypedActionView for EditorModal {
                 let mutated = self.chip_configurator.handle_action(chip_action, ctx);
                 if mutated {
                     self.is_dirty = true;
-                    self.prompt_type = PromptType::Warp;
+                    self.prompt_type = PromptType::Hive;
                 }
                 ctx.notify();
             }
             Self::Action::UsePS1 => {
                 self.is_dirty = true;
                 self.prompt_type = PromptType::PS1;
-                // Disable the Warp separator dropdown (only applies to Warp prompt).
-                self.update_warp_separator_dropdown_state(ctx);
+                // Disable the Hive separator dropdown (only applies to Hive prompt).
+                self.update_hive_separator_dropdown_state(ctx);
                 ctx.notify();
             }
-            Self::Action::UseWarpPrompt => {
+            Self::Action::UseHivePrompt => {
                 self.is_dirty = true;
-                self.prompt_type = PromptType::warp_prompt_from_settings(ctx);
-                // Enable the Warp separator dropdown, if SLP is on.
-                self.update_warp_separator_dropdown_state(ctx);
+                self.prompt_type = PromptType::hive_prompt_from_settings(ctx);
+                // Enable the Hive separator dropdown, if SLP is on.
+                self.update_hive_separator_dropdown_state(ctx);
                 ctx.notify();
             }
-            Self::Action::ResetWarpPrompt => {
+            Self::Action::ResetHivePrompt => {
                 self.is_dirty = true;
-                self.prompt_type = PromptType::WarpDefault;
+                self.prompt_type = PromptType::HiveDefault;
 
                 let default_prompt = PromptConfiguration::default_prompt();
                 self.same_line_prompt_enabled = default_prompt.same_line_prompt_enabled();
-                self.warp_prompt_separator = default_prompt.separator();
-                // Disable the Warp separator dropdown, since SLP is off for the default Warp prompt.
-                self.update_warp_separator_dropdown_state(ctx);
+                self.hive_prompt_separator = default_prompt.separator();
+                // Disable the Hive separator dropdown, since SLP is off for the default Hive prompt.
+                self.update_hive_separator_dropdown_state(ctx);
                 let restored_chips = default_prompt.chip_kinds();
                 self.update_used_chips(restored_chips, ctx);
                 ctx.notify();
@@ -454,16 +454,16 @@ impl TypedActionView for EditorModal {
                 self.is_dirty = true;
                 self.same_line_prompt_enabled = !self.same_line_prompt_enabled;
 
-                // In case we had previously picked default Warp prompt, but now the user toggled
+                // In case we had previously picked default Hive prompt, but now the user toggled
                 // same line prompt - it's no longer the default prompt.
-                self.prompt_type = PromptType::Warp;
+                self.prompt_type = PromptType::Hive;
 
-                self.update_warp_separator_dropdown_state(ctx);
+                self.update_hive_separator_dropdown_state(ctx);
                 ctx.notify();
             }
-            Self::Action::SetWarpPromptSeparator { separator } => {
+            Self::Action::SetHivePromptSeparator { separator } => {
                 self.is_dirty = true;
-                self.warp_prompt_separator = *separator;
+                self.hive_prompt_separator = *separator;
                 ctx.notify();
             }
         }
@@ -503,7 +503,7 @@ impl EditorModal {
             .span(MODAL_TITLE.to_string())
             .with_style(UiComponentStyles {
                 font_size: Some(MODAL_TITLE_FONT_SIZE),
-                font_weight: Some(warpui::fonts::Weight::Bold),
+                font_weight: Some(hiveui::fonts::Weight::Bold),
                 ..Default::default()
             })
             .build()
@@ -512,7 +512,7 @@ impl EditorModal {
 
     fn render_unused_chips(&self, appearance: &Appearance) -> Box<dyn Element> {
         self.chip_configurator.render_unused_chips_bank(
-            EditorModalAction::UseWarpPrompt,
+            EditorModalAction::UseHivePrompt,
             EditorModalAction::Chip,
             appearance,
         )
@@ -520,7 +520,7 @@ impl EditorModal {
 
     fn render_used_chips(&self, appearance: &Appearance) -> Box<dyn Element> {
         self.chip_configurator.render_used_drop_zone(
-            EditorModalAction::UseWarpPrompt,
+            EditorModalAction::UseHivePrompt,
             EditorModalAction::Chip,
             appearance,
         )
@@ -580,13 +580,13 @@ impl EditorModal {
         .finish()
     }
 
-    fn render_restore_default_warp_prompt_button(
+    fn render_restore_default_hive_prompt_button(
         &self,
         appearance: &Appearance,
     ) -> Box<dyn Element> {
         let button = Hoverable::new(
             self.mouse_state_handles
-                .restore_default_warp_prompt_handle
+                .restore_default_hive_prompt_handle
                 .clone(),
             |_state| {
                 appearance
@@ -600,17 +600,17 @@ impl EditorModal {
                     .finish()
             },
         )
-        .on_click(|ctx, _, _| ctx.dispatch_typed_action(EditorModalAction::ResetWarpPrompt))
+        .on_click(|ctx, _, _| ctx.dispatch_typed_action(EditorModalAction::ResetHivePrompt))
         .with_cursor(Cursor::PointingHand);
 
-        if matches!(self.prompt_type, PromptType::WarpDefault) && !self.is_dirty {
+        if matches!(self.prompt_type, PromptType::HiveDefault) && !self.is_dirty {
             button.disable().finish()
         } else {
             button.finish()
         }
     }
 
-    // TODO: consider supporting SLP with the new Warp prompt.
+    // TODO: consider supporting SLP with the new Hive prompt.
     #[allow(dead_code)]
     fn render_same_line_prompt_section(&self, appearance: &Appearance) -> Box<dyn Element> {
         let label = appearance
@@ -666,14 +666,14 @@ impl EditorModal {
                 .finish(),
             )
             .with_child(
-                Container::new(ChildView::new(&self.warp_prompt_separator_dropdown).finish())
+                Container::new(ChildView::new(&self.hive_prompt_separator_dropdown).finish())
                     .with_margin_left(DROPDOWN_LABEL_MARGIN_RIGHT)
                     .finish(),
             )
             .finish()
     }
 
-    fn render_warp_prompt_section(&self, appearance: &Appearance) -> Box<dyn Element> {
+    fn render_hive_prompt_section(&self, appearance: &Appearance) -> Box<dyn Element> {
         let body = Flex::column()
             .with_child(
                 Container::new(self.render_unused_chips(appearance))
@@ -691,30 +691,30 @@ impl EditorModal {
             .with_child(
                 appearance
                     .ui_builder()
-                    .span(WARP_PROMPT_SECTION_HEADER.to_string())
+                    .span(HIVE_PROMPT_SECTION_HEADER.to_string())
                     .with_style(UiComponentStyles {
                         font_size: Some(MODAL_CONTENT_FONT_SIZE),
-                        font_weight: Some(warpui::fonts::Weight::Semibold),
+                        font_weight: Some(hiveui::fonts::Weight::Semibold),
                         ..Default::default()
                     })
                     .build()
                     .finish(),
             )
-            .with_child(self.render_restore_default_warp_prompt_button(appearance))
+            .with_child(self.render_restore_default_hive_prompt_button(appearance))
             .with_main_axis_alignment(MainAxisAlignment::SpaceBetween)
             .with_main_axis_size(MainAxisSize::Max)
             .finish();
 
         self.render_prompt_section(
             appearance,
-            matches!(self.prompt_type, PromptType::Warp | PromptType::WarpDefault),
+            matches!(self.prompt_type, PromptType::Hive | PromptType::HiveDefault),
             header_row,
             None,
             body,
             self.mouse_state_handles
-                .warp_prompt_mouse_state_handle
+                .hive_prompt_mouse_state_handle
                 .clone(),
-            EditorModalAction::UseWarpPrompt,
+            EditorModalAction::UseHivePrompt,
         )
     }
 
@@ -743,7 +743,7 @@ impl EditorModal {
             .span(SHELL_PROMPT_SECTION_HEADER.to_string())
             .with_style(UiComponentStyles {
                 font_size: Some(MODAL_CONTENT_FONT_SIZE),
-                font_weight: Some(warpui::fonts::Weight::Semibold),
+                font_weight: Some(hiveui::fonts::Weight::Semibold),
                 ..Default::default()
             })
             .build()
@@ -810,9 +810,9 @@ impl EditorModal {
 
         // We disable the save button in a couple of cases:
         // - there are no changes
-        // - the Warp prompt is used but there are no chips selected
+        // - the Hive prompt is used but there are no chips selected
         let save_disabled = !self.is_dirty
-            || (matches!(self.prompt_type, PromptType::Warp)
+            || (matches!(self.prompt_type, PromptType::Hive)
                 && self.chip_configurator.used_chips.is_empty());
         let save_button = self.render_primary_button(
             "Save changes".to_string(),
@@ -861,7 +861,7 @@ impl View for EditorModal {
             ConstrainedBox::new(
                 column
                     .with_child(
-                        Container::new(self.render_warp_prompt_section(appearance))
+                        Container::new(self.render_hive_prompt_section(appearance))
                             .with_margin_bottom(MARGIN_BETWEEN_MODAL_SECTIONS)
                             .finish(),
                     )

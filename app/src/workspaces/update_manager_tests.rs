@@ -8,8 +8,8 @@ use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermiss
 use cloud_objects::ids::SyncId;
 use itertools::Itertools;
 use settings::{PrivatePreferences, PublicPreferences};
-use warpui::{AddSingletonModel, App};
-use warpui_extras::user_preferences;
+use hiveui::{AddSingletonModel, App};
+use hiveui_extras::user_preferences;
 
 use super::*;
 use crate::ai::credit_availability::{AICreditAvailability, AICreditDenialReason};
@@ -190,7 +190,7 @@ fn test_leaving_team_removes_objects() {
             &mut app,
         );
 
-        // Add the initial Warp Drive objects.
+        // Add the initial Hive Drive objects.
         CloudModel::handle(&app).update(&mut app, |cloud_model, _| {
             cloud_model.add_object(
                 SyncId::ServerId(team_workflow_id.into()),
@@ -414,7 +414,7 @@ fn initialize_llm_preferences_dependencies(app: &mut App) {
     app.add_singleton_model(CodeSettings::new_with_defaults);
     app.add_singleton_model(AISettings::new_with_defaults);
     app.update(|ctx| {
-        warpui_extras::secure_storage::register_noop("test", ctx);
+        hiveui_extras::secure_storage::register_noop("test", ctx);
     });
     app.add_singleton_model(ai::api_keys::ApiKeyManager::new);
     app.add_singleton_model(|_| crate::ai::mcp::TemplatableMCPServerManager::default());

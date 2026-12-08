@@ -1,11 +1,11 @@
 use std::cmp::Ordering;
 
-use warp_completer::completer::{EngineDirEntry, EngineFileType};
-use warp_core::ui::icons::Icon;
-use warp_util::file_type::is_binary_file;
-use warp_util::path::expand_session_home;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::{AppContext, Entity, ModelContext};
+use hive_completer::completer::{EngineDirEntry, EngineFileType};
+use hive_core::ui::icons::Icon;
+use hive_util::file_type::is_binary_file;
+use hive_util::path::expand_session_home;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::{AppContext, Entity, ModelContext};
 
 use super::display_menu::GenericMenuItem;
 use crate::completer::SessionContext;

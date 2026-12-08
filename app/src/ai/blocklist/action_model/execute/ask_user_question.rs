@@ -4,7 +4,7 @@ use ai::agent::action_result::{
 };
 use futures::FutureExt;
 use futures::future::BoxFuture;
-use warpui::{Entity, EntityId, ModelContext, SingletonEntity};
+use hiveui::{Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::blocklist::BlocklistAIPermissions;

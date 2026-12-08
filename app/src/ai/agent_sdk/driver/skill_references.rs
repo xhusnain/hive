@@ -16,8 +16,8 @@ use ai::skills::{
 use serde::Serialize;
 use serde_json::{Value, json};
 use walkdir::WalkDir;
-use warp_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
-use warpui::ModelSpawner;
+use hive_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use hiveui::ModelSpawner;
 
 use super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutReport, CheckoutRequest, MAX_CHECKOUT_REQUESTS,
@@ -26,7 +26,7 @@ use super::harness::create_symlink;
 use super::{AgentDriver, environment};
 
 /// Names the Factory's code forge; set only when the Factory has exactly one.
-const FACTORY_CODE_FORGE_ENV: &str = "WARP_FACTORY_CODE_FORGE";
+const FACTORY_CODE_FORGE_ENV: &str = "HIVE_FACTORY_CODE_FORGE";
 const SKILL_FILE: &str = "SKILL.md";
 const FACTORY_FILE: &str = "factory.yaml";
 /// Bounds how much of a source repository a path glob walks.

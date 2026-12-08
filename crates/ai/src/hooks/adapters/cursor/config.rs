@@ -1,6 +1,6 @@
 //! Reads Cursor's `hooks.json`: the file shape, every option a definition may carry, and the
 //! validation that decides which definitions become bindings. A definition that is valid but
-//! cannot run here (a prompt hook, an event Warp never fires) is reported and skipped; a file
+//! cannot run here (a prompt hook, an event Hive never fires) is reported and skipped; a file
 //! that cannot be understood is an error.
 
 use std::collections::BTreeMap;
@@ -40,7 +40,7 @@ pub(super) struct ParsedDefinition {
     pub matcher: Option<ParsedMatcher>,
     pub timeout: Duration,
     pub fail_closed: bool,
-    /// The continuation cap after Warp's host cap, for events that may request a follow-up.
+    /// The continuation cap after Hive's host cap, for events that may request a follow-up.
     pub loop_limit: Option<u32>,
 }
 

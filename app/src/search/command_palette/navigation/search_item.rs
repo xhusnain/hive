@@ -1,10 +1,10 @@
 use ordered_float::OrderedFloat;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_search_core::item::IconLocation;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warpui::elements::Container;
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_search_core::item::IconLocation;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hiveui::elements::Container;
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use crate::pane_group::PaneId;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
@@ -34,7 +34,7 @@ impl SearchItem {
     }
 }
 
-impl warp_search_core::item::SearchItem for SearchItem {
+impl hive_search_core::item::SearchItem for SearchItem {
     type Action = CommandPaletteItemAction;
 
     fn is_multiline(&self) -> bool {

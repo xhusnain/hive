@@ -3,12 +3,12 @@ use std::sync::Arc;
 use chrono::Local;
 use futures_lite::future::yield_now;
 use ordered_float::OrderedFloat;
-use warp_core::SessionId;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::DataSourceRunErrorWrapper;
-use warpui::{AppContext, SingletonEntity};
-use warpui_core::r#async::BoxFuture;
+use hive_core::SessionId;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::DataSourceRunErrorWrapper;
+use hiveui::{AppContext, SingletonEntity};
+use hiveui_core::r#async::BoxFuture;
 
 use super::HistorySearchItem;
 use super::rank::{self, RankInputs};

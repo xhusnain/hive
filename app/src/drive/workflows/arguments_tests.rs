@@ -2,7 +2,7 @@ use std::fmt::Debug;
 use std::iter::zip;
 
 use cloud_object_models::Argument;
-use warpui::App;
+use hiveui::App;
 
 use super::ArgumentsState;
 

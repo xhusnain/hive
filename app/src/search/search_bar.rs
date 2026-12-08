@@ -1,20 +1,20 @@
 use std::collections::HashSet;
 
 use itertools::{Either, Itertools};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::editor::NavigationKey;
-use warp_search_core::data_source::{Query, QueryFilter, QueryResult};
-use warp_search_core::mixer::{SearchMixer, SearchMixerEvent};
-use warp_search_core::result_renderer::{QueryResultIndex, QueryResultRenderer};
-use warpui::accessibility::{AccessibilityContent, WarpA11yRole};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::editor::NavigationKey;
+use hive_search_core::data_source::{Query, QueryFilter, QueryResult};
+use hive_search_core::mixer::{SearchMixer, SearchMixerEvent};
+use hive_search_core::result_renderer::{QueryResultIndex, QueryResultRenderer};
+use hiveui::accessibility::{AccessibilityContent, HiveA11yRole};
+use hiveui::elements::{
     Clipped, ConstrainedBox, Container, CrossAxisAlignment, Flex, ParentElement, Shrinkable, Text,
 };
-use warpui::fonts::{FamilyId, Properties, Style, Weight};
-use warpui::presenter::ChildView;
-use warpui::{
+use hiveui::fonts::{FamilyId, Properties, Style, Weight};
+use hiveui::presenter::ChildView;
+use hiveui::{
     Action, AppContext, Element, Entity, FocusContext, ModelContext, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, ViewHandle,
 };
@@ -689,7 +689,7 @@ impl<T: Action + Clone> SearchBar<T> {
             for loading_filter in loading_filters.into_iter() {
                 ctx.emit_a11y_content(AccessibilityContent::new_without_help(
                     format!("Loading {} suggestions", loading_filter.display_name()),
-                    WarpA11yRole::MenuItemRole,
+                    HiveA11yRole::MenuItemRole,
                 ));
             }
 
@@ -700,7 +700,7 @@ impl<T: Action + Clone> SearchBar<T> {
             ctx.emit_a11y_content(AccessibilityContent::new(
                 "Error finding results",
                 data_source_err.user_facing_error(),
-                WarpA11yRole::MenuItemRole,
+                HiveA11yRole::MenuItemRole,
             ));
             return;
         }
@@ -710,12 +710,12 @@ impl<T: Action + Clone> SearchBar<T> {
             let a11y_content = match selected_result.accessibility_help_message() {
                 None => AccessibilityContent::new_without_help(
                     a11y_content_text,
-                    WarpA11yRole::MenuItemRole,
+                    HiveA11yRole::MenuItemRole,
                 ),
                 Some(help_message) => AccessibilityContent::new(
                     a11y_content_text,
                     help_message,
-                    WarpA11yRole::MenuItemRole,
+                    HiveA11yRole::MenuItemRole,
                 ),
             };
             ctx.emit_a11y_content(a11y_content);
@@ -907,7 +907,7 @@ impl<T: Action + Clone> View for SearchBar<T> {
             let magnifying_glass = Container::new(
                 ConstrainedBox::new(
                     Icon::Search
-                        .to_warpui_icon(internal_colors::text_sub(theme, theme.surface_2()).into())
+                        .to_hiveui_icon(internal_colors::text_sub(theme, theme.surface_2()).into())
                         .finish(),
                 )
                 .with_height(size)

@@ -18,16 +18,16 @@ use futures::{FutureExt, select};
 use futures_lite::pin;
 use itertools::Itertools;
 use parking_lot::{FairMutex, Mutex};
-use warp_core::command::ExitCode;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::send_telemetry_from_ctx;
-use warp_features::FeatureFlag;
-use warp_terminal::event::ObservedExitStatus;
-use warp_terminal::model::BlockId;
-use warp_terminal::shell::ShellType;
-use warp_util::path::ShellFamily;
-use warpui::r#async::{Spawnable, Timer};
-use warpui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::command::ExitCode;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::send_telemetry_from_ctx;
+use hive_features::FeatureFlag;
+use hive_terminal::event::ObservedExitStatus;
+use hive_terminal::model::BlockId;
+use hive_terminal::shell::ShellType;
+use hive_util::path::ShellFamily;
+use hiveui::r#async::{Spawnable, Timer};
+use hiveui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::lrc_activity::{LrcActivityMonitor, SAMPLE_INTERVAL};
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
@@ -176,7 +176,7 @@ impl ShellCommandExecutor {
     ) {
         // We wait for precmd for the block _after_ the requested command's block so that
         // downstream checks for current working directory are fresh. The precmd hook is when
-        // the shell relays current working directory to warp.
+        // the shell relays current working directory to hive.
         if let ModelEvent::BlockMetadataReceived(BlockMetadataReceivedEvent { .. }) = event {
             let model = self.terminal_model.lock();
             // The replacement shell's bootstrap precmd must not complete the command that killed
@@ -782,7 +782,7 @@ impl ShellCommandExecutor {
         enum WakeReason {
             BlockFinished,
             Timeout,
-            /// User clicked `Check now` in the warping indicator, short-circuiting  
+            /// User clicked `Check now` in the hiveing indicator, short-circuiting  
             /// the agent-set poll timer. Treated as a preemption so the server does  
             /// not interpret the early snapshot as a completion.  
             ForceRefresh,
@@ -922,7 +922,7 @@ impl ShellCommandExecutor {
     /// Force any in-flight poll for the given long-running command block to resolve
     /// immediately with a fresh snapshot, bypassing the agent-set timeout.
     ///
-    /// Called by the `Check now` affordance in the warping indicator. No-ops if there
+    /// Called by the `Check now` affordance in the hiveing indicator. No-ops if there
     /// is no matching in-flight poll (e.g. because the block already finished or the
     /// agent has transferred control to the user).
     pub fn force_refresh_block(&mut self, block_id: &BlockId) {

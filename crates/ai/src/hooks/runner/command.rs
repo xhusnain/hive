@@ -23,7 +23,7 @@ use futures::FutureExt;
 use futures::future::{BoxFuture, Fuse, FusedFuture};
 use futures::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use instant::Instant;
-use warpui_core::r#async::Timer;
+use hiveui_core::r#async::Timer;
 
 use super::env::{RunnerEnvironment, host_environment};
 use super::{HookInvocation, HookProcessOutcome, HookRunner, PathCapture, ProcessExit};
@@ -78,7 +78,7 @@ impl HostShell {
         #[cfg(windows)]
         {
             Self {
-                program: warp_util::path::windows::any_powershell_path()
+                program: hive_util::path::windows::any_powershell_path()
                     .map(|path| path.as_os_str().to_owned())
                     .unwrap_or_else(|| OsString::from("powershell.exe")),
                 command_args: &[
@@ -90,8 +90,8 @@ impl HostShell {
                     "-Command",
                 ],
                 command_suffix: "\n\
-                    $__warp_hook_succeeded = $?\n\
-                    if (-not $__warp_hook_succeeded) {\n\
+                    $__hive_hook_succeeded = $?\n\
+                    if (-not $__hive_hook_succeeded) {\n\
                         if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }\n\
                         exit 1\n\
                     }",
@@ -236,7 +236,7 @@ async fn run_once(
         .envs(invocation.env.iter().map(|(key, value)| (key, value)))
         // Written again after the caller's list so a copy in it cannot replace the runner's value.
         .env(
-            "WARP_HOOK_PROTOCOL_VERSION",
+            "HIVE_HOOK_PROTOCOL_VERSION",
             runner_env.protocol_version.to_string(),
         )
         .stdin(Stdio::piped())

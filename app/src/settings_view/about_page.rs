@@ -1,13 +1,13 @@
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::ColorScheme;
-use warpui::assets::asset_cache::AssetSource;
-use warpui::elements::{
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::ColorScheme;
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::elements::{
     Align, CacheOption, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Image,
     MainAxisAlignment, MouseStateHandle, ParentElement, Wrap,
 };
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Entity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Entity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::SettingsSection;
 use super::settings_page::{

@@ -38,7 +38,7 @@ pub enum AppIcon {
     Classic3,
     #[schemars(description = "Comets")]
     Comets,
-    /// Cow icon, for Code on Warp launch.
+    /// Cow icon, for Code on Hive launch.
     #[schemars(description = "Cow")]
     Cow,
     #[schemars(description = "Glass Sky")]
@@ -63,7 +63,7 @@ pub enum AppIcon {
     Sticker,
     /// Previous default icon with solid blue background.
     #[schemars(description = "Hive 1")]
-    WarpOne,
+    HiveOne,
 }
 
 impl std::fmt::Display for AppIcon {
@@ -85,7 +85,7 @@ impl std::fmt::Display for AppIcon {
             AppIcon::Original => "Original",
             AppIcon::Starburst => "Starburst",
             AppIcon::Sticker => "Sticker",
-            AppIcon::WarpOne => "Hive 1",
+            AppIcon::HiveOne => "Hive 1",
         };
         write!(f, "{value}")
     }

@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use warp_cli::skill::SkillSpec;
-use warp_features::FeatureFlag;
-use warpui::{Entity, ModelSpawner};
+use hive_cli::skill::SkillSpec;
+use hive_features::FeatureFlag;
+use hiveui::{Entity, ModelSpawner};
 
 use crate::ai::agent_sdk::driver::AgentDriverError;
 use crate::ai::agent_sdk::driver::git_credentials::restricted::active_restricted_child_environment;
@@ -80,7 +80,7 @@ pub(crate) async fn resolve_configured_skills<H: Entity + 'static>(
     selected_execution_skills(resolved)
 }
 
-/// Keeps the first skill for prompt context and collects unique search paths for `WARP_SKILL_DIRS`.
+/// Keeps the first skill for prompt context and collects unique search paths for `HIVE_SKILL_DIRS`.
 pub(crate) fn selected_execution_skills(
     skills: Vec<ResolvedSkill>,
 ) -> Result<(Option<ResolvedSkill>, Vec<PathBuf>), AgentDriverError> {

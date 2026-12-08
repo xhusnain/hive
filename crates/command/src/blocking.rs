@@ -10,7 +10,7 @@ use std::process::{Child, CommandArgs, CommandEnvs, ExitStatus, Output, Stdio};
 #[cfg(windows)]
 use anyhow::Context as _;
 #[cfg(windows)]
-use warp_errors::report_error;
+use hive_errors::report_error;
 #[cfg(windows)]
 use {super::windows::JobObject, std::os::windows::io::AsRawHandle};
 
@@ -93,7 +93,7 @@ impl Command {
     /// Sets the [process creation flags][1] to be passed to `CreateProcess`.
     ///
     /// These will always be ORed with `CREATE_UNICODE_ENVIRONMENT` and `CREATE_NO_WINDOW`.
-    /// The latter is needed to avoid a console window temporarily popping up in Warp.
+    /// The latter is needed to avoid a console window temporarily popping up in Hive.
     ///
     /// [1]: https://msdn.microsoft.com/en-us/library/windows/desktop/ms684863(v=vs.85).aspx
     pub fn creation_flags(&mut self, flags: u32) -> &mut Self {

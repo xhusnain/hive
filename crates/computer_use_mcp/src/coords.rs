@@ -130,7 +130,7 @@ impl ScreenGeometry {
     }
 
     fn unscale(self, value: i32, max_native: u32) -> i32 {
-        // Truncating matches warp-server's mapping (logic/ai/computer_use/screenshot_region.go).
+        // Truncating matches hive-server's mapping (logic/ai/computer_use/screenshot_region.go).
         ((value as f64 / self.scale) as i32).min(max_native as i32)
     }
 

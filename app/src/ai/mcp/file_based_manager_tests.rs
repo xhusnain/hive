@@ -6,9 +6,9 @@ use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::watcher::DirectoryWatcher;
 use settings::Setting as _;
 use uuid::Uuid;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{App, Entity, ModelHandle, SingletonEntity as _};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{App, Entity, ModelHandle, SingletonEntity as _};
 use watcher::HomeDirectoryWatcher;
 
 use super::{
@@ -20,16 +20,16 @@ use crate::ai::mcp::file_mcp_watcher::{
 };
 use crate::ai::mcp::{FileMCPWatcher, FileMCPWatcherEvent, ParsedTemplatableMCPServerResult};
 use crate::settings::{AISettings, FocusedTerminalInfo};
-use crate::warp_managed_paths_watcher::{WarpManagedPathsWatcher, warp_managed_mcp_config_path};
+use crate::hive_managed_paths_watcher::{HiveManagedPathsWatcher, hive_managed_mcp_config_path};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 // Helper to initialize dependencies and return FileBasedMCPManager handle
-fn setup_app(app: &mut App) -> warpui::ModelHandle<FileBasedMCPManager> {
+fn setup_app(app: &mut App) -> hiveui::ModelHandle<FileBasedMCPManager> {
     app.add_singleton_model(DirectoryWatcher::new);
     app.add_singleton_model(|_| DetectedRepositories::default());
     app.add_singleton_model(RepoMetadataModel::new);
     app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
-    app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+    app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
     app.add_singleton_model(FileMCPWatcher::new);
     app.add_singleton_model(AISettings::new_with_defaults);
     app.add_singleton_model(|_| AuthStateProvider::new_for_test());
@@ -143,7 +143,7 @@ fn servers_changed_only_emits_for_effective_source_set_changes() {
         manager.update(&mut app, |manager, ctx| {
             manager.apply_parsed_servers(
                 root_path.clone(),
-                MCPProvider::Warp,
+                MCPProvider::Hive,
                 parse_mcp_json(json),
                 ctx,
             );
@@ -153,7 +153,7 @@ fn servers_changed_only_emits_for_effective_source_set_changes() {
         manager.update(&mut app, |manager, ctx| {
             manager.apply_parsed_servers(
                 root_path.clone(),
-                MCPProvider::Warp,
+                MCPProvider::Hive,
                 parse_mcp_json(json),
                 ctx,
             );
@@ -161,12 +161,12 @@ fn servers_changed_only_emits_for_effective_source_set_changes() {
         events.read(&app, |events, _| assert_eq!(events.count, 1));
 
         manager.update(&mut app, |manager, ctx| {
-            manager.remove_servers_for_root_provider(&root_path, MCPProvider::Warp, ctx);
+            manager.remove_servers_for_root_provider(&root_path, MCPProvider::Hive, ctx);
         });
         events.read(&app, |events, _| assert_eq!(events.count, 2));
 
         manager.update(&mut app, |manager, ctx| {
-            manager.remove_servers_for_root_provider(&root_path, MCPProvider::Warp, ctx);
+            manager.remove_servers_for_root_provider(&root_path, MCPProvider::Hive, ctx);
         });
         events.read(&app, |events, _| assert_eq!(events.count, 2));
     });
@@ -180,14 +180,14 @@ fn test_config_error_preserves_last_known_good_servers() {
     App::test((), |mut app| async move {
         let manager_handle = setup_app(&mut app);
         manager_handle.update(&mut app, |manager, ctx| {
-            manager.apply_parsed_servers(root_path.clone(), MCPProvider::Warp, parsed, ctx);
+            manager.apply_parsed_servers(root_path.clone(), MCPProvider::Hive, parsed, ctx);
             assert_eq!(manager.file_based_servers.len(), 1);
 
             manager.handle_watcher_event(
                 &FileMCPWatcherEvent::ConfigError {
                     diagnostic: FileMCPConfigDiagnostic {
                         config_path: config_path.clone(),
-                        provider: MCPProvider::Warp,
+                        provider: MCPProvider::Hive,
                         kind: FileMCPConfigDiagnosticKind::Parse,
                         message: "invalid JSON".to_string(),
                     },
@@ -432,27 +432,27 @@ fn test_update_file_based_servers_removes_unreferenced_servers() {
     });
 }
 
-/// A Warp-global installation detected from the managed `~/.warp*/.mcp.json`
+/// A Hive-global installation detected from the managed `~/.hive*/.mcp.json`
 /// watcher uses the home directory as its logical root and still always
 /// auto-spawns.
 #[test]
-fn test_global_warp_server_from_managed_home_root_always_spawns() {
+fn test_global_hive_server_from_managed_home_root_always_spawns() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
-    let Some(warp_mcp_config_path) = warp_managed_mcp_config_path() else {
+    let Some(hive_mcp_config_path) = hive_managed_mcp_config_path() else {
         return;
     };
-    let parsed = parse_mcp_json(r#"{"global-warp": {"command": "npx", "args": ["warp"]}}"#);
+    let parsed = parse_mcp_json(r#"{"global-hive": {"command": "npx", "args": ["hive"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
         let events = subscribe_events(&mut app, &manager);
 
-        // Toggle is off by default; the watcher-produced Warp root should still
-        // be classified as the global Warp config and auto-spawn.
+        // Toggle is off by default; the watcher-produced Hive root should still
+        // be classified as the global Hive config and auto-spawn.
         manager.update(&mut app, |m, ctx| {
             m.apply_parsed_servers(
-                warp_mcp_config_path.root_path.clone(),
-                MCPProvider::Warp,
+                hive_mcp_config_path.root_path.clone(),
+                MCPProvider::Hive,
                 parsed,
                 ctx,
             );
@@ -466,7 +466,7 @@ fn test_global_warp_server_from_managed_home_root_always_spawns() {
             );
         });
 
-        // Flipping the toggle must not despawn the global Warp server.
+        // Flipping the toggle must not despawn the global Hive server.
         set_file_based_mcp_enabled(&mut app, true);
         set_file_based_mcp_enabled(&mut app, false);
 
@@ -479,9 +479,9 @@ fn test_global_warp_server_from_managed_home_root_always_spawns() {
         });
     });
 }
-/// A globally-scoped non-Warp installation only auto-spawns when the toggle is on.
+/// A globally-scoped non-Hive installation only auto-spawns when the toggle is on.
 #[test]
-fn test_global_non_warp_server_respects_toggle() {
+fn test_global_non_hive_server_respects_toggle() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
     let Some(home_dir) = home_dir() else {
         // Skip on platforms where a home dir isn't available (shouldn't happen on
@@ -512,7 +512,7 @@ fn test_global_non_warp_server_respects_toggle() {
             servers[0].uuid()
         });
 
-        // Toggle on: the global non-Warp server should be spawned.
+        // Toggle on: the global non-Hive server should be spawned.
         set_file_based_mcp_enabled(&mut app, true);
         events.update(&mut app, |e, _| {
             assert_eq!(
@@ -522,7 +522,7 @@ fn test_global_non_warp_server_respects_toggle() {
             );
         });
 
-        // Toggle off: the global non-Warp server should be despawned.
+        // Toggle off: the global non-Hive server should be despawned.
         set_file_based_mcp_enabled(&mut app, false);
         events.update(&mut app, |e, _| {
             assert_eq!(
@@ -549,8 +549,8 @@ fn tui_global_third_party_servers_never_auto_start() {
         set_file_based_mcp_enabled(&mut app, true);
 
         manager.update(&mut app, |manager, ctx| {
-            manager.defer_global_warp_autostart = true;
-            manager.global_warp_servers_activated = false;
+            manager.defer_global_hive_autostart = true;
+            manager.global_hive_servers_activated = false;
             manager.apply_parsed_servers(home_dir, MCPProvider::Codex, parsed, ctx);
         });
         set_file_based_mcp_enabled(&mut app, false);
@@ -570,23 +570,23 @@ fn tui_global_third_party_servers_never_auto_start() {
 }
 
 #[test]
-fn tui_global_warp_servers_start_only_after_activation() {
+fn tui_global_hive_servers_start_only_after_activation() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
-    let Some(warp_mcp_config_path) = warp_managed_mcp_config_path() else {
+    let Some(hive_mcp_config_path) = hive_managed_mcp_config_path() else {
         return;
     };
-    let parsed = parse_mcp_json(r#"{"global-warp": {"command": "npx", "args": ["global-warp"]}}"#);
+    let parsed = parse_mcp_json(r#"{"global-hive": {"command": "npx", "args": ["global-hive"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
         let events = subscribe_events(&mut app, &manager);
 
         manager.update(&mut app, |manager, ctx| {
-            manager.defer_global_warp_autostart = true;
-            manager.global_warp_servers_activated = false;
+            manager.defer_global_hive_autostart = true;
+            manager.global_hive_servers_activated = false;
             manager.apply_parsed_servers(
-                warp_mcp_config_path.root_path,
-                MCPProvider::Warp,
+                hive_mcp_config_path.root_path,
+                MCPProvider::Hive,
                 parsed,
                 ctx,
             );
@@ -596,26 +596,26 @@ fn tui_global_warp_servers_start_only_after_activation() {
         });
 
         manager.update(&mut app, |manager, ctx| {
-            manager.activate_global_warp_servers(ctx);
+            manager.activate_global_hive_servers(ctx);
         });
         events.read(&app, |events, _| {
             assert_eq!(
                 events.spawned_uuids.len(),
                 1,
-                "post-login activation should start TUI Warp-global servers"
+                "post-login activation should start TUI Hive-global servers"
             );
         });
     });
 }
-/// Project-scoped installations (both Warp and third-party) never auto-spawn on
+/// Project-scoped installations (both Hive and third-party) never auto-spawn on
 /// detection, and the toggle must not spawn or despawn them either.
 #[test]
 fn test_project_scoped_servers_never_auto_spawn() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
-    let repo_path = PathBuf::from("/tmp/warp-test-repo");
+    let repo_path = PathBuf::from("/tmp/hive-test-repo");
     let claude_parsed =
         parse_mcp_json(r#"{"proj-claude": {"command": "npx", "args": ["proj-claude"]}}"#);
-    let warp_parsed = parse_mcp_json(r#"{"proj-warp": {"command": "npx", "args": ["proj-warp"]}}"#);
+    let hive_parsed = parse_mcp_json(r#"{"proj-hive": {"command": "npx", "args": ["proj-hive"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
@@ -623,7 +623,7 @@ fn test_project_scoped_servers_never_auto_spawn() {
 
         manager.update(&mut app, |m, ctx| {
             m.apply_parsed_servers(repo_path.clone(), MCPProvider::Claude, claude_parsed, ctx);
-            m.apply_parsed_servers(repo_path.clone(), MCPProvider::Warp, warp_parsed, ctx);
+            m.apply_parsed_servers(repo_path.clone(), MCPProvider::Hive, hive_parsed, ctx);
         });
 
         // Neither detection should emit a spawn event.
@@ -666,10 +666,10 @@ fn test_project_scoped_servers_never_auto_spawn() {
 #[test]
 fn test_project_scoped_cloud_scan_has_detected_servers_but_empty_wait_set() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
-    let repo_path = PathBuf::from("/tmp/warp-test-cloud-repo");
+    let repo_path = PathBuf::from("/tmp/hive-test-cloud-repo");
     let claude_parsed =
         parse_mcp_json(r#"{"proj-claude": {"command": "npx", "args": ["proj-claude"]}}"#);
-    let warp_parsed = parse_mcp_json(r#"{"proj-warp": {"command": "npx", "args": ["proj-warp"]}}"#);
+    let hive_parsed = parse_mcp_json(r#"{"proj-hive": {"command": "npx", "args": ["proj-hive"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
@@ -677,7 +677,7 @@ fn test_project_scoped_cloud_scan_has_detected_servers_but_empty_wait_set() {
 
         manager.update(&mut app, |m, ctx| {
             m.apply_parsed_servers(repo_path.clone(), MCPProvider::Claude, claude_parsed, ctx);
-            m.apply_parsed_servers(repo_path.clone(), MCPProvider::Warp, warp_parsed, ctx);
+            m.apply_parsed_servers(repo_path.clone(), MCPProvider::Hive, hive_parsed, ctx);
             m.handle_cloud_environment_scan_complete(&repo_path, ctx);
         });
 
@@ -705,18 +705,18 @@ fn test_project_scoped_cloud_scan_has_detected_servers_but_empty_wait_set() {
 #[test]
 fn test_auto_started_cloud_scan_uuids_are_in_wait_set() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
-    let Some(warp_mcp_config_path) = warp_managed_mcp_config_path() else {
+    let Some(hive_mcp_config_path) = hive_managed_mcp_config_path() else {
         return;
     };
-    let root_path = warp_mcp_config_path.root_path;
-    let parsed = parse_mcp_json(r#"{"global-warp": {"command": "npx", "args": ["warp"]}}"#);
+    let root_path = hive_mcp_config_path.root_path;
+    let parsed = parse_mcp_json(r#"{"global-hive": {"command": "npx", "args": ["hive"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
         let events = subscribe_events(&mut app, &manager);
 
         manager.update(&mut app, |m, ctx| {
-            m.apply_parsed_servers(root_path.clone(), MCPProvider::Warp, parsed, ctx);
+            m.apply_parsed_servers(root_path.clone(), MCPProvider::Hive, parsed, ctx);
             m.handle_cloud_environment_scan_complete(&root_path, ctx);
         });
 
@@ -735,14 +735,14 @@ fn test_auto_started_cloud_scan_uuids_are_in_wait_set() {
 }
 
 /// An installation referenced from both a global location and a project location
-/// is considered global (and thus gated only by the toggle for non-Warp providers).
+/// is considered global (and thus gated only by the toggle for non-Hive providers).
 #[test]
 fn test_server_referenced_from_both_global_and_project_is_global() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
     let Some(home_dir) = home_dir() else {
         return;
     };
-    let repo_path = PathBuf::from("/tmp/warp-test-repo-shared");
+    let repo_path = PathBuf::from("/tmp/hive-test-repo-shared");
     let json = r#"{"shared-claude": {"command": "npx", "args": ["shared"]}}"#;
     let global_parsed = parse_mcp_json(json);
     let project_parsed = parse_mcp_json(json);
@@ -792,7 +792,7 @@ fn source_snapshots_preserve_provenance_scope_spawn_root_and_hash_lookup() {
     let Some(home_dir) = home_dir() else {
         return;
     };
-    let repo_path = PathBuf::from("/tmp/warp-test-provenance-repo");
+    let repo_path = PathBuf::from("/tmp/hive-test-provenance-repo");
     let json = r#"{"shared-server": {"command": "npx", "args": ["shared"]}}"#;
 
     App::test((), |mut app| async move {
@@ -917,14 +917,14 @@ fn test_update_file_based_servers_removes_server_only_when_no_refs() {
 #[test]
 fn initial_global_scan_result_pending_until_watcher_signals_completion() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
-    let Some(warp_mcp_config_path) = warp_managed_mcp_config_path() else {
+    let Some(hive_mcp_config_path) = hive_managed_mcp_config_path() else {
         return;
     };
-    let global_root = warp_mcp_config_path.root_path;
-    let project_root = PathBuf::from("/tmp/warp-test-initial-scan-project");
-    let global_parsed = parse_mcp_json(r#"{"global-warp": {"command": "npx", "args": ["warp"]}}"#);
+    let global_root = hive_mcp_config_path.root_path;
+    let project_root = PathBuf::from("/tmp/hive-test-initial-scan-project");
+    let global_parsed = parse_mcp_json(r#"{"global-hive": {"command": "npx", "args": ["hive"]}}"#);
     let project_parsed =
-        parse_mcp_json(r#"{"proj-warp": {"command": "npx", "args": ["proj-warp"]}}"#);
+        parse_mcp_json(r#"{"proj-hive": {"command": "npx", "args": ["proj-hive"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
@@ -938,13 +938,13 @@ fn initial_global_scan_result_pending_until_watcher_signals_completion() {
         });
 
         manager.update(&mut app, |m, ctx| {
-            // Global Warp parse: contributes its auto-started UUID when the scan later
+            // Global Hive parse: contributes its auto-started UUID when the scan later
             // freezes.
             m.handle_watcher_event(
                 &FileMCPWatcherEvent::ConfigParsed {
                     config_path: global_root.join(".mcp.json"),
                     root_path: global_root.clone(),
-                    provider: MCPProvider::Warp,
+                    provider: MCPProvider::Hive,
                     servers: global_parsed,
                 },
                 ctx,
@@ -953,9 +953,9 @@ fn initial_global_scan_result_pending_until_watcher_signals_completion() {
             // also must not be counted toward the initial scan.
             m.handle_watcher_event(
                 &FileMCPWatcherEvent::ConfigParsed {
-                    config_path: project_root.join(".warp/.mcp.json"),
+                    config_path: project_root.join(".hive/.mcp.json"),
                     root_path: project_root.clone(),
-                    provider: MCPProvider::Warp,
+                    provider: MCPProvider::Hive,
                     servers: project_parsed,
                 },
                 ctx,
@@ -973,7 +973,7 @@ fn initial_global_scan_result_pending_until_watcher_signals_completion() {
         let spawned_uuid = manager.update(&mut app, |m, _| {
             let servers = m.file_based_servers();
             assert_eq!(servers.len(), 2, "both installations should be tracked");
-            m.global_warp_servers()
+            m.global_hive_servers()
                 .into_iter()
                 .map(|s| s.uuid())
                 .next()
@@ -1002,10 +1002,10 @@ fn initial_global_scan_result_pending_until_watcher_signals_completion() {
 #[test]
 fn initial_global_wait_set_freezes_at_completion() {
     let _flag_guard = FeatureFlag::FileBasedMcp.override_enabled(true);
-    let Some(warp_mcp_config_path) = warp_managed_mcp_config_path() else {
+    let Some(hive_mcp_config_path) = hive_managed_mcp_config_path() else {
         return;
     };
-    let global_root = warp_mcp_config_path.root_path;
+    let global_root = hive_mcp_config_path.root_path;
     let config_path = global_root.join(".mcp.json");
     let first_parsed = parse_mcp_json(r#"{"first": {"command": "npx", "args": ["first"]}}"#);
     let second_parsed = parse_mcp_json(
@@ -1021,7 +1021,7 @@ fn initial_global_wait_set_freezes_at_completion() {
                 &FileMCPWatcherEvent::ConfigParsed {
                     config_path: config_path.clone(),
                     root_path: global_root.clone(),
-                    provider: MCPProvider::Warp,
+                    provider: MCPProvider::Hive,
                     servers: first_parsed,
                 },
                 ctx,
@@ -1034,7 +1034,7 @@ fn initial_global_wait_set_freezes_at_completion() {
                 &FileMCPWatcherEvent::ConfigParsed {
                     config_path,
                     root_path: global_root,
-                    provider: MCPProvider::Warp,
+                    provider: MCPProvider::Hive,
                     servers: second_parsed,
                 },
                 ctx,

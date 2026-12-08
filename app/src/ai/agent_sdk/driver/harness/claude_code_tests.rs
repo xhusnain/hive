@@ -6,7 +6,7 @@ use std::sync::Arc;
 use mockall::predicate::eq;
 use tempfile::TempDir;
 use uuid::Uuid;
-use warp_cli::{OZ_HARNESS_ENV, OZ_PARENT_RUN_ID_ENV, OZ_RUN_ID_ENV};
+use hive_cli::{OZ_HARNESS_ENV, OZ_PARENT_RUN_ID_ENV, OZ_RUN_ID_ENV};
 
 use super::*;
 use crate::ai::agent_events::{AgentMessageEventMetadata, MessageHydrator};
@@ -262,10 +262,10 @@ fn serialize_claude_mcp_config_cli_server_omits_cwd_when_none() {
 #[test]
 fn serialize_claude_mcp_config_preserves_factory_mcp_auth() {
     let servers = HashMap::from([(
-        "warp-factory".to_string(),
+        "hive-factory".to_string(),
         JSONMCPServer {
             transport_type: JSONTransportType::SSEServer {
-                url: "https://app.warp.dev/api/v1/mcp/factory".to_string(),
+                url: "https://app.hive.dev/api/v1/mcp/factory".to_string(),
                 headers: HashMap::from([(
                     "Authorization".to_string(),
                     "Bearer wk-test-key".to_string(),
@@ -275,9 +275,9 @@ fn serialize_claude_mcp_config_preserves_factory_mcp_auth() {
     )]);
     let json = serialize_claude_mcp_config(&servers).unwrap();
     let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
-    let server = &parsed["mcpServers"]["warp-factory"];
+    let server = &parsed["mcpServers"]["hive-factory"];
     assert_eq!(server["type"], "http");
-    assert_eq!(server["url"], "https://app.warp.dev/api/v1/mcp/factory");
+    assert_eq!(server["url"], "https://app.hive.dev/api/v1/mcp/factory");
     assert_eq!(server["headers"]["Authorization"], "Bearer wk-test-key");
 }
 
@@ -904,9 +904,9 @@ fn prepare_local_wake_command_rehydrates_transcript_with_self_managed_listener()
     assert!(command.contains(&format!("{OZ_HARNESS_ENV}={}", shell_quote("claude"))));
     assert!(!command.contains(OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV));
     assert!(!command.contains("OZ_PARENT_LISTENER_MANAGED_EXTERNALLY"));
-    // The WARP_ aliases are injected alongside the OZ_ names, so they must be dropped with them.
-    assert!(!command.contains("WARP_MESSAGE_LISTENER_MANAGED_EXTERNALLY"));
-    assert!(!command.contains("WARP_PARENT_LISTENER_MANAGED_EXTERNALLY"));
+    // The HIVE_ aliases are injected alongside the OZ_ names, so they must be dropped with them.
+    assert!(!command.contains("HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY"));
+    assert!(!command.contains("HIVE_PARENT_LISTENER_MANAGED_EXTERNALLY"));
     assert_eq!(
         fs::read_to_string(&prompt_path).unwrap(),
         "resume prompt\n\nwake prompt"

@@ -4,13 +4,13 @@ use std::time::Duration;
 
 use anyhow::Context;
 use chrono::{LocalResult, TimeZone, Utc};
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::r#async::{FutureExt as _, Timer};
-use warpui::{App, Entity, ModelContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::r#async::{FutureExt as _, Timer};
+use hiveui::{App, Entity, ModelContext, SingletonEntity};
 
 use super::{RUDDER_TELEMETRY_EVENTS_FILE_NAME, clear_event_queue, rudder_event_file_path};
 use crate::server::server_api::ServerApi;
@@ -104,7 +104,7 @@ impl TelemetryCollector {
         if execution_mode.send_telemetry_at_shutdown() {
             let privacy_settings_snapshot = PrivacySettings::as_ref(ctx).get_snapshot(ctx);
             let server_api = self.server_api.clone();
-            match warpui::r#async::block_on(async move {
+            match hiveui::r#async::block_on(async move {
                 server_api
                     .flush_telemetry_events(privacy_settings_snapshot)
                     .with_timeout(TELEMETRY_SHUTDOWN_FLUSH_TIMEOUT)
@@ -141,7 +141,7 @@ impl TelemetryCollector {
             async move {
                 let new_path = rudder_event_file_path();
                 let old_path =
-                    warp_core::paths::state_dir().join(RUDDER_TELEMETRY_EVENTS_FILE_NAME);
+                    hive_core::paths::state_dir().join(RUDDER_TELEMETRY_EVENTS_FILE_NAME);
 
                 // Try flushing from both new and legacy locations.
                 for path in [new_path, old_path] {
@@ -182,7 +182,7 @@ impl TelemetryCollector {
                     && let LocalResult::Single(timestamp) =
                         Utc.timestamp_opt(last_active_timestamp, 0)
                 {
-                    warpui::telemetry::record_app_active_event(
+                    hiveui::telemetry::record_app_active_event(
                         auth_state.user_id().map(|uid| uid.as_string()),
                         auth_state.anonymous_id(),
                         timestamp,

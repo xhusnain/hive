@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use cloud_object_models::{MCPServer, TransportType};
 use futures::executor::block_on;
 use futures::future::{self, Either};
-use warp_graphql::platform_error::PlatformErrorInfo;
+use hive_graphql::platform_error::PlatformErrorInfo;
 
 use super::tests::{response, validated_response, with_home};
 use super::*;
@@ -74,11 +74,11 @@ fn bootstrap_retries_only_raw_fetch_with_one_prepared_store() -> Result<()> {
     with_home(
         "lifecycle_tests::bootstrap_retries_only_raw_fetch_with_one_prepared_store",
         &[
-            ("WARP_WORKLOAD_TOKEN", "workload-test-token"),
-            ("WARP_ISOLATION_PLATFORM", "docker"),
+            ("HIVE_WORKLOAD_TOKEN", "workload-test-token"),
+            ("HIVE_ISOLATION_PLATFORM", "docker"),
         ],
         |home| {
-            let directory = home.join(".warp/github-git/task");
+            let directory = home.join(".hive/github-git/task");
             let expected_directory = directory.clone();
             let mut attempts = 0;
             let mut client = MockAIClient::new();
@@ -121,8 +121,8 @@ fn bootstrap_validation_failure_is_not_retried_and_closes_store() -> Result<()> 
     with_home(
         "lifecycle_tests::bootstrap_validation_failure_is_not_retried_and_closes_store",
         &[
-            ("WARP_WORKLOAD_TOKEN", "workload-test-token"),
-            ("WARP_ISOLATION_PLATFORM", "docker"),
+            ("HIVE_WORKLOAD_TOKEN", "workload-test-token"),
+            ("HIVE_ISOLATION_PLATFORM", "docker"),
         ],
         |home| {
             let mut client = MockAIClient::new();
@@ -139,7 +139,7 @@ fn bootstrap_validation_failure_is_not_retried_and_closes_store() -> Result<()> 
             let client: Arc<dyn AIClient> = Arc::new(client);
             assert!(block_on(bootstrap_restricted_credentials("task", &client, false)).is_err());
             assert_eq!(
-                fs::read_to_string(home.join(".warp/github-git/task/credentials"))?,
+                fs::read_to_string(home.join(".hive/github-git/task/credentials"))?,
                 ""
             );
             assert!(with_store("task", |_| Ok(())).is_err());
@@ -255,7 +255,7 @@ impl PrewarmedSandboxClient for RenewalClient {
                 environment_variables: HashMap::new(),
                 managed_secrets: HashMap::new(),
                 preparation: PrewarmedSandboxPreparation {
-                    harness: "warp".into(),
+                    harness: "hive".into(),
                     repositories: Vec::new(),
                     deferred_repositories: Vec::new(),
                     setup_commands: Vec::new(),

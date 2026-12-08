@@ -3,17 +3,17 @@ use std::time::Duration;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use uuid::Uuid;
-use warp_core::ui::appearance::Appearance;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult,
     DropShadow, EventHandler, Expanded, Flex, Hoverable, Icon, MouseStateHandle, OffsetPositioning,
     Padding, ParentElement, PositionedElementAnchor, PositionedElementOffsetBounds, Radius,
     SavePosition, Stack,
 };
-use warpui::keymap::Keystroke;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{
+use hiveui::keymap::Keystroke;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
     WindowId,
 };
@@ -431,8 +431,8 @@ impl AgentToast {
         appearance: &Appearance,
         keystroke: Keystroke,
     ) -> Box<dyn Element> {
-        use warp_core::ui::theme::color::internal_colors;
-        use warpui::ui_components::keyboard_shortcut::KeyboardShortcut;
+        use hive_core::ui::theme::color::internal_colors;
+        use hiveui::ui_components::keyboard_shortcut::KeyboardShortcut;
 
         let theme = appearance.theme();
 

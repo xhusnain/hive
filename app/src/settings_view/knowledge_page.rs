@@ -5,15 +5,15 @@ use std::collections::HashMap;
 
 use ::settings::ToggleableSetting as _;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Container, Element, Flex, FormattedTextElement, HighlightedHyperlink, HyperlinkUrl,
     MouseStateHandle, ParentElement,
 };
-use warpui::keymap::ContextPredicate;
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{
+use hiveui::keymap::ContextPredicate;
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{
     Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, id,
 };
 
@@ -23,7 +23,7 @@ use super::settings_page::{
     SettingsWidget, render_full_pane_width_ai_button,
 };
 use super::{SettingsAction, SettingsSection, ToggleSettingActionPair, flags};
-use crate::settings::{AISettings, MemoryEnabled, RuleSuggestionsEnabled, WarpDriveContextEnabled};
+use crate::settings::{AISettings, MemoryEnabled, RuleSuggestionsEnabled, HiveDriveContextEnabled};
 use crate::util::bindings;
 
 const PAGE_TITLE: &str = "Knowledge";
@@ -52,7 +52,7 @@ impl KnowledgePageView {
             }
             widgets.extend([
                 Box::new(ManageRulesWidget::default()) as Box<dyn SettingsWidget<View = Self>>,
-                Box::new(WarpDriveContextWidget::default()),
+                Box::new(HiveDriveContextWidget::default()),
             ]);
         }
         PageType::new_uncategorized(widgets, Some(PageTitle::new(PAGE_TITLE)))
@@ -81,7 +81,7 @@ pub enum KnowledgePageEvent {
 pub enum KnowledgePageAction {
     ToggleRules,
     ToggleRuleSuggestions,
-    ToggleWarpDriveContext,
+    ToggleHiveDriveContext,
     OpenAIFactCollection,
     HyperlinkClick(HyperlinkUrl),
 }
@@ -105,10 +105,10 @@ impl TypedActionView for KnowledgePageView {
                 });
                 ctx.notify();
             }
-            KnowledgePageAction::ToggleWarpDriveContext => {
+            KnowledgePageAction::ToggleHiveDriveContext => {
                 AISettings::handle(ctx).update(ctx, |settings, ctx| {
                     let _ = settings
-                        .warp_drive_context_enabled
+                        .hive_drive_context_enabled
                         .toggle_and_save_value(ctx);
                 });
                 ctx.notify();
@@ -165,7 +165,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 &(context.clone() & id!(flags::IS_ANY_AI_ENABLED)),
                 flags::AI_RULES_FLAG,
             )
-            .with_group(bindings::BindingGroup::WarpAi)
+            .with_group(bindings::BindingGroup::HiveAi)
             .with_enabled(|| FeatureFlag::AIRules.is_enabled()),
             ToggleSettingActionPair::new(
                 "Suggested Rules",
@@ -175,19 +175,19 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 &(context.clone() & id!(flags::IS_ANY_AI_ENABLED)),
                 flags::SUGGESTED_RULES_FLAG,
             )
-            .with_group(bindings::BindingGroup::WarpAi)
+            .with_group(bindings::BindingGroup::HiveAi)
             .with_enabled(|| {
                 FeatureFlag::AIRules.is_enabled() && FeatureFlag::SuggestedRules.is_enabled()
             }),
             ToggleSettingActionPair::new(
                 "Drive as agent context",
                 builder(SettingsAction::Knowledge(
-                    KnowledgePageAction::ToggleWarpDriveContext,
+                    KnowledgePageAction::ToggleHiveDriveContext,
                 )),
                 &(context.clone() & id!(flags::IS_ANY_AI_ENABLED)),
-                flags::WARP_DRIVE_CONTEXT_FLAG,
+                flags::HIVE_DRIVE_CONTEXT_FLAG,
             )
-            .with_group(bindings::BindingGroup::WarpAi)
+            .with_group(bindings::BindingGroup::HiveAi)
             .with_enabled(|| FeatureFlag::AIRules.is_enabled()),
         ],
         app,
@@ -328,15 +328,15 @@ impl SettingsWidget for ManageRulesWidget {
 }
 
 #[derive(Default)]
-struct WarpDriveContextWidget {
-    warp_drive_context_toggle: SwitchStateHandle,
+struct HiveDriveContextWidget {
+    hive_drive_context_toggle: SwitchStateHandle,
 }
 
-impl SettingsWidget for WarpDriveContextWidget {
+impl SettingsWidget for HiveDriveContextWidget {
     type View = KnowledgePageView;
 
     fn search_terms(&self) -> &str {
-        "warp drive agent context contents personal team developer workflows environments notebooks environment variables"
+        "hive drive agent context contents personal team developer workflows environments notebooks environment variables"
     }
 
     fn render(
@@ -346,12 +346,12 @@ impl SettingsWidget for WarpDriveContextWidget {
         app: &AppContext,
     ) -> Box<dyn Element> {
         let ai_settings = AISettings::as_ref(app);
-        let toggle = render_ai_setting_toggle::<WarpDriveContextEnabled>(
+        let toggle = render_ai_setting_toggle::<HiveDriveContextEnabled>(
             "Drive as agent context",
-            KnowledgePageAction::ToggleWarpDriveContext,
-            *ai_settings.warp_drive_context_enabled,
+            KnowledgePageAction::ToggleHiveDriveContext,
+            *ai_settings.hive_drive_context_enabled,
             ai_settings.is_any_ai_enabled(app),
-            self.warp_drive_context_toggle.clone(),
+            self.hive_drive_context_toggle.clone(),
             &view.local_only_icon_tooltip_states,
             app,
         );

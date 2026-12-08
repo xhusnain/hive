@@ -8,8 +8,8 @@ use prost::Message as _;
 use session_sharing_protocol::common::{
     AgentPromptRequest, AgentPromptRequestId, ParticipantId, ProfileData,
 };
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, SingletonEntity};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, SingletonEntity};
 
 use super::{accept_agent_prompt, is_setup_failure_debug_prompt_authorized};
 use crate::ai::agent::BaseUserQuery;

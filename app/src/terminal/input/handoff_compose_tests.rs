@@ -1,5 +1,5 @@
 use cloud_objects::ids::{ClientId, SyncId};
-use warpui::App;
+use hiveui::App;
 
 use super::HandoffComposeState;
 use crate::ai::ambient_agents::telemetry::HandoffEntryPoint;

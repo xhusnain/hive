@@ -1,7 +1,7 @@
 use std::collections::{HashMap, VecDeque};
 
 use ai_types::AmbientAgentTaskId;
-use warp_graphql::ai::AgentTaskState;
+use hive_graphql::ai::AgentTaskState;
 
 use super::LocalTaskUpdate;
 use crate::server::server_api::ai::TaskStatusUpdate;

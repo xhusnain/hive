@@ -14,10 +14,10 @@ use ai_types::AIAgentActionId;
 use anyhow::{Context as _, anyhow};
 use futures_util::stream::AbortHandle;
 use instant::Instant;
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::TelemetryEvent;
 use crate::ai::blocklist::controller::SessionContext;

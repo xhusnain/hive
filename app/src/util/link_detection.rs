@@ -4,12 +4,12 @@ use std::ops::Range;
 use ai::agent::action::{AIAgentActionType, ReadFilesRequest};
 use string_offset::ByteOffset;
 use urlocator::{UrlLocation, UrlLocator};
-use warp_terminal::model::grid::grid_handler::{is_file_link_separator, is_url_link_separator};
-use warp_terminal::shell::ShellLaunchData;
-use warpui::Action;
-use warpui::elements::{MouseStateHandle, PartialClickableElement};
-use warpui::platform::Cursor;
-use warpui::text::char_slice;
+use hive_terminal::model::grid::grid_handler::{is_file_link_separator, is_url_link_separator};
+use hive_terminal::shell::ShellLaunchData;
+use hiveui::Action;
+use hiveui::elements::{MouseStateHandle, PartialClickableElement};
+use hiveui::platform::Cursor;
+use hiveui::text::char_slice;
 
 use crate::ai::agent::{AIAgentOutput, AIAgentTextSection};
 use crate::ai::blocklist::block::TextLocation;
@@ -21,7 +21,7 @@ cfg_if::cfg_if! {
         use std::collections::HashSet;
         use std::path::Path;
         use std::path::PathBuf;
-        use warp_util::path::CleanPathResult;
+        use hive_util::path::CleanPathResult;
     }
 }
 
@@ -129,7 +129,7 @@ pub(crate) enum DetectedLinkType {
     #[cfg(feature = "local_fs")]
     FilePath {
         absolute_path: PathBuf,
-        line_and_column_num: Option<warp_util::path::LineAndColumnArg>,
+        line_and_column_num: Option<hive_util::path::LineAndColumnArg>,
     },
 }
 
@@ -338,7 +338,7 @@ fn compute_valid_file_path(
     working_directory: &Path,
     expanded_path: &str,
     files_and_folders_in_working_directory: &HashSet<PathBuf>,
-    shell_launch_data: Option<&warp_terminal::shell::ShellLaunchData>,
+    shell_launch_data: Option<&hive_terminal::shell::ShellLaunchData>,
 ) -> Option<DetectedLinkType> {
     use crate::util::file::{ShellPathType, absolute_path_if_valid};
     // Scan for line and column number in the current word (left + right).
@@ -431,7 +431,7 @@ pub(crate) fn detect_file_paths(
                             // Create a new DetectedLinkType with the same file path but with the line number
                             let line_range_link = DetectedLinkType::FilePath {
                                 absolute_path: absolute_path.clone(),
-                                line_and_column_num: Some(warp_util::path::LineAndColumnArg {
+                                line_and_column_num: Some(hive_util::path::LineAndColumnArg {
                                     line_num: line_number as usize,
                                     column_num: None,
                                 }),
@@ -449,8 +449,8 @@ pub(crate) fn detect_file_paths(
 }
 
 use string_offset::CharOffset;
-use warp_editor::content::buffer::Buffer;
-use warpui::text::word_boundaries::WordBoundariesPolicy;
+use hive_editor::content::buffer::Buffer;
+use hiveui::text::word_boundaries::WordBoundariesPolicy;
 
 /// Returns the range of the word surrounding the given offset.
 pub(crate) fn get_word_range_at_offset(
@@ -458,9 +458,9 @@ pub(crate) fn get_word_range_at_offset(
     offset: CharOffset,
     word_boundary_policy: Option<WordBoundariesPolicy>,
 ) -> Option<Range<CharOffset>> {
-    use warp_editor::content::buffer::{ToBufferCharOffset, ToBufferPoint};
-    use warpui::text::TextBuffer;
-    use warpui::text::words::is_default_word_boundary;
+    use hive_editor::content::buffer::{ToBufferCharOffset, ToBufferPoint};
+    use hiveui::text::TextBuffer;
+    use hiveui::text::words::is_default_word_boundary;
 
     let word_boundary_policy = word_boundary_policy.unwrap_or(WordBoundariesPolicy::Default);
     let mut word_found_at: Option<CharOffset> = None;

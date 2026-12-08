@@ -1,7 +1,7 @@
 use itertools::Itertools;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, SingletonEntity};
 
 use super::EnvVarCollectionSearchItem;
 use crate::cloud_object::model::persistence::CloudModel;

@@ -1,9 +1,9 @@
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use anyhow::anyhow;
-use warp_terminal::model::Point;
-use warp_terminal::model::grid::grid_handler::GridHandler;
-use warp_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
-use warp_terminal::model::secrets::RespectObfuscatedSecrets;
+use hive_terminal::model::Point;
+use hive_terminal::model::grid::grid_handler::GridHandler;
+use hive_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
+use hive_terminal::model::secrets::RespectObfuscatedSecrets;
 
 use super::{Block, SerializedAIMetadata};
 use crate::ai::blocklist::block::cli_controller::{

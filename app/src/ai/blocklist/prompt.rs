@@ -4,8 +4,8 @@
 //! AI, indication of any context attached to the query, and a button for starting a new conversation.
 
 use pathfinder_color::ColorU;
-use warp_core::ui::color::coloru_with_opacity;
-use warp_core::ui::theme::Fill;
+use hive_core::ui::color::coloru_with_opacity;
+use hive_core::ui::theme::Fill;
 
 use crate::Appearance;
 use crate::view_components::action_button::{ActionButtonTheme, NakedTheme};

@@ -1,4 +1,4 @@
-use warpui::App;
+use hiveui::App;
 
 use super::*;
 use crate::ai::agent::request_metadata::{

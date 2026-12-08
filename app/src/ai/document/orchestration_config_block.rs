@@ -6,21 +6,21 @@ use ai::agent::action::RunAgentsExecutionMode;
 use ai::agent::orchestration_config::OrchestrationConfigStatus;
 use ai_types::AIConversationId;
 use pathfinder_geometry::vector::vec2f;
-use warp_cli::agent::Harness;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_graphql::queries::get_runners::RunnerSortBy;
-use warpui::elements::{
+use hive_cli::agent::Harness;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_graphql::queries::get_runners::RunnerSortBy;
+use hiveui::elements::{
     ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Flex, Hoverable, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
     ParentOffsetBounds, Radius, Stack, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::ui_components::components::UiComponent;
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -544,12 +544,12 @@ impl OrchestrationConfigBlockView {
         let mut filled_defaults = false;
         if needs_host {
             // Prefer the workspace default (or the dev env-var override)
-            // over the bare "warp" fallback so self-hosted teams see
+            // over the bare "hive" fallback so self-hosted teams see
             // their default pre-selected. Mirrors the Oz webapp's
             // `HostSelector` initial-selection behavior.
             let scope = UserWorkspaces::as_ref(ctx).team_context_for_view(ctx);
             let default_host = oc::resolve_default_host_slug(&scope, ctx)
-                .unwrap_or_else(|| oc::ORCHESTRATION_WARP_WORKER_HOST.to_string());
+                .unwrap_or_else(|| oc::ORCHESTRATION_HIVE_WORKER_HOST.to_string());
             self.orchestration_edit_state
                 .orchestration_config_state
                 .set_worker_host(default_host);
@@ -584,7 +584,7 @@ impl OrchestrationConfigBlockView {
             .execution_mode
         {
             RunAgentsExecutionMode::Remote { worker_host, .. } => worker_host.as_str(),
-            RunAgentsExecutionMode::Local => oc::ORCHESTRATION_WARP_WORKER_HOST,
+            RunAgentsExecutionMode::Local => oc::ORCHESTRATION_HIVE_WORKER_HOST,
         };
         let scope = UserWorkspaces::as_ref(ctx).team_context_for_operation(ctx);
         ConnectedSelfHostedWorkersModel::handle(ctx).update(ctx, |model, ctx| {
@@ -835,7 +835,7 @@ impl View for OrchestrationConfigBlockView {
 
         let header_row = Flex::row()
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
-            .with_child(warpui::elements::Expanded::new(1.0, header_label).finish())
+            .with_child(hiveui::elements::Expanded::new(1.0, header_label).finish())
             .with_child(
                 ui_builder
                     .switch(self.toggle_switch_state.clone())
@@ -873,9 +873,9 @@ impl View for OrchestrationConfigBlockView {
 
             // "View details" link row
             let chevron_icon = if self.details_expanded {
-                warp_core::ui::Icon::ChevronDown
+                hive_core::ui::Icon::ChevronDown
             } else {
-                warp_core::ui::Icon::ChevronRight
+                hive_core::ui::Icon::ChevronRight
             };
             let disabled_text_color = internal_colors::text_disabled(theme, theme.background());
             let details_text = Text::new(
@@ -887,7 +887,7 @@ impl View for OrchestrationConfigBlockView {
             .finish();
             let chevron = ConstrainedBox::new(
                 chevron_icon
-                    .to_warpui_icon(warp_core::ui::theme::Fill::Solid(disabled_text_color))
+                    .to_hiveui_icon(hive_core::ui::theme::Fill::Solid(disabled_text_color))
                     .finish(),
             )
             .with_width(14.)
@@ -916,7 +916,7 @@ impl View for OrchestrationConfigBlockView {
             if self.details_expanded {
                 // Cloud / Local mode toggle (full width)
                 let active_seg_bg =
-                    warp_core::ui::theme::color::internal_colors::accent_overlay_2(theme);
+                    hive_core::ui::theme::color::internal_colors::accent_overlay_2(theme);
                 column.add_child(
                     Container::new(oc::render_mode_toggle(
                         self.orchestration_edit_state
@@ -988,8 +988,8 @@ impl View for OrchestrationConfigBlockView {
         let card = Container::new(column.finish())
             .with_uniform_padding(12.)
             .with_corner_radius(CornerRadius::with_all(Radius::Pixels(4.)))
-            .with_background(warp_core::ui::theme::color::internal_colors::accent_overlay_1(theme))
-            .with_border(warpui::elements::Border::all(1.).with_border_fill(theme.accent()))
+            .with_background(hive_core::ui::theme::color::internal_colors::accent_overlay_1(theme))
+            .with_border(hiveui::elements::Border::all(1.).with_border_fill(theme.accent()))
             .finish();
 
         let mut stack = Stack::new().with_child(card);

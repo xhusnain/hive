@@ -6,8 +6,8 @@ use ai::hooks::test_util::{ScriptedRunner, test_binding, test_source_id};
 use ai::hooks::{DeclaredBinding, HookBoundary, HookPayload};
 use ai_types::{AIAgentActionId, TaskId};
 use chrono::Local;
-use warp_terminal::model::BlockId;
-use warpui::{App, ModelHandle, SingletonEntity};
+use hive_terminal::model::BlockId;
+use hiveui::{App, ModelHandle, SingletonEntity};
 
 use super::*;
 use crate::ai::agent::AIAgentActionResult;

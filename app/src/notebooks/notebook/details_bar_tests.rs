@@ -1,6 +1,6 @@
 use cloud_object_models::UserProfileWithUID;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, SingletonEntity};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, SingletonEntity};
 
 use super::editor_display_name;
 use crate::workspaces::user_profiles::UserProfiles;
@@ -19,13 +19,13 @@ fn test_editor_display_name() {
                 UserProfileWithUID {
                     firebase_uid: UserUid::new("abc123"),
                     display_name: Some("The Editor".to_string()),
-                    email: "editor@warp.dev".to_string(),
+                    email: "editor@hive.dev".to_string(),
                     photo_url: "http://example.com/profile.jpg".to_string(),
                 },
                 UserProfileWithUID {
                     firebase_uid: UserUid::new("def456"),
                     display_name: None,
-                    email: "anon@warp.dev".to_string(),
+                    email: "anon@hive.dev".to_string(),
                     photo_url: "http://example.com/profile.jpg".to_string(),
                 },
             ])
@@ -37,19 +37,19 @@ fn test_editor_display_name() {
 
             // If the editor doesn't have a profile, default to their email.
             assert_eq!(
-                &editor_display_name(Some("unknown@warp.dev"), ctx),
-                "unknown@warp.dev"
+                &editor_display_name(Some("unknown@hive.dev"), ctx),
+                "unknown@hive.dev"
             );
 
             // If the profile is missing a display name, default to the email.
             assert_eq!(
-                &editor_display_name(Some("anon@warp.dev"), ctx),
-                "anon@warp.dev"
+                &editor_display_name(Some("anon@hive.dev"), ctx),
+                "anon@hive.dev"
             );
 
             // If there's a display name available, use that.
             assert_eq!(
-                &editor_display_name(Some("editor@warp.dev"), ctx),
+                &editor_display_name(Some("editor@hive.dev"), ctx),
                 "The Editor"
             );
         });

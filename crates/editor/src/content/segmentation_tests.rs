@@ -1,11 +1,11 @@
 use itertools::Itertools;
 use markdown_parser::parse_markdown;
 use string_offset::CharOffset;
-use warp_features::FeatureFlag;
-use warpui_core::App;
-use warpui_core::text::TextBuffer;
-use warpui_core::text::point::Point;
-use warpui_core::text::word_boundaries::WordBoundariesPolicy;
+use hive_features::FeatureFlag;
+use hiveui_core::App;
+use hiveui_core::text::TextBuffer;
+use hiveui_core::text::point::Point;
+use hiveui_core::text::word_boundaries::WordBoundariesPolicy;
 
 use crate::content::buffer::{Buffer, EditOrigin};
 use crate::content::selection_model::BufferSelectionModel;

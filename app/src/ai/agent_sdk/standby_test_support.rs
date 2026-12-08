@@ -8,7 +8,7 @@ use chrono::TimeDelta;
 use futures::channel::oneshot;
 use futures::executor::block_on;
 use futures::{future, sink};
-use warpui::r#async::FutureExt as _;
+use hiveui::r#async::FutureExt as _;
 
 use super::super::*;
 
@@ -239,7 +239,7 @@ pub(super) fn execution_config() -> ExecutionConfiguration {
         conversation_id: None,
         parent_run_id: None,
         team_id: None,
-        harness: warp_graphql::ai::AgentHarness::Oz,
+        harness: hive_graphql::ai::AgentHarness::Oz,
         model_id: None,
         reasoning_level: None,
         profile_id: None,

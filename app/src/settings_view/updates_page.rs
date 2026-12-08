@@ -2,17 +2,17 @@
 //! since it was built, and a button that updates it.
 
 use settings::ToggleableSetting as _;
-use warp_core::channel::ChannelState;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::report_if_error;
-use warpui::elements::{
+use hive_core::channel::ChannelState;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::report_if_error;
+use hiveui::elements::{
     Container, CrossAxisAlignment, Element, Empty, Flex, MouseStateHandle, ParentElement,
     Shrinkable,
 };
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::settings_page::{
     LocalOnlyIconState, MatchData, PageTitle, PageType, SettingsPageMeta, SettingsPageViewHandle,
@@ -71,7 +71,7 @@ impl TypedActionView for UpdatesPageView {
             }
             UpdatesPageAction::CopyCommand => {
                 ctx.clipboard()
-                    .write(warpui::clipboard::ClipboardContent::plain_text(
+                    .write(hiveui::clipboard::ClipboardContent::plain_text(
                         INSTALL_COMMAND.to_owned(),
                     ));
             }
@@ -220,7 +220,7 @@ impl ChangesWidget {
             Flex::row()
                 .with_cross_axis_alignment(CrossAxisAlignment::Start)
                 .with_child(
-                    warpui::elements::ConstrainedBox::new(date)
+                    hiveui::elements::ConstrainedBox::new(date)
                         .with_width(96.)
                         .finish(),
                 )
@@ -255,7 +255,7 @@ impl ChangesWidget {
                         .span(heading)
                         .with_style(UiComponentStyles {
                             font_size: Some(appearance.ui_font_size() + 2.),
-                            font_weight: Some(warpui::fonts::Weight::Semibold),
+                            font_weight: Some(hiveui::fonts::Weight::Semibold),
                             ..Default::default()
                         })
                         .build()

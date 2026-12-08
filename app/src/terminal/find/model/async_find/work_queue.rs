@@ -10,8 +10,8 @@ use std::ops::RangeInclusive;
 use std::sync::{Arc, Mutex};
 
 use event_listener::Event;
-use warp_terminal::model::BlockIndex;
-use warpui::EntityId;
+use hive_terminal::model::BlockIndex;
+use hiveui::EntityId;
 
 use super::BlockInfo;
 use crate::terminal::block_list_element::GridType;

@@ -1,6 +1,6 @@
 use chrono::Utc;
 use cloud_objects::ids::ServerId;
-use warp_graphql::billing::BonusGrantType;
+use hive_graphql::billing::BonusGrantType;
 
 use super::BonusGrantNotificationModel;
 use crate::ai::request_usage_model::{BonusGrant, BonusGrantScope};

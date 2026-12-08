@@ -1,8 +1,8 @@
 use futures::channel::oneshot;
-use warp_core::SessionId;
-use warp_util::host_id::HostId;
-use warp_util::standardized_path::StandardizedPath;
-use warpui_core::App;
+use hive_core::SessionId;
+use hive_util::host_id::HostId;
+use hive_util::standardized_path::StandardizedPath;
+use hiveui_core::App;
 
 use super::{
     HostRequestError, PendingHostRequest, RemoteServerManager, RemoteServerManagerEvent,

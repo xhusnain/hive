@@ -4,15 +4,15 @@ use std::sync::LazyLock;
 use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
 use ai::llm_id::LLMId;
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryFilter};
-use warp_search_core::mixer::{SearchMixer, SearchMixerEvent};
-use warpui::elements::{ChildView, MainAxisSize};
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryFilter};
+use hive_search_core::mixer::{SearchMixer, SearchMixerEvent};
+use hiveui::elements::{ChildView, MainAxisSize};
+use hiveui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity as _, View, ViewContext,
     ViewHandle,
 };
@@ -167,7 +167,7 @@ impl InlineModelSelectorView {
                     .on_click(|ctx| {
                         ctx.dispatch_typed_action(WorkspaceAction::ShowSettingsPageWithSearch {
                             search_query: String::new(),
-                            section: Some(SettingsSection::WarpAgent),
+                            section: Some(SettingsSection::HiveAgent),
                         });
                     })
             });
@@ -538,7 +538,7 @@ impl View for InlineModelSelectorView {
         "InlineModelSelectorView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn Element> {
         ChildView::new(&self.menu_view).finish()
     }
 }

@@ -13,8 +13,8 @@ use repo_metadata::entry::{BudgetExceededBehavior, IgnoredPathStrategy, is_file_
 use repo_metadata::{Entry, FileId, FileMetadata, RepositoryUpdate};
 use streaming_iterator::StreamingIterator;
 use syntax_tree::TextSlice;
-use warp_errors::report_error;
-use warp_util::standardized_path::StandardizedPath;
+use hive_errors::report_error;
+use hive_util::standardized_path::StandardizedPath;
 
 use crate::index::THREADPOOL;
 use crate::index::file_outline::{FileOutline, Outline, Symbol};
@@ -85,7 +85,7 @@ pub async fn build_outline(
         if sender.send(result).is_err() {
             report_error!(
                 anyhow!("Could not send result of outline generation to background thread"),
-                warp_errors::ReportErrorLogMode::OncePerRun
+                hive_errors::ReportErrorLogMode::OncePerRun
             );
         }
     });

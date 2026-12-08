@@ -7,12 +7,12 @@ use iso8601_duration::Duration as Iso8601Duration;
 use serde::{Deserialize, Serialize};
 use session_sharing_protocol::common::SessionId;
 use url::Url;
-use warp_cli::agent::Harness;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::WarpTheme;
-use warp_errors::report_error;
-use warpui::color::ColorU;
-use warpui::{SingletonEntity, View, ViewContext};
+use hive_cli::agent::Harness;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::HiveTheme;
+use hive_errors::report_error;
+use hiveui::color::ColorU;
+use hiveui::{SingletonEntity, View, ViewContext};
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::artifacts::{Artifact, deserialize_artifacts};
@@ -373,7 +373,7 @@ impl AmbientAgentTask {
     }
 
     /// The third-party CLI harness this task is configured to run, if any. `None` means the
-    /// task runs on Warp's native Oz harness (the default when no harness is configured), whose
+    /// task runs on Hive's native Oz harness (the default when no harness is configured), whose
     /// conversations are represented locally in `BlocklistAIHistoryModel`. A `Some` task has no
     /// such local conversation, whether or not its CLI-harness session has started yet — callers
     /// that route or gate on "is this task backed by a native conversation" must check this
@@ -615,7 +615,7 @@ impl AmbientAgentTaskState {
         }
     }
 
-    pub fn status_icon_and_color(&self, theme: &WarpTheme) -> (Icon, ColorU) {
+    pub fn status_icon_and_color(&self, theme: &HiveTheme) -> (Icon, ColorU) {
         match self {
             AmbientAgentTaskState::Queued
             | AmbientAgentTaskState::Pending

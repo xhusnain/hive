@@ -8,20 +8,20 @@ use std::time::Duration;
 use lazy_static::lazy_static;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use settings::ToggleableSetting;
-use warp::cmd_or_ctrl_shift;
-use warp::integration_testing::clipboard::assert_clipboard_contains_string;
-use warp::integration_testing::step::new_step_with_default_assertions;
-use warp::integration_testing::terminal::{
+use hive::cmd_or_ctrl_shift;
+use hive::integration_testing::clipboard::assert_clipboard_contains_string;
+use hive::integration_testing::step::new_step_with_default_assertions;
+use hive::integration_testing::terminal::{
     assert_view_has_text_selection, clear_blocklist_to_remove_bootstrapped_blocks,
     execute_echo_str, wait_until_bootstrapped_single_pane_for_tab,
 };
-use warp::integration_testing::view_getters::single_terminal_view_for_tab;
-use warp::settings::SelectionSettings;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api as api;
-use warpui_core::integration::TestStep;
-use warpui_core::text::SelectionType;
-use warpui_core::{Event, SingletonEntity, async_assert};
+use hive::integration_testing::view_getters::single_terminal_view_for_tab;
+use hive::settings::SelectionSettings;
+use hive_features::FeatureFlag;
+use hive_multi_agent_api as api;
+use hiveui_core::integration::TestStep;
+use hiveui_core::text::SelectionType;
+use hiveui_core::{Event, SingletonEntity, async_assert};
 
 use super::new_builder;
 use crate::Builder;
@@ -106,7 +106,7 @@ fn builder_with_setup() -> Builder {
 }
 
 fn markdown_visuals_fixture_directory() -> String {
-    let fixture_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../warpui_core/test_data");
+    let fixture_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../hiveui_core/test_data");
     fixture_dir
         .canonicalize()
         .unwrap_or(fixture_dir)

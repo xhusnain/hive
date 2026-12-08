@@ -11,10 +11,10 @@ use anyhow::{Context, Result};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use settings_value::SettingsValue;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warpui_core::{AppContext, SingletonEntity};
-use warpui_extras::user_preferences::UserPreferences;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hiveui_core::{AppContext, SingletonEntity};
+use hiveui_extras::user_preferences::UserPreferences;
 
 use crate::{PrivatePreferences, PublicPreferences, Setting};
 

@@ -2,17 +2,17 @@ mod items;
 use std::collections::HashMap;
 
 pub use items::Items;
-use warp_core::context_flag::ContextFlag;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::QueryFilter;
-use warpui::elements::{Container, Flex, MouseStateHandle, ParentElement, Shrinkable, Wrap};
-use warpui::{
+use hive_core::context_flag::ContextFlag;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::QueryFilter;
+use hiveui::elements::{Container, Flex, MouseStateHandle, ParentElement, Shrinkable, Wrap};
+use hiveui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     WindowId,
 };
 
-use crate::drive::settings::WarpDriveSettings;
+use crate::drive::settings::HiveDriveSettings;
 use crate::search::command_palette::FilterChipRenderer;
 use crate::settings::AISettings;
 use crate::workspace::Workspace;
@@ -81,10 +81,10 @@ impl ZeroState {
         app: &AppContext,
         window_id: WindowId,
     ) -> impl Iterator<Item = QueryFilter> + use<> {
-        let show_warp_drive = WarpDriveSettings::is_warp_drive_enabled(app);
+        let show_hive_drive = HiveDriveSettings::is_hive_drive_enabled(app);
 
         let mut valid_filters = vec![];
-        if show_warp_drive {
+        if show_hive_drive {
             valid_filters.push(QueryFilter::Workflows);
             if FeatureFlag::AgentModeWorkflows.is_enabled()
                 && AISettings::as_ref(app).is_any_ai_enabled(app)
@@ -109,7 +109,7 @@ impl ZeroState {
             }
         }
 
-        if show_warp_drive {
+        if show_hive_drive {
             valid_filters.push(QueryFilter::Drive);
         }
         valid_filters.extend([QueryFilter::Actions, QueryFilter::Sessions]);

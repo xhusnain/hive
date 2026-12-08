@@ -17,21 +17,21 @@ use markdown_parser::{
 use pathfinder_geometry::vector::Vector2F;
 use string_offset::CharOffset;
 use vec1::vec1;
-use warp_core::ui::appearance::Appearance;
-use warp_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
-use warp_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
-use warp_editor::model::{CoreEditorModel, RichTextEditorModel};
-use warp_editor::render::model::viewport::SizeInfo;
-use warp_editor::render::model::{BlockItem, RenderEvent};
-use warp_editor::selection::{TextDirection, TextUnit};
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::r#async::{FutureId, Timer, block_on};
-use warpui::elements::ListIndentLevel;
-use warpui::platform::WindowStyle;
-use warpui::presenter::ChildView;
-use warpui::text::word_boundaries::WordBoundariesPolicy;
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
+use hive_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
+use hive_editor::model::{CoreEditorModel, RichTextEditorModel};
+use hive_editor::render::model::viewport::SizeInfo;
+use hive_editor::render::model::{BlockItem, RenderEvent};
+use hive_editor::selection::{TextDirection, TextUnit};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::r#async::{FutureId, Timer, block_on};
+use hiveui::elements::ListIndentLevel;
+use hiveui::platform::WindowStyle;
+use hiveui::presenter::ChildView;
+use hiveui::text::word_boundaries::WordBoundariesPolicy;
+use hiveui::{
     AddSingletonModel, App, AppContext, Element, Entity, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewHandle,
 };
@@ -70,7 +70,7 @@ impl View for TestView {
         "TestView"
     }
 
-    fn render(&self, _app: &warpui::AppContext) -> Box<dyn warpui::Element> {
+    fn render(&self, _app: &hiveui::AppContext) -> Box<dyn hiveui::Element> {
         ChildView::new(&self.editor).finish()
     }
 }
@@ -98,7 +98,7 @@ fn model_from_markdown(
 
 /// Register the singletons and host window that a [`NotebooksEditorModel`] depends on, returning
 /// the window a model should bind to.
-fn setup_editor_window(app: &mut App, should_initialize_cloud_model: bool) -> warpui::WindowId {
+fn setup_editor_window(app: &mut App, should_initialize_cloud_model: bool) -> hiveui::WindowId {
     let global_resources = GlobalResourceHandles::mock(app);
     app.add_singleton_model(|_| GlobalResourceHandlesProvider::new(global_resources));
     app.add_singleton_model(|_| ActiveSession::default());
@@ -407,13 +407,13 @@ fn test_inline_markdown() {
         editor.update(&mut app, |editor, ctx| {
             editor.cursor_at(CharOffset::from(6), ctx);
             editor.active_text_style = TextStyles::default();
-            editor.user_insert("[abc](https://warp.dev", ctx);
+            editor.user_insert("[abc](https://hive.dev", ctx);
         });
 
         editor.read(&app, |editor, ctx| {
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First[abc](https://warp.dev <b_s>bold<b_e>"
+                "<text>First[abc](https://hive.dev <b_s>bold<b_e>"
             );
         });
 
@@ -425,7 +425,7 @@ fn test_inline_markdown() {
             assert_eq!(editor.active_text_style, TextStyles::default());
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First<a_https://warp.dev>abc<a> <b_s>bold<b_e>"
+                "<text>First<a_https://hive.dev>abc<a> <b_s>bold<b_e>"
             );
         });
 
@@ -439,7 +439,7 @@ fn test_inline_markdown() {
 
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First<a_https://warp.dev>abc<a> <b_s>bold`abc<b_e>"
+                "<text>First<a_https://hive.dev>abc<a> <b_s>bold`abc<b_e>"
             );
 
             editor.user_insert("`", ctx);
@@ -449,7 +449,7 @@ fn test_inline_markdown() {
             assert_eq!(editor.active_text_style, TextStyles::default().bold());
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First<a_https://warp.dev>abc<a> <b_s>bold<b_e><c_s>abc<c_e>"
+                "<text>First<a_https://hive.dev>abc<a> <b_s>bold<b_e><c_s>abc<c_e>"
             );
         });
     })
@@ -796,7 +796,7 @@ fn test_pasting_link_on_selected_text() {
     App::test((), |mut app| async move {
         initialize_deps(&mut app);
         let editor = model_from_markdown("First text\nSecond line", &mut app, true);
-        let clipboard_content = "https://warp.dev";
+        let clipboard_content = "https://hive.dev";
 
         layout_model(&mut app, &editor).await;
 
@@ -811,7 +811,7 @@ fn test_pasting_link_on_selected_text() {
 
             assert_eq!(
                 editor.debug_buffer(ctx),
-                "<text><a_https://warp.dev>First text<a>\\nSecond line"
+                "<text><a_https://hive.dev>First text<a>\\nSecond line"
             );
         });
     });
@@ -1893,11 +1893,11 @@ fn test_interleaving_command_and_embedding() {
 
         let model_handle = model_from_markdown(
             r#"Text
-```warp-embedded-object
+```hive-embedded-object
 id: Workflow-test_uid00000000000123
 ```
 More text
-```warp-embedded-object
+```hive-embedded-object
 id: Workflow-test_uid00000000000245
 ```
 ```Python
@@ -2617,7 +2617,7 @@ fn test_cut_code_block() {
             assert_eq!(clipboard.plain_text, "command");
             assert_eq!(
                 clipboard.html.unwrap(),
-                r#"<pre><code class="language-warp-runnable-command">command</code></pre>"#
+                r#"<pre><code class="language-hive-runnable-command">command</code></pre>"#
             );
         })
     });
@@ -3052,7 +3052,7 @@ fn test_multiselect_pasting() {
         });
 
         // Pasting a URL for multiple selections should paste as text.
-        let url_clipboard_content = "https://warp.dev";
+        let url_clipboard_content = "https://hive.dev";
 
         editor.update(&mut app, |editor, ctx| {
             editor.cursor_at(CharOffset::from(1), ctx);
@@ -3066,7 +3066,7 @@ fn test_multiselect_pasting() {
             editor.insert_formatted_from_paste(markdown, url_clipboard_content, ctx);
             assert_eq!(
                 editor.debug_buffer(ctx),
-                "<text><a_https://warp.dev>https://warp.dev<a>\\nSecond line\\n<a_https://warp.dev>https://warp.dev<a><code:Shell><c_#b4fa72>code<c><text>"
+                "<text><a_https://hive.dev>https://hive.dev<a>\\nSecond line\\n<a_https://hive.dev>https://hive.dev<a><code:Shell><c_#b4fa72>code<c><text>"
             );
         });
 
@@ -3083,7 +3083,7 @@ fn test_multiselect_pasting() {
             editor.insert_formatted_from_paste(markdown, "echo test", ctx);
             assert_eq!(
                 editor.debug_buffer(ctx),
-                "<text>echo test<a_https://warp.dev>https://warp.dev<a>\\nSecond line\\n<a_https://warp.dev>https://warp.dev<a><code:Shell><c_#b4fa72>coecho testde<c><text>"
+                "<text>echo test<a_https://hive.dev>https://hive.dev<a>\\nSecond line\\n<a_https://hive.dev>https://hive.dev<a><code:Shell><c_#b4fa72>coecho testde<c><text>"
             );
         });
     });

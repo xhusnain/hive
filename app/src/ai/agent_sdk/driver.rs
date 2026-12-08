@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use ai::agent::action_result::{AIAgentActionResultType, RequestFileEditsResult};
 use ai::llm_id::LLMId;
-use ai::skills::{ParsedSkill, WARP_SKILL_DIRS_ENV, parse_skills_dirs_env};
+use ai::skills::{ParsedSkill, HIVE_SKILL_DIRS_ENV, parse_skills_dirs_env};
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use anyhow::{Context as _, anyhow};
 use chrono::{DateTime, Utc};
@@ -27,22 +27,22 @@ use session_sharing_protocol::sharer::SessionRetentionReason;
 use tempfile::TempDir;
 use tracing::Instrument as _;
 use uuid::Uuid;
-use warp_cli::agent::{Harness, HarnessTransport, OutputFormat};
-use warp_cli::mcp::MCPSpec;
-use warp_cli::share::ShareRequest;
-use warp_core::{safe_debug, safe_error, safe_info, safe_warn, send_telemetry_from_app_ctx};
-use warp_errors::{ErrorExt, ReportErrorLogMode, register_error, report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use warp_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
-use warp_managed_secrets::ManagedSecretValue;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::credentials::Credentials;
-use warp_terminal::model::BlockId;
-use warp_terminal::shell::{ShellLaunchData, ShellType};
-use warpui::r#async::executor::Background;
-use warpui::r#async::{FutureExt, TimeoutError, Timer};
-use warpui::{
+use hive_cli::agent::{Harness, HarnessTransport, OutputFormat};
+use hive_cli::mcp::MCPSpec;
+use hive_cli::share::ShareRequest;
+use hive_core::{safe_debug, safe_error, safe_info, safe_warn, send_telemetry_from_app_ctx};
+use hive_errors::{ErrorExt, ReportErrorLogMode, register_error, report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hive_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
+use hive_managed_secrets::ManagedSecretValue;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::credentials::Credentials;
+use hive_terminal::model::BlockId;
+use hive_terminal::shell::{ShellLaunchData, ShellType};
+use hiveui::r#async::executor::Background;
+use hiveui::r#async::{FutureExt, TimeoutError, Timer};
+use hiveui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, ModelSpawner, SingletonEntity,
 };
 
@@ -220,7 +220,7 @@ const HARNESS_EXIT_FOLLOWUP_DELAY: Duration = Duration::from_secs(1);
 /// force-killing the harness's process group. Together with
 /// `HARNESS_EXIT_FOLLOWUP_DELAY` this bounds the whole escalation ladder to
 /// ~15s from the initial exit request — independent of, and much shorter
-/// than, `WARP_SANDBOX_DEADLINE`.
+/// than, `HIVE_SANDBOX_DEADLINE`.
 const HARNESS_EXIT_FORCE_KILL_DELAY: Duration = Duration::from_secs(14);
 /// Bound on the end-of-run wait for `LocalAgentTaskSyncModel` to finish
 /// delivering queued task status updates before the process may exit.
@@ -245,7 +245,7 @@ const TRANSPORT_FALLBACK_NOTICE_TIMEOUT: Duration = Duration::from_secs(10);
 /// still has a chance to recover queued prompts before the server considers the run stalled.
 const PENDING_CLI_HARNESS_PROMPT_QUEUE_FALLBACK_DRAIN_TIMEOUT: Duration =
     Duration::from_secs(8 * 60);
-pub(crate) const WARP_DRIVE_SYNC_TIMEOUT: Duration = Duration::from_secs(60);
+pub(crate) const HIVE_DRIVE_SYNC_TIMEOUT: Duration = Duration::from_secs(60);
 /// Maximum time to wait for an automatic error resume before propagating the error.
 /// If no follow-up status arrives within this window, the driver terminates with the
 /// original error so the CLI does not hang indefinitely.
@@ -255,23 +255,23 @@ pub(crate) const WARP_DRIVE_SYNC_TIMEOUT: Duration = Duration::from_secs(60);
 /// fresh one. So it bounds a single attempt, not the whole recovery chain — but a single
 /// attempt's wait (including the recovery backoff) still has to fit inside it.
 pub(crate) const AUTO_RESUME_TIMEOUT: Duration = Duration::from_secs(120);
-/// Signals to Claude child-harness hooks that Warp already owns the background
+/// Signals to Claude child-harness hooks that Hive already owns the background
 /// message-listener lifecycle, so the plugin should reuse the shared state
 /// files instead of spawning and cleaning up its own listener.
 ///
 /// When this variable is absent, the Claude plugin falls back to its legacy
-/// self-managed listener path so older Warp builds and standalone plugin
+/// self-managed listener path so older Hive builds and standalone plugin
 /// invocations keep working.
 pub(crate) const OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV: &str =
     "OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY";
-/// Warp-branded name for the same signal, injected alongside the `OZ_` one with the same value.
-pub(crate) const WARP_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV: &str =
-    "WARP_MESSAGE_LISTENER_MANAGED_EXTERNALLY";
+/// Hive-branded name for the same signal, injected alongside the `OZ_` one with the same value.
+pub(crate) const HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV: &str =
+    "HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY";
 /// Optional root directory for the per-session Claude message-listener state
-/// that Warp and the Claude hook scripts share.
+/// that Hive and the Claude hook scripts share.
 pub(crate) const OZ_MESSAGE_LISTENER_STATE_ROOT_ENV: &str = "OZ_MESSAGE_LISTENER_STATE_ROOT";
-/// Warp-branded name for the same state root, injected alongside the `OZ_` one.
-pub(crate) const WARP_MESSAGE_LISTENER_STATE_ROOT_ENV: &str = "WARP_MESSAGE_LISTENER_STATE_ROOT";
+/// Hive-branded name for the same state root, injected alongside the `OZ_` one.
+pub(crate) const HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV: &str = "HIVE_MESSAGE_LISTENER_STATE_ROOT";
 // Keep exporting the legacy `OZ_PARENT_*` names to child hooks until the
 // external Claude plugin has fully migrated to the canonical
 // `OZ_MESSAGE_LISTENER_*` names.
@@ -981,7 +981,7 @@ fn split_run_options(
         );
     }
     if github_credential_mode == GitHubCredentialMode::Legacy {
-        env_vars.insert("WARP_GITHUB_CREDENTIAL_MODE".into(), "legacy".into());
+        env_vars.insert("HIVE_GITHUB_CREDENTIAL_MODE".into(), "legacy".into());
     }
     let preparation_file = environment_preparation::launch_environment(
         workspace.preparation_policy.as_ref(),
@@ -992,7 +992,7 @@ fn split_run_options(
     .map_err(AgentDriverError::ConfigBuildFailed)?;
     if let Some(dirs) = &workspace.factory_skill_dirs {
         env_vars.insert(
-            OsString::from(WARP_SKILL_DIRS_ENV),
+            OsString::from(HIVE_SKILL_DIRS_ENV),
             OsString::from(dirs.iter().map(|dir| dir.to_string_lossy()).join(",")),
         );
     }
@@ -1005,13 +1005,13 @@ fn split_run_options(
 
     // Signal to third-party harnesses (e.g. Claude Code) that we're in a sandbox
     // so they allow root execution with permissive flags.
-    if warp_isolation_platform::detect().is_some() {
+    if hive_isolation_platform::detect().is_some() {
         env_vars.insert(OsString::from("IS_SANDBOX"), OsString::from("1"));
         tracing::Span::current().record("is_sandbox", true);
     }
 
     env_vars.insert(
-        OsString::from("WARP_VARS_FILE"),
+        OsString::from("HIVE_VARS_FILE"),
         setup_vars::file_path(&working_dir, &env_vars).into_os_string(),
     );
 
@@ -1348,7 +1348,7 @@ pub enum AgentDriverError {
     #[error("Agent profile \"{0}\" not found")]
     ProfileError(String),
     #[error(
-        "Failed to authenticate with server - please log in via 'oz login', provide an API key via '--api-key <key>', or set the WARP_API_KEY environment variable"
+        "Failed to authenticate with server - please log in via 'oz login', provide an API key via '--api-key <key>', or set the HIVE_API_KEY environment variable"
     )]
     NotLoggedIn,
     #[error("Saved prompt not found for id {0}")]
@@ -1364,7 +1364,7 @@ pub enum AgentDriverError {
         error: terminal::ShareSessionError,
     },
     #[error("Error syncing Drive")]
-    WarpDriveSyncFailed,
+    HiveDriveSyncFailed,
     #[error("Requested environment not found: {0}")]
     EnvironmentNotFound(String),
     #[error("Environment setup failed: {0}")]
@@ -1487,7 +1487,7 @@ pub enum AgentDriverError {
          forcibly terminated."
     )]
     HarnessExitTimedOut { harness: String },
-    /// `WARP_SANDBOX_DEADLINE` expired before `run_internal` completed.
+    /// `HIVE_SANDBOX_DEADLINE` expired before `run_internal` completed.
     /// For free plans, this is a user-facing limit (upgrade to remove it).
     /// For paid plans, it's a configurable limit the user or team set.
     /// Either way, it's a task outcome — the user's requested work didn't fit
@@ -1514,11 +1514,11 @@ const fn sandbox_deadline_message(on_free_plan: bool) -> &'static str {
 
 /// Environment variable holding the Unix timestamp (seconds) at which the sandbox
 /// hosting this run will be hard-killed.
-const SANDBOX_DEADLINE_ENV: &str = "WARP_SANDBOX_DEADLINE";
+const SANDBOX_DEADLINE_ENV: &str = "HIVE_SANDBOX_DEADLINE";
 
 /// Returns the instant at which the sandbox hosting this run will be hard-killed.
 ///
-/// `None` outside a Warp-hosted sandbox, since the server only injects a deadline for
+/// `None` outside a Hive-hosted sandbox, since the server only injects a deadline for
 /// Docker Sandbox and Namespace runs. Local and self-hosted runs have no bounded lifetime
 /// to report.
 pub(crate) fn sandbox_deadline() -> Option<SystemTime> {
@@ -1539,8 +1539,8 @@ impl ErrorExt for AgentDriverError {
 }
 register_error!(AgentDriverError);
 
-impl From<warpui::ModelDropped> for AgentDriverError {
-    fn from(_: warpui::ModelDropped) -> Self {
+impl From<hiveui::ModelDropped> for AgentDriverError {
+    fn from(_: hiveui::ModelDropped) -> Self {
         AgentDriverError::InvalidRuntimeState
     }
 }
@@ -1573,7 +1573,7 @@ impl AgentDriver {
         ctx: &ModelContext<Self>,
     ) -> IdleTimeoutSender<T> {
         let mut sender = IdleTimeoutSender::new(tx);
-        if preview_retention::is_namespace_sandbox(warp_isolation_platform::detect())
+        if preview_retention::is_namespace_sandbox(hive_isolation_platform::detect())
             && let Some(task_id) = self.task_id
         {
             sender.preview_retention = PreviewRetention::new(
@@ -1790,7 +1790,7 @@ impl AgentDriver {
         self.execution_id = execution_id;
         self.preview_proxy = None;
         if FeatureFlag::PreviewUrlsMcp.is_enabled()
-            && std::env::var("WARP_PREVIEW_PROXY_ENABLED").as_deref() == Ok("1")
+            && std::env::var("HIVE_PREVIEW_PROXY_ENABLED").as_deref() == Ok("1")
             && let Some(task_id) = task_id
         {
             match preview_proxy::Manager::start(
@@ -2011,9 +2011,9 @@ impl AgentDriver {
         ),
         AgentDriverError,
     > {
-        // Primary: WARP_SANDBOX_DEADLINE client-side timer.
+        // Primary: HIVE_SANDBOX_DEADLINE client-side timer.
         //
-        // The server injects WARP_SANDBOX_DEADLINE (Unix timestamp, seconds since
+        // The server injects HIVE_SANDBOX_DEADLINE (Unix timestamp, seconds since
         // epoch) into the container environment at sandbox creation time for both
         // Docker Sandbox and Namespace. The sandbox deadline is set to
         // MaxInstanceRuntime + SandboxShutdownWarningWindow (5 min); this timer
@@ -2028,12 +2028,12 @@ impl AgentDriver {
         // SIGTERM ~10-20 seconds before SIGKILL), container-runtime stops, and
         // self-hosted workers being terminated. When the deadline timer is
         // active it fires 5 minutes earlier and wins this race, but SIGTERM is
-        // the primary signal whenever WARP_SANDBOX_DEADLINE is absent or the
+        // the primary signal whenever HIVE_SANDBOX_DEADLINE is absent or the
         // shutdown was not deadline-driven. SIGINT (Ctrl-C) uses the same killed
         // path so a handoff snapshot can be saved before default terminate. A
         // second SIGINT/SIGTERM emulates the default action immediately.
         //
-        // When WARP_SANDBOX_DEADLINE is absent and no interrupt arrives,
+        // When HIVE_SANDBOX_DEADLINE is absent and no interrupt arrives,
         // run_internal runs to completion as before (local and self-hosted runs
         // are unaffected).
         let mut interrupt_watch = match InterruptWatch::register(background).await {
@@ -2152,7 +2152,7 @@ impl AgentDriver {
                     RunEndCause::SandboxDeadline => {
                         tracing::info!(tags.cloud_agent = true, "sandbox deadline approaching");
                         log::info!(
-                            "Sandbox deadline approaching (WARP_SANDBOX_DEADLINE); aborting \
+                            "Sandbox deadline approaching (HIVE_SANDBOX_DEADLINE); aborting \
                              run_internal to allow recording finalization"
                         );
                         if let Some(task_id) = task_id {
@@ -2859,7 +2859,7 @@ impl AgentDriver {
                 // and then call stop_sharing_session when they're done. To know when streams are finished, we would need to modify start_ordered_terminal_events_listener
                 // to send a message when the streams are finished, flushed, and the websocket is disconnected. For now, we'll just sleep for a second, as this seems
                 // to be enough time for the streams to be finished and the events to be flushed.
-                warpui::r#async::Timer::after(Duration::from_secs(1)).await;
+                hiveui::r#async::Timer::after(Duration::from_secs(1)).await;
 
                 conversation_status.into_result()
             }
@@ -3307,7 +3307,7 @@ impl AgentDriver {
     }
 
     /// Sets up the third-party harness by subscribing to CLI session events and
-    /// installing the Warp plugin and platform plugin, if applicable.
+    /// installing the Hive plugin and platform plugin, if applicable.
     ///
     /// Returns a oneshot receiver that fires when the harness should exit
     /// (either immediately on completion or after the idle-on-complete timeout).
@@ -3743,7 +3743,7 @@ impl AgentDriver {
         let command_result = loop {
             futures::select! {
                 exit_code = command_handle => break exit_code,
-                _ = warpui::r#async::Timer::after(HARNESS_SAVE_INTERVAL).fuse() => {
+                _ = hiveui::r#async::Timer::after(HARNESS_SAVE_INTERVAL).fuse() => {
                     log::debug!("Triggering periodic save of harness conversation data");
                     report_if_error!(runner
                         .clone()
@@ -3794,7 +3794,7 @@ impl AgentDriver {
                         let telemetry_pattern = error.pattern.clone();
                         let _ = foreground
                             .spawn(move |_, ctx| {
-                                use warp_core::telemetry::TelemetryEvent as _;
+                                use hive_core::telemetry::TelemetryEvent as _;
                                 let event =
                                     ThirdPartyHarnessTelemetryEvent::RuntimeErrorDetected {
                                         harness: telemetry_harness,
@@ -3909,11 +3909,11 @@ impl AgentDriver {
         harness_name: &str,
         start_event: ExitEscalationEvent,
         mut command_handle: &mut (
-                 impl FusedFuture<Output = Result<warp_core::command::ExitCode, AgentDriverError>>
+                 impl FusedFuture<Output = Result<hive_core::command::ExitCode, AgentDriverError>>
                  + Unpin
              ),
         foreground: &ModelSpawner<Self>,
-    ) -> Result<warp_core::command::ExitCode, AgentDriverError> {
+    ) -> Result<hive_core::command::ExitCode, AgentDriverError> {
         let mut escalation = ExitEscalation::new();
         match escalation.on_event(start_event) {
             ExitEscalationAction::SendExit => {}
@@ -3944,7 +3944,7 @@ impl AgentDriver {
 
         let resolved = futures::select! {
             exit_code = command_handle => Some(exit_code),
-            _ = warpui::r#async::Timer::after(HARNESS_EXIT_FOLLOWUP_DELAY).fuse() => None,
+            _ = hiveui::r#async::Timer::after(HARNESS_EXIT_FOLLOWUP_DELAY).fuse() => None,
         };
         if let Some(exit_code) = resolved {
             let _ = escalation.on_event(ExitEscalationEvent::CommandExited);
@@ -3976,7 +3976,7 @@ impl AgentDriver {
 
         let resolved = futures::select! {
             exit_code = command_handle => Some(exit_code),
-            _ = warpui::r#async::Timer::after(HARNESS_EXIT_FORCE_KILL_DELAY).fuse() => None,
+            _ = hiveui::r#async::Timer::after(HARNESS_EXIT_FORCE_KILL_DELAY).fuse() => None,
         };
         if let Some(exit_code) = resolved {
             let _ = escalation.on_event(ExitEscalationEvent::CommandExited);
@@ -4001,7 +4001,7 @@ impl AgentDriver {
         harness_name: &str,
         attempt: u8,
         foreground: &ModelSpawner<Self>,
-    ) -> Result<warp_core::command::ExitCode, AgentDriverError> {
+    ) -> Result<hive_core::command::ExitCode, AgentDriverError> {
         log::warn!(
             "Ambient agent CLI lifecycle: event=harness_exit_attempt \
              harness={harness_name} attempt={attempt} method=force_kill"
@@ -4074,7 +4074,7 @@ impl AgentDriver {
         let harness = harness_name.to_owned();
         let _ = foreground
             .spawn(move |_, ctx| {
-                use warp_core::telemetry::TelemetryEvent as _;
+                use hive_core::telemetry::TelemetryEvent as _;
                 let event = ThirdPartyHarnessTelemetryEvent::ExitEscalation { harness, method };
                 send_telemetry_from_app_ctx!(event, ctx);
             })
@@ -4522,7 +4522,7 @@ impl AgentDriver {
             }
         });
 
-        // Subscribe to document model events to emit artifact_created when plans sync to Warp Drive.
+        // Subscribe to document model events to emit artifact_created when plans sync to Hive Drive.
         ctx.subscribe_to_model(&AIDocumentModel::handle(ctx), move |me, _, event, ctx| {
             let AIDocumentModelEvent::DocumentSaveStatusUpdated(document_id) = event else {
                 return;
@@ -4542,7 +4542,7 @@ impl AgentDriver {
 
             // Get the notebook link from the document model
             let Some(notebook_link) =
-                doc_model.get_document_warp_drive_object_link(document_id, ctx)
+                doc_model.get_document_hive_drive_object_link(document_id, ctx)
             else {
                 return;
             };
@@ -5064,7 +5064,7 @@ impl AgentDriver {
                     "slow bootstrap"
                 );
                 eprintln!(
-                    "Warning: Terminal session is slow to bootstrap. See https://docs.warp.dev/support-and-community/troubleshooting-and-support/known-issues#shells to troubleshoot."
+                    "Warning: Terminal session is slow to bootstrap. See https://docs.hive.dev/support-and-community/troubleshooting-and-support/known-issues#shells to troubleshoot."
                 );
             }
             TerminalDriverEvent::EstablishedSharedSession {
@@ -5334,7 +5334,7 @@ pub(super) fn build_secret_env_vars(
     for (name, secret) in secrets {
         let normalized_name = name.to_ascii_uppercase();
         if matches!(secret, ManagedSecretValue::RawValue { .. })
-            && normalized_name.starts_with("WARP_METADATA_")
+            && normalized_name.starts_with("HIVE_METADATA_")
             && (std::env::var_os(&normalized_name).is_some()
                 || runtime_env.contains_key(&normalized_name))
         {

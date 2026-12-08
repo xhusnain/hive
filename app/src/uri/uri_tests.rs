@@ -1,4 +1,4 @@
-use self::parse_url_paths::{WarpWebLink, get_item_data_from_warp_link};
+use self::parse_url_paths::{HiveWebLink, get_item_data_from_hive_link};
 use super::*;
 use crate::ChannelState;
 use crate::launch_configs::launch_config::make_mock_single_window_launch_config;
@@ -201,19 +201,19 @@ fn test_remove_extension() {
 }
 
 #[test]
-fn test_warp_web_link_notebook() {
+fn test_hive_web_link_notebook() {
     assert_eq!(
-        get_item_data_from_warp_link(
+        get_item_data_from_hive_link(
             &Url::parse(&format!(
                 "{}/drive/notebook/Performance-Analysis-LkDlnAe34vfYD2JXsAkssc?focused_folder_id=test_uid00000000000123&invitee_email=test@example.com",
                 ChannelState::server_root_url()
             ))
             .unwrap()
         ),
-        Some(WarpWebLink::DriveObject(Box::new(OpenWarpDriveObjectArgs {
+        Some(HiveWebLink::DriveObject(Box::new(OpenHiveDriveObjectArgs {
             object_type: ObjectType::Notebook,
 server_id: ServerId::from_string_lossy("LkDlnAe34vfYD2JXsAkssc"),
-            settings: OpenWarpDriveObjectSettings {
+            settings: OpenHiveDriveObjectSettings {
                 focused_folder_id: Some(ServerId::from(123)),
                 invitee_email: Some(String::from("test@example.com")),
             },
@@ -222,9 +222,9 @@ server_id: ServerId::from_string_lossy("LkDlnAe34vfYD2JXsAkssc"),
 }
 
 #[test]
-fn test_warp_web_link_session() {
+fn test_hive_web_link_session() {
     assert_eq!(
-        get_item_data_from_warp_link(
+        get_item_data_from_hive_link(
             &Url::parse(&format!(
                 "{}/session/317d0686-7a0b-4b67-806b-aaa3e9df501b?
                 pwd=6f727249-af9f-4025-a240-59df40a4c64b",
@@ -232,32 +232,32 @@ fn test_warp_web_link_session() {
             ))
             .unwrap()
         ),
-        Some(WarpWebLink::Session)
+        Some(HiveWebLink::Session)
     );
 }
 
 #[test]
-fn test_warp_web_link_workflow() {
+fn test_hive_web_link_workflow() {
     assert_eq!(
-        get_item_data_from_warp_link(
+        get_item_data_from_hive_link(
             &Url::parse(&format!(
                 "{}/drive/workflow/Remove-all-stopped-docker-container-image-and-volumes-ZCJSkai2gpwTqpBFs5HOfZ",
                 ChannelState::server_root_url()
             ))
             .unwrap()
         ),
-        Some(WarpWebLink::DriveObject(Box::new(OpenWarpDriveObjectArgs {
+        Some(HiveWebLink::DriveObject(Box::new(OpenHiveDriveObjectArgs {
             object_type: ObjectType::Workflow,
 server_id: ServerId::from_string_lossy("ZCJSkai2gpwTqpBFs5HOfZ"),
-            settings: OpenWarpDriveObjectSettings::default(),
+            settings: OpenHiveDriveObjectSettings::default(),
         })))
     );
 }
 
 #[test]
-fn test_warp_web_link_failure() {
+fn test_hive_web_link_failure() {
     assert_eq!(
-        get_item_data_from_warp_link(&Url::parse("https://google.com").unwrap()),
+        get_item_data_from_hive_link(&Url::parse("https://google.com").unwrap()),
         None
     );
 }
@@ -792,7 +792,7 @@ fn validate_custom_uri_errors_do_not_leak_query_string() {
 
 #[test]
 fn test_parse_tab_path_expands_tilde() {
-    let url = Url::parse("warp://action/new_tab?path=~/Projects").unwrap();
+    let url = Url::parse("hive://action/new_tab?path=~/Projects").unwrap();
     let home = dirs::home_dir().expect("HOME must be set for this test");
     assert_eq!(parse_tab_path(&url), Some(home.join("Projects")));
 }
@@ -800,37 +800,37 @@ fn test_parse_tab_path_expands_tilde() {
 #[test]
 fn test_parse_tab_path_expands_url_encoded_tilde() {
     // `%7E` and `%2F` are URL-encoded `~` and `/`.
-    let url = Url::parse("warp://action/new_tab?path=%7E%2FProjects").unwrap();
+    let url = Url::parse("hive://action/new_tab?path=%7E%2FProjects").unwrap();
     let home = dirs::home_dir().expect("HOME must be set for this test");
     assert_eq!(parse_tab_path(&url), Some(home.join("Projects")));
 }
 
 #[test]
 fn test_parse_tab_path_absolute_path_unchanged() {
-    let url = Url::parse("warp://action/new_tab?path=/tmp/foo").unwrap();
+    let url = Url::parse("hive://action/new_tab?path=/tmp/foo").unwrap();
     assert_eq!(parse_tab_path(&url), Some(PathBuf::from("/tmp/foo")));
 }
 
 #[test]
 fn test_parse_tab_path_relative_path_unchanged() {
-    let url = Url::parse("warp://action/new_tab?path=relative/dir").unwrap();
+    let url = Url::parse("hive://action/new_tab?path=relative/dir").unwrap();
     assert_eq!(parse_tab_path(&url), Some(PathBuf::from("relative/dir")));
 }
 
 #[test]
 fn test_parse_tab_path_missing_returns_none() {
-    let url = Url::parse("warp://action/new_tab").unwrap();
+    let url = Url::parse("hive://action/new_tab").unwrap();
     assert_eq!(parse_tab_path(&url), None);
 }
 
 #[test]
 fn test_parse_tab_path_bare_tilde() {
-    let url = Url::parse("warp://action/new_tab?path=~").unwrap();
+    let url = Url::parse("hive://action/new_tab?path=~").unwrap();
     let home = dirs::home_dir().expect("HOME must be set for this test");
     assert_eq!(parse_tab_path(&url), Some(home));
 }
 
-// -- warp://settings deeplink parsing ----------------------------------------
+// -- hive://settings deeplink parsing ----------------------------------------
 
 #[test]
 fn test_settings_widget_deeplink_target() {
@@ -840,7 +840,7 @@ fn test_settings_widget_deeplink_target() {
     );
     assert_eq!(
         settings_widget_deeplink_target("custom_router").map(|(section, _)| section),
-        Some(SettingsSection::WarpAgent),
+        Some(SettingsSection::HiveAgent),
     );
     #[cfg(not(target_family = "wasm"))]
     assert_eq!(
@@ -864,11 +864,11 @@ fn test_settings_section_for_simple_subpage() {
     );
     assert_eq!(
         settings_section_for_simple_subpage("platform"),
-        Some(SettingsSection::WarpCloudAgentAPIKeys),
+        Some(SettingsSection::HiveCloudAgentAPIKeys),
     );
     assert_eq!(
-        settings_section_for_simple_subpage("warp_agent"),
-        Some(SettingsSection::WarpAgent),
+        settings_section_for_simple_subpage("hive_agent"),
+        Some(SettingsSection::HiveAgent),
     );
     assert!(settings_section_for_simple_subpage("not_a_subpage").is_none());
 }
@@ -976,9 +976,9 @@ fn test_open_file_markdown_routes_to_editor_when_viewer_disabled() {
 
 #[test]
 fn test_open_file_ipynb_routes_to_notebook_when_enabled() {
-    // A `.ipynb` opened via `file://` (e.g. "Open with Warp" from Finder) opens
+    // A `.ipynb` opened via `file://` (e.g. "Open with Hive" from Finder) opens
     // in the notebook viewer, not the raw-JSON code editor.
-    let _flag = warp_features::FeatureFlag::JupyterNotebookRendering.override_enabled(true);
+    let _flag = hive_features::FeatureFlag::JupyterNotebookRendering.override_enabled(true);
     let dir = tempfile::tempdir().unwrap();
     let p = dir.path().join("analysis.ipynb");
     std::fs::write(&p, b"{\"nbformat\": 4, \"cells\": []}\n").unwrap();
@@ -992,7 +992,7 @@ fn test_open_file_ipynb_routes_to_notebook_when_enabled() {
 fn test_open_file_ipynb_opens_in_editor_when_disabled() {
     // Without the feature flag, `.ipynb` is not rendered in the notebook viewer
     // and falls through to the code editor.
-    let _flag = warp_features::FeatureFlag::JupyterNotebookRendering.override_enabled(false);
+    let _flag = hive_features::FeatureFlag::JupyterNotebookRendering.override_enabled(false);
     let dir = tempfile::tempdir().unwrap();
     let p = dir.path().join("analysis.ipynb");
     std::fs::write(&p, b"{\"nbformat\": 4, \"cells\": []}\n").unwrap();

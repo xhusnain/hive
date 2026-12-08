@@ -3,17 +3,17 @@
 #![cfg_attr(feature = "release_bundle", windows_subsystem = "windows")]
 
 use anyhow::Result;
-use warp_core::channel::{Channel, ChannelState};
-use warp_features::{DEBUG_FLAGS, DOGFOOD_FLAGS, PREVIEW_FLAGS};
+use hive_core::channel::{Channel, ChannelState};
+use hive_features::{DEBUG_FLAGS, DOGFOOD_FLAGS, PREVIEW_FLAGS};
 
-// Simple wrapper around warp::run() for dev channel builds.
+// Simple wrapper around hive::run() for dev channel builds.
 fn main() -> Result<()> {
     ChannelState::set(
-        ChannelState::new(Channel::Dev, warp_channel_config::load_config!("dev"))
+        ChannelState::new(Channel::Dev, hive_channel_config::load_config!("dev"))
             .with_additional_features(DEBUG_FLAGS)
             .with_additional_features(DOGFOOD_FLAGS)
             .with_additional_features(PREVIEW_FLAGS),
     );
 
-    warp::run()
+    hive::run()
 }

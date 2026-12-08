@@ -30,28 +30,28 @@ use settings_page::{
 use show_blocks_view::{ShowBlocksEvent, ShowBlocksView};
 use teams_page::{TeamsPageAction, TeamsPageView, TeamsPageViewEvent};
 use updates_page::UpdatesPageView;
-use warp_agent_page::{WarpAgentPageAction, WarpAgentPageEvent, WarpAgentPageView};
-use warp_core::channel::ChannelState;
-use warp_core::context_flag::ContextFlag;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::editor::NavigationKey;
-use warp_features::FeatureFlag;
-use warp_terminal::SizeInfo;
-use warp_terminal::model::blockgrid::BlockGrid;
-use warpify_page::{WarpifyPageAction, WarpifyPageView};
-use warpui::elements::{
+use hive_agent_page::{HiveAgentPageAction, HiveAgentPageEvent, HiveAgentPageView};
+use hive_core::channel::ChannelState;
+use hive_core::context_flag::ContextFlag;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::editor::NavigationKey;
+use hive_features::FeatureFlag;
+use hive_terminal::SizeInfo;
+use hive_terminal::model::blockgrid::BlockGrid;
+use hiveify_page::{HiveifyPageAction, HiveifyPageView};
+use hiveui::elements::{
     Align, Border, ChildAnchor, ChildView, Clipped, ClippedScrollStateHandle, ClippedScrollable,
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult, Empty,
     EventHandler, Expanded, Fill, Flex, MainAxisSize, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, SavePosition, ScrollbarWidth, Shrinkable, Stack,
     Text, Wrap,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::keymap::{ContextPredicate, EnabledPredicate, FixedBinding};
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::keymap::{ContextPredicate, EnabledPredicate, FixedBinding};
+use hiveui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView,
     UpdateView as _, View, ViewContext, ViewHandle, id,
 };
@@ -125,9 +125,9 @@ mod telemetry;
 mod transfer_ownership_confirmation_modal;
 pub mod update_environment_form;
 mod updates_page;
-mod warp_agent_page;
-mod warp_drive_page;
-mod warpify_page;
+mod hive_agent_page;
+mod hive_drive_page;
+mod hiveify_page;
 
 pub(crate) use admin_actions::AdminActions;
 #[cfg(feature = "tui")]
@@ -143,7 +143,7 @@ pub use settings_page::{
     render_info_icon, render_input_list, render_separator,
 };
 pub use teams_page::{OpenTeamsSettingsModalArgs, TeamsInviteOption};
-pub(crate) use warp_agent_page::custom_model_routers_widget_id;
+pub(crate) use hive_agent_page::custom_model_routers_widget_id;
 
 /// Original sidebar width used when the settings-file footer is not
 /// enabled. Preserved for Preview/Stable until `FeatureFlag::SettingsFile`
@@ -237,7 +237,7 @@ pub(super) fn editor_text_colors(appearance: &Appearance) -> TextColors {
 }
 
 /// Small inline pill rendered next to a settings label to mark a feature as beta.
-/// Used for experimental features (i.e. AsyncFind) that are enabled for Friends of Warp (i.e. Dogfood/Preview) and toggleable by others.
+/// Used for experimental features (i.e. AsyncFind) that are enabled for Friends of Hive (i.e. Dogfood/Preview) and toggleable by others.
 pub(super) fn render_beta_chip(appearance: &Appearance) -> Box<dyn Element> {
     let theme = appearance.theme();
     let chip_color = theme.sub_text_color(theme.surface_3()).into_solid();
@@ -260,10 +260,10 @@ pub(super) fn render_beta_chip(appearance: &Appearance) -> Box<dyn Element> {
 pub(super) fn render_model_chips(
     labels: impl IntoIterator<Item = String>,
     appearance: &Appearance,
-    text_color: warp_core::ui::theme::Fill,
+    text_color: hive_core::ui::theme::Fill,
 ) -> Box<dyn Element> {
-    use warpui::ui_components::chip::Chip;
-    use warpui::ui_components::components::{UiComponent, UiComponentStyles};
+    use hiveui::ui_components::chip::Chip;
+    use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
 
     let theme = appearance.theme();
     let chip_border = internal_colors::neutral_4(theme).into();
@@ -290,7 +290,7 @@ pub enum SettingsViewEvent {
     Pane(PaneEvent),
     StartResize,
     LaunchNetworkLogging,
-    OpenWarpDrive,
+    OpenHiveDrive,
     SignupAnonymousUser,
     ShowToast {
         message: String,
@@ -326,10 +326,10 @@ pub enum SettingsSection {
     Scripting,
     SharedBlocks,
     Teams,
-    WarpDrive,
-    Warpify,
+    HiveDrive,
+    Hiveify,
     // ── Agents umbrella subpages ──
-    WarpAgent,
+    HiveAgent,
     AgentProfiles,
     AgentMCPServers,
     Knowledge,
@@ -339,7 +339,7 @@ pub enum SettingsSection {
     EditorAndCodeReview,
     // ── Cloud platform umbrella subpages ──
     CloudEnvironments,
-    WarpCloudAgentAPIKeys,
+    HiveCloudAgentAPIKeys,
 }
 
 use std::fmt::{self, Display};
@@ -348,17 +348,17 @@ use crate::util::bindings::custom_tag_to_keystroke;
 
 impl SettingsSection {
     /// The icon shown next to this page in the settings sidebar.
-    pub fn icon(&self) -> warp_core::ui::icons::Icon {
-        use warp_core::ui::icons::Icon;
+    pub fn icon(&self) -> hive_core::ui::icons::Icon {
+        use hive_core::ui::icons::Icon;
         match self {
             SettingsSection::Account => Icon::User,
             SettingsSection::Appearance => Icon::PaintBrush,
             SettingsSection::Features => Icon::Terminal,
             SettingsSection::Keybindings => Icon::Keyboard,
-            SettingsSection::Warpify => Icon::Prompt,
+            SettingsSection::Hiveify => Icon::Prompt,
             SettingsSection::EditorAndCodeReview | SettingsSection::CodeIndexing => Icon::Code2,
             SettingsSection::Agents
-            | SettingsSection::WarpAgent
+            | SettingsSection::HiveAgent
             | SettingsSection::AgentProfiles
             | SettingsSection::ThirdPartyCLIAgents => Icon::Agent,
             SettingsSection::Updates => Icon::RefreshCw04,
@@ -377,13 +377,13 @@ impl Display for SettingsSection {
             SettingsSection::About => write!(f, "About"),
             SettingsSection::Appearance => write!(f, "Appearance"),
             SettingsSection::Features => write!(f, "Terminal"),
-            SettingsSection::Warpify => write!(f, "Shell integration"),
+            SettingsSection::Hiveify => write!(f, "Shell integration"),
             SettingsSection::BillingAndUsage => write!(f, "Billing and usage"),
             SettingsSection::Keybindings => write!(f, "Keyboard shortcuts"),
             SettingsSection::SharedBlocks => write!(f, "Shared blocks"),
             SettingsSection::Scripting => write!(f, "Scripting"),
-            SettingsSection::WarpDrive => write!(f, "Drive"),
-            SettingsSection::WarpAgent => write!(f, "Hive Agent"),
+            SettingsSection::HiveDrive => write!(f, "Drive"),
+            SettingsSection::HiveAgent => write!(f, "Hive Agent"),
             SettingsSection::AgentProfiles => write!(f, "Profiles"),
             SettingsSection::AgentMCPServers => write!(f, "MCP servers"),
             SettingsSection::Knowledge => write!(f, "Knowledge"),
@@ -391,7 +391,7 @@ impl Display for SettingsSection {
             SettingsSection::CodeIndexing => write!(f, "Indexing and projects"),
             SettingsSection::EditorAndCodeReview => write!(f, "Editor"),
             SettingsSection::CloudEnvironments => write!(f, "Environments"),
-            SettingsSection::WarpCloudAgentAPIKeys => write!(f, "API keys"),
+            SettingsSection::HiveCloudAgentAPIKeys => write!(f, "API keys"),
             _ => write!(f, "{self:?}"),
         }
     }
@@ -400,7 +400,7 @@ impl Display for SettingsSection {
 impl SettingsSection {
     /// Stable identifier for this section, used everywhere the section leaves
     /// the process: the SQLite session-restore key and the
-    /// `surface.settings.open --page` warpctrl vocabulary.
+    /// `surface.settings.open --page` hivectrl vocabulary.
     ///
     /// These strings are a compatibility contract — changing one breaks
     /// session restore for existing users and a public CLI argument. They were
@@ -408,7 +408,7 @@ impl SettingsSection {
     /// migration is needed. [`Display`] is now purely the user-facing sidebar
     /// label and is free to change without touching anything here.
     ///
-    /// Deeplinks are deliberately *not* on this vocabulary: `warp://settings`
+    /// Deeplinks are deliberately *not* on this vocabulary: `hive://settings`
     /// uses its own snake_cased allowlist (see
     /// `settings_section_for_simple_subpage`).
     pub fn slug(self) -> &'static str {
@@ -426,9 +426,9 @@ impl SettingsSection {
             Self::Scripting => "Scripting",
             Self::SharedBlocks => "Shared blocks",
             Self::Teams => "Teams",
-            Self::WarpDrive => "Drive",
-            Self::Warpify => "Warpify",
-            Self::WarpAgent => "Hive Agent",
+            Self::HiveDrive => "Drive",
+            Self::Hiveify => "Hiveify",
+            Self::HiveAgent => "Hive Agent",
             Self::AgentProfiles => "Profiles",
             Self::AgentMCPServers => "MCP servers",
             Self::Knowledge => "Knowledge",
@@ -438,12 +438,12 @@ impl SettingsSection {
             Self::CloudEnvironments => "Environments",
             // Keeps the "Oz" spelling the slug was seeded from; only the
             // Display label above dropped it.
-            Self::WarpCloudAgentAPIKeys => "Oz Cloud API Keys",
+            Self::HiveCloudAgentAPIKeys => "Oz Cloud API Keys",
         }
     }
 
     /// Parses a [`Self::slug`], also accepting the legacy spellings that
-    /// persisted sessions and existing warpctrl callers may still be using.
+    /// persisted sessions and existing hivectrl callers may still be using.
     ///
     /// Legacy names for pages that no longer exist under that name resolve
     /// here, at the boundary, rather than becoming sections of their own. That
@@ -464,10 +464,10 @@ impl SettingsSection {
             "Scripting" => Self::Scripting,
             "Shared blocks" => Self::SharedBlocks,
             "Teams" => Self::Teams,
-            "Drive" | "WarpDrive" => Self::WarpDrive,
-            "Warpify" => Self::Warpify,
-            // "Oz" and "AI" are older names for what is now the Warp Agent page.
-            "Hive Agent" | "Oz" | "AI" => Self::WarpAgent,
+            "Drive" | "HiveDrive" => Self::HiveDrive,
+            "Hiveify" => Self::Hiveify,
+            // "Oz" and "AI" are older names for what is now the Hive Agent page.
+            "Hive Agent" | "Oz" | "AI" => Self::HiveAgent,
             "Profiles" | "AgentProfiles" => Self::AgentProfiles,
             // "MCP Servers" named the standalone page before it moved under the
             // Agents umbrella; it differs from the current slug only by casing.
@@ -478,7 +478,7 @@ impl SettingsSection {
             "Indexing and projects" | "CodeIndexing" | "Code" => Self::CodeIndexing,
             "Editor and Code Review" | "EditorAndCodeReview" => Self::EditorAndCodeReview,
             "Environments" | "CloudEnvironments" => Self::CloudEnvironments,
-            "Oz Cloud API Keys" | "OzCloudAPIKeys" => Self::WarpCloudAgentAPIKeys,
+            "Oz Cloud API Keys" | "OzCloudAPIKeys" => Self::HiveCloudAgentAPIKeys,
             _ => return None,
         };
         Some(section)
@@ -486,7 +486,7 @@ impl SettingsSection {
 }
 
 /// Resolves a stable, friendly deeplink slug (used by
-/// `warp://settings?widget=<slug>`) to the settings page and `&'static str`
+/// `hive://settings?widget=<slug>`) to the settings page and `&'static str`
 /// widget id it should scroll to.
 ///
 /// Only allowlisted widgets are linkable, so the public URL contract stays
@@ -498,7 +498,7 @@ pub fn settings_widget_deeplink_target(slug: &str) -> Option<(SettingsSection, &
             SettingsSection::Features,
             features_page::global_hotkey_widget_id(),
         )),
-        "custom_router" => Some((SettingsSection::WarpAgent, custom_model_routers_widget_id())),
+        "custom_router" => Some((SettingsSection::HiveAgent, custom_model_routers_widget_id())),
         #[cfg(not(target_family = "wasm"))]
         "cli_agents" => Some((
             SettingsSection::ThirdPartyCLIAgents,
@@ -544,7 +544,7 @@ pub mod flags {
     pub const SCROLL_REPORTING_CONTEXT_FLAG: &str = "Scroll_Reporting";
     pub const FOCUS_REPORTING_CONTEXT_FLAG: &str = "Focus_Reporting";
     pub const SSH_REUSE_CONTROL_MASTER_CONTEXT_FLAG: &str = "SSH_Reuse_Control_Master";
-    pub const SSH_WARPIFICATION_CONTEXT_FLAG: &str = "SSH_Warpification";
+    pub const SSH_HIVEIFICATION_CONTEXT_FLAG: &str = "SSH_Hiveification";
     pub const NOTIFICATIONS_CONTEXT_FLAG: &str = "Notifications_Enabled";
     pub const LONG_RUNNING_NOTIFICATIONS_FLAG: &str = "Long_Running_Notifications";
     pub const AGENT_TASK_COMPLETED_NOTIFICATIONS_FLAG: &str = "Agent_Task_Completed_Notifications";
@@ -561,7 +561,7 @@ pub mod flags {
         "Jump_To_Bottom_Of_Block_Button_Enabled";
     pub const RESPECT_SYSTEM_THEME_CONTEXT_FLAG: &str = "Respect_System_Theme";
     pub const COMPLETIONS_OPEN_WHILE_TYPING_CONTEXT_FLAG: &str = "Completions_Open_While_Typing";
-    pub const WARP_COMPLETIONS_CONTEXT_FLAG: &str = "Warp_Completions";
+    pub const HIVE_COMPLETIONS_CONTEXT_FLAG: &str = "Hive_Completions";
     pub const NATIVE_SHELL_COMPLETIONS_CONTEXT_FLAG: &str = "Native_Shell_Completions";
     pub const COMMAND_CORRECTIONS_CONTEXT_FLAG: &str = "Command_Corrections";
     pub const ERROR_UNDERLINING_FLAG: &str = "error_underlining";
@@ -643,7 +643,7 @@ pub mod flags {
     pub const IN_BAND_COMMAND_BLOCKS_FLAG: &str = "In_Band_Command_Blocks_Visible";
     pub const RECORDING_MODE_FLAG: &str = "Recording_Mode_Enabled";
     pub const IN_BAND_GENERATORS_FLAG: &str = "In_Band_Generators_Enabled";
-    pub const WARP_SAME_LINE_PROMPT_FLAG: &str = "Warp_Same_Line_Prompt_Enabled";
+    pub const HIVE_SAME_LINE_PROMPT_FLAG: &str = "Hive_Same_Line_Prompt_Enabled";
     pub const DEBUG_NETWORK_ONLINE_FLAG: &str = "Network_Status_Online";
     pub const AI_INPUT_AUTODETECTION_FLAG: &str = "AI_Input_Autodetection";
     pub const NLD_IN_TERMINAL_FLAG: &str = "NLD_In_Terminal";
@@ -658,9 +658,9 @@ pub mod flags {
         "Auto_Approve_Bypasses_Command_Denylist";
     pub const AI_RULES_FLAG: &str = "AI_Rules";
     pub const SUGGESTED_RULES_FLAG: &str = "Suggested_Rules";
-    pub const WARP_DRIVE_CONTEXT_FLAG: &str = "Warp_Drive_Context";
+    pub const HIVE_DRIVE_CONTEXT_FLAG: &str = "Hive_Drive_Context";
     pub const FILE_BASED_MCP_FLAG: &str = "File_Based_MCP";
-    pub const WARP_CREDIT_FALLBACK_FLAG: &str = "Warp_Credit_Fallback";
+    pub const HIVE_CREDIT_FALLBACK_FLAG: &str = "Hive_Credit_Fallback";
     pub const SHOW_BASE_MODEL_PICKER_IN_PROMPT_FLAG: &str = "Show_Base_Model_Picker_In_Prompt";
     pub const DEBUG_SHOW_MEMORY_STATS_FLAG: &str = "Debug_Memory_Statistics";
     pub const ALLOW_NATIVE_WAYLAND: &str = "Allow_Native_Wayland";
@@ -672,11 +672,11 @@ pub mod flags {
     pub const IS_AUTOINDEXING_ENABLED: &str = "IsAutoIndexingEnabled";
     pub const LIGATURE_RENDERING_CONTEXT_FLAG: &str = "Ligature_Rendering_Enabled";
     pub const HAS_SETTINGS_TO_IMPORT_FLAG: &str = "HasSettingsToImport";
-    /// The user's setting enabled UDI, but we may show a classic input (e.g. ssh/subshell warpification)
+    /// The user's setting enabled UDI, but we may show a classic input (e.g. ssh/subshell hiveification)
     pub const UNIVERSAL_DEVELOPER_INPUT_ENABLED: &str = "UniversalDeveloperInputEnabled";
     pub const AGENT_MODE_INPUT: &str = "InputAgentMode";
     pub const TERMINAL_MODE_INPUT: &str = "InputTerminalMode";
-    pub const WARP_IS_DEFAULT_TERMINAL: &str = "WarpIsDefaultTerminal";
+    pub const HIVE_IS_DEFAULT_TERMINAL: &str = "HiveIsDefaultTerminal";
     pub const PASSIVE_CODE_DIFF_KEYBINDINGS_ENABLED: &str = "PassiveCodeDiffKeybindingsEnabled";
     /// When set, ctrl-enter should accept a prompt suggestion rather than insert a newline.
     /// This flag is set by the terminal Input when there's a pending passive code diff.
@@ -703,7 +703,7 @@ pub mod flags {
     pub const AUTO_OPEN_RICH_INPUT_ON_CLI_AGENT_START_FLAG: &str =
         "AutoOpenRichInputOnCLIAgentStart";
     pub const AUTO_DISMISS_RICH_INPUT_AFTER_SUBMIT_FLAG: &str = "AutoDismissRichInputAfterSubmit";
-    pub const ENABLE_WARP_DRIVE: &str = "EnableWarpDrive";
+    pub const ENABLE_HIVE_DRIVE: &str = "EnableHiveDrive";
     // Tools panel settings
     pub const SHOW_CONVERSATION_HISTORY: &str = "ShowConversationHistory";
     pub const SHOW_PROJECT_EXPLORER: &str = "ShowProjectExplorer";
@@ -718,15 +718,15 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
 ) {
     appearance_page::init_actions_from_parent_view(app, context, builder);
     features_page::init_actions_from_parent_view(app, context, builder);
-    warpify_page::init_actions_from_parent_view(app, context, builder);
+    hiveify_page::init_actions_from_parent_view(app, context, builder);
     privacy_page::init_actions_from_parent_view(app, context, builder);
-    warp_agent_page::init_actions_from_parent_view(app, context, builder);
+    hive_agent_page::init_actions_from_parent_view(app, context, builder);
     agent_profiles_page::init_actions_from_parent_view(app, context, builder);
     knowledge_page::init_actions_from_parent_view(app, context, builder);
     cli_agents_page::init_actions_from_parent_view(app, context, builder);
     code_indexing_page::init_actions_from_parent_view(app, context, builder);
     code_editor_review_page::init_actions_from_parent_view(app, context, builder);
-    warp_drive_page::init_actions_from_parent_view(app, context, builder);
+    hive_drive_page::init_actions_from_parent_view(app, context, builder);
 
     if ChannelState::enable_debug_features() || cfg!(windows) {
         ToggleSettingActionPair::add_toggle_setting_action_pairs_as_bindings(
@@ -882,7 +882,7 @@ impl<T: Action + Clone> ToggleSettingActionPair<T> {
         context_prefix: &ContextPredicate,
         context_boolean_flag: &'static str,
     ) -> Self {
-        use warpui::keymap::macros::id;
+        use hiveui::keymap::macros::id;
 
         ToggleSettingActionPair {
             descriptions: SettingActionPairDescriptions {
@@ -1027,14 +1027,14 @@ pub enum SettingsAction {
     AppearancePageToggle(AppearancePageAction),
     FeaturesPageToggle(FeaturesPageAction),
     PrivacyPageToggle(PrivacyPageAction),
-    WarpAgent(WarpAgentPageAction),
+    HiveAgent(HiveAgentPageAction),
     AgentProfiles(AgentProfilesPageAction),
     Knowledge(KnowledgePageAction),
     CLIAgents(CLIAgentsPageAction),
     CodeIndexing(CodeIndexingPageAction),
     EditorAndCodeReview(EditorAndCodeReviewPageAction),
-    WarpDrive(warp_drive_page::WarpDriveSettingsPageAction),
-    WarpifyPageToggle(WarpifyPageAction),
+    HiveDrive(hive_drive_page::HiveDriveSettingsPageAction),
+    HiveifyPageToggle(HiveifyPageAction),
     Tab,
     Split(Direction),
     ToggleMaximizePane,
@@ -1181,14 +1181,14 @@ macro_rules! update_page {
             SettingsPageViewHandle::SharedBlocks(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Keybindings(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Teams(handle) => $ctx.update_view(handle, $update),
-            SettingsPageViewHandle::Warpify(handle) => $ctx.update_view(handle, $update),
-            SettingsPageViewHandle::WarpCloudAgentAPIKeys(handle) => {
+            SettingsPageViewHandle::Hiveify(handle) => $ctx.update_view(handle, $update),
+            SettingsPageViewHandle::HiveCloudAgentAPIKeys(handle) => {
                 $ctx.update_view(handle, $update)
             }
             SettingsPageViewHandle::Privacy(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Referrals(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Scripting(handle) => $ctx.update_view(handle, $update),
-            SettingsPageViewHandle::WarpAgent(handle) => $ctx.update_view(handle, $update),
+            SettingsPageViewHandle::HiveAgent(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::AgentProfiles(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Knowledge(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::CLIAgents(handle) => $ctx.update_view(handle, $update),
@@ -1202,7 +1202,7 @@ macro_rules! update_page {
             }
             SettingsPageViewHandle::BillingAndUsage(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::MCPServers(handle) => $ctx.update_view(handle, $update),
-            SettingsPageViewHandle::WarpDrive(handle) => $ctx.update_view(handle, $update),
+            SettingsPageViewHandle::HiveDrive(handle) => $ctx.update_view(handle, $update),
         }
     };
 }
@@ -1229,7 +1229,7 @@ pub struct SettingsView {
     /// Mirrored from `Workspace` via [`set_settings_error_state`].
     settings_error_banner_dismissed: bool,
     /// Mouse state handles for the nav-rail footer buttons. Constructed once
-    /// per `SettingsView` per `WARP.md`'s guidance that inline
+    /// per `SettingsView` per `HIVE.md`'s guidance that inline
     /// `MouseStateHandle::default()` breaks hover/click tracking.
     footer_mouse_states: SettingsFooterMouseStates,
 }
@@ -1276,10 +1276,10 @@ impl SettingsView {
         let agents_page_handle = ctx.add_typed_action_view(AgentsPageView::new);
         let updates_page_handle = ctx.add_typed_action_view(UpdatesPageView::new);
 
-        // Warp Agent page
-        let warp_agent_page_handle = ctx.add_typed_action_view(WarpAgentPageView::new);
-        ctx.subscribe_to_view(&warp_agent_page_handle, |me, _, event, ctx| {
-            me.handle_warp_agent_page_event(event, ctx);
+        // Hive Agent page
+        let hive_agent_page_handle = ctx.add_typed_action_view(HiveAgentPageView::new);
+        ctx.subscribe_to_view(&hive_agent_page_handle, |me, _, event, ctx| {
+            me.handle_hive_agent_page_event(event, ctx);
         });
 
         // Agent profiles page, under the Agents umbrella
@@ -1328,7 +1328,7 @@ impl SettingsView {
         let teams_page_handle = ctx.add_typed_action_view(TeamsPageView::new);
         ctx.subscribe_to_view(&teams_page_handle, |_, _, event, ctx| match event {
             TeamsPageViewEvent::TeamsChanged => ctx.notify(),
-            TeamsPageViewEvent::OpenWarpDrive => ctx.emit(SettingsViewEvent::OpenWarpDrive),
+            TeamsPageViewEvent::OpenHiveDrive => ctx.emit(SettingsViewEvent::OpenHiveDrive),
             TeamsPageViewEvent::ShowToast { message, flavor } => {
                 ctx.emit(SettingsViewEvent::ShowToast {
                     message: message.clone(),
@@ -1339,9 +1339,9 @@ impl SettingsView {
             TeamsPageViewEvent::ModalVisibilityChanged => ctx.notify(),
         });
 
-        let warpify_page_handle = ctx.add_typed_action_view(WarpifyPageView::new);
-        ctx.subscribe_to_view(&warpify_page_handle, |me, _, event, ctx| {
-            me.handle_warpify_page_event(event, ctx);
+        let hiveify_page_handle = ctx.add_typed_action_view(HiveifyPageView::new);
+        ctx.subscribe_to_view(&hiveify_page_handle, |me, _, event, ctx| {
+            me.handle_hiveify_page_event(event, ctx);
         });
 
         // Render the privacy page only if telemetry opt-out is enabled.
@@ -1356,17 +1356,17 @@ impl SettingsView {
         ctx.subscribe_to_view(&referrals_page_handle, |me, _, event, ctx| {
             me.handle_referrals_page_event(event, ctx);
         });
-        let scripting_page_handle = if FeatureFlag::WarpControlCli.is_enabled() {
+        let scripting_page_handle = if FeatureFlag::HiveControlCli.is_enabled() {
             Some(ctx.add_typed_action_view(ScriptingSettingsPageView::new))
         } else {
             None
         };
 
-        // Warp Drive page
-        let warp_drive_page_handle =
-            ctx.add_typed_action_view(warp_drive_page::WarpDriveSettingsPageView::new);
-        ctx.subscribe_to_view(&warp_drive_page_handle, |me, _, event, ctx| {
-            me.handle_warp_drive_page_event(event, ctx);
+        // Hive Drive page
+        let hive_drive_page_handle =
+            ctx.add_typed_action_view(hive_drive_page::HiveDriveSettingsPageView::new);
+        ctx.subscribe_to_view(&hive_drive_page_handle, |me, _, event, ctx| {
+            me.handle_hive_drive_page_event(event, ctx);
         });
 
         let platform_page_handle = ctx.add_typed_action_view(platform_page::PlatformPageView::new);
@@ -1410,7 +1410,7 @@ impl SettingsView {
 
         let mut settings_pages = vec![
             SettingsPage::new(main_page_handle),
-            SettingsPage::new(warp_agent_page_handle),
+            SettingsPage::new(hive_agent_page_handle),
             SettingsPage::new(agent_profiles_page_handle),
             SettingsPage::new(knowledge_page_handle),
             SettingsPage::new(cli_agents_page_handle),
@@ -1422,10 +1422,10 @@ impl SettingsView {
             SettingsPage::new(features_page_handle),
             SettingsPage::new(keybindings_handle),
             SettingsPage::new(platform_page_handle),
-            SettingsPage::new(warpify_page_handle),
+            SettingsPage::new(hiveify_page_handle),
             SettingsPage::new(referrals_page_handle),
             SettingsPage::new(show_blocks_view_handle),
-            SettingsPage::new(warp_drive_page_handle),
+            SettingsPage::new(hive_drive_page_handle),
         ];
 
         if let Some(scripting_page_handle) = scripting_page_handle {
@@ -1443,7 +1443,7 @@ impl SettingsView {
 
         // Build sidebar nav items. Umbrellas group their subpages here and
         // nowhere else, so this list is the only place membership is declared.
-        // Hive keeps only the pages a developer needs; Warp's agent, billing,
+        // Hive keeps only the pages a developer needs; Hive's agent, billing,
         // cloud, team, referral, sharing, Drive and data-collection pages are gone.
         let mut nav_items = vec![
             SettingsNavItem::Heading("General"),
@@ -1452,7 +1452,7 @@ impl SettingsView {
             SettingsNavItem::Page(SettingsSection::Keybindings),
             SettingsNavItem::Heading("Terminal"),
             SettingsNavItem::Page(SettingsSection::Features),
-            SettingsNavItem::Page(SettingsSection::Warpify),
+            SettingsNavItem::Page(SettingsSection::Hiveify),
             SettingsNavItem::Page(SettingsSection::EditorAndCodeReview),
             SettingsNavItem::Heading("Agents"),
             SettingsNavItem::Page(SettingsSection::Agents),
@@ -1807,7 +1807,7 @@ impl SettingsView {
         }
     }
 
-    fn handle_warpify_page_event(
+    fn handle_hiveify_page_event(
         &mut self,
         event: &SettingsPageEvent,
         ctx: &mut ViewContext<Self>,
@@ -1908,37 +1908,37 @@ impl SettingsView {
         }
     }
 
-    fn handle_warp_drive_page_event(
+    fn handle_hive_drive_page_event(
         &mut self,
-        event: &warp_drive_page::WarpDriveSettingsPageEvent,
+        event: &hive_drive_page::HiveDriveSettingsPageEvent,
         ctx: &mut ViewContext<Self>,
     ) {
         match event {
-            warp_drive_page::WarpDriveSettingsPageEvent::SignUp => {
+            hive_drive_page::HiveDriveSettingsPageEvent::SignUp => {
                 ctx.emit(SettingsViewEvent::SignupAnonymousUser)
             }
         }
     }
 
-    fn handle_warp_agent_page_event(
+    fn handle_hive_agent_page_event(
         &mut self,
-        event: &WarpAgentPageEvent,
+        event: &HiveAgentPageEvent,
         ctx: &mut ViewContext<Self>,
     ) {
         match event {
-            WarpAgentPageEvent::FocusModal => ctx.focus(&self.search_editor),
+            HiveAgentPageEvent::FocusModal => ctx.focus(&self.search_editor),
             #[cfg(feature = "local_fs")]
-            WarpAgentPageEvent::OpenCustomRouterEditor(router) => {
+            HiveAgentPageEvent::OpenCustomRouterEditor(router) => {
                 ctx.emit(SettingsViewEvent::OpenCustomRouterEditor(router.clone()));
             }
             #[cfg(feature = "local_fs")]
-            WarpAgentPageEvent::OpenCustomRouterFile(path) => {
+            HiveAgentPageEvent::OpenCustomRouterFile(path) => {
                 ctx.emit(SettingsViewEvent::OpenCustomRouterFile(path.clone()));
             }
-            WarpAgentPageEvent::SignupAnonymousUser => {
+            HiveAgentPageEvent::SignupAnonymousUser => {
                 ctx.emit(SettingsViewEvent::SignupAnonymousUser)
             }
-            WarpAgentPageEvent::ShowModal | WarpAgentPageEvent::HideModal => {
+            HiveAgentPageEvent::ShowModal | HiveAgentPageEvent::HideModal => {
                 // Modal rendering is handled in get_modal_content_for_page
                 ctx.notify();
             }
@@ -2110,12 +2110,12 @@ impl SettingsView {
             SettingsPageViewHandle::About(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Agents(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Updates(v) => v.as_ref(app).should_render(app),
-            SettingsPageViewHandle::WarpCloudAgentAPIKeys(v) => v.as_ref(app).should_render(app),
+            SettingsPageViewHandle::HiveCloudAgentAPIKeys(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Privacy(v) => v.as_ref(app).should_render(app),
-            SettingsPageViewHandle::Warpify(v) => v.as_ref(app).should_render(app),
+            SettingsPageViewHandle::Hiveify(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Referrals(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Scripting(v) => v.as_ref(app).should_render(app),
-            SettingsPageViewHandle::WarpAgent(v) => v.as_ref(app).should_render(app),
+            SettingsPageViewHandle::HiveAgent(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::AgentProfiles(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Knowledge(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::CLIAgents(v) => v.as_ref(app).should_render(app),
@@ -2123,7 +2123,7 @@ impl SettingsView {
             SettingsPageViewHandle::MCPServers(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::CodeIndexing(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::EditorAndCodeReview(v) => v.as_ref(app).should_render(app),
-            SettingsPageViewHandle::WarpDrive(v) => v.as_ref(app).should_render(app),
+            SettingsPageViewHandle::HiveDrive(v) => v.as_ref(app).should_render(app),
         }
     }
 
@@ -2344,13 +2344,13 @@ impl SettingsView {
             SettingsPageViewHandle::Privacy(view) => {
                 view.read(app, |view, _| view.get_modal_content())
             }
-            SettingsPageViewHandle::WarpCloudAgentAPIKeys(view) => {
+            SettingsPageViewHandle::HiveCloudAgentAPIKeys(view) => {
                 view.read(app, |view, _| view.get_modal_content())
             }
             SettingsPageViewHandle::MCPServers(view) => {
                 view.read(app, |view, _| view.get_modal_content(app))
             }
-            SettingsPageViewHandle::WarpAgent(view) => {
+            SettingsPageViewHandle::HiveAgent(view) => {
                 view.read(app, |view, _| view.get_modal_content(app))
             }
             SettingsPageViewHandle::Teams(view) => {
@@ -2369,7 +2369,7 @@ impl SettingsView {
                         Container::new(
                             ConstrainedBox::new(
                                 icons::Icon::SearchSmall
-                                    .to_warpui_icon(appearance.theme().active_ui_text_color())
+                                    .to_hiveui_icon(appearance.theme().active_ui_text_color())
                                     .finish(),
                             )
                             .with_width(16.)
@@ -2771,9 +2771,9 @@ impl TypedActionView for SettingsView {
                     })
                 }
             }
-            SettingsAction::WarpAgent(ai_action) => {
-                if let Some(warp_agent_page) = self.settings_page(SettingsSection::WarpAgent)
-                    && let SettingsPageViewHandle::WarpAgent(view) = &warp_agent_page.view_handle
+            SettingsAction::HiveAgent(ai_action) => {
+                if let Some(hive_agent_page) = self.settings_page(SettingsSection::HiveAgent)
+                    && let SettingsPageViewHandle::HiveAgent(view) = &hive_agent_page.view_handle
                 {
                     view.update(ctx, |view, ctx| {
                         view.handle_action(ai_action, ctx);
@@ -2825,21 +2825,21 @@ impl TypedActionView for SettingsView {
                     })
                 }
             }
-            SettingsAction::WarpDrive(warp_drive_action) => {
-                if let Some(warp_drive_page) = self.settings_page(SettingsSection::WarpDrive)
-                    && let SettingsPageViewHandle::WarpDrive(view) = &warp_drive_page.view_handle
+            SettingsAction::HiveDrive(hive_drive_action) => {
+                if let Some(hive_drive_page) = self.settings_page(SettingsSection::HiveDrive)
+                    && let SettingsPageViewHandle::HiveDrive(view) = &hive_drive_page.view_handle
                 {
                     view.update(ctx, |view, ctx| {
-                        view.handle_action(warp_drive_action, ctx);
+                        view.handle_action(hive_drive_action, ctx);
                     })
                 }
             }
-            SettingsAction::WarpifyPageToggle(warpify_action) => {
-                if let Some(warpify_page) = self.settings_page(SettingsSection::Warpify)
-                    && let SettingsPageViewHandle::Warpify(view) = &warpify_page.view_handle
+            SettingsAction::HiveifyPageToggle(hiveify_action) => {
+                if let Some(hiveify_page) = self.settings_page(SettingsSection::Hiveify)
+                    && let SettingsPageViewHandle::Hiveify(view) = &hiveify_page.view_handle
                 {
                     view.update(ctx, |view, ctx| {
-                        view.handle_action(warpify_action, ctx);
+                        view.handle_action(hiveify_action, ctx);
                     })
                 }
             }
@@ -2882,16 +2882,16 @@ impl BackingView for SettingsView {
     fn handle_pane_header_overflow_menu_action(
         &mut self,
         action: &Self::PaneHeaderOverflowMenuAction,
-        ctx: &mut warpui::ViewContext<Self>,
+        ctx: &mut hiveui::ViewContext<Self>,
     ) {
         self.handle_action(action, ctx)
     }
 
-    fn close(&mut self, ctx: &mut warpui::ViewContext<Self>) {
+    fn close(&mut self, ctx: &mut hiveui::ViewContext<Self>) {
         ctx.emit(SettingsViewEvent::Pane(PaneEvent::Close));
     }
 
-    fn focus_contents(&mut self, ctx: &mut warpui::ViewContext<Self>) {
+    fn focus_contents(&mut self, ctx: &mut hiveui::ViewContext<Self>) {
         ctx.focus(&self.search_editor)
     }
 

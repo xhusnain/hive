@@ -5,7 +5,7 @@ use crate::RecordingError;
 
 /// Filename prefix for every recording's temp-directory output file, shared by the macOS,
 /// Linux, and Windows recorders so they can't drift on the naming convention.
-const RECORDING_FILE_PREFIX: &str = "warp-recording";
+const RECORDING_FILE_PREFIX: &str = "hive-recording";
 
 /// Allocates a fresh recording output path (`<prefix>-<uuid>.mp4` in the system temp
 /// directory) and creates its sibling `.log` file already open for writing.

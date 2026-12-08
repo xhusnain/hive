@@ -1,4 +1,4 @@
-use warpui::units::IntoLines as _;
+use hiveui::units::IntoLines as _;
 
 use super::*;
 use crate::terminal::SizeUpdateReason;

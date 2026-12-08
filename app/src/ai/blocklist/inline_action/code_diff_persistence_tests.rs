@@ -1,9 +1,9 @@
 use std::fs;
 
 use ai::diff_validation::DiffDelta;
-use warp_files::FileModel;
-use warpui::platform::WindowStyle;
-use warpui::{App, ReadView};
+use hive_files::FileModel;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, ReadView};
 
 use super::*;
 use crate::test_util::terminal::initialize_app_for_terminal_view;

@@ -1,6 +1,6 @@
 use ai_types::AIConversationId;
-use warp_errors::report_error;
-use warpui::{AppContext, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_errors::report_error;
+use hiveui::{AppContext, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::{
     AgentViewController, AgentViewControllerEvent, AgentViewEntryOrigin, EnterAgentViewError,
@@ -26,7 +26,7 @@ pub(crate) struct AgentViewConversationSelection {
 impl AgentViewConversationSelection {
     /// Creates GUI conversation selection for a terminal view.
     pub(crate) fn new(
-        terminal_surface_id: warpui::EntityId,
+        terminal_surface_id: hiveui::EntityId,
         agent_view_controller: ModelHandle<AgentViewController>,
         ctx: &mut ModelContext<Box<dyn ConversationSelection>>,
     ) -> Self {

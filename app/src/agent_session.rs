@@ -72,7 +72,7 @@ pub struct SessionMeta {
 /// `~/.hive/sessions` (short, because Unix socket paths are limited to
 /// ~104 bytes on macOS).
 pub fn sessions_dir() -> Option<PathBuf> {
-    warp_core::paths::warp_home_config_dir().map(|dir| dir.join("sessions"))
+    hive_core::paths::hive_home_config_dir().map(|dir| dir.join("sessions"))
 }
 
 pub(crate) fn socket_path(dir: &std::path::Path, id: &str) -> PathBuf {

@@ -10,11 +10,11 @@ use serde::{Deserialize, Deserializer, Serialize};
 use sha2::{Digest, Sha256};
 use url::Url;
 use uuid::Uuid;
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warp_multi_agent_api as api;
-use warpui_core::{Entity, ModelContext, SingletonEntity};
-use warpui_extras::secure_storage::{self, AppContextExt};
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hive_multi_agent_api as api;
+use hiveui_core::{Entity, ModelContext, SingletonEntity};
+use hiveui_extras::secure_storage::{self, AppContextExt};
 
 use crate::LLMProvider;
 pub use crate::aws_credentials::{AwsCredentials, AwsCredentialsState};
@@ -53,14 +53,14 @@ pub enum ApiKeyManagerEvent {
 /// Why a ChatGPT connect attempt did not end with a linked account.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatGPTConnectFailure {
-    /// The ChatGPT account is linked to another Warp account, or this Warp
+    /// The ChatGPT account is linked to another Hive account, or this Hive
     /// account already has a different ChatGPT account linked.
     AlreadyLinked,
     /// The ChatGPT account's email is not verified with OpenAI.
     EmailUnverified,
     /// The user declined OpenAI's authorization prompt.
     Denied,
-    /// The browser is signed in to a different Warp account than this client, so the link was
+    /// The browser is signed in to a different Hive account than this client, so the link was
     /// refused rather than attached to the wrong account.
     AccountMismatch,
     /// The flow finished without a specific reason being reported.
@@ -68,7 +68,7 @@ pub enum ChatGPTConnectFailure {
 }
 
 impl ChatGPTConnectFailure {
-    /// Parses the `chatgpt_error` code warp-server appends to the link deep link.
+    /// Parses the `chatgpt_error` code hive-server appends to the link deep link.
     pub fn from_deep_link_code(code: &str) -> Self {
         match code {
             "already_linked" => Self::AlreadyLinked,
@@ -83,7 +83,7 @@ impl ChatGPTConnectFailure {
 /// User-provided API keys for AI providers.
 ///
 /// These are used for "Bring Your Own API Key" functionality, allowing
-/// users to use their own API keys instead of Warp's.
+/// users to use their own API keys instead of Hive's.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ApiKeys {
@@ -483,7 +483,7 @@ pub struct GrokTokens {
     pub connected_at: Option<SystemTime>,
 }
 
-/// A ChatGPT account linked to the Warp user, as reported by warp-server. The
+/// A ChatGPT account linked to the Hive user, as reported by hive-server. The
 /// server owns the link and any delegated credentials; nothing is stored
 /// locally.
 #[derive(Debug, Clone, PartialEq, Eq)]

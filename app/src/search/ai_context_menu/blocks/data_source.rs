@@ -1,9 +1,9 @@
 use fuzzy_match::FuzzyMatchResult;
 use itertools::Itertools;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::item::SearchItem;
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::item::SearchItem;
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, SingletonEntity};
 
 use super::search_item::BlockSearchItem;
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;

@@ -6,17 +6,17 @@ use cloud_objects::cloud_object::Owner;
 use cloud_objects::ids::SyncId;
 use futures_util::stream::AbortHandle;
 use markdown_parser::markdown_parser::parse_markdown_to_raw_text;
-use warp_core::{safe_debug, safe_warn};
-use warp_errors::report_error;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::{
+use hive_core::{safe_debug, safe_warn};
+use hive_errors::report_error;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::{
     Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakViewHandle, WindowId,
 };
 
 use super::CloudNotebook;
 use super::notebook::NotebookView;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
-use crate::drive::OpenWarpDriveObjectSettings;
+use crate::drive::OpenHiveDriveObjectSettings;
 use crate::pane_group::{NotebookPane, PaneContent};
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
@@ -33,7 +33,7 @@ mod tests;
 /// [pane group](crate::pane_group::PaneGroup) views, as they contain all open notebook panes.
 ///
 /// The overall flow is:
-/// 1. A `Workspace` is asked to open a notebook (from the Warp Drive index, universal search, etc.).
+/// 1. A `Workspace` is asked to open a notebook (from the Hive Drive index, universal search, etc.).
 /// 2. It checks the `NotebookManager` to see if the notebook is already open.
 /// 3. If it is, the existing notebook pane is focused (this may be in another window).
 /// 4. If not, the `Workspace` uses the `NotebookManager` to create a new notebook pane and
@@ -171,7 +171,7 @@ impl NotebookManager {
     pub fn create_pane(
         &mut self,
         source: &NotebookSource,
-        settings: &OpenWarpDriveObjectSettings,
+        settings: &OpenHiveDriveObjectSettings,
         window_id: WindowId,
         ctx: &mut ModelContext<Self>,
     ) -> NotebookPane {

@@ -7,13 +7,13 @@ use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
 #[cfg(not(target_family = "wasm"))]
 use repo_metadata::repositories::DetectedRepositories;
-use warp_core::ui::Icon as WarpIcon;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
+use hive_core::ui::Icon as HiveIcon;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
 #[cfg(not(target_family = "wasm"))]
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::fonts::FamilyId;
-use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::fonts::FamilyId;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::ai::agent_conversations_model::{AgentConversationsModel, AgentConversationsModelEvent};
 use crate::ai::blocklist::block::cli_controller::{CLISubagentController, CLISubagentEvent};
@@ -436,7 +436,7 @@ pub trait SlashCommandDataSource {
         let ai_settings = AISettings::as_ref(ctx);
         // Hide /host when no default host is configured (env var or the window's own team
         // setting), matching the host the command itself resolves when it runs.
-        let has_default_host = std::env::var("WARP_CLOUD_MODE_DEFAULT_HOST")
+        let has_default_host = std::env::var("HIVE_CLOUD_MODE_DEFAULT_HOST")
             .ok()
             .filter(|s| !s.is_empty())
             .is_some()
@@ -698,13 +698,13 @@ impl InlineItem {
             override_icon
         } else {
             match skill.provider {
-                SkillProvider::Warp => WarpIcon::Warp,
-                SkillProvider::Claude => WarpIcon::ClaudeLogo,
-                SkillProvider::Codex => WarpIcon::OpenAILogo,
-                SkillProvider::Gemini => WarpIcon::GeminiLogo,
-                SkillProvider::Droid => WarpIcon::DroidLogo,
-                SkillProvider::OpenCode => WarpIcon::OpenCodeLogo,
-                _ => WarpIcon::Warp,
+                SkillProvider::Hive => HiveIcon::Hive,
+                SkillProvider::Claude => HiveIcon::ClaudeLogo,
+                SkillProvider::Codex => HiveIcon::OpenAILogo,
+                SkillProvider::Gemini => HiveIcon::GeminiLogo,
+                SkillProvider::Droid => HiveIcon::DroidLogo,
+                SkillProvider::OpenCode => HiveIcon::OpenCodeLogo,
+                _ => HiveIcon::Hive,
             }
         };
 

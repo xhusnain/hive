@@ -7,12 +7,12 @@
 
 use ai::agent::action::RunAgentsExecutionMode;
 use cloud_object_models::CloudAmbientAgentEnvironment;
-use warp_cli::agent::Harness;
-use warpui::{AppContext, SingletonEntity};
+use hive_cli::agent::Harness;
+use hiveui::{AppContext, SingletonEntity};
 
 use super::config_state::{AuthSecretSelection, OrchestrationConfigState};
 use super::providers::{
-    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_RUNNER_NONE_LABEL, ORCHESTRATION_WARP_WORKER_HOST,
+    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_RUNNER_NONE_LABEL, ORCHESTRATION_HIVE_WORKER_HOST,
     get_base_model_choices, resolve_default_host_slug, resolve_recent_host_slug,
 };
 use crate::LLMPreferences;
@@ -72,11 +72,11 @@ pub enum OptionBadge {
     Default,
     Recent,
     Connected,
-    /// Constructed by `warp_tui` (the TUI ask-question card). The variant
+    /// Constructed by `hive_tui` (the TUI ask-question card). The variant
     /// lives here so both frontends share a single `OptionBadge` type.
     /// The lint is suppressed because the construction site is in the
-    /// downstream `warp_tui` crate, which is invisible to clippy when
-    /// linting `warp` in isolation.
+    /// downstream `hive_tui` crate, which is invisible to clippy when
+    /// linting `hive` in isolation.
     #[allow(dead_code)]
     Recommended,
 }
@@ -289,7 +289,7 @@ struct ModelChoiceInput {
 
 /// Builds the model options for the active harness, mirroring the GUI's
 /// `populate_model_picker_for_harness` three catalog branches:
-/// - **Oz / empty**: the Warp LLM catalog (auto, then custom, then other
+/// - **Oz / empty**: the Hive LLM catalog (auto, then custom, then other
 ///   models; custom models excluded for Cloud runs).
 /// - **Local Codex**: only a "Default model" entry.
 /// - **Other non-Oz harnesses**: "Default model" plus the server-provided
@@ -333,7 +333,7 @@ pub fn oz_model_snapshot(
     is_local: bool,
     ctx: &AppContext,
 ) -> OptionSnapshot {
-    // Oz / unset: Warp LLM catalog. Custom models are excluded for cloud
+    // Oz / unset: Hive LLM catalog. Custom models are excluded for cloud
     // execution because remote workers cannot use local custom endpoints.
     let llm_prefs = LLMPreferences::as_ref(ctx);
     let (auto_models, rest): (Vec<_>, Vec<_>) = get_base_model_choices(llm_prefs, ctx, is_local)
@@ -484,7 +484,7 @@ fn build_api_key_snapshot(
 // ── Host ────────────────────────────────────────────────────────────
 
 /// Builds the host options in the GUI host picker's order: `scope`'s team
-/// default (badged), warp, connected worker hosts (badged), the recent
+/// default (badged), hive, connected worker hosts (badged), the recent
 /// custom slug (badged), then a custom-host text-entry footer.
 pub fn host_snapshot<S: TeamScope + ?Sized>(
     state: &OrchestrationConfigState,
@@ -502,7 +502,7 @@ pub fn host_snapshot<S: TeamScope + ?Sized>(
             worker_host.trim().to_string()
         }
         RunAgentsExecutionMode::Remote { .. } | RunAgentsExecutionMode::Local => {
-            ORCHESTRATION_WARP_WORKER_HOST.to_string()
+            ORCHESTRATION_HIVE_WORKER_HOST.to_string()
         }
     };
     build_host_snapshot(default_host, recent_host, connected_hosts, &current)
@@ -525,10 +525,10 @@ fn build_host_snapshot(
         added_slugs.push(slug);
     }
     rows.push(OptionRow::new(
-        ORCHESTRATION_WARP_WORKER_HOST,
-        ORCHESTRATION_WARP_WORKER_HOST,
+        ORCHESTRATION_HIVE_WORKER_HOST,
+        ORCHESTRATION_HIVE_WORKER_HOST,
     ));
-    added_slugs.push(ORCHESTRATION_WARP_WORKER_HOST.to_string());
+    added_slugs.push(ORCHESTRATION_HIVE_WORKER_HOST.to_string());
 
     for slug in connected_hosts {
         if slug.trim().is_empty()

@@ -626,7 +626,7 @@ pub mod json {
         UploadArtifactResult, WriteToLongRunningShellCommandResult,
     };
     use serde::Serialize;
-    use warp_util::local_or_remote_path::LocalOrRemotePath;
+    use hive_util::local_or_remote_path::LocalOrRemotePath;
 
     use crate::ai::agent::comment::ReviewComment;
     use crate::ai::agent::{
@@ -1447,7 +1447,7 @@ pub mod json {
 
 use std::io::{self, BufWriter, Write};
 
-use warp_core::channel::ChannelState;
+use hive_core::channel::ChannelState;
 
 use crate::ai::agent::{AIAgentText, AIAgentTextSection};
 use crate::code::editor_management::CodeSource;

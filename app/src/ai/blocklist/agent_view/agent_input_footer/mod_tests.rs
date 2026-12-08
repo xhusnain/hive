@@ -8,9 +8,9 @@ use cloud_objects::cloud_object::{
 use cloud_objects::ids::ServerId;
 use input_classifier::InputType;
 use persistence::model::{ConversationUsageMetadata, PRIMARY_AGENT_CATEGORY};
-use warp_multi_agent_api as api;
-use warp_server_auth::user::TEST_USER_UID;
-use warpui::{App, SingletonEntity};
+use hive_multi_agent_api as api;
+use hive_server_auth::user::TEST_USER_UID;
+use hiveui::{App, SingletonEntity};
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
@@ -252,8 +252,8 @@ fn cli_footer_shows_new_vm_indicator_for_disconnected_third_party_cloud_session(
 }
 
 fn charged_usage_metadata()
--> warp_multi_agent_api::response_event::stream_finished::ConversationUsageMetadata {
-    use warp_multi_agent_api::response_event::stream_finished;
+-> hive_multi_agent_api::response_event::stream_finished::ConversationUsageMetadata {
+    use hive_multi_agent_api::response_event::stream_finished;
 
     stream_finished::ConversationUsageMetadata {
         credits_spent: 4.5,

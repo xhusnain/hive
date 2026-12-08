@@ -1,8 +1,8 @@
 //! The `Request.Input.UserQuery` a shared-session agent prompt starts from.
 //!
-//! warp-server injects follow-ups (Slack replies, GitHub comments, automations, ...) into a
+//! hive-server injects follow-ups (Slack replies, GitHub comments, automations, ...) into a
 //! shared session as an `AgentPromptRequest` whose `user_query_b64` carries the serialized
-//! `warp.multi_agent.v1.Request.Input.UserQuery`. That proto is the authoritative query; the
+//! `hive.multi_agent.v1.Request.Input.UserQuery`. That proto is the authoritative query; the
 //! request's `prompt` and `attachments` only duplicate its text and files for older sharers.
 //!
 //! The sharer decodes it here and keeps it as the *base* of the `AIAgentInput::UserQuery` it
@@ -25,12 +25,12 @@ use serde_json::Value;
 #[cfg(any(test, feature = "local_tty"))]
 use session_sharing_protocol::common::ProfileData;
 #[cfg(any(test, feature = "local_tty", not(target_family = "wasm")))]
-use warp_errors::report_error;
-use warp_multi_agent_api as api;
-use warp_multi_agent_api::external_message::Platform;
-use warp_multi_agent_api::query_author::Principal;
-use warp_multi_agent_api::user_query_origin::Variant;
-use warp_multi_agent_api::{AgentType, IdentityResolution};
+use hive_errors::report_error;
+use hive_multi_agent_api as api;
+use hive_multi_agent_api::external_message::Platform;
+use hive_multi_agent_api::query_author::Principal;
+use hive_multi_agent_api::user_query_origin::Variant;
+use hive_multi_agent_api::{AgentType, IdentityResolution};
 
 use super::api::convert_user_query_mode;
 use super::{UserQueryMode, extract_user_query_mode};
@@ -41,12 +41,12 @@ use super::{UserQueryMode, extract_user_query_mode};
 pub struct BaseUserQuery(Box<api::request::input::UserQuery>);
 
 impl BaseUserQuery {
-    /// Decodes the standard-Base64 protobuf warp-server sends as `user_query_b64` (on
+    /// Decodes the standard-Base64 protobuf hive-server sends as `user_query_b64` (on
     /// `AgentPromptRequest` and the harness-support resolved prompt).
     ///
     /// Returns `None` (after reporting the failure) when the payload is not valid Base64 or not
     /// a valid `Request.Input.UserQuery`; a partially decoded query is never returned. A payload
-    /// that does not decode means warp-server and this client disagree on the encoding, which
+    /// that does not decode means hive-server and this client disagree on the encoding, which
     /// is a bug on one side, so it is reported rather than only logged.
     #[cfg(any(test, feature = "local_tty", not(target_family = "wasm")))]
     pub(crate) fn decode_b64(encoded: &str) -> Option<Self> {
@@ -77,7 +77,7 @@ impl BaseUserQuery {
 
     /// The query to send for a prompt a shared-session viewer typed themselves. The relay
     /// leaves `user_query_b64` unset for those, so the sharer records the viewer from presence:
-    /// a `WarpClient` origin and the viewer as author. The relay authenticated the viewer and
+    /// a `HiveClient` origin and the viewer as author. The relay authenticated the viewer and
     /// the sharer only observes them, so the resolution is `CLIENT_SESSION` and no team is
     /// claimed. A viewer whose profile is unknown gets an explicit `ServerSynthesized` origin,
     /// so the query is never attributed to the sharer as if they had typed it.
@@ -87,9 +87,9 @@ impl BaseUserQuery {
             return Self::unattributed("shared_session_author_unavailable");
         };
         Self::from_proto(api::request::input::UserQuery {
-            origin: Some(warp_client_origin()),
+            origin: Some(hive_client_origin()),
             author: Some(api::QueryAuthor {
-                principal: Some(api::query_author::Principal::User(api::WarpUser {
+                principal: Some(api::query_author::Principal::User(api::HiveUser {
                     uid: profile.firebase_uid.clone(),
                     email: profile.email.clone().unwrap_or_default(),
                     team_uid: String::new(),
@@ -101,7 +101,7 @@ impl BaseUserQuery {
     }
 
     /// A query whose author cannot be established, marked with a `ServerSynthesized` origin
-    /// naming `reason` so warp-server neither treats it as fresh local input nor leaves it
+    /// naming `reason` so hive-server neither treats it as fresh local input nor leaves it
     /// looking like the sharer's own.
     pub(crate) fn unattributed(reason: &str) -> Self {
         Self::from_proto(api::request::input::UserQuery {
@@ -168,7 +168,7 @@ impl BaseUserQuery {
             .as_ref()
             .and_then(|origin| origin.variant.as_ref())
         {
-            Some(Variant::WarpClient(_)) => "warp_client",
+            Some(Variant::HiveClient(_)) => "hive_client",
             Some(Variant::PublicApi(_)) => "public_api",
             Some(Variant::ExternalPlatform(_)) => "external_platform",
             Some(Variant::ParentAgent(_)) => "parent_agent",
@@ -185,7 +185,7 @@ impl BaseUserQuery {
             .as_ref()
             .and_then(|origin| origin.variant.as_ref())
         {
-            Some(Variant::WarpClient(_) | Variant::PublicApi(_) | Variant::ExternalPlatform(_)) => {
+            Some(Variant::HiveClient(_) | Variant::PublicApi(_) | Variant::ExternalPlatform(_)) => {
                 author_uid
             }
             Some(Variant::Automation(automation))
@@ -334,11 +334,11 @@ impl fmt::Debug for BaseUserQuery {
     }
 }
 
-/// The origin of a query a person typed in a Warp client.
-pub(crate) fn warp_client_origin() -> api::UserQueryOrigin {
+/// The origin of a query a person typed in a Hive client.
+pub(crate) fn hive_client_origin() -> api::UserQueryOrigin {
     api::UserQueryOrigin {
-        variant: Some(api::user_query_origin::Variant::WarpClient(
-            api::user_query_origin::WarpClient {},
+        variant: Some(api::user_query_origin::Variant::HiveClient(
+            api::user_query_origin::HiveClient {},
         )),
     }
 }

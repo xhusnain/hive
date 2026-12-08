@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::error::UserFacingError;
 use crate::object::CloudObjectEventEntrypoint;
@@ -36,7 +36,7 @@ mutation CreateTeam($input: CreateTeamInput!, $request_context: RequestContext!)
           tier {
             name
             description
-            warpAiPolicy {
+            hiveAiPolicy {
               limit
               isCodeSuggestionsToggleable
               isPromptSuggestionsToggleable

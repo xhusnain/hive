@@ -1,18 +1,18 @@
-use super::is_warp_bundle;
+use super::is_hive_bundle;
 
 #[test]
-fn is_warp_bundle_recognises_warp_channels() {
-    assert!(is_warp_bundle("dev.warp.Warp"));
-    assert!(is_warp_bundle("dev.warp.WarpDev"));
-    assert!(is_warp_bundle("dev.warp.WarpPreview"));
-    assert!(is_warp_bundle("dev.warp.WarpOss"));
+fn is_hive_bundle_recognises_hive_channels() {
+    assert!(is_hive_bundle("dev.hive.Hive"));
+    assert!(is_hive_bundle("dev.hive.HiveDev"));
+    assert!(is_hive_bundle("dev.hive.HivePreview"));
+    assert!(is_hive_bundle("dev.hive.HiveOss"));
 }
 
 #[test]
-fn is_warp_bundle_rejects_other_apps() {
-    assert!(!is_warp_bundle("com.microsoft.VSCode"));
-    assert!(!is_warp_bundle("com.apple.TextEdit"));
-    assert!(!is_warp_bundle("dev.zed.Zed"));
-    assert!(!is_warp_bundle("invalid"));
-    assert!(!is_warp_bundle(""));
+fn is_hive_bundle_rejects_other_apps() {
+    assert!(!is_hive_bundle("com.microsoft.VSCode"));
+    assert!(!is_hive_bundle("com.apple.TextEdit"));
+    assert!(!is_hive_bundle("dev.zed.Zed"));
+    assert!(!is_hive_bundle("invalid"));
+    assert!(!is_hive_bundle(""));
 }

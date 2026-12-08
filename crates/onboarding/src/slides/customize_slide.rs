@@ -1,16 +1,16 @@
 use ui_components::{Component as _, Options as _, button};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui_core::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui_core::elements::{
     ClippedScrollStateHandle, Container, CrossAxisAlignment, Flex, FormattedTextElement,
     MainAxisSize, MouseStateHandle, ParentElement,
 };
-use warpui_core::fonts::Weight;
-use warpui_core::keymap::Keystroke;
-use warpui_core::prelude::Align;
-use warpui_core::text_layout::TextAlignment;
-use warpui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
-use warpui_core::{
+use hiveui_core::fonts::Weight;
+use hiveui_core::keymap::Keystroke;
+use hiveui_core::prelude::Align;
+use hiveui_core::text_layout::TextAlignment;
+use hiveui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
+use hiveui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext,
 };
@@ -35,7 +35,7 @@ pub enum ToolsPanelSubSetting {
     ConversationHistory,
     ProjectExplorer,
     GlobalSearch,
-    WarpDrive,
+    HiveDrive,
 }
 
 #[derive(Debug, Clone)]
@@ -71,7 +71,7 @@ pub struct CustomizeUISlide {
     chip_conversation_mouse: MouseStateHandle,
     chip_file_explorer_mouse: MouseStateHandle,
     chip_global_search_mouse: MouseStateHandle,
-    chip_warp_drive_mouse: MouseStateHandle,
+    chip_hive_drive_mouse: MouseStateHandle,
     // Buttons
     back_button: button::Button,
     next_button: button::Button,
@@ -107,7 +107,7 @@ impl CustomizeUISlide {
             chip_conversation_mouse: MouseStateHandle::default(),
             chip_file_explorer_mouse: MouseStateHandle::default(),
             chip_global_search_mouse: MouseStateHandle::default(),
-            chip_warp_drive_mouse: MouseStateHandle::default(),
+            chip_hive_drive_mouse: MouseStateHandle::default(),
             back_button: button::Button::default(),
             next_button: button::Button::default(),
             scroll_state: ClippedScrollStateHandle::new(),
@@ -315,17 +315,17 @@ impl CustomizeUISlide {
 
             chips.push(ChipSpec {
                 label: "Drive",
-                is_enabled: ui.show_warp_drive,
-                mouse_state: self.chip_warp_drive_mouse.clone(),
+                is_enabled: ui.show_hive_drive,
+                mouse_state: self.chip_hive_drive_mouse.clone(),
                 on_click: Box::new(|ctx, _, _| {
                     ctx.dispatch_typed_action(CustomizeSlideAction::ToggleToolsSubSetting {
-                        setting: ToolsPanelSubSetting::WarpDrive,
+                        setting: ToolsPanelSubSetting::HiveDrive,
                     });
                 }),
                 on_hover: Some(Box::new(|is_hovered, ctx, _, _| {
                     if is_hovered {
                         ctx.dispatch_typed_action(CustomizeSlideAction::HoverToolsChip {
-                            setting: ToolsPanelSubSetting::WarpDrive,
+                            setting: ToolsPanelSubSetting::HiveDrive,
                         });
                     }
                 })),
@@ -552,10 +552,10 @@ impl CustomizeUISlide {
                             (ToolsPanelSubSetting::GlobalSearch, false) => {
                                 "async/png/onboarding/agent_intention/customize_filesearch_horizontal.png"
                             }
-                            (ToolsPanelSubSetting::WarpDrive, true) => {
+                            (ToolsPanelSubSetting::HiveDrive, true) => {
                                 "async/png/onboarding/agent_intention/customize_fileexplorer_vertical.png"
                             }
-                            (ToolsPanelSubSetting::WarpDrive, false) => {
+                            (ToolsPanelSubSetting::HiveDrive, false) => {
                                 "async/png/onboarding/agent_intention/customize_fileexplorer_horizontal.png"
                             }
                         }
@@ -582,10 +582,10 @@ impl CustomizeUISlide {
                             (ToolsPanelSubSetting::GlobalSearch, false) => {
                                 "async/png/onboarding/terminal_intention/terminal_customize_filesearch_horizontal.png"
                             }
-                            (ToolsPanelSubSetting::WarpDrive, true) => {
+                            (ToolsPanelSubSetting::HiveDrive, true) => {
                                 "async/png/onboarding/terminal_intention/terminal_customize_fileexplorer_vertical.png"
                             }
-                            (ToolsPanelSubSetting::WarpDrive, false) => {
+                            (ToolsPanelSubSetting::HiveDrive, false) => {
                                 "async/png/onboarding/terminal_intention/terminal_customize_fileexplorer_horizontal.png"
                             }
                         }
@@ -795,9 +795,9 @@ impl TypedActionView for CustomizeUISlide {
                             let current = model.ui_customization().show_global_search;
                             model.set_show_global_search(!current, ctx);
                         }
-                        ToolsPanelSubSetting::WarpDrive => {
-                            let current = model.ui_customization().show_warp_drive;
-                            model.set_show_warp_drive(!current, ctx);
+                        ToolsPanelSubSetting::HiveDrive => {
+                            let current = model.ui_customization().show_hive_drive;
+                            model.set_show_hive_drive(!current, ctx);
                         }
                     });
                 ctx.notify();

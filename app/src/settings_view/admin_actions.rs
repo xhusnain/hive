@@ -1,6 +1,6 @@
 use cloud_objects::ids::ServerId;
-use warp_core::channel::ChannelState;
-use warpui::AppContext;
+use hive_core::channel::ChannelState;
+use hiveui::AppContext;
 
 /// Shared admin panel actions and utilities for settings views
 pub struct AdminActions;

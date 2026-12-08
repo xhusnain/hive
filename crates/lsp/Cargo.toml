@@ -2,10 +2,10 @@
 name = "lsp"
 version = "0.1.0"
 edition = "2024"
-authors = ["Warp Team <dev@warp.dev>"]
+authors = ["Hive contributors"]
 publish.workspace = true
 license.workspace = true
-description = "Language Server Protocol implementation for Warp"
+description = "Language Server Protocol implementation for Hive"
 
 [features]
 local_fs = []
@@ -29,11 +29,11 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 strum = { workspace = true }
 strum_macros = { workspace = true }
-warp_features.workspace = true
-warp_core = { workspace = true }
-warp_errors.workspace = true
-warp_util.workspace = true
-warpui_core.workspace = true
+hive_features.workspace = true
+hive_core = { workspace = true }
+hive_errors.workspace = true
+hive_util.workspace = true
+hiveui_core.workspace = true
 instant.workspace = true
 http_client = { workspace = true }
 cfg-if.workspace = true

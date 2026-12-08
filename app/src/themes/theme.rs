@@ -4,15 +4,15 @@ use std::path::{Component, Path, PathBuf};
 
 use anyhow::Result;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use warp_core::ui::color::pick_foreground_color;
-use warp_core::ui::theme::{Details, Image, WarpTheme};
-use warpui::assets::asset_cache::AssetSource;
-use warpui::color::ColorU;
-use warpui::elements::{
+use hive_core::ui::color::pick_foreground_color;
+use hive_core::ui::theme::{Details, Image, HiveTheme};
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::color::ColorU;
+use hiveui::elements::{
     Align, Border, ConstrainedBox, Container, Element, Empty, Flex, ParentElement, Rect,
     Shrinkable, Stack, Text,
 };
-use warpui::fonts::FamilyId;
+use hiveui::fonts::FamilyId;
 
 use super::default_themes::*;
 use super::theme_creator::{pick_accent_color_from_options, top_colors_for_image};
@@ -417,7 +417,7 @@ impl InMemoryThemeOptions {
         self.path = path;
     }
 
-    pub fn theme(&self) -> WarpTheme {
+    pub fn theme(&self) -> HiveTheme {
         let bg_color = self.chosen_bg_color();
         let fg_color = pick_foreground_color(bg_color);
         let possible_accent_colors: Vec<ColorU> = self
@@ -436,7 +436,7 @@ impl InMemoryThemeOptions {
             (Details::Lighter, light_mode_colors())
         };
 
-        WarpTheme::new(
+        HiveTheme::new(
             bg_color.into(),
             fg_color,
             accent_color.into(),
@@ -457,14 +457,14 @@ impl InMemoryThemeOptions {
 }
 
 #[derive(Debug, Clone)]
-pub struct WarpThemeConfig {
-    theme_map: HashMap<ThemeKind, WarpTheme>,
+pub struct HiveThemeConfig {
+    theme_map: HashMap<ThemeKind, HiveTheme>,
 }
 
-impl WarpThemeConfig {
+impl HiveThemeConfig {
     pub fn new() -> Self {
         // preload with built-in themes
-        let theme_map: HashMap<ThemeKind, WarpTheme> = HashMap::from_iter([
+        let theme_map: HashMap<ThemeKind, HiveTheme> = HashMap::from_iter([
             (ThemeKind::SentReferralReward, sent_referral_reward()),
             (
                 ThemeKind::ReceivedReferralReward,
@@ -492,10 +492,10 @@ impl WarpThemeConfig {
             (ThemeKind::SolarFlare, solar_flare()),
             (ThemeKind::Adeberry, adeberry()),
         ]);
-        WarpThemeConfig { theme_map }
+        HiveThemeConfig { theme_map }
     }
 
-    pub fn add_new_theme(&mut self, theme_name: ThemeKind, theme: WarpTheme) {
+    pub fn add_new_theme(&mut self, theme_name: ThemeKind, theme: HiveTheme) {
         self.theme_map.insert(theme_name, theme);
     }
 
@@ -503,16 +503,16 @@ impl WarpThemeConfig {
         CustomTheme::new(name, path).into()
     }
 
-    pub fn theme_items(&self) -> impl Iterator<Item = (&ThemeKind, &WarpTheme)> {
+    pub fn theme_items(&self) -> impl Iterator<Item = (&ThemeKind, &HiveTheme)> {
         self.theme_map.iter()
     }
 
-    pub fn theme(&self, name: &ThemeKind) -> WarpTheme {
+    pub fn theme(&self, name: &ThemeKind) -> HiveTheme {
         self.theme_map.get(name).cloned().unwrap_or_else(dark_theme)
     }
 }
 
-impl Default for WarpThemeConfig {
+impl Default for HiveThemeConfig {
     fn default() -> Self {
         Self::new()
     }
@@ -581,8 +581,8 @@ pub struct PromptColors {
     pub input_prompt_ssh: ColorU,
 }
 
-impl From<WarpTheme> for PromptColors {
-    fn from(theme: WarpTheme) -> Self {
+impl From<HiveTheme> for PromptColors {
+    fn from(theme: HiveTheme) -> Self {
         PromptColors {
             input_prompt_conversation_management: theme.terminal_colors().normal.white.into(),
             input_prompt_pwd: theme.terminal_colors().normal.magenta.into(),
@@ -605,7 +605,7 @@ impl From<WarpTheme> for PromptColors {
 }
 
 pub fn render_preview(
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     font_family: FamilyId,
     form_factor: Option<f32>,
 ) -> Box<dyn Element> {
@@ -687,9 +687,9 @@ pub fn render_preview(
         thumbnail.add_child(
             Shrinkable::new(
                 1.,
-                warpui::elements::Image::new(
+                hiveui::elements::Image::new(
                     background_image.source(),
-                    warpui::elements::CacheOption::BySize,
+                    hiveui::elements::CacheOption::BySize,
                 )
                 .cover()
                 .finish(),

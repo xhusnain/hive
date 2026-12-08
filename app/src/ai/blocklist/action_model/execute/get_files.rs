@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use futures::{FutureExt, future::BoxFuture};
 use itertools::Itertools;
-use warpui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hiveui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::ai::agent::{
     AIAgentAction, AIAgentActionResultType, AIAgentActionType, FileLocations, GetFilesRequestType,

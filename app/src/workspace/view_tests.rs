@@ -15,12 +15,12 @@ use session_sharing_protocol::common::SessionId;
 use tempfile::TempDir;
 use terminal::shared_session::permissions_manager::SessionPermissionsManager;
 use terminal::view::ActiveSessionState;
-use warp_editor::editor::NavigationKey;
+use hive_editor::editor::NavigationKey;
 #[cfg(feature = "local_fs")]
-use warp_files::FileModel;
-use warp_terminal::local_tty::spawner::PtySpawner;
-use warpui::platform::WindowStyle;
-use warpui::{AddSingletonModel, App, ViewHandle};
+use hive_files::FileModel;
+use hive_terminal::local_tty::spawner::PtySpawner;
+use hiveui::platform::WindowStyle;
+use hiveui::{AddSingletonModel, App, ViewHandle};
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
@@ -86,7 +86,7 @@ use crate::undo_close::UndoCloseSettings;
 use crate::user_config::tab_configs_dir;
 #[cfg(windows)]
 use crate::util::traffic_lights::windows::RendererState;
-use crate::warp_managed_paths_watcher::WarpManagedPathsWatcher;
+use crate::hive_managed_paths_watcher::HiveManagedPathsWatcher;
 use crate::workflows::local_workflows::LocalWorkflows;
 use crate::workspaces::team_tester::TeamTesterStatus;
 use crate::workspaces::update_manager::TeamUpdateManager;
@@ -188,7 +188,7 @@ pub(crate) fn initialize_app_with_team_client(app: &mut App, team_client: Arc<dy
     app.add_singleton_model(|_| DetectedRepositories::default());
     app.add_singleton_model(HomeDirectoryWatcher::new_for_test);
     app.add_singleton_model(DirectoryWatcher::new);
-    app.add_singleton_model(WarpManagedPathsWatcher::new_for_testing);
+    app.add_singleton_model(HiveManagedPathsWatcher::new_for_testing);
     app.add_singleton_model(FileMCPWatcher::new);
     app.add_singleton_model(|_| FileBasedMCPManager::default());
 
@@ -207,7 +207,7 @@ pub(crate) fn initialize_app_with_team_client(app: &mut App, team_client: Arc<dy
     // page's `IapManager::as_ref(ctx).is_enabled()` check panics if the
     // singleton isn't registered, even though it's a no-op on production.
     app.add_singleton_model(|ctx| {
-        warp_server_client::iap::IapManager::new(
+        hive_server_client::iap::IapManager::new(
             None,
             Box::new(|_| futures::FutureExt::boxed(futures::future::ready(None::<String>))),
             None,
@@ -262,7 +262,7 @@ pub(crate) fn initialize_app_with_team_client(app: &mut App, team_client: Arc<dy
     app.add_singleton_model(|_| History::new(vec![]));
 
     // SkillManager is registered after `HomeDirectoryWatcher`, `DirectoryWatcher`,
-    // `WarpManagedPathsWatcher`, `DetectedRepositories`, and `RepoMetadataModel`
+    // `HiveManagedPathsWatcher`, `DetectedRepositories`, and `RepoMetadataModel`
     // because `SkillWatcher::new` subscribes to all of them.
     app.add_singleton_model(SkillManager::new);
 
@@ -585,7 +585,7 @@ fn test_theme_chooser_does_not_suppress_tab_bar_traffic_light_padding() {
     });
 }
 
-/// Regression for account-first onboarding users who select Warp Drive and
+/// Regression for account-first onboarding users who select Hive Drive and
 /// conversation history, skip signup, and create an account later. The stored
 /// preferences should remain true while unavailable, then take effect
 /// automatically as account and AI availability change—without an off/on
@@ -658,7 +658,7 @@ fn test_tools_panel_does_not_suppress_vertical_tab_bar_traffic_light_padding() {
 #[test]
 fn copy_model_and_profile_preserves_explicit_model_over_source_profile_default() {
     use ai::llm_id::LLMId;
-    use warpui::EntityId;
+    use hiveui::EntityId;
 
     use crate::ai::llms::{AvailableLLMs, LLMInfo, ModelsByFeature};
     use crate::workspaces::user_workspaces::TeamlessScopeForTest;
@@ -1056,7 +1056,7 @@ fn test_open_file_with_target_event_preserves_requested_line() {
 #[cfg(feature = "local_fs")]
 #[test]
 fn test_markdown_toggle_shortcut_switches_between_raw_and_rendered_panes() {
-    use warpui::keymap::Keystroke;
+    use hiveui::keymap::Keystroke;
 
     use crate::code::editor_management::CodeManager;
     use crate::code::global_buffer_model::GlobalBufferModel;
@@ -1244,9 +1244,9 @@ fn test_worktree_sidecar_search_editor_enter_executes_selection() {
 }
 
 /// RAII guard that removes tab config TOML files whose name starts with
-/// `prefix` from `~/.warp/tab_configs/` on drop. Because `Drop` runs even
+/// `prefix` from `~/.hive/tab_configs/` on drop. Because `Drop` runs even
 /// when a test panics, this prevents stale worktree configs from leaking
-/// into Warp dev.
+/// into Hive dev.
 #[cfg(feature = "local_fs")]
 struct TabConfigCleanupGuard {
     prefix: &'static str,
@@ -2664,7 +2664,7 @@ fn test_notebook_pane_tracking() {
                     owner: Owner::mock_current_user(),
                     initial_folder_id: None,
                 },
-                &OpenWarpDriveObjectSettings::default(),
+                &OpenHiveDriveObjectSettings::default(),
                 ctx,
                 true,
             );
@@ -2704,7 +2704,7 @@ fn test_notebook_pane_tracking() {
             // Re-opening the notebook should not create a new view.
             workspace.open_notebook(
                 &NotebookSource::Existing(notebook_id),
-                &OpenWarpDriveObjectSettings::default(),
+                &OpenHiveDriveObjectSettings::default(),
                 ctx,
                 true,
             );
@@ -2815,66 +2815,66 @@ fn test_terminal_model_isnt_leaked() {
 }
 
 #[test]
-fn test_open_or_toggle_warp_drive() {
+fn test_open_or_toggle_hive_drive() {
     App::test((), |mut app| async move {
         initialize_app(&mut app);
 
         let workspace = mock_workspace(&mut app);
         workspace.update(&mut app, |workspace, ctx| {
-            // First, unconditionally open Warp Drive as a system action. WD should be open and welcome tips should not have opening warp drive.
-            workspace.open_or_toggle_warp_drive(
+            // First, unconditionally open Hive Drive as a system action. WD should be open and welcome tips should not have opening hive drive.
+            workspace.open_or_toggle_hive_drive(
                 false, /* toggle */
                 false, /* explicit_user_action */
                 ctx,
             );
             assert!(
-                workspace.current_workspace_state.is_warp_drive_open,
-                "Warp Drive should be open"
+                workspace.current_workspace_state.is_hive_drive_open,
+                "Hive Drive should be open"
             );
             assert!(
                 !workspace
                     .tips_completed
                     .as_ref(ctx)
                     .features_used
-                    .contains(&Tip::Action(TipAction::OpenWarpDrive)),
+                    .contains(&Tip::Action(TipAction::OpenHiveDrive)),
                 "Hive drive welcome tip should not be completed"
             );
 
-            // Next, toggle warp drive as a user action. WD should be closed and tip should not be filled out.
-            workspace.open_or_toggle_warp_drive(
+            // Next, toggle hive drive as a user action. WD should be closed and tip should not be filled out.
+            workspace.open_or_toggle_hive_drive(
                 true, /* toggle */
                 true, /* explicit_user_action */
                 ctx,
             );
             assert!(
-                !workspace.current_workspace_state.is_warp_drive_open,
-                "Warp Drive should be closed"
+                !workspace.current_workspace_state.is_hive_drive_open,
+                "Hive Drive should be closed"
             );
             assert!(
                 !workspace
                     .tips_completed
                     .as_ref(ctx)
                     .features_used
-                    .contains(&Tip::Action(TipAction::OpenWarpDrive)),
+                    .contains(&Tip::Action(TipAction::OpenHiveDrive)),
                 "Hive drive welcome tip should not be completed"
             );
 
-            // Finally, toggle warp drive again as a user action. WD should be open and tip filled out.
-            workspace.open_or_toggle_warp_drive(
+            // Finally, toggle hive drive again as a user action. WD should be open and tip filled out.
+            workspace.open_or_toggle_hive_drive(
                 true, /* toggle */
                 true, /* explicit_user_action */
                 ctx,
             );
             assert!(
-                workspace.current_workspace_state.is_warp_drive_open,
-                "Warp Drive should be open"
+                workspace.current_workspace_state.is_hive_drive_open,
+                "Hive Drive should be open"
             );
             assert!(
                 workspace
                     .tips_completed
                     .as_ref(ctx)
                     .features_used
-                    .contains(&Tip::Action(TipAction::OpenWarpDrive)),
+                    .contains(&Tip::Action(TipAction::OpenHiveDrive)),
                 "Hive drive welcome tip should not be completed"
             );
         });
@@ -3114,13 +3114,13 @@ fn test_switch_focus_panels() {
 
         // Shift focus from terminal to left panel when WD is open
         workspace.update(&mut app, |view, ctx| {
-            view.current_workspace_state.is_warp_drive_open = true;
+            view.current_workspace_state.is_hive_drive_open = true;
             view.focus_left_panel(ctx);
         });
         workspace.update(&mut app, |view, ctx| {
             assert!(
                 view.left_panel_view.is_self_or_child_focused(ctx),
-                "Expected Warp Drive panel to be focused"
+                "Expected Hive Drive panel to be focused"
             );
         });
 
@@ -4256,11 +4256,11 @@ fn test_worktree_sidecar_hides_linked_worktrees_from_repo_list() {
             let external_git_dir_canon = CanonicalizedPath::try_from(external_git_dir.as_path())
                 .expect("canonical external git dir");
 
-            let main_repo_std: warp_util::standardized_path::StandardizedPath =
+            let main_repo_std: hive_util::standardized_path::StandardizedPath =
                 main_repo_canon.into();
-            let linked_worktree_std: warp_util::standardized_path::StandardizedPath =
+            let linked_worktree_std: hive_util::standardized_path::StandardizedPath =
                 linked_worktree_canon.into();
-            let external_git_dir_std: warp_util::standardized_path::StandardizedPath =
+            let external_git_dir_std: hive_util::standardized_path::StandardizedPath =
                 external_git_dir_canon.into();
 
             DetectedRepositories::handle(ctx).update(ctx, |repos, _ctx| {
@@ -5149,88 +5149,88 @@ fn test_pin_tab_on_grouped_tab_extracts_then_pins() {
 
 /// Regression for the tools-panel tab visibility toggles surfaced in the
 /// Appearance settings page: toggling a tab's backing setting must add/remove
-/// that tab from the tools panel live, and re-enabling Warp Drive must make it
-/// selectable again (the original report was that Warp Drive could vanish from
+/// that tab from the tools panel live, and re-enabling Hive Drive must make it
+/// selectable again (the original report was that Hive Drive could vanish from
 /// the tools panel with no way back).
 #[test]
-fn test_tools_panel_warp_drive_toggle_updates_available_views() {
-    // Force the non-anonymous path so `is_warp_drive_enabled` follows the
-    // `enable_warp_drive` setting rather than the auth state.
+fn test_tools_panel_hive_drive_toggle_updates_available_views() {
+    // Force the non-anonymous path so `is_hive_drive_enabled` follows the
+    // `enable_hive_drive` setting rather than the auth state.
     let _skip_anon_guard = FeatureFlag::SkipFirebaseAnonymousUser.override_enabled(false);
 
     App::test((), |mut app| async move {
         initialize_app(&mut app);
         let workspace = mock_workspace(&mut app);
 
-        // Warp Drive is enabled by default, so it is an available tools-panel
+        // Hive Drive is enabled by default, so it is an available tools-panel
         // tab and can be made the active view.
         workspace.update(&mut app, |workspace, ctx| {
             assert!(
                 workspace
                     .left_panel_views
-                    .contains(&ToolPanelView::WarpDrive),
-                "Warp Drive should be an available tools-panel tab by default"
+                    .contains(&ToolPanelView::HiveDrive),
+                "Hive Drive should be an available tools-panel tab by default"
             );
             workspace.left_panel_view.update(ctx, |lp, ctx| {
-                lp.handle_action_with_force_open(&LeftPanelAction::WarpDrive, false, ctx);
+                lp.handle_action_with_force_open(&LeftPanelAction::HiveDrive, false, ctx);
             });
             assert_eq!(
                 workspace.left_panel_view.as_ref(ctx).active_view(),
-                ToolPanelView::WarpDrive,
-                "Warp Drive should be selectable as the active view"
+                ToolPanelView::HiveDrive,
+                "Hive Drive should be selectable as the active view"
             );
         });
 
-        // Turning the toggle off (via its backing setting) removes Warp Drive
+        // Turning the toggle off (via its backing setting) removes Hive Drive
         // from the tools panel; if other tabs remain the active view falls back
         // to one of them.
         app.update(|ctx| {
-            WarpDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
+            HiveDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
                 settings
-                    .enable_warp_drive
+                    .enable_hive_drive
                     .set_value(false, ctx)
-                    .expect("disable warp drive");
+                    .expect("disable hive drive");
             });
         });
         workspace.update(&mut app, |workspace, ctx| {
             assert!(
                 !workspace
                     .left_panel_views
-                    .contains(&ToolPanelView::WarpDrive),
-                "Disabling the setting should remove Warp Drive from the tools panel"
+                    .contains(&ToolPanelView::HiveDrive),
+                "Disabling the setting should remove Hive Drive from the tools panel"
             );
             if !workspace.left_panel_views.is_empty() {
                 assert_ne!(
                     workspace.left_panel_view.as_ref(ctx).active_view(),
-                    ToolPanelView::WarpDrive,
-                    "Active view should fall back to a remaining tab when Warp Drive is removed"
+                    ToolPanelView::HiveDrive,
+                    "Active view should fall back to a remaining tab when Hive Drive is removed"
                 );
             }
         });
 
-        // Re-enabling restores Warp Drive as a selectable tab.
+        // Re-enabling restores Hive Drive as a selectable tab.
         app.update(|ctx| {
-            WarpDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
+            HiveDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
                 settings
-                    .enable_warp_drive
+                    .enable_hive_drive
                     .set_value(true, ctx)
-                    .expect("re-enable warp drive");
+                    .expect("re-enable hive drive");
             });
         });
         workspace.update(&mut app, |workspace, ctx| {
             assert!(
                 workspace
                     .left_panel_views
-                    .contains(&ToolPanelView::WarpDrive),
-                "Re-enabling the setting should restore Warp Drive to the tools panel"
+                    .contains(&ToolPanelView::HiveDrive),
+                "Re-enabling the setting should restore Hive Drive to the tools panel"
             );
             workspace.left_panel_view.update(ctx, |lp, ctx| {
-                lp.handle_action_with_force_open(&LeftPanelAction::WarpDrive, false, ctx);
+                lp.handle_action_with_force_open(&LeftPanelAction::HiveDrive, false, ctx);
             });
             assert_eq!(
                 workspace.left_panel_view.as_ref(ctx).active_view(),
-                ToolPanelView::WarpDrive,
-                "Warp Drive should be selectable again after re-enabling"
+                ToolPanelView::HiveDrive,
+                "Hive Drive should be selectable again after re-enabling"
             );
         });
     });
@@ -5244,8 +5244,8 @@ mod simplified_wasm_tab_bar {
     use cloud_objects::ids::ServerId;
     use persistence::model::ConversationUsageMetadata;
     use uuid::Uuid;
-    use warp_server_auth::user::TEST_USER_UID;
-    use warpui::{AppContext, View, ViewContext};
+    use hive_server_auth::user::TEST_USER_UID;
+    use hiveui::{AppContext, View, ViewContext};
 
     use super::*;
     use crate::ai::agent::api::ServerConversationToken;
@@ -5450,11 +5450,11 @@ mod simplified_wasm_tab_bar {
                         .active_tab_pane_group()
                         .as_ref(ctx)
                         .focused_pane_id(ctx)
-                        .is_warp_drive_object_pane()
+                        .is_hive_drive_object_pane()
                 );
                 assert_eq!(
                     workspace.get_simplified_wasm_tab_bar_content(ctx),
-                    Some(SimplifiedWasmTabBarContent::WarpDriveObject)
+                    Some(SimplifiedWasmTabBarContent::HiveDriveObject)
                 );
             });
         });

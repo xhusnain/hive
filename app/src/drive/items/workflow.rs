@@ -2,32 +2,32 @@ use cloud_object_client::ObjectActionType;
 use cloud_object_models::CloudWorkflow;
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use warp_core::context_flag::ContextFlag;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warpui::elements::{Container, Flex, MouseStateHandle, ParentElement};
-use warpui::fonts::Weight;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, SingletonEntity};
+use hive_core::context_flag::ContextFlag;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::{Container, Flex, MouseStateHandle, ParentElement};
+use hiveui::fonts::Weight;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, SingletonEntity};
 
-use super::{WarpDriveItem, WarpDriveItemId};
+use super::{HiveDriveItem, HiveDriveItemId};
 use crate::cloud_object::model::actions::ObjectActions;
 use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
 use crate::workflows::WorkflowViewMode;
 #[derive(Clone)]
-pub struct WarpDriveWorkflow {
+pub struct HiveDriveWorkflow {
     id: CloudObjectTypeAndId,
     workflow: CloudWorkflow,
 }
 
-impl WarpDriveWorkflow {
+impl HiveDriveWorkflow {
     pub fn new(id: CloudObjectTypeAndId, workflow: CloudWorkflow) -> Self {
         Self { id, workflow }
     }
 }
 
-impl WarpDriveItem for WarpDriveWorkflow {
+impl HiveDriveItem for HiveDriveWorkflow {
     fn display_name(&self) -> Option<String> {
         if self.workflow.model().data.name().is_empty() {
             None
@@ -67,7 +67,7 @@ impl WarpDriveItem for WarpDriveWorkflow {
 
     fn preview(&self, appearance: &Appearance) -> Option<Box<dyn Element>> {
         let mut modal =
-            Flex::column().with_cross_axis_alignment(warpui::elements::CrossAxisAlignment::Stretch);
+            Flex::column().with_cross_axis_alignment(hiveui::elements::CrossAxisAlignment::Stretch);
 
         let mut text = Flex::column()
             .with_child(Container::new(self.render_workflow_name(appearance)).finish());
@@ -107,8 +107,8 @@ impl WarpDriveItem for WarpDriveWorkflow {
         Some(modal.finish())
     }
 
-    fn warp_drive_id(&self) -> WarpDriveItemId {
-        WarpDriveItemId::Object(self.id)
+    fn hive_drive_id(&self) -> HiveDriveItemId {
+        HiveDriveItemId::Object(self.id)
     }
 
     fn sync_status_icon(
@@ -129,12 +129,12 @@ impl WarpDriveItem for WarpDriveWorkflow {
             .get_action_history_summary_for_action_type(&self.id.uid(), ObjectActionType::Execute)
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem> {
+    fn clone_box(&self) -> Box<dyn HiveDriveItem> {
         Box::new(self.clone())
     }
 }
 
-impl WarpDriveWorkflow {
+impl HiveDriveWorkflow {
     fn render_workflow_name(&self, appearance: &Appearance) -> Box<dyn Element> {
         appearance
             .ui_builder()

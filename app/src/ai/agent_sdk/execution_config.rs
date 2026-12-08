@@ -7,11 +7,11 @@ use cloud_object_models::{
 };
 use cloud_objects::ids::ServerId;
 use serde_json::{Map, Value};
-use warp_cli::agent::{Harness, RepositoryHeadRef};
-use warp_cli::mcp::MCPSpec;
-use warp_cli::share::{ShareAccessLevel, ShareRequest, ShareSubject};
-use warp_graphql::ai::AgentHarness;
-use warp_graphql::queries::execution_config::{
+use hive_cli::agent::{Harness, RepositoryHeadRef};
+use hive_cli::mcp::MCPSpec;
+use hive_cli::share::{ShareAccessLevel, ShareRequest, ShareSubject};
+use hive_graphql::ai::AgentHarness;
+use hive_graphql::queries::execution_config::{
     AgentHookFormat, AgentHookLevel, AgentHookOnAsk, AgentHookSource, CloudProviderClientConfigs,
     CodeForge, ExecutionRepository, ExecutionRepositoryRefType, FactoryBranchExecutionConfig,
     SessionSharingAccessLevel, SessionSharingAclSpec, SessionSharingSubjectType,

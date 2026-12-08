@@ -54,7 +54,7 @@ define_settings_group!(GeneralSettings, settings: [
     // If it has, we don't try to add it again unless the user explicitly
     // retoggles the setting. This is to allow a user to remove the login item
     // directly from their OS's startup UI and not have it re-added when they
-    // next start Warp.
+    // next start Hive.
     app_added_as_login_item: AppAddedAsLoginItem {
         type: bool,
         default: false,
@@ -116,7 +116,7 @@ define_settings_group!(GeneralSettings, settings: [
         surface: settings::SettingSurfaces::GUI,
         private: true,
     },
-    open_in_warp_banner_dismissed_for_markdown: OpenInWarpBannerDismissedMarkdown {
+    open_in_hive_banner_dismissed_for_markdown: OpenInHiveBannerDismissedMarkdown {
         type: bool,
         default: false,
         supported_platforms: SupportedPlatforms::ALL,
@@ -124,7 +124,7 @@ define_settings_group!(GeneralSettings, settings: [
         surface: settings::SettingSurfaces::GUI,
         private: true,
     },
-    open_in_warp_banner_dismissed_for_code_and_text: OpenInWarpBannerDismissedCode {
+    open_in_hive_banner_dismissed_for_code_and_text: OpenInHiveBannerDismissedCode {
         type: bool,
         default: false,
         supported_platforms: SupportedPlatforms::ALL,

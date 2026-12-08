@@ -5,15 +5,15 @@ use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexManager, CodebaseIndexManagerEvent,
 };
 use settings::Setting;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons;
-use warp_util::path::user_friendly_path;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons;
+use hive_util::path::user_friendly_path;
+use hiveui::elements::{
     Border, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
     MainAxisSize, MouseStateHandle, ParentElement, Text,
 };
-use warpui::platform::Cursor;
-use warpui::{
+use hiveui::platform::Cursor;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 

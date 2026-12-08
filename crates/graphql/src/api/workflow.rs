@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use super::object::ObjectMetadata;
 use super::object_permissions::ObjectPermissions;

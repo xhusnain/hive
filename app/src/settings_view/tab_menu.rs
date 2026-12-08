@@ -1,9 +1,9 @@
 use std::fmt::Display;
 
-use warpui::Element;
-use warpui::elements::MouseStateHandle;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::Element;
+use hiveui::elements::MouseStateHandle;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
 
 use super::teams_page::TeamsPageAction;
 use crate::Appearance;

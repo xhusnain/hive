@@ -14,17 +14,17 @@ use itertools::Itertools as _;
 use persistence::model::{AgentConversation, AgentConversationData};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use warp_cli::agent::Harness;
-use warp_core::ui::icons::Icon;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api::RequestCharges;
-use warp_multi_agent_api::client_action::{Action, StartNewConversation};
-use warp_multi_agent_api::message::tool_call::Tool;
-use warp_multi_agent_api::response_event::stream_finished::{
+use hive_cli::agent::Harness;
+use hive_core::ui::icons::Icon;
+use hive_features::FeatureFlag;
+use hive_multi_agent_api::RequestCharges;
+use hive_multi_agent_api::client_action::{Action, StartNewConversation};
+use hive_multi_agent_api::message::tool_call::Tool;
+use hive_multi_agent_api::response_event::stream_finished::{
     ConversationUsageMetadata, TokenUsage,
 };
-use warp_terminal::model::BlockId;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use hive_terminal::model::BlockId;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::RequestInput;
 use super::controller::response_stream::ResponseStreamId;
@@ -57,7 +57,7 @@ pub use conversation_loader::{
     CLIAgentConversation, CloudConversationData,
     convert_persisted_conversation_to_ai_conversation_with_metadata, load_conversation_from_server,
 };
-use warp_errors::report_error;
+use hive_errors::report_error;
 
 /// Mirrors [`crate::persistence::agent::MAX_PERSISTED_CONVERSATION_COUNT`].
 /// Moot at steady state because the disk-side prune already keeps the
@@ -955,24 +955,24 @@ impl BlocklistAIHistoryModel {
         });
     }
 
-    /// Switches the rest of a conversation to Warp-funded inference instead of the user's
+    /// Switches the rest of a conversation to Hive-funded inference instead of the user's
     /// ChatGPT subscription and persists the change to SQLite.
-    pub fn set_conversation_use_warp_credits_instead_of_chatgpt(
+    pub fn set_conversation_use_hive_credits_instead_of_chatgpt(
         &mut self,
         conversation_id: AIConversationId,
         ctx: &mut ModelContext<Self>,
     ) {
         let Some(conversation) = self.conversations_by_id.get_mut(&conversation_id) else {
             log::warn!(
-                "set_conversation_use_warp_credits_instead_of_chatgpt called for conversation \
+                "set_conversation_use_hive_credits_instead_of_chatgpt called for conversation \
                  {conversation_id:?} that is not loaded; the change will not be persisted."
             );
             return;
         };
-        if conversation.use_warp_credits_instead_of_chatgpt() {
+        if conversation.use_hive_credits_instead_of_chatgpt() {
             return;
         }
-        conversation.set_use_warp_credits_instead_of_chatgpt();
+        conversation.set_use_hive_credits_instead_of_chatgpt();
         conversation.write_updated_conversation_state(ctx);
         ctx.emit(BlocklistAIHistoryEvent::UpdatedConversationMetadata {
             terminal_surface_id: self.terminal_surface_id_for_conversation(&conversation_id),
@@ -1526,7 +1526,7 @@ impl BlocklistAIHistoryModel {
         stream_id: &ResponseStreamId,
         conversation_id: AIConversationId,
         terminal_surface_id: EntityId,
-        init_event: warp_multi_agent_api::response_event::StreamInit,
+        init_event: hive_multi_agent_api::response_event::StreamInit,
         ctx: &mut ModelContext<Self>,
     ) {
         let mut should_emit_server_token_assigned = false;
@@ -1785,7 +1785,7 @@ impl BlocklistAIHistoryModel {
         app: &AppContext,
     ) -> Result<AIConversation, anyhow::Error> {
         Self::validate_fork_source(source_conversation)?;
-        let tasks: Vec<warp_multi_agent_api::Task> = source_conversation
+        let tasks: Vec<hive_multi_agent_api::Task> = source_conversation
             .all_tasks()
             .filter_map(|t| t.source().cloned())
             .collect();
@@ -1847,8 +1847,8 @@ impl BlocklistAIHistoryModel {
             autoexecute_override: Some(source_conversation.autoexecute_override().into()),
             last_event_sequence: None,
             pinned: false,
-            use_warp_credits_instead_of_chatgpt: source_conversation
-                .use_warp_credits_instead_of_chatgpt(),
+            use_hive_credits_instead_of_chatgpt: source_conversation
+                .use_hive_credits_instead_of_chatgpt(),
         };
         let forked_conversation_id = AIConversationId::new();
         if let Err(e) = sqlite_sender.send(ModelEvent::UpdateMultiAgentConversation {
@@ -1934,7 +1934,7 @@ impl BlocklistAIHistoryModel {
         // fork-point exchange whose `tool_call_result` was truncated away are
         // reconciled so every `tool_use` stays paired (see
         // `reconcile_dangling_tool_calls_in_forked_task`).
-        let truncated_tasks: Vec<warp_multi_agent_api::Task> = conversation
+        let truncated_tasks: Vec<hive_multi_agent_api::Task> = conversation
             .all_tasks()
             .filter_map(|t| {
                 if let Some(message_ids_to_retain) = message_ids_to_retain_by_task.get(t.id()) {
@@ -2027,7 +2027,7 @@ impl BlocklistAIHistoryModel {
             autoexecute_override: Some(conversation.autoexecute_override().into()),
             last_event_sequence: None,
             pinned: false,
-            use_warp_credits_instead_of_chatgpt: conversation.use_warp_credits_instead_of_chatgpt(),
+            use_hive_credits_instead_of_chatgpt: conversation.use_hive_credits_instead_of_chatgpt(),
         };
 
         let forked_conversation_id = AIConversationId::new();
@@ -2053,7 +2053,7 @@ impl BlocklistAIHistoryModel {
     pub fn apply_client_actions(
         &mut self,
         response_stream_id: &ResponseStreamId,
-        client_actions: Vec<warp_multi_agent_api::ClientAction>,
+        client_actions: Vec<hive_multi_agent_api::ClientAction>,
         conversation_id: AIConversationId,
         terminal_surface_id: EntityId,
         skill_path_origin: &SkillPathOrigin,
@@ -2956,7 +2956,7 @@ impl BlocklistAIHistoryModel {
     pub fn insert_forked_conversation_from_tasks(
         &mut self,
         conversation_id: AIConversationId,
-        tasks: Vec<warp_multi_agent_api::Task>,
+        tasks: Vec<hive_multi_agent_api::Task>,
         conversation_data: AgentConversationData,
     ) -> anyhow::Result<AIConversation> {
         let mut conversation =
@@ -2997,7 +2997,7 @@ impl BlocklistAIHistoryModel {
     pub fn hydrate_remote_child_placeholder_with_cloud_transcript(
         &mut self,
         local_placeholder_id: AIConversationId,
-        tasks: Vec<warp_multi_agent_api::Task>,
+        tasks: Vec<hive_multi_agent_api::Task>,
         cloud_conversation: AIConversation,
     ) -> anyhow::Result<AIConversation> {
         let placeholder = self
@@ -3082,7 +3082,7 @@ impl BlocklistAIHistoryModel {
 ///
 /// **Reset on merge** (rebuild-from-cloud invariants):
 /// - `reverted_action_ids = None`, `root_task_is_optimistic = None`,
-///   `autoexecute_override = None`, `use_warp_credits_instead_of_chatgpt = false`
+///   `autoexecute_override = None`, `use_hive_credits_instead_of_chatgpt = false`
 fn merged_remote_child_placeholder_conversation_data(
     placeholder: &AIConversation,
     cloud_conversation: &AIConversation,
@@ -3133,7 +3133,7 @@ fn merged_remote_child_placeholder_conversation_data(
         reverted_action_ids: None,
         root_task_is_optimistic: None,
         autoexecute_override: None,
-        use_warp_credits_instead_of_chatgpt: false,
+        use_hive_credits_instead_of_chatgpt: false,
     }
 }
 
@@ -3614,7 +3614,7 @@ impl From<&AIAgentOutputStatus> for AIQueryHistoryOutputStatus {
 /// anchors the primary agent on the server's run stack), and pairing it with a
 /// synthesized `Cancel` would pop the primary agent on the fork's next
 /// request, breaking the conversation.
-fn is_client_tool_call(tool_call: &warp_multi_agent_api::message::ToolCall) -> bool {
+fn is_client_tool_call(tool_call: &hive_multi_agent_api::message::ToolCall) -> bool {
     !matches!(
         tool_call.tool,
         None | Some(Tool::Server(_)) | Some(Tool::Subagent(_))
@@ -3635,8 +3635,8 @@ fn is_client_tool_call(tool_call: &warp_multi_agent_api::message::ToolCall) -> b
 /// the fork-point exchange were dangling in the source too, and are left
 /// untouched so the fork reproduces the source history faithfully.
 fn reconcile_dangling_tool_calls_in_forked_task(
-    task: &mut warp_multi_agent_api::Task,
-    source_task_messages: &[warp_multi_agent_api::Message],
+    task: &mut hive_multi_agent_api::Task,
+    source_task_messages: &[hive_multi_agent_api::Message],
     fork_point_message_ids: &HashSet<MessageId>,
 ) {
     let fork_point_message_ids: HashSet<&str> =
@@ -3677,7 +3677,7 @@ fn reconcile_dangling_tool_calls_in_forked_task(
 
     // Real results from the source history, keyed by tool_call_id, so a dropped
     // result can be pulled forward.
-    let source_results_by_tool_call_id: HashMap<&str, &warp_multi_agent_api::Message> =
+    let source_results_by_tool_call_id: HashMap<&str, &hive_multi_agent_api::Message> =
         source_task_messages
             .iter()
             .filter_map(|m| m.tool_call_result().map(|r| (r.tool_call_id.as_str(), m)))
@@ -3691,18 +3691,18 @@ fn reconcile_dangling_tool_calls_in_forked_task(
             .unwrap_or_else(|| {
                 // Synthesized `Cancel` carries the call's `request_id` so it
                 // groups into the same exchange as its `tool_call` on restore.
-                warp_multi_agent_api::Message {
+                hive_multi_agent_api::Message {
                     id: Uuid::new_v4().to_string(),
                     task_id: task.id.clone(),
                     server_message_data: String::new(),
                     citations: vec![],
                     fetched_memories: vec![],
-                    message: Some(warp_multi_agent_api::message::Message::ToolCallResult(
-                        warp_multi_agent_api::message::ToolCallResult {
+                    message: Some(hive_multi_agent_api::message::Message::ToolCallResult(
+                        hive_multi_agent_api::message::ToolCallResult {
                             tool_call_id: tool_call_id.clone(),
                             context: None,
                             result: Some(
-                                warp_multi_agent_api::message::tool_call_result::Result::Cancel(()),
+                                hive_multi_agent_api::message::tool_call_result::Result::Cancel(()),
                             ),
                         },
                     )),
@@ -3723,11 +3723,11 @@ fn reconcile_dangling_tool_calls_in_forked_task(
 ///
 /// Always prepends the given prefix to the root task's description.
 fn update_forked_task_properties(
-    tasks: Vec<warp_multi_agent_api::Task>,
+    tasks: Vec<hive_multi_agent_api::Task>,
     prefix: &str,
     preserve_task_ids: bool,
     title_override: Option<&str>,
-) -> Vec<warp_multi_agent_api::Task> {
+) -> Vec<hive_multi_agent_api::Task> {
     let root_description = |current: &str| match title_override {
         Some(title) => title.to_owned(),
         None => format!("{prefix}{current}"),

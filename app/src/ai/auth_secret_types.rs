@@ -1,7 +1,7 @@
 use anyhow::{Result, anyhow};
-use warp_cli::agent::Harness;
-use warp_graphql::managed_secrets::ManagedSecretType;
-use warp_managed_secrets::ManagedSecretValue;
+use hive_cli::agent::Harness;
+use hive_graphql::managed_secrets::ManagedSecretType;
+use hive_managed_secrets::ManagedSecretValue;
 
 pub struct AuthSecretTypeField {
     pub label: &'static str,

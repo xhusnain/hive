@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::Element;
-use warpui::elements::Text;
+use hive_core::ui::appearance::Appearance;
+use hiveui::Element;
+use hiveui::elements::Text;
 
 use super::{
     InlineBannerContent, InlineBannerIcon, InlineBannerStyle, render_inline_block_list_banner,

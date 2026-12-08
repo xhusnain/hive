@@ -1,18 +1,18 @@
 use chrono::{DateTime, Datelike, Local, Utc};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_graphql::billing::AiCreditsUsageAndCostType;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_graphql::billing::AiCreditsUsageAndCostType;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DropShadow, Empty, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Stack, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::platform::Cursor;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::platform::Cursor;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
@@ -548,7 +548,7 @@ impl BillingCycleUsageSectionView {
             );
             inner.add_child(
                 Container::new(
-                    ConstrainedBox::new(Icon::ChevronDown.to_warpui_icon(main_text).finish())
+                    ConstrainedBox::new(Icon::ChevronDown.to_hiveui_icon(main_text).finish())
                         .with_width(12.)
                         .with_height(12.)
                         .finish(),

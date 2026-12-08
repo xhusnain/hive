@@ -23,16 +23,16 @@ use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::{DetectedRepositories, DetectedRepositoriesEvent};
 use serde::{Deserialize, Serialize};
 #[cfg(feature = "local_fs")]
-use warp_core::channel::ChannelState;
+use hive_core::channel::ChannelState;
 #[cfg(feature = "local_fs")]
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
 #[cfg(feature = "local_fs")]
-use warp_util::{local_or_remote_path::LocalOrRemotePath, standardized_path::StandardizedPath};
+use hive_util::{local_or_remote_path::LocalOrRemotePath, standardized_path::StandardizedPath};
 #[cfg(feature = "local_fs")]
-use warpui::windowing::WindowManager;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hiveui::windowing::WindowManager;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::ai::AIRequestUsageModel;
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
@@ -824,7 +824,7 @@ impl PersistedWorkspace {
     /// This ensures that the codebase index is up-to-date before the conversation begins.
     fn trigger_incremental_sync_for_conversation(
         &mut self,
-        terminal_view_id: warpui::EntityId,
+        terminal_view_id: hiveui::EntityId,
         ctx: &mut ModelContext<Self>,
     ) {
         if !UserWorkspaces::as_ref(ctx).is_codebase_context_enabled(ctx) {

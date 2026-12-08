@@ -3,8 +3,8 @@ use std::collections::HashMap;
 use cloud_object_models::{CloudNotebookModel, Workflow, WorkflowEnum};
 use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, Owner};
 use cloud_objects::ids::{ClientId, FolderId, SyncId};
-use warp_errors::report_error;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use super::nodes::{self, FileId};
 use crate::cloud_object::model::persistence::CloudModel;

@@ -13,13 +13,13 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::ids::{GenericStringObjectId, ServerId, ServerIdAndType, SyncId};
 use settings::Setting as _;
-use warp_features::FeatureFlag;
-use warp_graphql::object_permissions::AccessLevel;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user::{TEST_USER_UID, User};
-use warp_server_auth::user_uid::UserUid;
-use warp_util::path::EscapeChar;
-use warpui::{App, EntityId, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_graphql::object_permissions::AccessLevel;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user::{TEST_USER_UID, User};
+use hive_server_auth::user_uid::UserUid;
+use hive_util::path::EscapeChar;
+use hiveui::{App, EntityId, SingletonEntity};
 
 use crate::ai::blocklist::{BlocklistAIHistoryModel, BlocklistAIPermissions};
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
@@ -1331,8 +1331,8 @@ fn profile_sources_preserve_state_across_migration_and_rollout() {
             app.add_model(|ctx| {
                 AIExecutionProfilesModel::new(
                     &LaunchMode::CommandLine {
-                        command: warp_cli::CliCommand::Whoami,
-                        global_options: warp_cli::GlobalOptions::default(),
+                        command: hive_cli::CliCommand::Whoami,
+                        global_options: hive_cli::GlobalOptions::default(),
                         debug: false,
                         is_sandboxed: true,
                         computer_use_override: None,

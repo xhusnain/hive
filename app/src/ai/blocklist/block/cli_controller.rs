@@ -9,10 +9,10 @@ use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use instant::Instant;
 use parking_lot::FairMutex;
 use serde::{Deserialize, Deserializer, Serialize};
-use warp_core::send_telemetry_from_ctx;
-use warp_errors::report_error;
-use warp_terminal::model::BlockId;
-use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::send_telemetry_from_ctx;
+use hive_errors::report_error;
+use hive_terminal::model::BlockId;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::agent::{AIAgentContext, CancellationReason};
@@ -448,7 +448,7 @@ impl CLISubagentController {
     /// Force the currently in-flight poll for the given long-running command block to
     /// resolve immediately with a fresh snapshot, bypassing the agent-set timeout.
     /// Backs the `Check now` affordance surfaced next to the `Last seen by agent ...`
-    /// indicator in the warping footer.
+    /// indicator in the hiveing footer.
     pub fn request_force_refresh(&self, block_id: &BlockId, ctx: &mut ModelContext<Self>) {
         let executor_handle = self.action_model.as_ref(ctx).shell_command_executor(ctx);
         let block_id = block_id.clone();

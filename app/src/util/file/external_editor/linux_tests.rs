@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use warp_util::path::LineAndColumnArg;
+use hive_util::path::LineAndColumnArg;
 
 use super::{DesktopExecError, EditorMetadata, tokenize_exec};
 
@@ -228,7 +228,7 @@ fn test_field_code_substitutions() {
     Version=1.0
     Type=Application
     Exec=/usr/bin/app %c %i %k %%
-    Name=Warp Test Application
+    Name=Hive Test Application
     Icon=/foo/bar/icon.png
     "#;
     with_files("test_field_code_substitutions", data, |desktop, content| {

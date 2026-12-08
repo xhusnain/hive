@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Context, Result, bail};
 use chrono::Utc;
 use uuid::Uuid;
-use warp_harness_usage::{CaptureDiagnostics, JsonlReadStatus, extract_codex};
+use hive_harness_usage::{CaptureDiagnostics, JsonlReadStatus, extract_codex};
 
 use super::codex_transcript::{CodexTranscriptEnvelope, parse_session_meta};
 use super::transcript_persistence::{CapturedTranscript, needs_capture_retry, read_jsonl_capture};

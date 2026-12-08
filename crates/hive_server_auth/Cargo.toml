@@ -1,0 +1,33 @@
+[package]
+name = "hive_server_auth"
+version = "0.1.0"
+edition = "2024"
+authors.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+integration_tests = []
+skip_login = []
+test-util = []
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+cynic.workspace = true
+lasso.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+hive_core.workspace = true
+hive_errors.workspace = true
+hive_graphql.workspace = true
+hive_managed_secrets.workspace = true
+hiveui_core.workspace = true
+hiveui_extras = { workspace = true, features = ["default"] }
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true, features = ["user"] }

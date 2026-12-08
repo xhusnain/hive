@@ -1,27 +1,27 @@
 //! Editor view for creating and editing local custom model routers.
 //!
-//! Opened as a side-pane from the Warp Agent settings page when the user clicks
+//! Opened as a side-pane from the Hive Agent settings page when the user clicks
 //! "Add router" or "Edit" on an existing router card. Writes changes to
-//! `~/.warp/custom_model_routers/` via [`WarpConfig::save_custom_model_router`].
+//! `~/.hive/custom_model_routers/` via [`HiveConfig::save_custom_model_router`].
 
 use itertools::Itertools;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::elements::{
     ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Empty, Expanded, Fill as UiFill, Flex, FormattedTextElement,
     HighlightedHyperlink, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, ScrollbarWidth, Text,
 };
-use warpui::platform::Cursor;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::segmented_control::{
+use hiveui::platform::Cursor;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::segmented_control::{
     LabelConfig, RenderableOptionConfig, SegmentedControl, SegmentedControlEvent,
 };
-use warpui::{
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -38,7 +38,7 @@ use crate::pane_group::focus_state::PaneFocusHandle;
 use crate::pane_group::pane::view;
 use crate::pane_group::{BackingView, PaneConfiguration, PaneEvent};
 #[cfg(feature = "local_fs")]
-use crate::user_config::WarpConfig;
+use crate::user_config::HiveConfig;
 use crate::view_components::FilterableDropdown;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, PrimaryTheme, SecondaryTheme,
@@ -110,7 +110,7 @@ struct PromptRuleRow {
 
 pub struct CustomRouterEditorView {
     existing: Option<CustomModelRouter>,
-    pane_configuration: warpui::ModelHandle<PaneConfiguration>,
+    pane_configuration: hiveui::ModelHandle<PaneConfiguration>,
     focus_handle: Option<PaneFocusHandle>,
     scroll_state: ClippedScrollStateHandle,
 
@@ -374,7 +374,7 @@ impl CustomRouterEditorView {
         view
     }
 
-    pub fn pane_configuration(&self) -> warpui::ModelHandle<PaneConfiguration> {
+    pub fn pane_configuration(&self) -> hiveui::ModelHandle<PaneConfiguration> {
         self.pane_configuration.clone()
     }
 
@@ -538,7 +538,7 @@ impl CustomRouterEditorView {
                 }
             };
             let ep = self.existing.as_ref().and_then(|r| r.source_path.clone());
-            if let Err(e) = WarpConfig::save_custom_model_router(&name, &yaml, ep.as_deref()) {
+            if let Err(e) = HiveConfig::save_custom_model_router(&name, &yaml, ep.as_deref()) {
                 self.save_error = Some(format!("Write error: {e}"));
                 ctx.notify();
                 return;
@@ -831,7 +831,7 @@ impl CustomRouterEditorView {
 
         // Error
         if let Some(msg) = &self.save_error {
-            let err_color = warp_core::ui::theme::Fill::Solid(appearance.theme().ui_error_color());
+            let err_color = hive_core::ui::theme::Fill::Solid(appearance.theme().ui_error_color());
             col.add_child(
                 Container::new(
                     Text::new(msg.clone(), appearance.ui_font_family(), 12.)
@@ -874,7 +874,7 @@ impl View for CustomRouterEditorView {
             ScrollbarWidth::Auto,
             appearance.theme().nonactive_ui_detail().into(),
             appearance.theme().active_ui_detail().into(),
-            warpui::elements::Fill::None,
+            hiveui::elements::Fill::None,
         )
         .finish()
     }
@@ -953,7 +953,7 @@ impl BackingView for CustomRouterEditorView {
             title: HEADER_TEXT.into(),
             title_secondary: None,
             title_style: None,
-            title_clip_config: warpui::text_layout::ClipConfig::start(),
+            title_clip_config: hiveui::text_layout::ClipConfig::start(),
             title_max_width: None,
             left_of_title: None,
             right_of_title: None,
@@ -1039,7 +1039,7 @@ fn repopulate_filterable<F>(
 
 /// Inner helper: fills a [`FilterableDropdown`] with rich model items.
 fn fill_filterable_dropdown<F>(
-    ctx: &mut warpui::ViewContext<FilterableDropdown<CustomRouterEditorAction>>,
+    ctx: &mut hiveui::ViewContext<FilterableDropdown<CustomRouterEditorAction>>,
     dropdown: &mut FilterableDropdown<CustomRouterEditorAction>,
     selected_id: &str,
     make_action: F,
@@ -1228,7 +1228,7 @@ fn rule_icon_button(
     // Inline the builder closure (rather than binding it to a `let`) so the
     // compiler infers the higher-ranked closure lifetime `Hoverable` requires.
     let hoverable = Hoverable::new(mouse_state, move |_| {
-        ConstrainedBox::new(icon.to_warpui_icon(color).finish())
+        ConstrainedBox::new(icon.to_hiveui_icon(color).finish())
             .with_width(RULE_ICON_BUTTON_SIZE)
             .with_height(RULE_ICON_BUTTON_SIZE)
             .finish()

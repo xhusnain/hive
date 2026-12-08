@@ -2,15 +2,15 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use ui_components::tooltip::{Params as TooltipParams, Tooltip as TooltipComponent};
 use ui_components::{Component as _, Options as ComponentOptions};
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill};
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill};
+use hiveui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, Element, Hoverable,
     MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius,
     Stack,
 };
-use warpui::platform::Cursor;
+use hiveui::platform::Cursor;
 
 const COLOR_DOT_SIZE: f32 = 16.;
 
@@ -39,7 +39,7 @@ pub(crate) fn render_color_dot(
 ) -> Hoverable {
     Hoverable::new(mouse_state, move |state| {
         let overlay: Option<Box<dyn Element>> = if is_no_color {
-            Some(Icon::SlashCircle.to_warpui_icon(foreground_color).finish())
+            Some(Icon::SlashCircle.to_hiveui_icon(foreground_color).finish())
         } else {
             None
         };
@@ -80,7 +80,7 @@ fn render_dot_element(
     ring_color: ColorU,
     overlay: Option<Box<dyn Element>>,
 ) -> Box<dyn Element> {
-    let dot = ConstrainedBox::new(Icon::Ellipse.to_warpui_icon(dot_color.into()).finish())
+    let dot = ConstrainedBox::new(Icon::Ellipse.to_hiveui_icon(dot_color.into()).finish())
         .with_width(COLOR_DOT_SIZE)
         .with_height(COLOR_DOT_SIZE)
         .finish();

@@ -8,9 +8,9 @@ use futures::channel::oneshot;
 use futures::future::{AbortHandle, Abortable, Shared};
 use instant::Instant;
 use parking_lot::Mutex;
-use warp_errors::report_if_error;
-use warpui::r#async::executor::Background;
-use warpui::r#async::{BoxFuture, FutureExt as _, Timer};
+use hive_errors::report_if_error;
+use hiveui::r#async::executor::Background;
+use hiveui::r#async::{BoxFuture, FutureExt as _, Timer};
 
 use super::SavePoint;
 
@@ -216,7 +216,7 @@ impl SaveCoordinator {
 }
 
 pub(super) fn final_save_budget() -> Duration {
-    let deadline = std::env::var("WARP_SANDBOX_DEADLINE")
+    let deadline = std::env::var("HIVE_SANDBOX_DEADLINE")
         .ok()
         .and_then(|value| value.parse::<u64>().ok())
         .filter(|seconds| *seconds > 0)

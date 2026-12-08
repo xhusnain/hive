@@ -1,12 +1,12 @@
 use std::path::Path;
 
-use warp_core::ui::appearance::Appearance;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hiveui::elements::{
     Container, CrossAxisAlignment, Flex, MouseStateHandle, ParentElement, Text,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::geometry::vector::Vector2F;
-use warpui::{Element, EventContext};
+use hiveui::fonts::{Properties, Weight};
+use hiveui::geometry::vector::Vector2F;
+use hiveui::{Element, EventContext};
 
 use crate::tab_configs::session_config::SessionType;
 use crate::tab_configs::session_config_rendering;

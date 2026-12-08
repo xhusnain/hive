@@ -9,8 +9,8 @@ use cloud_object_models::{
 use cloud_objects::ids::ServerId;
 use ordered_float::OrderedFloat;
 use regex::Regex;
-use warp_errors::report_error;
-use warp_graphql::billing::{
+use hive_errors::report_error;
+use hive_graphql::billing::{
     AiAutonomyPolicy as GqlAiAutonomyPolicy, AmbientAgentsPolicy as GqlAmbientAgentsPolicy,
     BillingCycleUsageHistory as GqlBillingCycleUsageHistory, BillingMetadata as GqlBillingMetadata,
     BonusGrant as GqlBonusGrant, BonusGrantScope as GqlBonusGrantScope,
@@ -30,16 +30,16 @@ use warp_graphql::billing::{
     UgcDataCollectionPolicy as GqlUgcDataCollectionPolicy,
     UsageBasedPricingPolicy as GqlUsageBasedPricingPolicy,
     UsageVisibilityGranularity as GqlUsageVisibilityGranularity,
-    UsageVisibilityPolicy as GqlUsageVisibilityPolicy, WarpAiPolicy as GqlWarpAiPolicy,
+    UsageVisibilityPolicy as GqlUsageVisibilityPolicy, HiveAiPolicy as GqlHiveAiPolicy,
 };
-use warp_graphql::queries::get_conversation_usage as gql_usage;
-use warp_graphql::queries::get_workspaces_metadata_for_user::User as GqlUser;
-use warp_graphql::subscriptions::get_warp_drive_updates::WarpDriveUpdate;
-use warp_graphql::user::{
+use hive_graphql::queries::get_conversation_usage as gql_usage;
+use hive_graphql::queries::get_workspaces_metadata_for_user::User as GqlUser;
+use hive_graphql::subscriptions::get_hive_drive_updates::HiveDriveUpdate;
+use hive_graphql::user::{
     DiscoverableTeamData as GqlDiscoverableTeamData,
     DiscoverableWorkspaceData as GqlDiscoverableWorkspaceData,
 };
-use warp_graphql::workspace::{
+use hive_graphql::workspace::{
     AddonCreditsSettings as GqlAddonCreditsSettings,
     AdminEnablementSetting as GqlAdminEnablementSetting, AiAutonomyValue as GqlAiAutonomyValue,
     AiPermissionsSettings as GqlAiPermissionsSettings,
@@ -57,7 +57,7 @@ use warp_graphql::workspace::{
     WorkspaceSettings as GqlWorkspaceSettings,
     WriteToPtyAutonomyValue as GqlWriteToPtyAutonomyValue,
 };
-use warp_server_auth::user_uid::UserUid;
+use hive_server_auth::user_uid::UserUid;
 
 use super::team::{
     DiscoverableTeam, DiscoverableWorkspace, MembershipRole, Team, TeamMember, TeamVisibility,
@@ -76,7 +76,7 @@ use super::workspace::{
     TeamSandboxedAgentSettings, TeamSecretRedactionSettings, TeamSettings,
     TelemetryDataCollectionPolicy, TelemetrySettings, Tier, UgcCollectionEnablementSetting,
     UgcCollectionSettings, UgcDataCollectionPolicy, UsageBasedPricingPolicy,
-    UsageVisibilityGranularity, UsageVisibilityPolicy, WarpAiPolicy, Workspace, WorkspaceMember,
+    UsageVisibilityGranularity, UsageVisibilityPolicy, HiveAiPolicy, Workspace, WorkspaceMember,
     WorkspaceMemberUsageInfo, WorkspaceSettings, WorkspaceSizePolicy,
 };
 use crate::ai::blocklist::usage::conversation_usage_view::ConversationUsageInfo;
@@ -125,7 +125,7 @@ impl From<GqlDiscoverableWorkspaceData> for DiscoverableWorkspace {
 /// The server hands workspace admins every team in the workspace so admin
 /// surfaces can manage them, but a team the user is not a member of is not one
 /// they can operate as in the client. Filtering here keeps every consumer of
-/// `Workspace::teams` (team switcher, team spaces, warp drive teams, ...)
+/// `Workspace::teams` (team switcher, team spaces, hive drive teams, ...)
 /// scoped to real memberships.
 ///
 /// Service accounts are never recorded as a human `TeamMember` (that list only tracks
@@ -239,7 +239,7 @@ impl From<GqlTeamVisibility> for TeamVisibility {
                 report_error!(
                     "Invalid TeamVisibility from server; treating as Private",
                     extra: { "value" => %value },
-                    warp_errors::ReportErrorLogMode::OncePerRun
+                    hive_errors::ReportErrorLogMode::OncePerRun
                 );
                 // Fail closed: an unrecognized value must not be treated as Open,
                 // since that would surface the invite-by-link control.
@@ -304,15 +304,15 @@ impl From<GqlInviteLinkDomainRestriction> for InviteLinkDomainRestriction {
     }
 }
 
-impl From<GqlWarpAiPolicy> for WarpAiPolicy {
-    fn from(gql_warp_ai_policy: GqlWarpAiPolicy) -> WarpAiPolicy {
+impl From<GqlHiveAiPolicy> for HiveAiPolicy {
+    fn from(gql_hive_ai_policy: GqlHiveAiPolicy) -> HiveAiPolicy {
         Self {
-            limit: i64::from(gql_warp_ai_policy.limit),
-            is_code_suggestions_toggleable: gql_warp_ai_policy.is_code_suggestions_toggleable,
-            is_prompt_suggestions_toggleable: gql_warp_ai_policy.is_prompt_suggestions_toggleable,
-            is_next_command_enabled: gql_warp_ai_policy.is_next_command_enabled,
-            is_git_operations_ai_enabled: gql_warp_ai_policy.is_git_operations_ai_enabled,
-            is_voice_enabled: gql_warp_ai_policy.is_voice_enabled,
+            limit: i64::from(gql_hive_ai_policy.limit),
+            is_code_suggestions_toggleable: gql_hive_ai_policy.is_code_suggestions_toggleable,
+            is_prompt_suggestions_toggleable: gql_hive_ai_policy.is_prompt_suggestions_toggleable,
+            is_next_command_enabled: gql_hive_ai_policy.is_next_command_enabled,
+            is_git_operations_ai_enabled: gql_hive_ai_policy.is_git_operations_ai_enabled,
+            is_voice_enabled: gql_hive_ai_policy.is_voice_enabled,
         }
     }
 }
@@ -377,7 +377,7 @@ impl From<GqlUgcCollectionEnablementSetting> for UgcCollectionEnablementSetting 
                 report_error!(
                     "Invalid UgcCollectionEnablementSetting. Make sure to update client GraphQL types!",
                     extra: { "value" => %value },
-                    warp_errors::ReportErrorLogMode::OncePerRun
+                    hive_errors::ReportErrorLogMode::OncePerRun
                 );
                 UgcCollectionEnablementSetting::RespectUserSetting
             }
@@ -430,7 +430,7 @@ impl From<GqlAdminEnablementSetting> for AdminEnablementSetting {
                 report_error!(
                     "Invalid AdminEnablementSetting. Make sure to update client GraphQL types!",
                     extra: { "value" => %value },
-                    warp_errors::ReportErrorLogMode::OncePerRun
+                    hive_errors::ReportErrorLogMode::OncePerRun
                 );
                 AdminEnablementSetting::RespectUserSetting
             }
@@ -449,7 +449,7 @@ impl From<GqlHostEnablementSetting> for HostEnablementSetting {
                 report_error!(
                     "Invalid HostEnablementSetting. Make sure to update client GraphQL types!",
                     extra: { "value" => %value },
-                    warp_errors::ReportErrorLogMode::OncePerRun
+                    hive_errors::ReportErrorLogMode::OncePerRun
                 );
                 HostEnablementSetting::RespectUserSetting
             }
@@ -485,7 +485,7 @@ fn compile_remote_session_regex_list(patterns: impl IntoIterator<Item = String>)
                 report_error!(
                     "Invalid regex pattern for remote session detection",
                     extra: { "pattern" => %pattern },
-                    warp_errors::ReportErrorLogMode::OncePerRun
+                    hive_errors::ReportErrorLogMode::OncePerRun
                 );
                 None
             }
@@ -644,7 +644,7 @@ impl From<GqlUsageVisibilityGranularity> for UsageVisibilityGranularity {
                 report_error!(
                     "Invalid UsageVisibilityGranularity. Make sure to update client GraphQL types!",
                     extra: { "value" => %value },
-                    warp_errors::ReportErrorLogMode::OncePerRun
+                    hive_errors::ReportErrorLogMode::OncePerRun
                 );
                 // Fail closed to the most restrictive granularity.
                 UsageVisibilityGranularity::OwnOnly
@@ -716,7 +716,7 @@ impl From<GqlChargeUnit> for ChargeUnit {
                 report_error!(
                     "Invalid ChargeUnit. Make sure to update client GraphQL types!",
                     extra: { "value" => %value },
-                    warp_errors::ReportErrorLogMode::OncePerRun
+                    hive_errors::ReportErrorLogMode::OncePerRun
                 );
                 // Fail closed to the unit every server supports.
                 ChargeUnit::Credits
@@ -731,7 +731,7 @@ impl From<GqlTier> for Tier {
             name: gql_tier.name,
             description: gql_tier.description,
             charge_unit: gql_tier.charge_unit.into(),
-            warp_ai_policy: gql_tier.warp_ai_policy.map(From::from),
+            hive_ai_policy: gql_tier.hive_ai_policy.map(From::from),
             workspace_size_policy: gql_tier.team_size_policy.map(From::from),
             shared_notebooks_policy: gql_tier.shared_notebooks_policy.map(From::from),
             shared_workflows_policy: gql_tier.shared_workflows_policy.map(From::from),
@@ -809,7 +809,7 @@ fn bonus_grant_scope_from_gql(
                 anyhow!(
                     "Team/Workspace-scoped bonus grant fetched without a workspace uid; treating as user scope"
                 ),
-                warp_errors::ReportErrorLogMode::OncePerRun
+                hive_errors::ReportErrorLogMode::OncePerRun
             );
             BonusGrantScope::User
         }
@@ -879,7 +879,7 @@ impl TryFrom<&BillingMetadata> for StripeSubscriptionPlan {
             CustomerType::Prosumer => Ok(StripeSubscriptionPlan::Pro),
             CustomerType::Business => {
                 // Check if this is a legacy Business Plan, or a new Build Business plan based on service agreement type
-                // See: https://github.com/warpdotdev/warp-server/pull/6828#discussion_r2496242091
+                // See: https://github.com/xhusnain/hive-server/pull/6828#discussion_r2496242091
                 match billing_metadata
                     .service_agreements
                     .first()
@@ -917,7 +917,7 @@ fn convert_gql_ai_autonomy_value_to_action_permission(
             report_error!(
                 "Invalid AiAutonomyValue. Make sure to update client GraphQL types!",
                 extra: { "value" => %value },
-                warp_errors::ReportErrorLogMode::OncePerRun
+                hive_errors::ReportErrorLogMode::OncePerRun
             );
             None
         }
@@ -936,7 +936,7 @@ fn convert_gql_write_to_pty_autonomy_value_to_write_to_pty_permission(
             report_error!(
                 "Invalid WriteToPtyAutonomyValue. Make sure to update client GraphQL types!",
                 extra: { "value" => %value },
-                warp_errors::ReportErrorLogMode::OncePerRun
+                hive_errors::ReportErrorLogMode::OncePerRun
             );
             None
         }
@@ -955,7 +955,7 @@ fn convert_gql_computer_use_autonomy_value_to_computer_use_permission(
             report_error!(
                 "Invalid ComputerUseAutonomyValue. Make sure to update client GraphQL types!",
                 extra: { "value" => %value },
-                warp_errors::ReportErrorLogMode::OncePerRun
+                hive_errors::ReportErrorLogMode::OncePerRun
             );
             None
         }
@@ -993,9 +993,9 @@ impl ToPathBufs for Vec<String> {
         self.into_iter().map(PathBuf::from).collect()
     }
 }
-impl From<warp_graphql::workspace::LlmModelHost> for crate::ai::llms::LLMModelHost {
-    fn from(gql_host: warp_graphql::workspace::LlmModelHost) -> Self {
-        use warp_graphql::workspace::LlmModelHost as GqlLlmModelHost;
+impl From<hive_graphql::workspace::LlmModelHost> for crate::ai::llms::LLMModelHost {
+    fn from(gql_host: hive_graphql::workspace::LlmModelHost) -> Self {
+        use hive_graphql::workspace::LlmModelHost as GqlLlmModelHost;
         match gql_host {
             GqlLlmModelHost::DirectApi => Self::DirectApi,
             GqlLlmModelHost::AwsBedrock => Self::AwsBedrock,
@@ -1011,8 +1011,8 @@ impl From<warp_graphql::workspace::LlmModelHost> for crate::ai::llms::LLMModelHo
     }
 }
 
-impl From<warp_graphql::workspace::LlmHostSettings> for super::workspace::LlmHostSettings {
-    fn from(gql_settings: warp_graphql::workspace::LlmHostSettings) -> Self {
+impl From<hive_graphql::workspace::LlmHostSettings> for super::workspace::LlmHostSettings {
+    fn from(gql_settings: hive_graphql::workspace::LlmHostSettings) -> Self {
         Self {
             enabled: gql_settings.enabled,
             enablement_setting: gql_settings
@@ -1025,8 +1025,8 @@ impl From<warp_graphql::workspace::LlmHostSettings> for super::workspace::LlmHos
     }
 }
 
-impl From<warp_graphql::workspace::LlmSettings> for LlmSettings {
-    fn from(gql_settings: warp_graphql::workspace::LlmSettings) -> Self {
+impl From<hive_graphql::workspace::LlmSettings> for LlmSettings {
+    fn from(gql_settings: hive_graphql::workspace::LlmSettings) -> Self {
         let mut host_configs = std::collections::HashMap::new();
         for entry in gql_settings.host_configs {
             let host: crate::ai::llms::LLMModelHost = entry.host.into();
@@ -1163,10 +1163,10 @@ impl From<GqlWorkspaceSettings> for WorkspaceSettings {
                         .map(|denylist| denylist.to_predicates()),
                 }
             }),
-            enable_warp_attribution: gql_workspace_settings
+            enable_hive_attribution: gql_workspace_settings
                 .ambient_agent_settings
                 .as_ref()
-                .map(|s| s.enable_warp_attribution.clone().into())
+                .map(|s| s.enable_hive_attribution.clone().into())
                 .unwrap_or_default(),
             default_host_slug: gql_workspace_settings
                 .ambient_agent_settings
@@ -1189,7 +1189,7 @@ fn split_string_list(info: GqlStringListSettingInfo) -> SplitListSetting<String>
 impl From<GqlTeamSettings> for TeamSettings {
     fn from(gql_team_settings: GqlTeamSettings) -> TeamSettings {
         let map_regexes =
-            |regexes: Vec<warp_graphql::workspace::SecretRedactionRegex>| -> Vec<EnterpriseSecretRegex> {
+            |regexes: Vec<hive_graphql::workspace::SecretRedactionRegex>| -> Vec<EnterpriseSecretRegex> {
                 regexes
                     .into_iter()
                     .map(|gql_regex| EnterpriseSecretRegex {
@@ -1365,10 +1365,10 @@ impl From<GqlTeamSettings> for TeamSettings {
                     }),
             },
             addon_credits_settings: gql_team_settings.addon_credits_settings.into(),
-            enable_warp_attribution: gql_team_settings
+            enable_hive_attribution: gql_team_settings
                 .ambient_agent_settings
                 .as_ref()
-                .map(|s| s.enable_warp_attribution.clone().into())
+                .map(|s| s.enable_hive_attribution.clone().into())
                 .unwrap_or_default(),
             default_host_slug: gql_team_settings
                 .ambient_agent_settings
@@ -1578,14 +1578,14 @@ pub fn workspaces_metadata_response_from_gql(
 #[path = "gql_convert_tests.rs"]
 mod tests;
 
-pub fn object_update_message_from_gql(value: WarpDriveUpdate) -> Result<ObjectUpdateMessage> {
+pub fn object_update_message_from_gql(value: HiveDriveUpdate) -> Result<ObjectUpdateMessage> {
     match value {
-        WarpDriveUpdate::ObjectActionOccurred(message) => {
+        HiveDriveUpdate::ObjectActionOccurred(message) => {
             Ok(ObjectUpdateMessage::ObjectActionOccurred {
                 history: object_action_history_from_gql(message.history)?,
             })
         }
-        WarpDriveUpdate::ObjectContentUpdated(message) => {
+        HiveDriveUpdate::ObjectContentUpdated(message) => {
             let server_object = message.object.try_into()?;
             let last_editor = message.last_editor.map(|e| e.into());
             Ok(ObjectUpdateMessage::ObjectContentChanged {
@@ -1593,15 +1593,15 @@ pub fn object_update_message_from_gql(value: WarpDriveUpdate) -> Result<ObjectUp
                 last_editor,
             })
         }
-        WarpDriveUpdate::ObjectDeleted(message) => Ok(ObjectUpdateMessage::ObjectDeleted {
+        HiveDriveUpdate::ObjectDeleted(message) => Ok(ObjectUpdateMessage::ObjectDeleted {
             object_uid: ServerId::from_string_lossy(message.object_uid.inner()),
         }),
-        WarpDriveUpdate::ObjectMetadataUpdated(message) => {
+        HiveDriveUpdate::ObjectMetadataUpdated(message) => {
             Ok(ObjectUpdateMessage::ObjectMetadataChanged {
                 metadata: message.metadata.try_into()?,
             })
         }
-        WarpDriveUpdate::ObjectPermissionsUpdated(message) => {
+        HiveDriveUpdate::ObjectPermissionsUpdated(message) => {
             Ok(ObjectUpdateMessage::ObjectPermissionsChangedV2 {
                 object_uid: ServerId::from_string_lossy(message.object_uid.inner()),
                 user_profiles: message
@@ -1613,16 +1613,16 @@ pub fn object_update_message_from_gql(value: WarpDriveUpdate) -> Result<ObjectUp
                 permissions: message.permissions.try_into()?,
             })
         }
-        WarpDriveUpdate::TeamMembershipsChanged(_) => {
+        HiveDriveUpdate::TeamMembershipsChanged(_) => {
             Ok(ObjectUpdateMessage::TeamMembershipsChanged)
         }
-        WarpDriveUpdate::AmbientTaskUpdated(message) => {
+        HiveDriveUpdate::AmbientTaskUpdated(message) => {
             Ok(ObjectUpdateMessage::AmbientTaskUpdated {
                 task_id: message.task_id.inner().to_string(),
                 timestamp: message.task_updated_ts.utc(),
             })
         }
-        WarpDriveUpdate::Unknown => bail!("Unexpected WarpDriveUpdate variant"),
+        HiveDriveUpdate::Unknown => bail!("Unexpected HiveDriveUpdate variant"),
     }
 }
 

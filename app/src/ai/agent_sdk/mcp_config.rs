@@ -1,8 +1,8 @@
 use anyhow::Context as _;
 use cloud_object_models::TemplatableMCPServer;
 use serde_json::{Map, Value};
-use warp_cli::mcp::MCPSpec;
-use warp_features::FeatureFlag;
+use hive_cli::mcp::MCPSpec;
+use hive_features::FeatureFlag;
 
 /// Build the `mcp_servers` map to send to the public ambient-agent API.
 ///
@@ -10,7 +10,7 @@ use warp_features::FeatureFlag;
 /// If user input includes wrapper shapes like `{ "mcpServers": { ... } }`, we unpack them.
 ///
 /// Notes:
-/// - UUID specs are coerced into `{"<uuid>": {"warp_id": "<uuid>"}}`.
+/// - UUID specs are coerced into `{"<uuid>": {"hive_id": "<uuid>"}}`.
 /// - We do light validation to catch obvious config errors before sending the request.
 pub(super) fn build_mcp_servers_from_specs(
     specs: &[MCPSpec],
@@ -31,7 +31,7 @@ pub(super) fn build_mcp_servers_from_specs(
                     name.clone(),
                     Value::Object({
                         let mut obj = Map::new();
-                        obj.insert("warp_id".to_string(), Value::String(name));
+                        obj.insert("hive_id".to_string(), Value::String(name));
                         obj
                     }),
                 )?;
@@ -42,7 +42,7 @@ pub(super) fn build_mcp_servers_from_specs(
                     id.clone(),
                     Value::Object({
                         let mut obj = Map::new();
-                        obj.insert("warp_id".to_string(), Value::String(id.clone()));
+                        obj.insert("hive_id".to_string(), Value::String(id.clone()));
                         obj
                     }),
                 )?;
@@ -136,32 +136,32 @@ fn validate_server_config(server_name: &str, config: &Value) -> anyhow::Result<(
         anyhow::anyhow!("MCP server '{server_name}' config must be a JSON object")
     })?;
 
-    let has_warp_id = obj.contains_key("warp_id");
+    let has_hive_id = obj.contains_key("hive_id");
     let has_command = obj.contains_key("command");
     let has_url = obj.contains_key("url");
 
-    let kind_count = usize::from(has_warp_id) + usize::from(has_command) + usize::from(has_url);
+    let kind_count = usize::from(has_hive_id) + usize::from(has_command) + usize::from(has_url);
     if kind_count != 1 {
         anyhow::bail!(
-            "MCP server '{server_name}' must have exactly one of: 'warp_id', 'command', or 'url'"
+            "MCP server '{server_name}' must have exactly one of: 'hive_id', 'command', or 'url'"
         );
     }
 
-    if has_warp_id {
-        let warp_id = obj.get("warp_id").and_then(Value::as_str).ok_or_else(|| {
-            anyhow::anyhow!("MCP server '{server_name}' field 'warp_id' must be a string")
+    if has_hive_id {
+        let hive_id = obj.get("hive_id").and_then(Value::as_str).ok_or_else(|| {
+            anyhow::anyhow!("MCP server '{server_name}' field 'hive_id' must be a string")
         })?;
 
-        // A warp_id is either a managed MCP server UUID or, behind
+        // A hive_id is either a managed MCP server UUID or, behind
         // `FeatureFlag::WellKnownMcpIds`, a well-known id (e.g. "linear").
         // The server owns the set of recognized ids, so the client only
         // requires a non-empty value.
         if !FeatureFlag::WellKnownMcpIds.is_enabled() {
-            uuid::Uuid::parse_str(warp_id).with_context(|| {
-                format!("MCP server '{server_name}' field 'warp_id' must be a UUID")
+            uuid::Uuid::parse_str(hive_id).with_context(|| {
+                format!("MCP server '{server_name}' field 'hive_id' must be a UUID")
             })?;
-        } else if warp_id.trim().is_empty() {
-            anyhow::bail!("MCP server '{server_name}' field 'warp_id' must be non-empty");
+        } else if hive_id.trim().is_empty() {
+            anyhow::bail!("MCP server '{server_name}' field 'hive_id' must be non-empty");
         }
     }
 

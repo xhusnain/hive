@@ -15,30 +15,30 @@ use regex::Regex;
 use string_offset::CharOffset;
 use url::Url;
 use vec1::{Vec1, vec1};
-use warp_core::r#async::debounce;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_editor::content::buffer::{
+use hive_core::r#async::debounce;
+use hive_core::semantic_selection::SemanticSelection;
+use hive_editor::content::buffer::{
     AutoScrollBehavior, Buffer, BufferEditAction, BufferEvent, BufferSelectAction, EditOrigin,
     SelectionOffsets, ShouldAutoscroll,
 };
-use warp_editor::content::selection_model::BufferSelectionModel;
-use warp_editor::content::text::{
+use hive_editor::content::selection_model::BufferSelectionModel;
+use hive_editor::content::text::{
     BlockHeaderSize, BlockType, BufferBlockItem, BufferBlockStyle, BufferTextStyle, CodeBlockType,
     IndentBehavior, IndentUnit, TextStyles, TextStylesWithMetadata,
 };
-use warp_editor::model::{BufferUpdateWrapper, CoreEditorModel, RichTextEditorModel};
-use warp_editor::render::model::{
+use hive_editor::model::{BufferUpdateWrapper, CoreEditorModel, RichTextEditorModel};
+use hive_editor::render::model::{
     AutoScrollMode, BlockItem, RenderEvent, RenderState, RichTextStyles, StyleUpdateAction,
 };
-use warp_editor::search::Searcher;
-use warp_editor::selection::{SelectionMode, SelectionModel, TextDirection, TextUnit};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_terminal::shell::ShellLaunchData;
-use warpui::accessibility::{AccessibilityContent, ActionAccessibilityContent, WarpA11yRole};
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::ListIndentLevel;
-use warpui::{
+use hive_editor::search::Searcher;
+use hive_editor::selection::{SelectionMode, SelectionModel, TextDirection, TextUnit};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_terminal::shell::ShellLaunchData;
+use hiveui::accessibility::{AccessibilityContent, ActionAccessibilityContent, HiveA11yRole};
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::ListIndentLevel;
+use hiveui::{
     AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity, WindowId,
 };
 
@@ -1435,7 +1435,7 @@ impl NotebooksEditorModel {
         if let Some(command) = child_model.executable_command(ctx) {
             ctx.emit_a11y_content(AccessibilityContent::new_without_help(
                 format!("Selected workflow: {command}"),
-                WarpA11yRole::TextareaRole,
+                HiveA11yRole::TextareaRole,
             ));
         }
 
@@ -1799,7 +1799,7 @@ impl NotebooksEditorModel {
         let text = format!("{style:?} {action}");
         ActionAccessibilityContent::Custom(AccessibilityContent::new_without_help(
             text,
-            WarpA11yRole::UserAction,
+            HiveA11yRole::UserAction,
         ))
     }
 

@@ -17,9 +17,9 @@ use std::sync::Arc;
 use ai_types::AIConversationId;
 use chrono::Duration;
 use parking_lot::FairMutex;
-use warp_terminal::event_listener::ChannelEventListener;
-use warpui::r#async::executor::Background;
-use warpui::{App, AppContext, EntityId, ModelHandle, SingletonEntity};
+use hive_terminal::event_listener::ChannelEventListener;
+use hiveui::r#async::executor::Background;
+use hiveui::{App, AppContext, EntityId, ModelHandle, SingletonEntity};
 
 use super::*;
 use crate::ai::blocklist::BlocklistAIContextModel;

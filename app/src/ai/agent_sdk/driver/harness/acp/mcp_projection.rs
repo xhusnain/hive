@@ -9,7 +9,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 use uuid::Uuid;
-use warp_multi_agent_api::McpServerIdentity;
+use hive_multi_agent_api::McpServerIdentity;
 
 use super::super::ResolvedMCPServers;
 use super::protocol::{ToolCallFields, ToolKind};
@@ -23,17 +23,17 @@ pub(super) struct KnownMcpServer {
     /// The installation id the native conversation records as `CallMCPTool.server_id`.
     pub installation_id: Uuid,
     /// The managed MCP server uid or well-known integration id the server was resolved from.
-    pub warp_id: Option<String>,
+    pub hive_id: Option<String>,
 }
 
 impl KnownMcpServer {
-    /// The identity warp-server would stamp on a call to this server. No server request sees
-    /// these calls, so the display name warp-server would otherwise fill in is set here.
+    /// The identity hive-server would stamp on a call to this server. No server request sees
+    /// these calls, so the display name hive-server would otherwise fill in is set here.
     pub fn identity(&self) -> McpServerIdentity {
         McpServerIdentity {
             display_name: self.name.clone(),
             ..self
-                .warp_id
+                .hive_id
                 .as_deref()
                 .and_then(mcp_server_identity)
                 .unwrap_or_default()
@@ -96,7 +96,7 @@ impl KnownMcpServers {
                         .get(name)
                         .copied()
                         .unwrap_or_default(),
-                    warp_id: resolved.warp_ids.get(name).cloned(),
+                    hive_id: resolved.hive_ids.get(name).cloned(),
                 })
                 .collect(),
         )

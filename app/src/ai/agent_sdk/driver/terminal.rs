@@ -17,19 +17,19 @@ use secret_redaction::redact_secrets;
 use session_sharing_protocol::common::{Role, SessionId};
 use session_sharing_protocol::sharer::SessionRetentionReason;
 use uuid::Uuid;
-use warp_cli::share::{ShareAccessLevel, ShareRequest, ShareSubject};
-use warp_completer::completer::CommandOutput;
-use warp_core::command::ExitCode;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockId;
-use warp_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
-use warp_terminal::model::index::Point;
-use warp_terminal::model::secrets::RespectObfuscatedSecrets;
-use warp_terminal::shell::{ShellLaunchData, ShellType};
-use warp_util::path::ShellFamily;
-use warpui::r#async::FutureExt;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity as _, ViewHandle};
+use hive_cli::share::{ShareAccessLevel, ShareRequest, ShareSubject};
+use hive_completer::completer::CommandOutput;
+use hive_core::command::ExitCode;
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockId;
+use hive_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
+use hive_terminal::model::index::Point;
+use hive_terminal::model::secrets::RespectObfuscatedSecrets;
+use hive_terminal::shell::{ShellLaunchData, ShellType};
+use hive_util::path::ShellFamily;
+use hiveui::r#async::FutureExt;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity as _, ViewHandle};
 
 use super::AgentDriverError;
 use crate::ai::attachment_utils::attachments_download_dir;
@@ -115,7 +115,7 @@ const TERMINAL_SESSION_SHARE_DELAY: Duration = Duration::from_secs(20);
 
 /// Whether to wait for a requested share, which is skipped when the server runs behind ngrok.
 fn sharing_expected(should_share: bool) -> bool {
-    should_share && !warp_core::channel::ChannelState::server_root_url().contains("ngrok")
+    should_share && !hive_core::channel::ChannelState::server_root_url().contains("ngrok")
 }
 
 /// Options for creating the terminal view before constructing a [`TerminalDriver`].
@@ -466,7 +466,7 @@ impl TerminalDriver {
     pub fn with_terminal_view(
         &self,
         ctx: &mut ModelContext<Self>,
-        f: impl FnOnce(&mut TerminalView, &mut warpui::ViewContext<TerminalView>),
+        f: impl FnOnce(&mut TerminalView, &mut hiveui::ViewContext<TerminalView>),
     ) {
         self.terminal_view.update(ctx, f);
     }

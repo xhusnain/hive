@@ -11,7 +11,7 @@ use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
 use futures::channel::oneshot;
-use http_client::is_warp_server_origin;
+use http_client::is_hive_server_origin;
 use mcp::oauth::{
     self, AuthContext, CallbackResult, FILE_BASED_MCP_CREDENTIALS_KEY,
     FileBasedPersistedCredentialsMap, OAuthCallbackMode, PersistedCredentials,
@@ -24,15 +24,15 @@ use parking_lot::Mutex;
 use simple_logger::manager::LogManager;
 use url::Url;
 use uuid::Uuid;
-use warp_core::channel::ChannelState;
-use warp_core::execution_mode::AppExecutionMode;
-use warp_core::{safe_error, send_telemetry_from_ctx};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_client::auth::AuthEvent;
-use warpui::windowing::WindowManager;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_core::channel::ChannelState;
+use hive_core::execution_mode::AppExecutionMode;
+use hive_core::{safe_error, send_telemetry_from_ctx};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_client::auth::AuthEvent;
+use hiveui::windowing::WindowManager;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use super::{
     MCPServerState, SpawnedServerInfo, TemplatableMCPServerInfo, TemplatableMCPServerManager,
@@ -102,7 +102,7 @@ enum LegacyToTemplatableMCPConversionError {
     InstallationFailed,
 }
 
-/// An MCP server integration that Warp ships with bundled skills for.
+/// An MCP server integration that Hive ships with bundled skills for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum McpIntegration {
     Figma,
@@ -190,7 +190,7 @@ impl TemplatableMCPServerManager {
             anyhow::bail!("No spawned server found for uuid={server_uuid}");
         };
 
-        warpui::r#async::block_on(server_info.oauth_result_tx.send(result)).map_err(|_| {
+        hiveui::r#async::block_on(server_info.oauth_result_tx.send(result)).map_err(|_| {
             anyhow::anyhow!(
                 "Failed to send OAuth result to server {server_uuid} - receiver dropped"
             )
@@ -268,7 +268,7 @@ impl TemplatableMCPServerManager {
             report_error!(
                 "No template UUID found for installation UUID",
                 extra: { "installation_uuid" => %installation_uuid },
-                warp_errors::ReportErrorLogMode::OncePerRun
+                hive_errors::ReportErrorLogMode::OncePerRun
             );
         }
     }
@@ -387,7 +387,7 @@ impl TemplatableMCPServerManager {
             _ => {}
         });
 
-        // Built-in Warp-hosted MCP servers follow the user's auth lifecycle:
+        // Built-in Hive-hosted MCP servers follow the user's auth lifecycle:
         // attach after login, re-attach with fresh credentials when the
         // access token rotates, and detach on logout. Skipped in tests, which
         // construct the manager without the auth singletons.
@@ -475,7 +475,7 @@ impl TemplatableMCPServerManager {
             }
         }
 
-        // Attach built-in Warp-hosted servers for already-logged-in users
+        // Attach built-in Hive-hosted servers for already-logged-in users
         // (fresh logins are handled by the AuthManager subscription above).
         if !cfg!(test) {
             me.sync_builtin_servers(false, ctx);
@@ -816,7 +816,7 @@ impl TemplatableMCPServerManager {
         self.spawn_ephemeral_server(installation, ctx);
     }
 
-    /// Reconciles built-in Warp-hosted MCP servers (currently the Factory
+    /// Reconciles built-in Hive-hosted MCP servers (currently the Factory
     /// MCP) with the feature-flag and auth state: spawns the server when it
     /// should be running and isn't, and shuts it down when it shouldn't be.
     /// Safe to call repeatedly.
@@ -1027,10 +1027,10 @@ impl TemplatableMCPServerManager {
 
             // For file-based MCP installations without an explicit `working_directory`,
             // default the spawn cwd to the directory the config was discovered in
-            // (repo root for project-scoped configs, ~/.warp/ or ~ for globals). This
+            // (repo root for project-scoped configs, ~/.hive/ or ~ for globals). This
             // matches user expectations for repo-relative commands in `.mcp.json`.
             // Cloud-templated installations (lookup returns None) are unaffected and
-            // continue to inherit Warp's process cwd.
+            // continue to inherit Hive's process cwd.
             if cli_server.cwd_parameter.is_none()
                 && let Some(spawn_root) =
                     FileBasedMCPManager::as_ref(ctx).spawn_root_for_installation(installation_uuid)
@@ -1189,7 +1189,7 @@ impl TemplatableMCPServerManager {
         let should_persist = mode.should_persist_running_state_to_sqlite();
         let should_send_telemetry = mode.should_send_telemetry();
 
-        let refreshable_headers = with_warp_server_iap_headers(
+        let refreshable_headers = with_hive_server_iap_headers(
             self.refreshable_headers.get(&installation_uuid).cloned(),
             &server.transport_type,
             ctx,
@@ -1200,7 +1200,7 @@ impl TemplatableMCPServerManager {
                 server_name,
                 description,
                 installation_uuid,
-                installation.warp_id().map(str::to_owned),
+                installation.hive_id().map(str::to_owned),
                 server.transport_type.clone(),
                 logger.clone(),
                 auth_context,
@@ -2065,10 +2065,10 @@ impl TemplatableMCPServerManager {
     }
 }
 
-/// Adds the Warp client's IAP headers, read on every request, to an HTTP connection to
-/// warp-server: staging IAP routing rejects warp-server requests without them. Other servers, and
+/// Adds the Hive client's IAP headers, read on every request, to an HTTP connection to
+/// hive-server: staging IAP routing rejects hive-server requests without them. Other servers, and
 /// builds without IAP, get `refreshable_headers` back unchanged.
-fn with_warp_server_iap_headers(
+fn with_hive_server_iap_headers(
     refreshable_headers: Option<RefreshableHeaders>,
     transport_type: &TransportType,
     ctx: &AppContext,
@@ -2076,8 +2076,8 @@ fn with_warp_server_iap_headers(
     let TransportType::ServerSentEvents(server) = transport_type else {
         return refreshable_headers;
     };
-    let is_warp_server = Url::parse(&server.url).is_ok_and(|url| is_warp_server_origin(&url));
-    if !is_warp_server
+    let is_hive_server = Url::parse(&server.url).is_ok_and(|url| is_hive_server_origin(&url));
+    if !is_hive_server
         || ChannelState::iap_config().is_none()
         || !ctx.has_singleton_model::<ServerApiProvider>()
     {

@@ -31,12 +31,12 @@ use cloud_objects::ids::{
 };
 use futures_lite::future;
 use settings::{RespectUserSyncSetting, SyncToCloud};
-use warp_features::FeatureFlag;
-use warp_graphql::object_permissions::AccessLevel;
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::user::TEST_USER_UID;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, ModelHandle, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_graphql::object_permissions::AccessLevel;
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::user::TEST_USER_UID;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, ModelHandle, SingletonEntity};
 
 use super::{GetCloudObjectResponse, InitialLoadResponse, UpdateManager};
 use crate::ASSETS;
@@ -313,7 +313,7 @@ fn mock_server_folder(id: FolderId, owner: Owner, metadata: ServerMetadata) -> S
         CloudFolderModel {
             name: format!("f{id}"),
             is_open: false,
-            is_warp_pack: false,
+            is_hive_pack: false,
         },
         metadata,
         mock_server_permissions(owner),
@@ -1656,7 +1656,7 @@ fn test_sync_state_after_creation_failure_item_not_in_sync_queue() {
             .await;
 
         // await long enough that all the sync queue retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         // because there aren't any items in the sync queue left for this object,
         // it should be marked as errored
@@ -1748,7 +1748,7 @@ fn test_sync_state_after_update_failure_item_in_sync_queue() {
             .await;
 
         // await long enough that all the sync queue retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         // because notebook updates are dependent on one another, all should have registered
         // as failed and there should be no updates left in the sync queue.
@@ -2338,7 +2338,7 @@ fn test_pending_metadata_update_with_rtc() {
             is_welcome_object: false,
             creator_uid: None,
             last_editor_uid: None,
-            current_editor_uid: Some("ian@warp.dev".to_string()),
+            current_editor_uid: Some("ian@hive.dev".to_string()),
         };
         let notebook: ServerNotebook =
             mock_server_notebook(notebook_id, Owner::mock_current_user(), metadata);
@@ -2474,7 +2474,7 @@ fn test_metadata_update_with_rtc_no_pending() {
             is_welcome_object: false,
             creator_uid: None,
             last_editor_uid: None,
-            current_editor_uid: Some("ian@warp.dev".to_string()),
+            current_editor_uid: Some("ian@hive.dev".to_string()),
         };
 
         let mocked_metadata_update_message = ObjectUpdateMessage::ObjectMetadataChanged {
@@ -2570,7 +2570,7 @@ fn test_metadata_after_trash_item_failure() {
             .await;
 
         // await long enough that all the trash object retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         assert_trashed_status_for_object(&mut app, &sync_id.uid(), false);
         assert_pending_status_for_object(&mut app, &sync_id.uid(), false);
@@ -2652,7 +2652,7 @@ fn test_pending_metadata_update_with_polling() {
             is_welcome_object: false,
             creator_uid: None,
             last_editor_uid: None,
-            current_editor_uid: Some("ian@warp.dev".to_string()),
+            current_editor_uid: Some("ian@hive.dev".to_string()),
         };
 
         // Add a generic object just for kicks and make sure it gets upserted
@@ -2793,7 +2793,7 @@ fn test_metadata_update_with_polling_no_pending() {
             is_welcome_object: false,
             creator_uid: None,
             last_editor_uid: None,
-            current_editor_uid: Some("ian@warp.dev".to_string()),
+            current_editor_uid: Some("ian@hive.dev".to_string()),
         };
         let mocked_response = InitialLoadResponse {
             updated_notebooks: vec![ServerNotebook::new(
@@ -5759,7 +5759,7 @@ fn test_move_object_personal_to_team_failure() {
             .await;
 
         // await long enough that all the move object retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         assert_pending_online_only_change_for_object(&mut app, &sync_id.uid(), false);
 
@@ -6094,7 +6094,7 @@ fn test_move_workflow_with_enums_personal_to_team_failure() {
             .await;
 
         // await long enough that all the move object retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         // The workflow and enum should remain in the personal space
         assert_pending_online_only_change_for_object(&mut app, &workflow_sync_id.uid(), false);
@@ -6339,7 +6339,7 @@ fn test_move_object_root_to_folder_failure() {
             .await;
 
         // await long enough that all the move object retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         assert_pending_online_only_change_for_object(&mut app, &sync_id.uid(), false);
 
@@ -6531,7 +6531,7 @@ fn test_move_object_folder_to_root_failure() {
             .await;
 
         // await long enough that all the move object retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         assert_pending_online_only_change_for_object(&mut app, &sync_id.uid(), false);
 
@@ -6727,7 +6727,7 @@ fn test_move_object_folder_to_folder_failure() {
             .await;
 
         // await long enough that all the move object retries are exhausted
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         assert_pending_online_only_change_for_object(&mut app, &sync_id.uid(), false);
 
@@ -7159,7 +7159,7 @@ fn test_permissions_update_grants_access() {
         let other_guests = vec![UserProfileWithUID {
             firebase_uid: guest_user_id,
             display_name: Some("Hive User".to_string()),
-            email: "user@warp.dev".to_string(),
+            email: "user@hive.dev".to_string(),
             photo_url: String::new(),
         }];
 
@@ -7370,7 +7370,7 @@ fn test_add_guest_success() {
                     profiles: vec![UserProfileWithUID {
                         firebase_uid: UserUid::new("guest"),
                         display_name: Some("Guest User".to_string()),
-                        email: "guest@warp.dev".to_string(),
+                        email: "guest@hive.dev".to_string(),
                         photo_url: "http://example.com".to_string(),
                     }],
                 })
@@ -7384,7 +7384,7 @@ fn test_add_guest_success() {
             .update(&mut app, |update_manager, ctx| {
                 update_manager.add_object_guests(
                     server_id,
-                    vec!["guest@warp.dev".to_string()],
+                    vec!["guest@hive.dev".to_string()],
                     AccessLevel::Editor,
                     ctx,
                 );
@@ -7473,7 +7473,7 @@ fn test_add_guest_failure() {
             .update(&mut app, |update_manager, ctx| {
                 update_manager.add_object_guests(
                     server_id,
-                    vec!["guest@warp.dev".to_string()],
+                    vec!["guest@hive.dev".to_string()],
                     AccessLevel::Editor,
                     ctx,
                 );
@@ -7492,7 +7492,7 @@ fn test_add_guest_failure() {
                 ctx.await_spawned_future(update_manager.spawned_futures[0])
             })
             .await;
-        warpui::r#async::Timer::after(Duration::from_secs(10)).await;
+        hiveui::r#async::Timer::after(Duration::from_secs(10)).await;
 
         assert_pending_online_only_change_for_object(&mut app, &uid, false);
 

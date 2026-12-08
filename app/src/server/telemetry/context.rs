@@ -5,10 +5,10 @@ use std::sync::OnceLock;
 
 use serde::Serialize;
 use serde_json::{Value, json};
-use warp_core::operating_system_info::OperatingSystemInfo;
-use warp_errors::report_error;
+use hive_core::operating_system_info::OperatingSystemInfo;
+use hive_errors::report_error;
 #[cfg(target_family = "wasm")]
-use warpui::platform::wasm;
+use hiveui::platform::wasm;
 
 use super::rudder_message::Message as RudderMessage;
 

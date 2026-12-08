@@ -1,13 +1,13 @@
 //! Permission checks for local control.
 use ::local_control::{ActionKind, ControlError, ErrorCode, PROTOCOL_VERSION};
-use warp_features::FeatureFlag;
-use warpui::{ModelContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{ModelContext, SingletonEntity};
 
 use crate::local_control::LocalControlBridge;
 use crate::settings::LocalControlSettings;
 
-pub(super) fn warp_control_cli_enabled() -> bool {
-    FeatureFlag::WarpControlCli.is_enabled()
+pub(super) fn hive_control_cli_enabled() -> bool {
+    FeatureFlag::HiveControlCli.is_enabled()
 }
 
 pub(super) fn ensure_protocol_version(protocol_version: u32) -> Result<(), ControlError> {
@@ -21,7 +21,7 @@ pub(super) fn ensure_protocol_version(protocol_version: u32) -> Result<(), Contr
 }
 
 pub(super) fn ensure_feature_enabled() -> Result<(), ControlError> {
-    if warp_control_cli_enabled() {
+    if hive_control_cli_enabled() {
         return Ok(());
     }
     Err(ControlError::new(

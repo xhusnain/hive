@@ -1,5 +1,5 @@
 use ai_types::AIConversationId;
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::{exchanges_for_blocklist, should_show_task_in_blocklist};
 use crate::ai::agent::MessageId;
@@ -35,15 +35,15 @@ fn create_restored_conversation(
 }
 
 #[test]
-fn test_should_show_task_in_blocklist_hides_warp_docs_subagent_task() {
+fn test_should_show_task_in_blocklist_hides_hive_docs_subagent_task() {
     let conversation = create_restored_conversation(
-        api::message::tool_call::subagent::Metadata::WarpDocumentationSearch(()),
+        api::message::tool_call::subagent::Metadata::HiveDocumentationSearch(()),
     );
 
     let subtask = conversation
         .all_tasks()
-        .find(|task| task.is_warp_documentation_search_subagent())
-        .expect("warp docs subagent task should exist");
+        .find(|task| task.is_hive_documentation_search_subagent())
+        .expect("hive docs subagent task should exist");
 
     assert!(!should_show_task_in_blocklist(subtask));
 }
@@ -63,9 +63,9 @@ fn test_should_show_task_in_blocklist_hides_conversation_search_subagent_task() 
 }
 
 #[test]
-fn test_exchanges_for_blocklist_excludes_warp_docs_subagent_exchanges() {
+fn test_exchanges_for_blocklist_excludes_hive_docs_subagent_exchanges() {
     let conversation = create_restored_conversation(
-        api::message::tool_call::subagent::Metadata::WarpDocumentationSearch(()),
+        api::message::tool_call::subagent::Metadata::HiveDocumentationSearch(()),
     );
 
     let exchanges = exchanges_for_blocklist(&conversation);

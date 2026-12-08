@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ai::agent::action::AIAgentActionType;
 use ai_types::{AIAgentActionId, TaskId};
-use warpui::{App, EntityId};
+use hiveui::{App, EntityId};
 
 use super::{
     AnyActionExecution, CLIENT_WATCHDOG_SAFETY_MARGIN, DEFAULT_ORCHESTRATED_IDLE_TIMEOUT_SECONDS,

@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use chrono::Utc;
 use uuid::Uuid;
-use warp_harness_usage::extract_claude;
+use hive_harness_usage::extract_claude;
 
 use super::claude_transcript::read_envelope_with_diagnostics;
 use super::transcript_persistence::{CapturedTranscript, needs_capture_retry};

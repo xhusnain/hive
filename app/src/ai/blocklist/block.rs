@@ -57,37 +57,37 @@ use rustc_hash::FxHashSet;
 use serde::Serialize;
 use settings::Setting as _;
 use string_offset::StringRange;
-use warp_core::channel::ChannelState;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::content::buffer::InitialBufferState;
+use hive_core::channel::ChannelState;
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::content::buffer::InitialBufferState;
 #[cfg(feature = "local_fs")]
-use warp_editor::content::edit::resolve_asset_source_relative_to_directory;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warp_terminal::model::BlockId;
-use warp_terminal::shell::ShellLaunchData;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::path::ShellFamily;
-use warpui::assets::asset_cache::{AssetCache, AssetSource};
-use warpui::r#async::{SpawnedFutureHandle, Timer};
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hive_editor::content::edit::resolve_asset_source_relative_to_directory;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hive_terminal::model::BlockId;
+use hive_terminal::shell::ShellLaunchData;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::path::ShellFamily;
+use hiveui::assets::asset_cache::{AssetCache, AssetSource};
+use hiveui::r#async::{SpawnedFutureHandle, Timer};
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     ClippedScrollStateHandle, MainAxisAlignment, MainAxisSize, MouseStateHandle, SelectionBound,
     SelectionHandle, TableStateHandle, get_rich_content_position_id,
 };
-use warpui::image_cache::ImageType;
-use warpui::keymap::FixedBinding;
-use warpui::text::SelectionType;
-use warpui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use warpui::ui_components::components::{UiComponent, UiComponentStyles};
-use warpui::ui_components::radio_buttons::RadioButtonStateHandle;
-use warpui::{
+use hiveui::image_cache::ImageType;
+use hiveui::keymap::FixedBinding;
+use hiveui::text::SelectionType;
+use hiveui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
+use hiveui::ui_components::radio_buttons::RadioButtonStateHandle;
+use hiveui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle, WindowId,
 };
@@ -316,7 +316,7 @@ fn user_avatar_info_for_ai_block(
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings([
         FixedBinding::new(
@@ -948,7 +948,7 @@ pub struct AIBlock {
     controller: ModelHandle<BlocklistAIController>,
     active_session: ModelHandle<ActiveSession>,
     terminal_view_id: EntityId,
-    window_id: warpui::WindowId,
+    window_id: hiveui::WindowId,
 
     /// The current working directory at the time the AI block was created. Note that this
     /// is different from `directory_context`, which represents the directory-related contexts
@@ -2462,7 +2462,7 @@ impl AIBlock {
                         button = button.with_text_and_icon_label(TextAndIcon::new(
                             TextAndIconAlignment::TextFirst,
                             accept_text.clone(),
-                            Icon::CornerDownLeft.to_warpui_icon(appearance.theme().foreground()),
+                            Icon::CornerDownLeft.to_hiveui_icon(appearance.theme().foreground()),
                             MainAxisSize::Max,
                             MainAxisAlignment::SpaceBetween,
                             vec2f(
@@ -2504,7 +2504,7 @@ impl AIBlock {
                         button = button.with_text_and_icon_label(TextAndIcon::new(
                             TextAndIconAlignment::TextFirst,
                             reject_text.clone(),
-                            Icon::CornerDownLeft.to_warpui_icon(appearance.theme().foreground()),
+                            Icon::CornerDownLeft.to_hiveui_icon(appearance.theme().foreground()),
                             MainAxisSize::Max,
                             MainAxisAlignment::SpaceBetween,
                             vec2f(
@@ -3398,7 +3398,7 @@ impl AIBlock {
                 CodeDiffViewEvent::OpenSkill { reference, path } => {
                     #[cfg(feature = "local_fs")]
                     {
-                        ctx.emit(AIBlockEvent::OpenCodeInWarp {
+                        ctx.emit(AIBlockEvent::OpenCodeInHive {
                             source: CodeSource::Skill {
                                 reference: reference.clone(),
                                 location: path.clone(),
@@ -3416,7 +3416,7 @@ impl AIBlock {
                 CodeDiffViewEvent::OpenMCPConfig { path, .. } => {
                     #[cfg(feature = "local_fs")]
                     {
-                        ctx.emit(AIBlockEvent::OpenCodeInWarp {
+                        ctx.emit(AIBlockEvent::OpenCodeInHive {
                             source: CodeSource::Link {
                                 path: path.clone(),
                                 range_start: None,
@@ -4187,7 +4187,7 @@ impl AIBlock {
                 // Synchronous dispatch here can panic with "Circular view update".
                 ctx.dispatch_typed_action_deferred(WorkspaceAction::ShowSettingsPageWithSearch {
                     search_query: "aws bedrock".to_string(),
-                    section: Some(SettingsSection::WarpAgent),
+                    section: Some(SettingsSection::HiveAgent),
                 });
             }
         });
@@ -4229,7 +4229,7 @@ impl AIBlock {
                 // Synchronous dispatch here can panic with "Circular view update".
                 ctx.dispatch_typed_action_deferred(WorkspaceAction::ShowSettingsPageWithSearch {
                     search_query: "gemini enterprise".to_string(),
-                    section: Some(SettingsSection::WarpAgent),
+                    section: Some(SettingsSection::HiveAgent),
                 });
             }
         });
@@ -6230,7 +6230,7 @@ pub enum AIBlockEvent {
     },
     ToggleCodeDiffVisibility,
 
-    /// Open a Warp Text instance with the requested code diff.
+    /// Open a Hive Text instance with the requested code diff.
     OpenCodeWithDiff {
         view: ViewHandle<CodeDiffView>,
     },
@@ -6238,7 +6238,7 @@ pub enum AIBlockEvent {
     #[cfg(feature = "local_fs")]
     OpenDetectedFilePath {
         absolute_path: PathBuf,
-        line_and_column_num: Option<warp_util::path::LineAndColumnArg>,
+        line_and_column_num: Option<hive_util::path::LineAndColumnArg>,
         target_override: Option<FileTarget>,
     },
     ShowLinkTooltip(RichContentLinkTooltipInfo),
@@ -6292,7 +6292,7 @@ pub enum AIBlockEvent {
     CopiedEmptyText,
     OpenSettings,
     #[cfg(feature = "local_fs")]
-    OpenCodeInWarp {
+    OpenCodeInHive {
         source: CodeSource,
         layout: crate::util::file::external_editor::settings::EditorLayout,
     },
@@ -6300,8 +6300,8 @@ pub enum AIBlockEvent {
     ResumeConversation {
         conversation_id: AIConversationId,
     },
-    /// Emitted when the user chooses Warp-funded inference after a ChatGPT subscription error.
-    ContinueWithWarpCredits {
+    /// Emitted when the user chooses Hive-funded inference after a ChatGPT subscription error.
+    ContinueWithHiveCredits {
         conversation_id: AIConversationId,
     },
     InsertForkSlashCommand,
@@ -6359,9 +6359,9 @@ pub enum AIBlockAction {
     /// Resume the stopped conversation
     ResumeConversation,
 
-    /// Switch the conversation to Warp-funded inference after a ChatGPT subscription error, then
+    /// Switch the conversation to Hive-funded inference after a ChatGPT subscription error, then
     /// resume it.
-    ContinueWithWarpCredits,
+    ContinueWithHiveCredits,
 
     /// Fork the conversation
     ForkConversation,
@@ -6423,7 +6423,7 @@ pub enum AIBlockAction {
         is_positive: bool,
     },
     /// Clear the selections of all other views **except** for the source view that dispatched the event.
-    /// The `source_view_id` will be `None` if the event is dispatched by the [`warpui::elements::SelectableArea`]
+    /// The `source_view_id` will be `None` if the event is dispatched by the [`hiveui::elements::SelectableArea`]
     /// instead of a nested view (i.e. code block, requested command, etc.), which means all nested views
     /// should have their selections cleared.
     ClearOtherSelections {
@@ -6445,7 +6445,7 @@ pub enum AIBlockAction {
     StoreRightClickedCommand {
         command: String,
     },
-    OpenCodeInWarp {
+    OpenCodeInHive {
         source: CodeSource,
     },
     ToggleTodoListExpanded(MessageId),
@@ -6460,7 +6460,7 @@ pub enum AIBlockAction {
     /// Copy the debug ID to clipboard
     CopyDebugId(String),
     CopyText(String),
-    /// Open Warp feedback documentation
+    /// Open Hive feedback documentation
     OpenFeedbackDocs,
     /// Toggle the usage summary footer expansion state
     ToggleIsUsageFooterExpanded,
@@ -6513,7 +6513,7 @@ fn open_code_action_event(
             line_and_column_num: *range_start,
             target_override: None,
         },
-        _ => AIBlockEvent::OpenCodeInWarp {
+        _ => AIBlockEvent::OpenCodeInHive {
             source: source.clone(),
             layout,
         },
@@ -6581,8 +6581,8 @@ impl TypedActionView for AIBlock {
                     conversation_id: self.client_ids.conversation_id,
                 });
             }
-            AIBlockAction::ContinueWithWarpCredits => {
-                ctx.emit(AIBlockEvent::ContinueWithWarpCredits {
+            AIBlockAction::ContinueWithHiveCredits => {
+                ctx.emit(AIBlockEvent::ContinueWithHiveCredits {
                     conversation_id: self.client_ids.conversation_id,
                 });
             }
@@ -7034,7 +7034,7 @@ impl TypedActionView for AIBlock {
                 // Clear the stored command after copying
                 self.last_right_clicked_command = None;
             }
-            AIBlockAction::OpenCodeInWarp {
+            AIBlockAction::OpenCodeInHive {
                 #[cfg_attr(not(feature = "local_fs"), allow(unused))]
                 source,
             } => {
@@ -7102,7 +7102,7 @@ impl TypedActionView for AIBlock {
             AIBlockAction::ConfigureAwsLoginCommand => {
                 ctx.dispatch_typed_action(&WorkspaceAction::ShowSettingsPageWithSearch {
                     search_query: "aws bedrock".to_string(),
-                    section: Some(SettingsSection::WarpAgent),
+                    section: Some(SettingsSection::HiveAgent),
                 });
             }
             AIBlockAction::ToggleImportedCommentCollapsed {
@@ -7310,7 +7310,7 @@ impl TypedActionView for AIBlock {
                     }
                     images.push(ui_components::lightbox::LightboxImage {
                         source: ui_components::lightbox::LightboxImageSource::Resolved {
-                            asset_source: warpui::assets::asset_cache::AssetSource::Raw {
+                            asset_source: hiveui::assets::asset_cache::AssetSource::Raw {
                                 id: asset_id,
                             },
                         },

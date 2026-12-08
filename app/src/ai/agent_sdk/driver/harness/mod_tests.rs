@@ -7,9 +7,9 @@ use async_trait::async_trait;
 use cloud_object_models::HarnessModelConfig;
 use futures::channel::oneshot;
 use tempfile::TempDir;
-use warp_cli::agent::{Harness, HarnessTransport};
-use warpui::r#async::FutureExt as _;
-use warpui::{App, ModelSpawner, SingletonEntity as _};
+use hive_cli::agent::{Harness, HarnessTransport};
+use hiveui::r#async::FutureExt as _;
+use hiveui::{App, ModelSpawner, SingletonEntity as _};
 
 use super::{
     HARNESS_FAILURE_OUTPUT_TRUNCATION_MARKER, HarnessKind, HarnessPersistence, HarnessRunner,
@@ -323,7 +323,7 @@ fn cli_activity_refreshes_metadata_without_saving_until_turn_completion() {
         });
 
         let emit = |body, app: &mut App| {
-            let event = parse_event(Some("warp://cli-agent"), body).unwrap();
+            let event = parse_event(Some("hive://cli-agent"), body).unwrap();
             sessions.update(app, |model, ctx| {
                 model.update_from_event(terminal_view_id, &event, ctx);
             });

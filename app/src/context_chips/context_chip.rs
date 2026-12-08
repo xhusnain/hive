@@ -2,8 +2,8 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use warp_core::SessionId;
-use warp_terminal::shell::ShellType;
+use hive_core::SessionId;
+use hive_terminal::shell::ShellType;
 
 use super::ChipValue;
 use crate::terminal::model::block::{Block, BlockMetadata};

@@ -10,21 +10,21 @@ use std::io::sink;
 use std::sync::Arc;
 
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::command::ExitCode;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::ansi::{
+use hive_core::command::ExitCode;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::ansi::{
     CommandFinishedValue, CompletionMetadata, Handler, PrecmdValue, PreexecValue, Processor,
     PromptMetadata,
 };
-use warp_terminal::model::image_map::StoredImageMetadata;
-use warp_terminal::model::iterm_image::{ITermImage, ITermImageDimensionUnit, ITermImageMetadata};
-use warp_terminal::model::kitty::{
+use hive_terminal::model::image_map::StoredImageMetadata;
+use hive_terminal::model::iterm_image::{ITermImage, ITermImageDimensionUnit, ITermImageMetadata};
+use hive_terminal::model::kitty::{
     KittyAction, KittyImage, KittyImageMetadata, KittyPixelDataFormat, KittyPlacementData,
     KittyTransmissionMedium, StoreAndDisplay, StoreOnly,
 };
-use warp_terminal::model::secrets::ObfuscateSecrets;
-use warp_terminal::model::{BlockId, BlockIndex};
-use warpui::r#async::executor::Background;
+use hive_terminal::model::secrets::ObfuscateSecrets;
+use hive_terminal::model::{BlockId, BlockIndex};
+use hiveui::r#async::executor::Background;
 
 use super::TerminalModel;
 use super::block::{Block, BlockSize};
@@ -39,7 +39,7 @@ pub fn block_size() -> BlockSize {
         size: SizeInfo::new_without_font_metrics(10, 7),
         block_padding: block_padding(),
         max_block_scroll_limit: 1000,
-        warp_prompt_height_lines: 0.6,
+        hive_prompt_height_lines: 0.6,
     }
 }
 
@@ -114,7 +114,7 @@ fn block_padding() -> BlockPadding {
 /// prompt:
 ///
 /// ```no_run
-/// # use warp::terminal::model::test_utils::TestBlockListBuilder;
+/// # use hive::terminal::model::test_utils::TestBlockListBuilder;
 /// let block_list = TestBlockListBuilder::new()
 ///     .with_honor_ps1(true)
 ///     .build();
@@ -126,10 +126,10 @@ fn block_padding() -> BlockPadding {
 /// the channel event proxy:
 ///
 /// ```no_run
-/// # use warp::terminal::event::{BlockType, Event};
-/// # use warp_terminal::event_listener::ChannelEventListener;
-/// # use warp::terminal::model::block::SerializedBlock;
-/// # use warp::terminal::model::test_utils::TestBlockListBuilder;
+/// # use hive::terminal::event::{BlockType, Event};
+/// # use hive_terminal::event_listener::ChannelEventListener;
+/// # use hive::terminal::model::block::SerializedBlock;
+/// # use hive::terminal::model::test_utils::TestBlockListBuilder;
 ///
 /// let (events_tx, events_rx) = async_channel::unbounded();
 /// let channel_event_proxy = ChannelEventListener::builder_for_test()
@@ -194,8 +194,8 @@ impl<'a> TestBlockListBuilder<'a> {
             self.block_sizes,
             self.channel_event_proxy,
             Arc::new(Background::default()),
-            false, /* show_warp_bootstrap_input */
-            false, /* show_warp_bootstrap_input */
+            false, /* show_hive_bootstrap_input */
+            false, /* show_hive_bootstrap_input */
             false, /* show_memory_stats */
             self.honor_ps1,
             false, /* is_inverted */
@@ -222,7 +222,7 @@ impl Default for TestBlockListBuilder<'_> {
 /// For example, to create a [`Block`] that respects the user's custom prompt:
 ///
 /// ```no_run
-/// # use warp::terminal::model::test_utils::TestBlockBuilder;
+/// # use hive::terminal::model::test_utils::TestBlockBuilder;
 /// let block = TestBlockBuilder::new()
 ///     .with_honor_ps1(true)
 ///     .build();
@@ -279,7 +279,7 @@ impl TestBlockBuilder {
             self.event_proxy,
             Arc::new(Background::default()),
             self.bootstrap_stage,
-            false, /* show_warp_bootstrap_input */
+            false, /* show_hive_bootstrap_input */
             false, /* show_in_band_command_blocks */
             false, /* show_memory_stats */
             self.block_index,
@@ -299,9 +299,9 @@ impl Default for TestBlockBuilder {
 
 pub fn create_test_block_with_grids(
     block_index: BlockIndex,
-    prompt_and_command_grid: warp_terminal::model::blockgrid::BlockGrid,
-    rprompt_grid: warp_terminal::model::blockgrid::BlockGrid,
-    output_grid: warp_terminal::model::blockgrid::BlockGrid,
+    prompt_and_command_grid: hive_terminal::model::blockgrid::BlockGrid,
+    rprompt_grid: hive_terminal::model::blockgrid::BlockGrid,
+    output_grid: hive_terminal::model::blockgrid::BlockGrid,
     honor_ps1: bool,
 ) -> super::block::Block {
     let mut block = TestBlockBuilder::new()

@@ -39,7 +39,7 @@ use ai::agent::action_result::{
     AIAgentActionResultType, FileContext, InsertReviewCommentsResult, ReadFilesFailedFile,
     RequestCommandOutputResult, RunAgentsResult,
 };
-use ai::hooks::{PermissionDecision, PermissionFloors, WarpPermissionResult};
+use ai::hooks::{PermissionDecision, PermissionFloors, HivePermissionResult};
 #[cfg(feature = "local_fs")]
 use ai::paths::host_native_absolute_path;
 use ai_types::{AIAgentActionId, AIConversationId, AmbientAgentTaskId};
@@ -87,18 +87,18 @@ pub use suggest_prompt::PromptSuggestionExecutor;
 use upload_artifact::UploadArtifactExecutor;
 use use_computer::UseComputerExecutor;
 use wait_for_events::WaitForEventsExecutor;
-use warp_core::execution_mode::AppExecutionMode;
+use hive_core::execution_mode::AppExecutionMode;
 #[cfg(feature = "local_fs")]
-use warp_files::{FileModel, TextFileReadResult};
-use warp_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
+use hive_files::{FileModel, TextFileReadResult};
+use hive_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
 #[cfg(feature = "local_fs")]
-use warp_util::file::FileLoadError;
+use hive_util::file::FileLoadError;
 #[cfg(feature = "local_fs")]
-use warp_util::file_type::is_binary_file;
+use hive_util::file_type::is_binary_file;
 #[cfg(feature = "local_fs")]
-use warp_util::file_type::is_buffer_binary;
-use warpui::r#async::{Spawnable, SpawnableOutput};
-use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_util::file_type::is_buffer_binary;
+use hiveui::r#async::{Spawnable, SpawnableOutput};
+use hiveui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use self::search_codebase::SearchCodebaseExecutor;
 use crate::BlocklistAIHistoryModel;
@@ -662,7 +662,7 @@ impl BlocklistAIActionExecutor {
             let floors = self.permission_floors(input, can_auto_execute, ctx);
             let decision = pre_tool::decide(
                 &merged,
-                WarpPermissionResult {
+                HivePermissionResult {
                     can_auto_execute,
                     is_user_initiated,
                     is_autonomous_shell_exception,
@@ -1091,7 +1091,7 @@ impl BlocklistAIActionExecutor {
         }
     }
 
-    /// The facts behind Warp's own permission answer for `input` that no hook may loosen.
+    /// The facts behind Hive's own permission answer for `input` that no hook may loosen.
     fn permission_floors(
         &self,
         input: ExecuteActionInput,
@@ -1450,11 +1450,11 @@ async fn should_read_as_binary(path: &std::path::Path) -> bool {
     is_file_content_binary_async(path).await
 }
 
-/// Async sibling of [`warp_util::file_type::is_file_content_binary`]. Reads
+/// Async sibling of [`hive_util::file_type::is_file_content_binary`]. Reads
 /// the first 1 KiB of `path` asynchronously and returns `true` if the content
 /// looks binary according to [`is_buffer_binary`]. Returns `true` on any I/O
 /// error so callers default to the binary code path. Kept local to this
-/// module so `warp_util` doesn't need to grow an `async_fs` dependency.
+/// module so `hive_util` doesn't need to grow an `async_fs` dependency.
 #[cfg(feature = "local_fs")]
 async fn is_file_content_binary_async(path: &std::path::Path) -> bool {
     const CHUNK_SIZE: usize = 1024;

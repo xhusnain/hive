@@ -21,9 +21,9 @@ use ai::agent::action_result::{
 use ai::hooks::HookEnvelope;
 use ai_types::AIConversationId;
 use chrono::{DateTime, Local};
-use warp_core::command::ExitCode;
-use warp_terminal::model::BlockId;
-use warpui::{AppContext, ModelHandle, SingletonEntity};
+use hive_core::command::ExitCode;
+use hive_terminal::model::BlockId;
+use hiveui::{AppContext, ModelHandle, SingletonEntity};
 
 use super::envelope::{EnvelopeSite, envelope_for_tool_failure, envelope_for_tool_result};
 use super::{HookRuntime, executes_tool_calls_locally};
@@ -279,7 +279,7 @@ fn shell_progress(result: &AIAgentActionResultType) -> ShellProgress {
 
 /// Whether the tool ran and this is what it returned. A failing exit code, an error the tool
 /// reported, or a shell that ended under the command are all answers from a tool that ran. A
-/// cancelled result, a result Warp produced because the tool was not allowed to start, and a
+/// cancelled result, a result Hive produced because the tool was not allowed to start, and a
 /// denial by an agent hook are not.
 pub(crate) fn ran_and_returned(result: &AIAgentActionResultType) -> bool {
     if result.is_cancelled() && !result.is_cancelled_during_requested_command_execution() {

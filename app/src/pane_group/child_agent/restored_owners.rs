@@ -3,8 +3,8 @@ use std::ffi::OsString;
 
 use ai_types::AIConversationId;
 use anyhow::Context as _;
-use warp_cli::agent::Harness;
-use warpui::{EntityId, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
+use hive_cli::agent::Harness;
+use hiveui::{EntityId, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
 
 use crate::ai::agent::conversation::{AIConversation, LocalChildRestorationStatus};
 use crate::ai::ambient_agents::discovery::is_native_local_run;

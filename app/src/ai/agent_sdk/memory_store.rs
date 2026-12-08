@@ -1,15 +1,15 @@
 use anyhow::Result;
 use comfy_table::Cell;
 use serde::Serialize;
-use warp_cli::GlobalOptions;
-use warp_cli::agent::OutputFormat;
-use warp_cli::memory_store::{
+use hive_cli::GlobalOptions;
+use hive_cli::agent::OutputFormat;
+use hive_cli::memory_store::{
     CreateMemoryArgs, DeleteMemoryArgs, GetStoreArgs, ListMemoriesArgs, ListMemoryStoresArgs,
     ListStoreAgentsArgs, ListVersionsArgs, MemoryCommand, MemoryStoreCommand, UpdateMemoryArgs,
     UpdateStoreArgs,
 };
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::ai::agent_sdk::output::{self, TableFormat};
 use crate::server::server_api::ServerApiProvider;
@@ -334,7 +334,7 @@ impl MemoryStoreCommandRunner {
     }
 }
 
-impl warpui::Entity for MemoryStoreCommandRunner {
+impl hiveui::Entity for MemoryStoreCommandRunner {
     type Event = ();
 }
 

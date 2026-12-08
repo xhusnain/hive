@@ -1,5 +1,5 @@
 use cloud_objects::cloud_object::ObjectType;
-use warp_search_core::mixer::SearchMixer;
+use hive_search_core::mixer::SearchMixer;
 
 use crate::code_review::diff_state::DiffMode;
 

@@ -11,12 +11,12 @@ use ai_types::AIConversationId;
 use futures::FutureExt;
 use futures::future::BoxFuture;
 use secret_redaction::redact_secrets;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_errors::report_error;
-use warp_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
-use warp_util::standardized_path::StandardizedPath;
-use warpui::r#async::FutureExt as AsyncFutureExt;
-use warpui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::send_telemetry_from_app_ctx;
+use hive_errors::report_error;
+use hive_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
+use hive_util::standardized_path::StandardizedPath;
+use hiveui::r#async::FutureExt as AsyncFutureExt;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::{
     ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput,
@@ -425,7 +425,7 @@ async fn run_grep(
 #[cfg(not(target_family = "wasm"))]
 async fn run_ripgrep(queries: &[String], absolute_path: String) -> Result<GrepResult, GrepError> {
     let path = PathBuf::from(absolute_path);
-    let result = warp_ripgrep::search::search(queries, &[path], false, false).await;
+    let result = hive_ripgrep::search::search(queries, &[path], false, false).await;
 
     match result {
         Ok(matches) => {

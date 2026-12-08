@@ -340,7 +340,7 @@ fn the_event_value_must_be_an_array() {
 }
 
 #[test]
-fn events_warp_does_not_fire_are_parsed_with_a_warning_each() {
+fn events_hive_does_not_fire_are_parsed_with_a_warning_each() {
     let parsed = parse(
         r#"{ "version": 1, "hooks": {
             "afterFileEdit": [ { "command": "./fmt.sh" }, { "command": "./lint.sh" } ],

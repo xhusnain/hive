@@ -2,19 +2,19 @@ use std::default::Default;
 use std::fs;
 use std::fs::remove_file;
 
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::WarpTheme;
-use warpui::assets::asset_cache::AssetSource;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::HiveTheme;
+use hiveui::assets::asset_cache::AssetSource;
+use hiveui::elements::{
     Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, SavePosition, Shrinkable, Text,
 };
-use warpui::fonts::Weight;
-use warpui::platform::Cursor;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use hiveui::fonts::Weight;
+use hiveui::platform::Cursor;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{ThemeSettings, active_theme_kind};
@@ -78,11 +78,11 @@ impl ThemeDeletionBody {
         // Check if the theme directory exists
         if fs::metadata(&dir).is_ok()
             && let Some(ThemeKind::Custom(custom_theme)) = &self.theme_kind
-            && let Ok(theme_from_yaml) = from_yaml::<WarpTheme>(custom_theme.path())
+            && let Ok(theme_from_yaml) = from_yaml::<HiveTheme>(custom_theme.path())
         {
             // If theme has an image
             if let Some(image) = theme_from_yaml.background_image() {
-                // Only delete the image if it is in the ./warp/themes directory.
+                // Only delete the image if it is in the ./hive/themes directory.
                 // We don't want to delete images from other parts of the user's filesystem.
                 match image.source() {
                     AssetSource::LocalFile { path, .. } => {

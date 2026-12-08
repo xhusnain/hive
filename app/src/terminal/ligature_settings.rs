@@ -1,7 +1,7 @@
 use settings::macros::define_settings_group;
 use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
-use warp_features::FeatureFlag;
-use warpui::{AppContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, SingletonEntity};
 
 define_settings_group!(LigatureSettings, settings: [
     ligature_rendering_enabled: LigatureRenderingEnabled {

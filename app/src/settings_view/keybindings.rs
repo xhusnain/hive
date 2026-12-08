@@ -1,22 +1,22 @@
 use std::collections::HashMap;
 
 use itertools::Itertools;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hiveui::elements::{
     Align, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, DispatchEventResult, Empty, EventHandler, Fill, Flex,
     Hoverable, MouseState, MouseStateHandle, ParentElement, Radius, SavePosition, ScrollbarWidth,
     Shrinkable, Text, Wrap,
 };
-use warpui::fonts::Weight;
-use warpui::keymap::{DescriptionContext, Keystroke, Trigger};
-use warpui::presenter::ChildView;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::units::Pixels;
-use warpui::{
+use hiveui::fonts::Weight;
+use hiveui::keymap::{DescriptionContext, Keystroke, Trigger};
+use hiveui::presenter::ChildView;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::units::Pixels;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -272,7 +272,7 @@ impl KeybindingRow {
                 if has_conflicting_binding {
                     keyshortcut = keyshortcut.with_style(UiComponentStyles {
                         border_width: Some(2.),
-                        border_color: Some(warp_core::ui::theme::Fill::warn().into()),
+                        border_color: Some(hive_core::ui::theme::Fill::warn().into()),
                         ..Default::default()
                     });
                 }
@@ -365,7 +365,7 @@ impl KeybindingRow {
                                 .with_margin_right(CLEAR_CANCEL_BUTTONS_SPACING)
                                 .finish(),
                         )
-                        .with_cross_axis_alignment(warpui::elements::CrossAxisAlignment::Center)
+                        .with_cross_axis_alignment(hiveui::elements::CrossAxisAlignment::Center)
                         .finish(),
                 )
                 .finish(),
@@ -379,8 +379,8 @@ impl KeybindingRow {
         &self,
         appearance: &Appearance,
         state: &MouseState,
-    ) -> warp_core::ui::theme::Fill {
-        let main_text_color: warp_core::ui::theme::Fill = appearance
+    ) -> hive_core::ui::theme::Fill {
+        let main_text_color: hive_core::ui::theme::Fill = appearance
             .theme()
             .main_text_color(appearance.theme().surface_2());
 
@@ -597,7 +597,7 @@ impl KeybindingsView {
 
             self.conflict_map.update(&row.binding.trigger, None);
 
-            // Persist the keybinding into the `.warp` directory so that it will last beyond
+            // Persist the keybinding into the `.hive` directory so that it will last beyond
             // this session
             write_custom_keybinding(row.binding.name.clone(), UserDefinedKeybinding::Removed);
             update_binding_list(&row.binding.name, None, &mut self.bindings);
@@ -898,7 +898,7 @@ fn render_columns(
 fn render_button(
     text: &'static str,
     appearance: &Appearance,
-    line_color: warp_core::ui::theme::Fill,
+    line_color: hive_core::ui::theme::Fill,
 ) -> Box<dyn Element> {
     Container::new(
         Text::new_inline(text, appearance.ui_font_family(), appearance.ui_font_size())

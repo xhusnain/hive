@@ -6,34 +6,34 @@ use parking_lot::FairMutex;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use serde::Serialize;
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::{Fill, WarpTheme};
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_terminal::model::BlockIndex;
-use warp_terminal::model::grid::RespectDisplayedOutput;
-use warp_terminal::model::secrets::ObfuscateSecrets;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::browser::escape_html_attribute;
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::{Fill, HiveTheme};
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_terminal::model::BlockIndex;
+use hive_terminal::model::grid::RespectDisplayedOutput;
+use hive_terminal::model::secrets::ObfuscateSecrets;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::browser::escape_html_attribute;
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Element,
     Empty, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Point, Radius,
     SavePosition, ScrollData, ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth,
     Shrinkable, Stack, Text, try_rect_with_z,
 };
-use warpui::event::{DispatchedEvent, ModifiersState};
-use warpui::fonts::{FamilyId, Properties, Style, Weight};
-use warpui::keymap::FixedBinding;
-use warpui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::radio_buttons::{
+use hiveui::event::{DispatchedEvent, ModifiersState};
+use hiveui::fonts::{FamilyId, Properties, Style, Weight};
+use hiveui::keymap::FixedBinding;
+use hiveui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::radio_buttons::{
     RadioButtonItem, RadioButtonLayout, RadioButtonStateHandle,
 };
-use warpui::units::{IntoLines, IntoPixels, Lines, Pixels};
-use warpui::{
+use hiveui::units::{IntoLines, IntoPixels, Lines, Pixels};
+use hiveui::{
     AfterLayoutContext, AppContext, ClipBounds, Entity, Event, EventContext, FocusContext,
     LayoutContext, PaintContext, SingletonEntity, SizeConstraint, TypedActionView, View,
     ViewContext, ViewHandle,
@@ -155,7 +155,7 @@ pub enum ShareBlockModalAction {
 }
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_fixed_bindings(vec![
         FixedBinding::custom(
@@ -669,7 +669,7 @@ impl ShareBlockModal {
             } else {
                 text_label.to_string()
             },
-            icon.to_warpui_icon(appearance.theme().active_ui_text_color()),
+            icon.to_hiveui_icon(appearance.theme().active_ui_text_color()),
             MainAxisSize::Max,
             MainAxisAlignment::Center,
             vec2f(16., 16.),
@@ -796,7 +796,7 @@ impl ShareBlockModal {
         let text_and_icon = TextAndIcon::new(
             TextAndIconAlignment::TextFirst,
             "Copy".to_string(),
-            Icon::Copy.to_warpui_icon(appearance.theme().active_ui_text_color()),
+            Icon::Copy.to_hiveui_icon(appearance.theme().active_ui_text_color()),
             MainAxisSize::Max,
             MainAxisAlignment::Center,
             vec2f(16., 16.),
@@ -848,7 +848,7 @@ impl ShareBlockModal {
         let link_generated = matches!(self.request_state, ShareRequestState::Succeeded { .. });
         let mut column = Flex::column().with_cross_axis_alignment(CrossAxisAlignment::Stretch);
 
-        // If we're using the combined prompt/command grid, then "show prompt" should only be configurable if using Warp prompt!
+        // If we're using the combined prompt/command grid, then "show prompt" should only be configurable if using Hive prompt!
         // Otherwise, we MUST always render the prompt alongside the command (since they're in the same combined grid for PS1).
         let show_prompt_configurable = self
             .model
@@ -1164,7 +1164,7 @@ fn should_send_title_gen_request(ctx: &ViewContext<ShareBlockModal>) -> bool {
 
 struct SingleBlock {
     terminal_model: Arc<FairMutex<TerminalModel>>,
-    theme: WarpTheme,
+    theme: HiveTheme,
     font_family: FamilyId,
     font_size: f32,
     line_height_ratio: f32,
@@ -1188,7 +1188,7 @@ impl SingleBlock {
     #[allow(clippy::too_many_arguments)]
     fn new(
         terminal_model: Arc<FairMutex<TerminalModel>>,
-        theme: WarpTheme,
+        theme: HiveTheme,
         font_family: FamilyId,
         font_size: f32,
         line_height_ratio: f32,
@@ -1298,7 +1298,7 @@ impl SingleBlock {
         let mut padding_between_prompt_and_cmd_rendered = Lines::zero();
 
         if self.show_prompt {
-            // If we're rendering Warp prompt (above the command).
+            // If we're rendering Hive prompt (above the command).
             if !block.honor_ps1() {
                 if let Some(native_prompt_text) = self.native_prompt_text.as_mut()
                     && self.scroll_top - padding_top_rendered <= Lines::zero()
@@ -1376,7 +1376,7 @@ impl SingleBlock {
                 255,
                 None, /* highlighted url */
                 None,
-                None::<std::iter::Empty<&RangeInclusive<warp_terminal::model::index::Point>>>,
+                None::<std::iter::Empty<&RangeInclusive<hive_terminal::model::index::Point>>>,
                 None, /* focused match */
                 self.enforce_minimum_contrast,
                 self.obfuscate_secrets,
@@ -1433,7 +1433,7 @@ impl SingleBlock {
                 255,
                 None, /* highlighted url */
                 None,
-                None::<std::iter::Empty<&RangeInclusive<warp_terminal::model::index::Point>>>,
+                None::<std::iter::Empty<&RangeInclusive<hive_terminal::model::index::Point>>>,
                 None, /* focused match */
                 self.enforce_minimum_contrast,
                 self.obfuscate_secrets,

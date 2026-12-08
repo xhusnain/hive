@@ -1,9 +1,9 @@
 use std::fmt::{Display, Formatter};
 
 use chrono::{DateTime, Local};
-use warp_editor::render::model::LineCount;
-use warp_multi_agent_api::{self as api};
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_editor::render::model::LineCount;
+use hive_multi_agent_api::{self as api};
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 use crate::ai::agent::{CurrentHead, DiffBase};
 use crate::code::editor::EditorReviewComment;
@@ -11,7 +11,7 @@ use crate::code::editor::line::EditorLineLocation;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum CommentOrigin {
-    /// Comments originally created in the Warp UI.
+    /// Comments originally created in the Hive UI.
     #[default]
     Native,
     /// Comments imported from a GitHub pull request.

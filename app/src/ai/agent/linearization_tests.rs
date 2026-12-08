@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use warp_multi_agent_api as api;
+use hive_multi_agent_api as api;
 
 use super::*;
 

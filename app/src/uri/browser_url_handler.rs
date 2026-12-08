@@ -1,6 +1,6 @@
 use url::Url;
-use warp_errors::report_error;
-use warp_web_event_bus::{WarpEvent, emit_event};
+use hive_errors::report_error;
+use hive_web_event_bus::{HiveEvent, emit_event};
 
 use super::browser_url_resolution::resolve_browser_url;
 
@@ -26,7 +26,7 @@ pub fn update_browser_url(url: Option<Url>, force_redirect: bool) {
                 )
                 .unwrap_or_else(|_| {
                     report_error!("Failed to replace browser state");
-                    emit_event(WarpEvent::ErrorLogged {
+                    emit_event(HiveEvent::ErrorLogged {
                         error: String::from("Failed to replace browser state"),
                     });
                 });

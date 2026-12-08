@@ -1,5 +1,5 @@
-use warp_core::send_telemetry_from_ctx;
-use warpui::{Entity, ModelContext, ModelHandle};
+use hive_core::send_telemetry_from_ctx;
+use hiveui::{Entity, ModelContext, ModelHandle};
 
 use crate::ai::blocklist::agent_view::{AgentViewController, AgentViewControllerEvent};
 use crate::server::telemetry::TelemetryEvent;

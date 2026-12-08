@@ -5,32 +5,32 @@ use lsp::LspManagerModel;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
-use warp_core::channel::{Channel, ChannelState};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::ICON_DIMENSIONS;
-use warp_core::ui::theme::color::internal_colors;
-use warp_editor::render::element::VerticalExpansionBehavior;
-use warp_features::FeatureFlag;
-use warp_search_core::result_renderer::ItemHighlightState;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::path::LineAndColumnArg;
+use hive_core::channel::{Channel, ChannelState};
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::ICON_DIMENSIONS;
+use hive_core::ui::theme::color::internal_colors;
+use hive_editor::render::element::VerticalExpansionBehavior;
+use hive_features::FeatureFlag;
+use hive_search_core::result_renderer::ItemHighlightState;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::path::LineAndColumnArg;
 #[cfg(feature = "local_fs")]
-use warpui::clipboard::ClipboardContent;
-use warpui::elements::{
+use hiveui::clipboard::ClipboardContent;
+use hiveui::elements::{
     AcceptedByDropTarget, Align, Border, ChildAnchor, ChildView, Clipped, ConstrainedBox,
     Container, CornerRadius, CrossAxisAlignment, Draggable, DraggableState, DropTarget, Empty,
     Expanded, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
     OffsetPositioning, Padding, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Rect,
     SavePosition, Shrinkable, Stack, Text,
 };
-use warpui::fonts::{Properties, Style, Weight};
-use warpui::keymap::EditableBinding;
-use warpui::text::point::Point;
-use warpui::text_layout::ClipConfig;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::UiComponent;
-use warpui::{
+use hiveui::fonts::{Properties, Style, Weight};
+use hiveui::keymap::EditableBinding;
+use hiveui::text::point::Point;
+use hiveui::text_layout::ClipConfig;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WindowId, id,
 };
@@ -51,7 +51,7 @@ use crate::menu::{MenuItem, MenuItemFields};
 use crate::notebooks::file::{
     MARKDOWN_DISPLAY_MODE_TOGGLE_CONTEXT, MarkdownDisplayMode,
     TOGGLE_MARKDOWN_DISPLAY_MODE_BINDING_DESCRIPTION, TOGGLE_MARKDOWN_DISPLAY_MODE_BINDING_NAME,
-    TOGGLE_MARKDOWN_DISPLAY_MODE_KEY_BINDING, renders_in_warp_notebook_viewer,
+    TOGGLE_MARKDOWN_DISPLAY_MODE_KEY_BINDING, renders_in_hive_notebook_viewer,
 };
 use crate::pane_group::focus_state::PaneFocusHandle;
 use crate::pane_group::pane::view::header::components::{
@@ -293,7 +293,7 @@ impl CodeView {
         let renders_in_notebook_viewer = self
             .tab_at(self.active_tab_index)
             .and_then(|t| t.location.as_ref())
-            .map(|loc| renders_in_warp_notebook_viewer(std::path::Path::new(&loc.display_path())))
+            .map(|loc| renders_in_hive_notebook_viewer(std::path::Path::new(&loc.display_path())))
             .unwrap_or(false);
 
         if !renders_in_notebook_viewer {
@@ -400,8 +400,8 @@ impl CodeView {
                             ctx,
                         )
                         .with_horizontal_scrollbar_appearance(
-                            warpui::elements::new_scrollable::ScrollableAppearance::new(
-                                warpui::elements::ScrollbarWidth::Auto,
+                            hiveui::elements::new_scrollable::ScrollableAppearance::new(
+                                hiveui::elements::ScrollbarWidth::Auto,
                                 true,
                             ),
                         )
@@ -444,8 +444,8 @@ impl CodeView {
                 ctx,
             )
             .with_horizontal_scrollbar_appearance(
-                warpui::elements::new_scrollable::ScrollableAppearance::new(
-                    warpui::elements::ScrollbarWidth::Auto,
+                hiveui::elements::new_scrollable::ScrollableAppearance::new(
+                    hiveui::elements::ScrollbarWidth::Auto,
                     true,
                 ),
             )
@@ -1529,7 +1529,7 @@ impl CodeView {
     ) -> Box<dyn Element> {
         icon_button(
             appearance,
-            warp_core::ui::icons::Icon::X,
+            hive_core::ui::icons::Icon::X,
             false,
             close_handle,
         )
@@ -2184,11 +2184,11 @@ impl CodeView {
 
             let renders_in_notebook_viewer = local_path
                 .as_ref()
-                .map(renders_in_warp_notebook_viewer)
+                .map(renders_in_hive_notebook_viewer)
                 .unwrap_or_else(|| {
                     active_location
                         .map(|loc| {
-                            renders_in_warp_notebook_viewer(std::path::Path::new(
+                            renders_in_hive_notebook_viewer(std::path::Path::new(
                                 &loc.display_path(),
                             ))
                         })
@@ -2253,7 +2253,7 @@ impl View for CodeView {
         "CodeView"
     }
 
-    fn keymap_context(&self, _app: &AppContext) -> warpui::keymap::Context {
+    fn keymap_context(&self, _app: &AppContext) -> hiveui::keymap::Context {
         let mut context = Self::default_keymap_context();
         if self.markdown_mode_segmented_control.is_some() {
             context.set.insert(MARKDOWN_DISPLAY_MODE_TOGGLE_CONTEXT);

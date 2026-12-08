@@ -1,12 +1,12 @@
 use pathfinder_color::ColorU;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::color::internal_colors;
-use warpui::Element;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui::Element;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
     ParentElement, Text,
 };
-use warpui::fonts::{Properties, Weight};
+use hiveui::fonts::{Properties, Weight};
 
 const CONTENT_SPACING: f32 = 4.;
 const HORIZONTAL_PADDING: f32 = 12.;
@@ -97,7 +97,7 @@ pub fn render_error_footer(error_message: &str, appearance: &Appearance) -> Box<
     let header_color = theme.ui_error_color();
     let body_color = internal_colors::text_main(theme, theme.background());
     let background: ColorU = {
-        let red: warp_core::ui::theme::Fill = theme.ui_error_color().into();
+        let red: hive_core::ui::theme::Fill = theme.ui_error_color().into();
         red.with_opacity(50).into()
     };
     let border_color = theme.ui_error_color();

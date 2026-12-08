@@ -1,5 +1,5 @@
 use cloud_objects::ids::SyncId;
-use warp_search_core::mixer::SearchMixer;
+use hive_search_core::mixer::SearchMixer;
 
 pub type EmbeddingSearchMixer = SearchMixer<EmbeddingSearchItemAction>;
 

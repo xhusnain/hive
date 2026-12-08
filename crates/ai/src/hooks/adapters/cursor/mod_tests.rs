@@ -51,13 +51,13 @@ fn a_repository_hook_directory_runs_from_the_repository_root() {
 #[test]
 fn a_worker_hook_directory_runs_from_itself_with_no_fixed_project() {
     let layout = source_layout(&HookDirectory::Worker {
-        directory: PathBuf::from("/etc/acme/warp-hooks"),
+        directory: PathBuf::from("/etc/acme/hive-hooks"),
     });
     assert_eq!(
         layout,
         HookSourceLayout {
-            config_file: PathBuf::from("/etc/acme/warp-hooks/hooks.json"),
-            working_directory: PathBuf::from("/etc/acme/warp-hooks"),
+            config_file: PathBuf::from("/etc/acme/hive-hooks/hooks.json"),
+            working_directory: PathBuf::from("/etc/acme/hive-hooks"),
             project_dir: None,
         }
     );

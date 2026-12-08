@@ -4,28 +4,28 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, anyhow};
 use command::blocking::Command;
-use warp_core::channel::ChannelState;
-use warp_util::path::ShellFamily;
+use hive_core::channel::ChannelState;
+use hive_util::path::ShellFamily;
 
 /// Compute the target path where the Oz CLI symlink should be installed, based on channel
 fn oz_install_target_path() -> PathBuf {
     PathBuf::from("/usr/local/bin").join(ChannelState::channel().cli_command_name())
 }
 
-/// Compute the target path where the Warp Control symlink should be installed, based on channel
-fn warpctrl_install_target_path() -> PathBuf {
-    PathBuf::from("/usr/local/bin").join(ChannelState::channel().warpctrl_command_name())
+/// Compute the target path where the Hive Control symlink should be installed, based on channel
+fn hivectrl_install_target_path() -> PathBuf {
+    PathBuf::from("/usr/local/bin").join(ChannelState::channel().hivectrl_command_name())
 }
 
-/// Compute the source path of the warpctrl wrapper inside the current app bundle.
+/// Compute the source path of the hivectrl wrapper inside the current app bundle.
 ///
 /// Oz commands are part of the shared executable's normal argument parser, so
-/// Oz can symlink directly to the current executable. Warp Control has a
-/// separate parser selected by the hidden `--warpctrl` flag, so its installed
+/// Oz can symlink directly to the current executable. Hive Control has a
+/// separate parser selected by the hidden `--hivectrl` flag, so its installed
 /// symlink must target the bundled wrapper that injects that flag. Without it,
-/// Warp Control subcommands such as `tab` would reach the normal parser and be
+/// Hive Control subcommands such as `tab` would reach the normal parser and be
 /// rejected as unknown.
-fn warpctrl_bundle_source_path() -> Result<PathBuf> {
+fn hivectrl_bundle_source_path() -> Result<PathBuf> {
     let current_binary =
         std::env::current_exe().context("Failed to get current executable path")?;
     let bundle_root = current_binary
@@ -35,7 +35,7 @@ fn warpctrl_bundle_source_path() -> Result<PathBuf> {
         .ok_or_else(|| anyhow!("Current executable is not inside a bundled app"))?;
     Ok(bundle_root
         .join("Contents/Resources/bin")
-        .join(ChannelState::channel().warpctrl_command_name()))
+        .join(ChannelState::channel().hivectrl_command_name()))
 }
 fn path_resolves_to(path: &Path, expected_path: &Path) -> bool {
     let Ok(path) = path.canonicalize() else {
@@ -47,18 +47,18 @@ fn path_resolves_to(path: &Path, expected_path: &Path) -> bool {
     path == expected_path
 }
 
-/// Whether the installed Warp Control command resolves to this app bundle's wrapper.
+/// Whether the installed Hive Control command resolves to this app bundle's wrapper.
 /// Whether `/usr/local/bin/hive` points at this copy of Hive.
 pub fn is_hive_command_installed() -> bool {
     std::env::current_exe()
         .is_ok_and(|current| path_resolves_to(&oz_install_target_path(), &current))
 }
 
-pub fn is_warpctrl_installed() -> bool {
-    let Ok(source) = warpctrl_bundle_source_path() else {
+pub fn is_hivectrl_installed() -> bool {
+    let Ok(source) = hivectrl_bundle_source_path() else {
         return false;
     };
-    path_resolves_to(&warpctrl_install_target_path(), &source)
+    path_resolves_to(&hivectrl_install_target_path(), &source)
 }
 
 /// Create a symlink with elevated privileges using osascript
@@ -202,7 +202,7 @@ fn uninstall_symlink(target: &Path, command_name: &str) -> Result<()> {
     Ok(())
 }
 
-/// Install the Oz CLI by symlinking the shared Warp executable into /usr/local/bin.
+/// Install the Oz CLI by symlinking the shared Hive executable into /usr/local/bin.
 ///
 /// The normal argument parser dispatches Oz subcommands directly. It also uses
 /// the `oz`-prefixed invocation name to print CLI help rather than launch the
@@ -219,29 +219,29 @@ pub fn uninstall_oz() -> Result<()> {
     uninstall_symlink(&oz_install_target_path(), "Oz command")
 }
 
-/// Install Warp Control by symlinking its bundled wrapper into /usr/local/bin.
+/// Install Hive Control by symlinking its bundled wrapper into /usr/local/bin.
 ///
 /// The wrapper contains no control implementation. It resolves this installed
-/// symlink back into the app bundle, launches the shared Warp executable, and
-/// injects `--warpctrl` so startup selects the separate Warp Control parser
+/// symlink back into the app bundle, launches the shared Hive executable, and
+/// injects `--hivectrl` so startup selects the separate Hive Control parser
 /// before normal parsing or GUI startup.
-pub fn install_warpctrl() -> Result<()> {
-    let warpctrl_path = warpctrl_install_target_path();
-    let warpctrl_source = warpctrl_bundle_source_path()?;
+pub fn install_hivectrl() -> Result<()> {
+    let hivectrl_path = hivectrl_install_target_path();
+    let hivectrl_source = hivectrl_bundle_source_path()?;
 
-    if !warpctrl_source.exists() {
+    if !hivectrl_source.exists() {
         return Err(anyhow!(
             "Cannot install Hive Control CLI: bundled wrapper not found at {}",
-            warpctrl_source.display()
+            hivectrl_source.display()
         ));
     }
 
-    install_symlink(&warpctrl_source, &warpctrl_path, "Hive Control CLI")
+    install_symlink(&hivectrl_source, &hivectrl_path, "Hive Control CLI")
 }
 
-/// Uninstall the Warp Control CLI by removing the symlink from /usr/local/bin
-pub fn uninstall_warpctrl() -> Result<()> {
-    uninstall_symlink(&warpctrl_install_target_path(), "Hive Control command")
+/// Uninstall the Hive Control CLI by removing the symlink from /usr/local/bin
+pub fn uninstall_hivectrl() -> Result<()> {
+    uninstall_symlink(&hivectrl_install_target_path(), "Hive Control command")
 }
 
 #[cfg(test)]

@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use itertools::Itertools as _;
 use repo_metadata::repositories::DetectedRepositories;
 use uuid::Uuid;
-use warp_features::FeatureFlag;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use super::file_mcp_watcher::{FileMCPConfigDiagnostic, PendingScan};
 use super::{FileMCPWatcher, FileMCPWatcherEvent, MCPProvider, home_dir};
@@ -15,7 +15,7 @@ use crate::ai::mcp::ParsedTemplatableMCPServerResult;
 use crate::ai::mcp::templatable_installation::TemplatableMCPServerInstallation;
 use crate::settings::AISettingsChangedEvent;
 use crate::settings::ai::AISettings;
-use crate::warp_managed_paths_watcher::warp_managed_mcp_config_path;
+use crate::hive_managed_paths_watcher::hive_managed_mcp_config_path;
 
 /// Singleton model to manage file-based MCP servers.
 #[derive(Default)]
@@ -39,10 +39,10 @@ pub struct FileBasedMCPManager {
     /// The TUI scans its global config before login so it can render config
     /// health immediately, but starting servers before authentication would
     /// expose tools and begin OAuth before the session is ready. Hold global
-    /// Warp servers until the TUI login flow explicitly activates them.
-    defer_global_warp_autostart: bool,
-    /// Whether deferred global Warp servers may now be started.
-    global_warp_servers_activated: bool,
+    /// Hive servers until the TUI login flow explicitly activates them.
+    defer_global_hive_autostart: bool,
+    /// Whether deferred global Hive servers may now be started.
+    global_hive_servers_activated: bool,
     /// Readiness latch exposed through [`Self::initial_global_scan_result`].
     initial_global_scan_state: InitialGlobalMcpScanState,
 }
@@ -64,7 +64,7 @@ impl Default for InitialGlobalMcpScanState {
 
 impl FileBasedMCPManager {
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {
-        let defer_global_warp_autostart = settings::settings_mode() == settings::SettingsMode::Tui;
+        let defer_global_hive_autostart = settings::settings_mode() == settings::SettingsMode::Tui;
         if FeatureFlag::FileBasedMcp.is_enabled() {
             ctx.subscribe_to_model(&FileMCPWatcher::handle(ctx), |me, _, event, ctx| {
                 me.handle_watcher_event(event, ctx);
@@ -82,8 +82,8 @@ impl FileBasedMCPManager {
             file_based_servers_by_root: Default::default(),
             pending_scan_auto_started_servers_by_root: Default::default(),
             config_diagnostics_by_path: Default::default(),
-            defer_global_warp_autostart,
-            global_warp_servers_activated: !defer_global_warp_autostart,
+            defer_global_hive_autostart,
+            global_hive_servers_activated: !defer_global_hive_autostart,
             initial_global_scan_state: Default::default(),
         }
     }
@@ -340,7 +340,7 @@ impl FileBasedMCPManager {
     /// config location.
     ///
     /// "Global" means the installation was detected outside of a user repository:
-    /// - For `MCPProvider::Warp`: the logical root for `~/.warp*/.mcp.json`.
+    /// - For `MCPProvider::Hive`: the logical root for `~/.hive*/.mcp.json`.
     /// - For any other provider: the user's home directory (e.g. `~/.claude.json`).
     ///
     /// Project-scoped installations (those detected inside a repo) are not considered
@@ -359,26 +359,26 @@ impl FileBasedMCPManager {
     }
 
     /// Returns `true` if the server identified by `hash` is referenced from the global
-    /// Warp config (`~/.warp/.mcp.json`). Global Warp servers always auto-spawn.
-    fn is_global_warp_server(&self, hash: u64) -> bool {
+    /// Hive config (`~/.hive/.mcp.json`). Global Hive servers always auto-spawn.
+    fn is_global_hive_server(&self, hash: u64) -> bool {
         self.file_based_servers_by_root
             .iter()
             .any(|(root_path, provider_map)| {
-                Self::is_global_warp_root(root_path)
+                Self::is_global_hive_root(root_path)
                     && provider_map
-                        .get(&MCPProvider::Warp)
+                        .get(&MCPProvider::Hive)
                         .is_some_and(|hashes| hashes.contains(&hash))
             })
     }
 
-    fn is_global_warp_root(root_path: &Path) -> bool {
-        warp_managed_mcp_config_path().is_some_and(|path| root_path == path.root_path.as_path())
+    fn is_global_hive_root(root_path: &Path) -> bool {
+        hive_managed_mcp_config_path().is_some_and(|path| root_path == path.root_path.as_path())
     }
 
     fn scope_for_source(root_path: &Path, provider: MCPProvider) -> FileBasedMCPServerScope {
         match provider {
-            MCPProvider::Warp => {
-                if Self::is_global_warp_root(root_path) {
+            MCPProvider::Hive => {
+                if Self::is_global_hive_root(root_path) {
                     FileBasedMCPServerScope::Global
                 } else {
                     FileBasedMCPServerScope::Project
@@ -394,17 +394,17 @@ impl FileBasedMCPManager {
         }
     }
     fn auto_start_decision(&self, hash: u64, file_based_mcp_enabled: bool) -> AutoStartDecision {
-        let server_type = if self.is_global_warp_server(hash) {
-            FileBasedMCPServerType::GlobalWarp
+        let server_type = if self.is_global_hive_server(hash) {
+            FileBasedMCPServerType::GlobalHive
         } else if self.is_global_server(hash) {
             FileBasedMCPServerType::GlobalThirdParty
         } else {
             FileBasedMCPServerType::ProjectScoped
         };
         let should_autostart = match server_type {
-            FileBasedMCPServerType::GlobalWarp => true,
+            FileBasedMCPServerType::GlobalHive => true,
             FileBasedMCPServerType::GlobalThirdParty => {
-                !self.defer_global_warp_autostart && file_based_mcp_enabled
+                !self.defer_global_hive_autostart && file_based_mcp_enabled
             }
             FileBasedMCPServerType::ProjectScoped => false,
         };
@@ -427,8 +427,8 @@ impl FileBasedMCPManager {
         let mcp_enabled = AISettings::as_ref(ctx).is_file_based_mcp_enabled(ctx);
 
         // Partition servers into three buckets based on scope:
-        // - Global Warp: always auto-spawn.
-        // - Global non-Warp: auto-spawn iff the toggle is on.
+        // - Global Hive: always auto-spawn.
+        // - Global non-Hive: auto-spawn iff the toggle is on.
         // - Project-scoped (any provider): never auto-spawn; require explicit opt-in
         //   via the "Detected from {provider}" section of the MCP settings.
         let mut to_spawn = Vec::new();
@@ -443,9 +443,9 @@ impl FileBasedMCPManager {
                 mut should_autostart,
                 server_type,
             } = self.auto_start_decision(hash, mcp_enabled);
-            if server_type == FileBasedMCPServerType::GlobalWarp
-                && self.defer_global_warp_autostart
-                && !self.global_warp_servers_activated
+            if server_type == FileBasedMCPServerType::GlobalHive
+                && self.defer_global_hive_autostart
+                && !self.global_hive_servers_activated
             {
                 should_autostart = false;
             }
@@ -457,7 +457,7 @@ impl FileBasedMCPManager {
                     &mut self.initial_global_scan_state
                     && matches!(
                         server_type,
-                        FileBasedMCPServerType::GlobalWarp
+                        FileBasedMCPServerType::GlobalHive
                             | FileBasedMCPServerType::GlobalThirdParty
                     )
                     && !awaited.contains(&installation_uuid)
@@ -537,11 +537,11 @@ impl FileBasedMCPManager {
         // The setting is GUI-only. TUI-discovered third-party servers always
         // require an explicit start action, even if a value is loaded into the
         // shared model by tests or future settings migrations.
-        if self.defer_global_warp_autostart {
+        if self.defer_global_hive_autostart {
             return;
         }
         // Only global third-party servers are affected by the toggle:
-        // - Global Warp servers always spawn regardless of the toggle.
+        // - Global Hive servers always spawn regardless of the toggle.
         // - Project-scoped servers (any provider) are never auto-spawned and their
         //   running state is managed per-card via the MCP settings UI; toggling the
         //   setting must not spawn or despawn them.
@@ -563,7 +563,7 @@ impl FileBasedMCPManager {
                     .collect_vec(),
             });
         } else {
-            // Toggle on: spawn global third-party servers (global Warp servers are
+            // Toggle on: spawn global third-party servers (global Hive servers are
             // already running; project-scoped servers are unaffected).
             ctx.emit(FileBasedMCPManagerEvent::SpawnServers {
                 installations: global_third_party_servers,
@@ -592,22 +592,22 @@ impl FileBasedMCPManager {
     }
 
     #[cfg(any(feature = "tui", test))]
-    pub fn global_warp_servers(&self) -> Vec<&TemplatableMCPServerInstallation> {
+    pub fn global_hive_servers(&self) -> Vec<&TemplatableMCPServerInstallation> {
         self.file_based_servers
             .iter()
-            .filter(|(hash, _)| self.is_global_warp_server(**hash))
+            .filter(|(hash, _)| self.is_global_hive_server(**hash))
             .map(|(_, installation)| installation)
             .collect()
     }
 
     #[cfg(any(feature = "tui", test))]
-    pub fn activate_global_warp_servers(&mut self, ctx: &mut ModelContext<Self>) {
-        if self.global_warp_servers_activated {
+    pub fn activate_global_hive_servers(&mut self, ctx: &mut ModelContext<Self>) {
+        if self.global_hive_servers_activated {
             return;
         }
-        self.global_warp_servers_activated = true;
+        self.global_hive_servers_activated = true;
         let installations = self
-            .global_warp_servers()
+            .global_hive_servers()
             .into_iter()
             .cloned()
             .collect_vec();
@@ -696,11 +696,11 @@ impl FileBasedMCPManager {
     /// when its config does not specify `working_directory`.
     ///
     /// The spawn root is the directory the config was discovered in, with one
-    /// exception: global Warp installs are discovered in `~/.warp*/`, which
+    /// exception: global Hive installs are discovered in `~/.hive*/`, which
     /// isn't a useful cwd for spawned processes, so they are remapped to the
     /// home directory instead.
     /// - Project-scoped installations: the repo root.
-    /// - Global installations (`~/.warp/.mcp.json`, `~/.claude.json`, etc.): the
+    /// - Global installations (`~/.hive/.mcp.json`, `~/.claude.json`, etc.): the
     ///   home directory.
     ///
     /// If the installation is referenced from multiple roots, the lexicographically
@@ -716,11 +716,11 @@ impl FileBasedMCPManager {
             .sorted()
             .next()?;
 
-        // Global Warp installs live under `~/.warp*/`, which is internal Warp
+        // Global Hive installs live under `~/.hive*/`, which is internal Hive
         // state rather than a meaningful working directory. Map them to the
-        // home dir so all global installs (Warp and third-party) share a
+        // home dir so all global installs (Hive and third-party) share a
         // consistent cwd.
-        if self.is_global_warp_server(hash) {
+        if self.is_global_hive_server(hash) {
             return home_dir().or(Some(discovery_root));
         }
         Some(discovery_root)
@@ -730,7 +730,7 @@ impl FileBasedMCPManager {
 #[cfg(any(feature = "tui", test))]
 fn provider_sort_key(provider: MCPProvider) -> u8 {
     match provider {
-        MCPProvider::Warp => 0,
+        MCPProvider::Hive => 0,
         MCPProvider::Claude => 1,
         MCPProvider::Codex => 2,
         MCPProvider::Agents => 3,
@@ -764,9 +764,9 @@ struct AutoStartDecision {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum FileBasedMCPServerType {
-    /// A file-based MCP server detected from Warp's global managed config.
-    GlobalWarp,
-    /// A file-based MCP server detected from a non-Warp provider's global user config.
+    /// A file-based MCP server detected from Hive's global managed config.
+    GlobalHive,
+    /// A file-based MCP server detected from a non-Hive provider's global user config.
     GlobalThirdParty,
     /// A file-based MCP server detected from a project/repository-scoped config.
     ProjectScoped,

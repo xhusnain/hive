@@ -1,8 +1,8 @@
 use uuid::Uuid;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_errors::report_error;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::{
+use hive_core::send_telemetry_from_app_ctx;
+use hive_errors::report_error;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::{
     AppContext, ClosedWindowData, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity,
     ViewHandle, WeakViewHandle, WindowId,
 };
@@ -374,7 +374,7 @@ impl UndoCloseStack {
         let id = ItemId::new();
         let grace_period = *settings.grace_period;
         let task_handle = ctx.spawn_abortable(
-            warpui::r#async::Timer::after(grace_period),
+            hiveui::r#async::Timer::after(grace_period),
             move |me, _, ctx| {
                 let initial_len = me.stack.len();
                 if let Some(pos) = me.stack.iter().position(|item| item.expiry_data.id == id) {

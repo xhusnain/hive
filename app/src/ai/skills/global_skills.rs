@@ -6,8 +6,8 @@ use std::str::FromStr;
 
 use ai::skills::{ParsedSkill, provider_rank};
 use cloud_object_models::GithubRepo;
-use warp_cli::skill::SkillSpec;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_cli::skill::SkillSpec;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 /// Parse raw skill spec strings and resolve the unique set of GitHub repos they reference.
 ///

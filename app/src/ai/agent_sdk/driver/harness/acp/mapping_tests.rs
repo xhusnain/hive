@@ -1,11 +1,11 @@
 use serde_json::json;
 use uuid::Uuid;
-use warp_multi_agent_api::client_action::Action;
-use warp_multi_agent_api::message::Message as MessageKind;
-use warp_multi_agent_api::message::tool_call::Tool;
-use warp_multi_agent_api::message::tool_call_result::Result as ToolResult;
-use warp_multi_agent_api::message::update_todos::Operation;
-use warp_multi_agent_api::{
+use hive_multi_agent_api::client_action::Action;
+use hive_multi_agent_api::message::Message as MessageKind;
+use hive_multi_agent_api::message::tool_call::Tool;
+use hive_multi_agent_api::message::tool_call_result::Result as ToolResult;
+use hive_multi_agent_api::message::update_todos::Operation;
+use hive_multi_agent_api::{
     self as api, ExternalMessage, ExternalUser, McpIntegration, McpServerIdentity, QueryAuthor,
     UserQueryOrigin, apply_file_diffs_result, call_mcp_tool_result, query_author,
     read_files_result, user_query_origin,
@@ -40,7 +40,7 @@ fn slack_server() -> KnownMcpServer {
     KnownMcpServer {
         name: "slack".to_owned(),
         installation_id: SLACK_INSTALLATION_ID,
-        warp_id: Some("slack".to_owned()),
+        hive_id: Some("slack".to_owned()),
     }
 }
 
@@ -75,7 +75,7 @@ fn mcp_error_message(result: &ToolResult) -> &str {
     }
 }
 
-fn added_messages(action: &warp_multi_agent_api::ClientAction) -> &[warp_multi_agent_api::Message] {
+fn added_messages(action: &hive_multi_agent_api::ClientAction) -> &[hive_multi_agent_api::Message] {
     match &action.action {
         Some(Action::AddMessagesToTask(add)) => &add.messages,
         other => panic!("expected AddMessagesToTask, got {other:?}"),
@@ -83,7 +83,7 @@ fn added_messages(action: &warp_multi_agent_api::ClientAction) -> &[warp_multi_a
 }
 
 /// The client actions of a single `TurnEvent::Actions` event.
-fn only_actions(event: &TurnEvent) -> &[warp_multi_agent_api::ClientAction] {
+fn only_actions(event: &TurnEvent) -> &[hive_multi_agent_api::ClientAction] {
     match event {
         TurnEvent::Actions(actions) => actions,
         TurnEvent::SegmentBoundary => panic!("expected actions, got a segment boundary"),
@@ -132,8 +132,8 @@ fn initial_actions_create_task_then_echo_user_query() {
 #[test]
 fn initial_actions_carry_the_opening_query_attribution() {
     let origin = UserQueryOrigin {
-        variant: Some(user_query_origin::Variant::WarpClient(
-            user_query_origin::WarpClient::default(),
+        variant: Some(user_query_origin::Variant::HiveClient(
+            user_query_origin::HiveClient::default(),
         )),
     };
     let source_message = ExternalMessage {
@@ -168,7 +168,7 @@ fn user_query_action_copies_the_base_query_attribution() {
         )),
     };
     let author = QueryAuthor {
-        principal: Some(query_author::Principal::User(api::WarpUser {
+        principal: Some(query_author::Principal::User(api::HiveUser {
             uid: "uid-1".to_owned(),
             email: "viewer@example.com".to_owned(),
             team_uid: String::new(),
@@ -468,7 +468,7 @@ fn generic_tool_calls_always_carry_args() {
 }
 
 /// The message an `UpdateTaskMessage` in `event` rewrites, with its mask paths.
-fn updated_message(event: &TurnEvent) -> (&warp_multi_agent_api::Message, &[String]) {
+fn updated_message(event: &TurnEvent) -> (&hive_multi_agent_api::Message, &[String]) {
     match &only_actions(event)[0].action {
         Some(Action::UpdateTaskMessage(update)) => (
             update.message.as_ref().expect("message"),
@@ -572,23 +572,23 @@ fn a_shell_command_that_arrives_late_rewrites_the_announced_call() {
 #[test]
 fn mcp_tool_names_match_servers_by_their_normalized_names() {
     let factory = McpServerIdentity {
-        display_name: "warp factory".to_owned(),
+        display_name: "hive factory".to_owned(),
         ..Default::default()
     };
     let nested = McpServerIdentity {
-        display_name: "warp factory__beta".to_owned(),
+        display_name: "hive factory__beta".to_owned(),
         ..Default::default()
     };
     let mut mapper = mapper_with_servers(vec![
         KnownMcpServer {
-            name: "warp factory".to_owned(),
+            name: "hive factory".to_owned(),
             installation_id: Uuid::from_u128(1),
-            warp_id: None,
+            hive_id: None,
         },
         KnownMcpServer {
-            name: "warp factory__beta".to_owned(),
+            name: "hive factory__beta".to_owned(),
             installation_id: Uuid::from_u128(2),
-            warp_id: None,
+            hive_id: None,
         },
     ]);
     let mut announce = |id: &str, title: &str| {
@@ -606,11 +606,11 @@ fn mcp_tool_names_match_servers_by_their_normalized_names() {
     };
 
     assert_eq!(
-        announce("a", "mcp__warp_factory__send_task"),
+        announce("a", "mcp__hive_factory__send_task"),
         ("send_task".to_owned(), Some(factory))
     );
     assert_eq!(
-        announce("b", "mcp__warp_factory__beta__send_task"),
+        announce("b", "mcp__hive_factory__beta__send_task"),
         ("send_task".to_owned(), Some(nested))
     );
     assert_eq!(
@@ -689,14 +689,14 @@ fn mcp_errors_in_the_result_envelope_become_mcp_errors() {
 
 const RECORDING_UPLOAD_FAILURE: &str = "Uploading the recording failed (exit status: 1): You are \
     not logged in. Please log in again with `oz-dev login` to continue. The recording was kept \
-    at /tmp/warp-recording.mp4.";
+    at /tmp/hive-recording.mp4.";
 
 /// The result reported for a computer use call announced by `announce` and finished by `finish`.
 fn computer_use_result(announce: serde_json::Value, finish: serde_json::Value) -> ToolResult {
     let mut mapper = mapper_with_servers(vec![KnownMcpServer {
         name: COMPUTER_USE_MCP_SERVER_NAME.to_owned(),
         installation_id: COMPUTER_USE_MCP_INSTALLATION_UUID,
-        warp_id: None,
+        hive_id: None,
     }]);
     mapper.map_update(update(announce));
     let finished = mapper.map_update(update(finish));
@@ -707,11 +707,11 @@ fn codex_stop_recording_call() -> serde_json::Value {
     json!({
         "sessionUpdate": "tool_call",
         "toolCallId": "exec-1",
-        "title": "mcp.warp-computer-use.stop_recording",
+        "title": "mcp.hive-computer-use.stop_recording",
         "kind": "execute",
         "status": "in_progress",
         "rawInput": {
-            "server": "warp-computer-use",
+            "server": "hive-computer-use",
             "tool": "stop_recording",
             "arguments": { "recording_id": "recording-1" }
         }
@@ -773,7 +773,7 @@ fn an_mcp_call_marked_failed_is_an_error_carrying_its_output_text() {
         json!({
             "sessionUpdate": "tool_call",
             "toolCallId": "toolu_1",
-            "title": "mcp__warp-computer-use__stop_recording",
+            "title": "mcp__hive-computer-use__stop_recording",
             "kind": "other",
             "status": "pending",
             "rawInput": { "recording_id": "recording-1" }
@@ -787,7 +787,7 @@ fn an_mcp_call_marked_failed_is_an_error_carrying_its_output_text() {
                 "type": "content",
                 "content": { "type": "text", "text": RECORDING_UPLOAD_FAILURE }
             }],
-            "_meta": { "claudeCode": { "toolName": "mcp__warp-computer-use__stop_recording" } }
+            "_meta": { "claudeCode": { "toolName": "mcp__hive-computer-use__stop_recording" } }
         }),
     );
     assert_eq!(mcp_error_message(&reported), RECORDING_UPLOAD_FAILURE);
@@ -887,7 +887,7 @@ fn computer_use_calls_are_identified_and_keep_screenshots_out_of_the_result_text
     const SCREENSHOT: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk";
     let claude = (
         json!({
-            "title": "mcp__warp-computer-use__click",
+            "title": "mcp__hive-computer-use__click",
             "kind": "other",
             "rawInput": { "x": 10, "y": 20 }
         }),
@@ -900,9 +900,9 @@ fn computer_use_calls_are_identified_and_keep_screenshots_out_of_the_result_text
     );
     let codex = (
         json!({
-            "title": "mcp.warp-computer-use.click",
+            "title": "mcp.hive-computer-use.click",
             "kind": "execute",
-            "rawInput": { "server": "warp-computer-use", "tool": "click", "arguments": { "x": 10, "y": 20 } }
+            "rawInput": { "server": "hive-computer-use", "tool": "click", "arguments": { "x": 10, "y": 20 } }
         }),
         json!({
             "rawOutput": {
@@ -920,7 +920,7 @@ fn computer_use_calls_are_identified_and_keep_screenshots_out_of_the_result_text
         let mut mapper = mapper_with_servers(vec![KnownMcpServer {
             name: COMPUTER_USE_MCP_SERVER_NAME.to_owned(),
             installation_id: COMPUTER_USE_MCP_INSTALLATION_UUID,
-            warp_id: None,
+            hive_id: None,
         }]);
         let mut announce = json!({
             "sessionUpdate": "tool_call",
@@ -944,7 +944,7 @@ fn computer_use_calls_are_identified_and_keep_screenshots_out_of_the_result_text
         assert_eq!(
             mcp.server_identity,
             Some(McpServerIdentity {
-                display_name: "warp-computer-use".to_owned(),
+                display_name: "hive-computer-use".to_owned(),
                 ..Default::default()
             }),
             "{harness}"

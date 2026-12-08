@@ -13,23 +13,23 @@ use futures::FutureExt;
 use http::StatusCode;
 use mockito::{Matcher, Server};
 use serde_json::json;
-use warp_cli::agent::{
+use hive_cli::agent::{
     AgentCommand, Harness, HarnessTransport, OutputFormat, RepositoryForge, RepositoryHeadRef,
     RepositoryPreparationOverride, RunAgentArgs,
 };
-use warp_cli::artifact::{
+use hive_cli::artifact::{
     ArtifactCommand, DownloadArtifactArgs, GetArtifactArgs, UploadArtifactArgs,
 };
-use warp_cli::mcp::MCPSpec;
-use warp_cli::task::{MessageCommand, MessageSendArgs, MessageWatchArgs, TaskCommand};
-use warp_cli::{Args, CliCommand, Command};
-use warp_core::telemetry::TelemetryEvent;
-use warp_features::FeatureFlag;
-use warp_graphql::ai::AgentTaskState;
-use warp_graphql::client::GraphQLError;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user::{PrincipalType, User};
-use warpui::{App, SingletonEntity, WindowId};
+use hive_cli::mcp::MCPSpec;
+use hive_cli::task::{MessageCommand, MessageSendArgs, MessageWatchArgs, TaskCommand};
+use hive_cli::{Args, CliCommand, Command};
+use hive_core::telemetry::TelemetryEvent;
+use hive_features::FeatureFlag;
+use hive_graphql::ai::AgentTaskState;
+use hive_graphql::client::GraphQLError;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user::{PrincipalType, User};
+use hiveui::{App, SingletonEntity, WindowId};
 
 use super::driver::agent_setup::configured_skills::selected_execution_skills;
 use super::{
@@ -78,15 +78,15 @@ fn git_identity_bootstrap_covers_empty_credentials_and_skipped_authentication() 
                 "--nocapture",
             ])
             .current_dir(home.path())
-            .env("WARP_TEST_GIT_IDENTITY_BOOTSTRAP", scenario)
+            .env("HIVE_TEST_GIT_IDENTITY_BOOTSTRAP", scenario)
             .env("HOME", home.path())
             .env("XDG_CONFIG_HOME", home.path().join(".config"))
             .env("GIT_CONFIG_GLOBAL", home.path().join(".gitconfig"))
-            .env("WARP_GITHUB_CREDENTIAL_MODE", "legacy")
+            .env("HIVE_GITHUB_CREDENTIAL_MODE", "legacy")
             .env("GIT_CONFIG_NOSYSTEM", "1")
-            .env("WARP_ISOLATION_PLATFORM", "docker")
+            .env("HIVE_ISOLATION_PLATFORM", "docker")
             .env(
-                "WARP_WORKLOAD_TOKEN",
+                "HIVE_WORKLOAD_TOKEN",
                 if scenario == "no-workload-token" {
                     ""
                 } else {
@@ -110,10 +110,10 @@ fn git_identity_bootstrap_covers_empty_credentials_and_skipped_authentication() 
 
 #[test]
 fn git_identity_bootstrap_subprocess() {
-    let Ok(scenario) = std::env::var("WARP_TEST_GIT_IDENTITY_BOOTSTRAP") else {
+    let Ok(scenario) = std::env::var("HIVE_TEST_GIT_IDENTITY_BOOTSTRAP") else {
         return;
     };
-    let mut server = warp_core::channel::ChannelState::mock_server();
+    let mut server = hive_core::channel::ChannelState::mock_server();
     let credentials = server
         .mock("POST", "/graphql/v2")
         .match_query(Matcher::UrlEncoded(
@@ -153,7 +153,7 @@ fn git_identity_bootstrap_subprocess() {
 
         assert_eq!(
             super::driver::git_credentials::global_git_identity(),
-            Some(("Hive".into(), "agent@warp.dev".into()))
+            Some(("Hive".into(), "agent@hive.dev".into()))
         );
     });
     credentials.assert();
@@ -491,20 +491,20 @@ fn paired_execution_keeps_captured_capability_after_runtime_flag_changes() {
                 "ai::agent_sdk::tests::deferred_capability_bootstrap_subprocess",
                 "--nocapture",
             ])
-            .env("WARP_TEST_DEFERRED_CAPABILITY_BOOTSTRAP", scenario)
+            .env("HIVE_TEST_DEFERRED_CAPABILITY_BOOTSTRAP", scenario)
             .env("HOME", home.path())
             .env("GIT_CONFIG_GLOBAL", home.path().join(".gitconfig"))
-            .env("WARP_GITHUB_CREDENTIAL_MODE", "legacy")
+            .env("HIVE_GITHUB_CREDENTIAL_MODE", "legacy")
             .env(
-                "WARP_FACTORY_ID",
+                "HIVE_FACTORY_ID",
                 if scenario == "non-factory" {
                     ""
                 } else {
                     "factory"
                 },
             )
-            .env("WARP_ISOLATION_PLATFORM", "docker")
-            .env("WARP_WORKLOAD_TOKEN", "test-workload-token")
+            .env("HIVE_ISOLATION_PLATFORM", "docker")
+            .env("HIVE_WORKLOAD_TOKEN", "test-workload-token")
             .output()
             .unwrap();
         assert!(
@@ -518,7 +518,7 @@ fn paired_execution_keeps_captured_capability_after_runtime_flag_changes() {
 
 #[test]
 fn deferred_capability_bootstrap_subprocess() {
-    let Ok(scenario) = std::env::var("WARP_TEST_DEFERRED_CAPABILITY_BOOTSTRAP") else {
+    let Ok(scenario) = std::env::var("HIVE_TEST_DEFERRED_CAPABILITY_BOOTSTRAP") else {
         return;
     };
     let supports_deferred_repositories = scenario != "eager";
@@ -553,7 +553,7 @@ fn deferred_capability_bootstrap_subprocess() {
     if supports_deferred_repositories && scenario != "missing" {
         config["deferredRepositories"] = deferred;
     }
-    let mut server = warp_core::channel::ChannelState::mock_server();
+    let mut server = hive_core::channel::ChannelState::mock_server();
     let bootstrap = server
         .mock("POST", "/graphql/v2")
         .match_query(Matcher::UrlEncoded(
@@ -716,7 +716,7 @@ fn paired_task_data_downloads_listed_attachment_without_refetching_it() {
             TASK_ID.parse().unwrap(),
             std::collections::HashMap::from([(
                 "API_KEY".to_owned(),
-                warp_managed_secrets::ManagedSecretValue::raw_value("secret"),
+                hive_managed_secrets::ManagedSecretValue::raw_value("secret"),
             )]),
             Ok(vec![attachment]),
             &mut options,
@@ -786,7 +786,7 @@ fn ordered_execution_skills_attach_only_first_and_expose_all_for_discovery() {
 }
 
 fn parse_run_agent_args(args: &[&str]) -> RunAgentArgs {
-    let parsed = Args::try_parse_from(std::iter::once("warp").chain(args.iter().copied()))
+    let parsed = Args::try_parse_from(std::iter::once("hive").chain(args.iter().copied()))
         .expect("agent run args should parse");
     let Some(Command::CommandLine(command)) = parsed.command() else {
         panic!("expected a CLI command");
@@ -803,23 +803,23 @@ fn driver_validation_uses_live_repository_membership() {
         AmbientAgentEnvironment::new(String::new(), None, vec![], String::new(), vec![]);
     environment.source_repos = Some(vec![SourceRepo::new(
         CodeForge::GitHub,
-        "warpdotdev".to_string(),
-        "warp".to_string(),
+        "xhusnain".to_string(),
+        "hive".to_string(),
     )]);
     let additional_source_repos = vec![SourceRepo::new(
         CodeForge::GitHub,
-        "warpdotdev".to_string(),
+        "xhusnain".to_string(),
         "added-after-dispatch".to_string(),
     )];
     let repository_preparation_overrides = vec![RepositoryPreparationOverride {
         code_forge: RepositoryForge::GitHub,
-        repo_owner: "WarpDotDev".to_string(),
-        repo_name: "Warp".to_string(),
+        repo_owner: "HiveDotDev".to_string(),
+        repo_name: "Hive".to_string(),
         head: RepositoryHeadRef::CommitSha("0123456789abcdef0123456789abcdef01234567".to_string()),
-        clone_from: Some(warp_cli::agent::RepositoryIdentity {
+        clone_from: Some(hive_cli::agent::RepositoryIdentity {
             code_forge: RepositoryForge::GitHub,
-            repo_owner: "warpdotdev".to_string(),
-            repo_name: "warp-for-benchmarks".to_string(),
+            repo_owner: "xhusnain".to_string(),
+            repo_name: "hive-for-benchmarks".to_string(),
         }),
         preserve_origin: true,
     }];
@@ -837,12 +837,12 @@ fn driver_validation_uses_live_repository_membership() {
         vec![
             SourceRepo::new(
                 CodeForge::GitHub,
-                "warpdotdev".to_string(),
-                "warp".to_string(),
+                "xhusnain".to_string(),
+                "hive".to_string(),
             ),
             SourceRepo::new(
                 CodeForge::GitHub,
-                "warpdotdev".to_string(),
+                "xhusnain".to_string(),
                 "added-after-dispatch".to_string(),
             ),
         ]
@@ -941,9 +941,9 @@ fn existing_task_factory_experiments_bootstrap_and_log_without_payload() {
                 "ai::agent_sdk::tests::factory_experiment_bootstrap_subprocess",
                 "--nocapture",
             ])
-            .env("WARP_TEST_FACTORY_EXPERIMENT_SCENARIO", scenario)
-            .env("WARP_ISOLATION_PLATFORM", "docker")
-            .env_remove("WARP_WORKLOAD_TOKEN")
+            .env("HIVE_TEST_FACTORY_EXPERIMENT_SCENARIO", scenario)
+            .env("HIVE_ISOLATION_PLATFORM", "docker")
+            .env_remove("HIVE_WORKLOAD_TOKEN")
             .output()
             .unwrap();
         assert!(
@@ -977,7 +977,7 @@ fn existing_task_factory_experiments_bootstrap_and_log_without_payload() {
 
 #[test]
 fn factory_experiment_bootstrap_subprocess() {
-    let Ok(scenario) = std::env::var("WARP_TEST_FACTORY_EXPERIMENT_SCENARIO") else {
+    let Ok(scenario) = std::env::var("HIVE_TEST_FACTORY_EXPERIMENT_SCENARIO") else {
         return;
     };
     App::test((), |mut app| async move {
@@ -1097,7 +1097,7 @@ fn factory_experiment_bootstrap_subprocess() {
 
 #[cfg(not(target_family = "wasm"))]
 fn test_with_paused_time<F: Future<Output = ()> + 'static>(test: impl FnOnce(App) -> F) {
-    drop(warp_core::channel::ChannelState::mock_server());
+    drop(hive_core::channel::ChannelState::mock_server());
     let app = App::test((), |app| async move { app });
     let executor = app.foreground_executor();
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -1756,8 +1756,8 @@ fn local_task_negotiation_fails_closed_without_retrying_creation() {
     });
 }
 
-fn local_task_output() -> warp_graphql::mutations::create_agent_task::LocalAgentTaskOutput {
-    warp_graphql::mutations::create_agent_task::LocalAgentTaskOutput {
+fn local_task_output() -> hive_graphql::mutations::create_agent_task::LocalAgentTaskOutput {
+    hive_graphql::mutations::create_agent_task::LocalAgentTaskOutput {
         task_id: cynic::Id::new(TASK_ID),
         github_credential_mode: Some(super::GitHubCredentialMode::Legacy),
         mcp_servers: Some("{}".into()),
@@ -1783,7 +1783,7 @@ fn local_task_keeps_git_configuration_and_managed_mcp() {
             .times(1)
             .returning(|_, _, _| {
                 let mut output = local_task_output();
-                output.mcp_servers = Some(json!({"GitHub": {"warp_id": "github"}}).to_string());
+                output.mcp_servers = Some(json!({"GitHub": {"hive_id": "github"}}).to_string());
                 Ok(output)
             });
         let client: Arc<dyn AIClient> = Arc::new(client);
@@ -1829,8 +1829,8 @@ fn a_canned_execution_configuration_denies_a_command_through_a_real_hook() {
     use std::os::unix::fs::PermissionsExt;
 
     use ai::agent::action_result::AIAgentActionResultType;
-    use ai::hooks::{HookRegistry, PermissionDecision, PermissionFloors, WarpPermissionResult};
-    use warp_multi_agent_api as api;
+    use ai::hooks::{HookRegistry, PermissionDecision, PermissionFloors, HivePermissionResult};
+    use hive_multi_agent_api as api;
 
     use crate::ai::agent::AIAgentActionResult;
     use crate::ai::blocklist::hooks::test_utils::{hook_test_app, shell_action};
@@ -1912,7 +1912,7 @@ fn a_canned_execution_configuration_denies_a_command_through_a_real_hook() {
         let decision = app.update(|ctx| {
             pre_tool::decide(
                 &outcome.effects,
-                WarpPermissionResult {
+                HivePermissionResult {
                     can_auto_execute: true,
                     is_user_initiated: false,
                     is_autonomous_shell_exception: false,

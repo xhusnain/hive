@@ -1,4 +1,4 @@
-use warp_graphql::billing::{
+use hive_graphql::billing::{
     AiCreditsUsageAndCostSubjectType, AiCreditsUsageAndCostType, AiCreditsUsageBucket,
     AiCreditsUsageSource,
 };

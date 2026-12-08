@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use ai::agent::action_result::{SearchCodebaseFailureReason, SearchCodebaseResult};
 use ai_types::AIAgentActionId;
-use warpui::{AppContext, ModelContext};
+use hiveui::{AppContext, ModelContext};
 
 use crate::ai::blocklist::controller::SessionContext;
 use crate::ai::get_relevant_files::controller::GetRelevantFilesController;

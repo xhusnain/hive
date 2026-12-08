@@ -6,9 +6,9 @@ use async_trait::async_trait;
 use futures::StreamExt;
 use futures::future::Either;
 use instant::Instant;
-use warp_errors::{AnyhowErrorExt as _, report_error};
-use warp_server_client::HttpStatusError;
-use warpui::r#async::Timer;
+use hive_errors::{AnyhowErrorExt as _, report_error};
+use hive_server_client::HttpStatusError;
+use hiveui::r#async::Timer;
 
 use crate::server::retry_strategies::{is_auth_error, is_transient_http_error};
 use crate::server::server_api::ServerApi;

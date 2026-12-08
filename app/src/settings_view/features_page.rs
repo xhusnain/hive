@@ -7,34 +7,34 @@ use std::time::Duration;
 use ::settings::{Setting, ToggleableSetting};
 use lazy_static::lazy_static;
 use strum::IntoEnumIterator;
-use warp_core::channel::ChannelState;
-use warp_core::context_flag::ContextFlag;
-use warp_core::semantic_selection::{
+use hive_core::channel::ChannelState;
+use hive_core::context_flag::ContextFlag;
+use hive_core::semantic_selection::{
     SemanticSelection, SemanticSelectionChangedEvent, SmartSelectEnabled,
 };
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_errors::{report_error, report_if_error};
-use warp_features::FeatureFlag;
-use warpui::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_errors::{report_error, report_if_error};
+use hive_features::FeatureFlag;
+use hiveui::elements::{
     Align, Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss,
     DispatchEventResult, Element, Empty, EventHandler, Fill, Flex, Hoverable, MainAxisAlignment,
     MainAxisSize, MouseState, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::keymap::{ContextPredicate, FixedBinding, Keystroke};
-use warpui::platform::{Cursor, GraphicsBackend};
-use warpui::rendering::GPUPowerPreference;
-use warpui::ui_components::button::ButtonVariant;
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::ui_components::switch::SwitchStateHandle;
-use warpui::{
+use hiveui::keymap::{ContextPredicate, FixedBinding, Keystroke};
+use hiveui::platform::{Cursor, GraphicsBackend};
+use hiveui::rendering::GPUPowerPreference;
+use hiveui::ui_components::button::ButtonVariant;
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::ui_components::switch::SwitchStateHandle;
+use hiveui::{
     Action, AppContext, DisplayIdx, Entity, EventContext, ModelHandle, SingletonEntity, Tracked,
     TypedActionView, View, ViewContext, ViewHandle, WindowId,
 };
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 use {
     crate::settings::ForceX11, crate::settings::LinuxAppConfiguration,
-    warpui::platform::linux::windowing_system_is_customizable,
+    hiveui::platform::linux::windowing_system_is_customizable,
 };
 
 use super::keybindings::KeyBindingModifyingState;
@@ -79,7 +79,7 @@ use crate::settings::{
     SelectionSettings, SelectionSettingsChangedEvent, ShowAutosuggestionIgnoreButton,
     ShowTerminalInputMessageBar, SshSettings, SyntaxHighlighting, TabBehavior,
     UserNativeRedirectPreference, VimModeEnabled, VimStatusBar, VimUnnamedSystemClipboard,
-    WarpCompletionsEnabled,
+    HiveCompletionsEnabled,
 };
 use crate::terminal::alt_screen_reporting::{
     AltScreenReporting, FocusReportingEnabled, MouseReportingEnabled, ScrollReportingEnabled,
@@ -106,7 +106,7 @@ use crate::terminal::settings::{
 };
 use crate::terminal::{BlockListSettings, PreserveInputFocusOnBlockSelection, SnackbarEnabled};
 use crate::undo_close::UndoCloseSettings;
-use crate::user_config::{WarpConfig, WarpConfigUpdateEvent};
+use crate::user_config::{HiveConfig, HiveConfigUpdateEvent};
 use crate::util::bindings::{
     keybinding_name_to_display_string, reset_keybinding_to_default, set_custom_keybinding,
 };
@@ -129,7 +129,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
     context: &ContextPredicate,
     builder: fn(SettingsAction) -> T,
 ) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     // Add all of the toggle settings from the Features Page that you want to show up on the Command Palette here.
     let mut toggle_binding_pairs = vec![
@@ -228,12 +228,12 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 .is_supported_on_current_platform(),
         ),
         ToggleSettingActionPair::new(
-            "warp completions",
+            "hive completions",
             builder(SettingsAction::FeaturesPageToggle(
-                FeaturesPageAction::ToggleWarpCompletions,
+                FeaturesPageAction::ToggleHiveCompletions,
             )),
             context,
-            flags::WARP_COMPLETIONS_CONTEXT_FLAG,
+            flags::HIVE_COMPLETIONS_CONTEXT_FLAG,
         )
         .with_enabled(|| FeatureFlag::NativeShellCompletions.is_enabled()),
         ToggleSettingActionPair::new(
@@ -734,13 +734,13 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
         id!("Workspace"),
     )]);
 
-    if DefaultTerminal::can_warp_become_default() {
+    if DefaultTerminal::can_hive_become_default() {
         app.register_fixed_bindings([FixedBinding::empty(
             "Make Hive the default terminal",
             builder(SettingsAction::FeaturesPageToggle(
-                FeaturesPageAction::MakeWarpDefaultTerminal,
+                FeaturesPageAction::MakeHiveDefaultTerminal,
             )),
-            context.to_owned() & !id!(flags::WARP_IS_DEFAULT_TERMINAL),
+            context.to_owned() & !id!(flags::HIVE_IS_DEFAULT_TERMINAL),
         )]);
     }
 }
@@ -758,7 +758,7 @@ pub enum FeaturesPageAction {
     ToggleSnackbar,
     ToggleLinkTooltip,
     ToggleCompletionsOpenWhileTyping,
-    ToggleWarpCompletions,
+    ToggleHiveCompletions,
     ToggleNativeShellCompletions,
     ToggleCommandCorrections,
     ToggleErrorUnderlining,
@@ -833,7 +833,7 @@ pub enum FeaturesPageAction {
     ToggleShowTerminalInputMessageLine,
     TogglePreserveInputFocusOnBlockSelection,
     ToggleAgentInAppNotifications,
-    MakeWarpDefaultTerminal,
+    MakeHiveDefaultTerminal,
 }
 
 lazy_static! {
@@ -965,9 +965,9 @@ impl FeaturesPageAction {
                 action: "ToggleCompletionsOpenWhileTyping".to_string(),
                 value: to_string(*input_settings.completions_open_while_typing.value()),
             },
-            Self::ToggleWarpCompletions => TelemetryEvent::FeaturesPageAction {
-                action: "ToggleWarpCompletions".to_string(),
-                value: to_string(*input_settings.warp_completions_enabled.value()),
+            Self::ToggleHiveCompletions => TelemetryEvent::FeaturesPageAction {
+                action: "ToggleHiveCompletions".to_string(),
+                value: to_string(*input_settings.hive_completions_enabled.value()),
             },
             Self::ToggleNativeShellCompletions => TelemetryEvent::FeaturesPageAction {
                 action: "ToggleNativeShellCompletions".to_string(),
@@ -1343,9 +1343,9 @@ impl FeaturesPageAction {
                     ),
                 }
             }
-            Self::MakeWarpDefaultTerminal => TelemetryEvent::FeaturesPageAction {
-                action: "MakeWarpDefaultTerminal".to_string(),
-                value: to_string(DefaultTerminal::as_ref(ctx).is_warp_default()),
+            Self::MakeHiveDefaultTerminal => TelemetryEvent::FeaturesPageAction {
+                action: "MakeHiveDefaultTerminal".to_string(),
+                value: to_string(DefaultTerminal::as_ref(ctx).is_hive_default()),
             },
             Self::ToggleAutoOpenCodeReviewPane => TelemetryEvent::FeaturesPageAction {
                 action: "ToggleAutoOpenCodeReviewPane".to_string(),
@@ -1869,11 +1869,11 @@ impl TypedActionView for FeaturesPageView {
                     );
                 });
             }
-            ToggleWarpCompletions => {
+            ToggleHiveCompletions => {
                 InputSettings::handle(ctx).update(ctx, |input_settings, ctx| {
                     report_if_error!(
                         input_settings
-                            .warp_completions_enabled
+                            .hive_completions_enabled
                             .toggle_and_save_value(ctx)
                     );
                 });
@@ -2143,7 +2143,7 @@ impl TypedActionView for FeaturesPageView {
                 self.force_x11_changed = true;
                 // This is a workaround to make sure the user sees the new text that is added to the description after changing the setting.
                 // Without scrolling, the new description text gets cut off.
-                self.page.scroll_by(warpui::units::Pixels::new(40.));
+                self.page.scroll_by(hiveui::units::Pixels::new(40.));
                 ctx.notify();
             }
             ToggleQuitOnLastWindowClosed => {
@@ -2224,9 +2224,9 @@ impl TypedActionView for FeaturesPageView {
                     });
                 }
             }
-            MakeWarpDefaultTerminal => {
+            MakeHiveDefaultTerminal => {
                 DefaultTerminal::handle(ctx).update(ctx, |default_terminal, ctx| {
-                    default_terminal.make_warp_default(ctx);
+                    default_terminal.make_hive_default(ctx);
                 });
             }
             ToggleAsyncFind => {
@@ -2480,8 +2480,8 @@ impl FeaturesPageView {
         let default_session_mode_dropdown = ctx.add_typed_action_view(FilterableDropdown::new);
         Self::update_default_session_mode_dropdown(default_session_mode_dropdown.clone(), ctx);
 
-        ctx.subscribe_to_model(&WarpConfig::handle(ctx), |me, _, event, ctx| {
-            if matches!(event, WarpConfigUpdateEvent::TabConfigs) {
+        ctx.subscribe_to_model(&HiveConfig::handle(ctx), |me, _, event, ctx| {
+            if matches!(event, HiveConfigUpdateEvent::TabConfigs) {
                 Self::update_default_session_mode_dropdown(
                     me.default_session_mode_dropdown.clone(),
                     ctx,
@@ -2818,7 +2818,7 @@ impl FeaturesPageView {
             general_widgets.push(Box::new(LoginItemWidget::default()));
         }
 
-        // Hive's changelog came from Warp's servers, so that toggle is gone;
+        // Hive's changelog came from Hive's servers, so that toggle is gone;
         // the update check replaces it.
 
         let scroll_settings = ScrollSettings::as_ref(ctx);
@@ -2829,7 +2829,7 @@ impl FeaturesPageView {
             general_widgets.push(Box::new(MouseScrollMultiplierWidget::default()));
         }
 
-        if DefaultTerminal::can_warp_become_default() {
+        if DefaultTerminal::can_hive_become_default() {
             general_widgets.push(Box::new(DefaultTerminalWidget::default()));
         }
 
@@ -2930,7 +2930,7 @@ impl FeaturesPageView {
             editor_widgets.push(Box::new(SyntaxHighlightingWidget::default()))
         }
         if FeatureFlag::NativeShellCompletions.is_enabled() {
-            editor_widgets.push(Box::new(WarpCompletionsWidget::default()));
+            editor_widgets.push(Box::new(HiveCompletionsWidget::default()));
             editor_widgets.push(Box::new(NativeShellCompletionsWidget::default()));
         } else if input_settings
             .completions_open_while_typing
@@ -3745,7 +3745,7 @@ impl FeaturesPageView {
                     .collect();
 
                 // Append each loaded tab config
-                let tab_configs = WarpConfig::as_ref(ctx).tab_configs().to_vec();
+                let tab_configs = HiveConfig::as_ref(ctx).tab_configs().to_vec();
                 for config in &tab_configs {
                     if let Some(path) = &config.source_path {
                         items.push(DropdownItem::new(
@@ -4445,7 +4445,7 @@ impl SettingsPageMeta for FeaturesPageView {
     }
 
     fn on_page_selected(&mut self, _: bool, ctx: &mut ViewContext<Self>) {
-        // On MacOS, we rely on [`warpui::platform::AppCallbacks::on_screen_changed`] to update and
+        // On MacOS, we rely on [`hiveui::platform::AppCallbacks::on_screen_changed`] to update and
         // notify on the [`DisplayCount`] model. However, no mechanism exists on Linux to trigger
         // that callback. As a workaround, we check for updates here where quake mode is
         // configured.
@@ -4989,7 +4989,7 @@ impl SettingsWidget for MouseScrollMultiplierWidget {
         app: &AppContext,
     ) -> Box<dyn Element> {
         let border_color = match view.valid_mouse_scroll_multiplier {
-            false => Some(warp_core::ui::theme::Fill::error().into()),
+            false => Some(hive_core::ui::theme::Fill::error().into()),
             true => None,
         };
         let input_field = appearance
@@ -5019,7 +5019,7 @@ impl SettingsWidget for MouseScrollMultiplierWidget {
                         .ui_builder()
                         .wrappable_text("Allowed Values: 1-20", true)
                         .with_style(UiComponentStyles {
-                            font_color: Some(warp_core::ui::theme::Fill::error().into_solid()),
+                            font_color: Some(hive_core::ui::theme::Fill::error().into_solid()),
                             ..Default::default()
                         })
                         .build()
@@ -5065,7 +5065,7 @@ impl SettingsWidget for DefaultTerminalWidget {
     type View = FeaturesPageView;
 
     fn search_terms(&self) -> &str {
-        "warp default terminal application"
+        "hive default terminal application"
     }
 
     fn render(
@@ -5076,7 +5076,7 @@ impl SettingsWidget for DefaultTerminalWidget {
     ) -> Box<dyn Element> {
         let ui_builder = appearance.ui_builder();
         let default_terminal = DefaultTerminal::as_ref(app);
-        if default_terminal.is_warp_default() {
+        if default_terminal.is_hive_default() {
             ui_builder
                 .wrappable_text("Hive is the default terminal", true)
                 .with_style(UiComponentStyles {
@@ -5092,7 +5092,7 @@ impl SettingsWidget for DefaultTerminalWidget {
                     "Make Hive the default terminal".to_string(),
                     None,
                     Some(Box::new(|ctx| {
-                        ctx.dispatch_typed_action(FeaturesPageAction::MakeWarpDefaultTerminal);
+                        ctx.dispatch_typed_action(FeaturesPageAction::MakeHiveDefaultTerminal);
                     })),
                     self.link_state.clone(),
                 )
@@ -5120,7 +5120,7 @@ impl SettingsWidget for BlockLimitWidget {
         app: &AppContext,
     ) -> Box<dyn Element> {
         let border_color: Option<Fill> = match view.valid_max_block_size {
-            false => Some(warp_core::ui::theme::Fill::error().into()),
+            false => Some(hive_core::ui::theme::Fill::error().into()),
             true => Default::default(),
         };
         let input_field = appearance
@@ -5565,7 +5565,7 @@ impl SettingsWidget for ExtraMetaKeysWidget {
 }
 
 /// Stable `&'static str` id for the global-hotkey settings widget, exposed for
-/// the `warp://settings?widget=global_hotkey` deeplink (see
+/// the `hive://settings?widget=global_hotkey` deeplink (see
 /// `settings_widget_deeplink_target`).
 pub(crate) fn global_hotkey_widget_id() -> &'static str {
     GlobalHotkeyWidget::static_widget_id()
@@ -5900,16 +5900,16 @@ impl SettingsWidget for CompletionsMenuWhileTypingWidget {
 }
 
 #[derive(Default)]
-struct WarpCompletionsWidget {
+struct HiveCompletionsWidget {
     switch_state: SwitchStateHandle,
     as_you_type_switch_state: SwitchStateHandle,
 }
 
-impl SettingsWidget for WarpCompletionsWidget {
+impl SettingsWidget for HiveCompletionsWidget {
     type View = FeaturesPageView;
 
     fn search_terms(&self) -> &str {
-        "warp completions built-in shell command suggestions open completions menu as you type typing"
+        "hive completions built-in shell command suggestions open completions menu as you type typing"
     }
 
     fn render(
@@ -5919,15 +5919,15 @@ impl SettingsWidget for WarpCompletionsWidget {
         app: &AppContext,
     ) -> Box<dyn Element> {
         let ui_builder = appearance.ui_builder();
-        let warp_completions_enabled = *InputSettings::as_ref(app).warp_completions_enabled.value();
+        let hive_completions_enabled = *InputSettings::as_ref(app).hive_completions_enabled.value();
 
         let mut column = Flex::column();
         column.add_child(render_body_item::<FeaturesPageAction>(
             "Hive completions".into(),
             None,
             LocalOnlyIconState::for_setting(
-                WarpCompletionsEnabled::storage_key(),
-                WarpCompletionsEnabled::sync_to_cloud(),
+                HiveCompletionsEnabled::storage_key(),
+                HiveCompletionsEnabled::sync_to_cloud(),
                 &mut view
                     .button_mouse_states
                     .local_only_icon_tooltip_states
@@ -5938,16 +5938,16 @@ impl SettingsWidget for WarpCompletionsWidget {
             appearance,
             ui_builder
                 .switch(self.switch_state.clone())
-                .check(warp_completions_enabled)
+                .check(hive_completions_enabled)
                 .build()
                 .on_click(move |ctx, _, _| {
-                    ctx.dispatch_typed_action(FeaturesPageAction::ToggleWarpCompletions);
+                    ctx.dispatch_typed_action(FeaturesPageAction::ToggleHiveCompletions);
                 })
                 .finish(),
             None,
         ));
 
-        if warp_completions_enabled {
+        if hive_completions_enabled {
             let as_you_type_switch = ui_builder
                 .switch(self.as_you_type_switch_state.clone())
                 .check(
@@ -6001,10 +6001,10 @@ impl SettingsWidget for NativeShellCompletionsWidget {
     ) -> Box<dyn Element> {
         let input_settings = InputSettings::as_ref(app);
         let native_on = *input_settings.native_shell_completions_enabled.value();
-        let warp_on = *input_settings.warp_completions_enabled.value();
+        let hive_on = *input_settings.hive_completions_enabled.value();
         let as_you_type_on = *input_settings.completions_open_while_typing.value();
 
-        let description = if warp_on && as_you_type_on && native_on {
+        let description = if hive_on && as_you_type_on && native_on {
             let keystroke = &*view.completions_keystroke;
             keystroke.is_empty().not().then_some(format!(
                 "Native shell completions aren't generated as you type; press {keystroke} to fetch them."
@@ -7675,15 +7675,15 @@ impl SettingsWidget for WindowSystemWidget {
         if view.force_x11_changed {
             secondary_text.push_str("\n\nRestart Hive for changes to take effect.");
         }
-        let warp_theme = appearance.theme();
+        let hive_theme = appearance.theme();
         children.add_child(
             appearance
                 .ui_builder()
                 .wrappable_text(secondary_text, true)
                 .with_style(UiComponentStyles {
                     font_color: Some(
-                        warp_theme
-                            .sub_text_color(warp_theme.background())
+                        hive_theme
+                            .sub_text_color(hive_theme.background())
                             .into_solid(),
                     ),
                     ..Default::default()

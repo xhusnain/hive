@@ -1,6 +1,6 @@
 use chrono::Duration;
 use cloud_object_models::{JSONMCPServer, JSONTransportType, MCPServer, TransportType};
-use warp_server_auth::user::FirebaseAuthTokens;
+use hive_server_auth::user::FirebaseAuthTokens;
 
 use super::*;
 use crate::ai::mcp::MCPServerExt as _;
@@ -50,8 +50,8 @@ fn bearer_token_rejects_session_cookie_auth() {
 #[test]
 fn factory_mcp_url_joins_server_roots_with_and_without_trailing_slash() {
     assert_eq!(
-        FACTORY_MCP.url("https://app.warp.dev"),
-        "https://app.warp.dev/api/v1/mcp/factory"
+        FACTORY_MCP.url("https://app.hive.dev"),
+        "https://app.hive.dev/api/v1/mcp/factory"
     );
     assert_eq!(
         FACTORY_MCP.url("http://localhost:8080/"),
@@ -62,7 +62,7 @@ fn factory_mcp_url_joins_server_roots_with_and_without_trailing_slash() {
 #[test]
 fn factory_installation_resolves_to_a_preauthenticated_http_server() {
     let installation =
-        builtin_mcp_installation(&FACTORY_MCP, "https://staging.warp.dev", "tok-123", &[]);
+        builtin_mcp_installation(&FACTORY_MCP, "https://staging.hive.dev", "tok-123", &[]);
     assert_eq!(installation.uuid(), FACTORY_MCP_INSTALLATION_UUID);
     // Fully resolved: nothing for the variable-prompt UI to ask for, and
     // nothing for handlebars to substitute at spawn time.
@@ -78,7 +78,7 @@ fn factory_installation_resolves_to_a_preauthenticated_http_server() {
     assert_eq!(server.name, FACTORY_MCP_SERVER_NAME);
     match server.transport_type {
         TransportType::ServerSentEvents(sse) => {
-            assert_eq!(sse.url, "https://staging.warp.dev/api/v1/mcp/factory");
+            assert_eq!(sse.url, "https://staging.hive.dev/api/v1/mcp/factory");
             assert_eq!(sse.headers.len(), 1);
             assert_eq!(sse.headers[0].name, "Authorization");
             assert_eq!(sse.headers[0].value, "Bearer tok-123");
@@ -91,14 +91,14 @@ fn factory_installation_resolves_to_a_preauthenticated_http_server() {
 fn factory_installation_attaches_ambient_headers_for_an_active_task() {
     let ambient_headers = [
         (
-            "X-Warp-Ambient-Workload-Token".to_string(),
+            "X-Hive-Ambient-Workload-Token".to_string(),
             "workload-tok".to_string(),
         ),
-        ("X-Warp-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
+        ("X-Hive-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
     ];
     let installation = builtin_mcp_installation(
         &FACTORY_MCP,
-        "https://staging.warp.dev",
+        "https://staging.hive.dev",
         "tok-123",
         &ambient_headers,
     );
@@ -121,11 +121,11 @@ fn factory_installation_attaches_ambient_headers_for_an_active_task() {
                 Some("Bearer tok-123".to_string())
             );
             assert_eq!(
-                header_value("X-Warp-Ambient-Workload-Token"),
+                header_value("X-Hive-Ambient-Workload-Token"),
                 Some("workload-tok".to_string())
             );
             assert_eq!(
-                header_value("X-Warp-Cloud-Agent-ID"),
+                header_value("X-Hive-Cloud-Agent-ID"),
                 Some("task-abc".to_string())
             );
         }
@@ -137,10 +137,10 @@ fn factory_installation_attaches_ambient_headers_for_an_active_task() {
 fn preview_urls_installation_resolves_to_a_preauthenticated_http_server() {
     let ambient_headers = [
         (
-            "X-Warp-Ambient-Workload-Token".to_string(),
+            "X-Hive-Ambient-Workload-Token".to_string(),
             "workload-tok".to_string(),
         ),
-        ("X-Warp-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
+        ("X-Hive-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
     ];
     let installation = builtin_mcp_installation(
         &PREVIEW_URLS_MCP,
@@ -163,10 +163,10 @@ fn preview_urls_installation_resolves_to_a_preauthenticated_http_server() {
                     "Bearer wk-test-key".to_string()
                 ),
                 (
-                    "X-Warp-Ambient-Workload-Token".to_string(),
+                    "X-Hive-Ambient-Workload-Token".to_string(),
                     "workload-tok".to_string()
                 ),
-                ("X-Warp-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
+                ("X-Hive-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
             ]),
         }
     );

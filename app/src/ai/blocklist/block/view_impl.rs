@@ -36,28 +36,28 @@ use common::get_highlight_ranges_for_find_matches;
 use itertools::Itertools;
 use pathfinder_color::ColorU;
 use settings::Setting as _;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::color::Rgb;
-use warp_core::ui::color::contrast::{
+use hive_core::semantic_selection::SemanticSelection;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::color::Rgb;
+use hive_core::ui::color::contrast::{
     MinimumAllowedContrast, foreground_color_with_minimum_contrast,
 };
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_core::ui::theme::{Fill, WarpTheme};
-use warp_features::FeatureFlag;
-use warp_terminal::model::secrets::ObfuscateSecrets;
-use warpui::elements::{
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_core::ui::theme::{Fill, HiveTheme};
+use hive_features::FeatureFlag;
+use hive_terminal::model::secrets::ObfuscateSecrets;
+use hiveui::elements::{
     Align, Border, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Expanded, Flex, FormattedTextElement, Highlight, HighlightedRange, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, SavePosition,
     SelectableArea, Text,
 };
-use warpui::fonts::Properties;
-use warpui::platform::Cursor;
-use warpui::text_layout::TextStyle;
-use warpui::ui_components::components::UiComponent;
-use warpui::{AppContext, Element, SingletonEntity, View, ViewContext};
+use hiveui::fonts::Properties;
+use hiveui::platform::Cursor;
+use hiveui::text_layout::TextStyle;
+use hiveui::ui_components::components::UiComponent;
+use hiveui::{AppContext, Element, SingletonEntity, View, ViewContext};
 
 use super::secret_redaction::SecretRedactionState;
 use super::{
@@ -93,7 +93,7 @@ use crate::workspace::WorkspaceAction;
 fn create_secret_gray_highlight() -> Highlight {
     Highlight::new().with_text_style(
         TextStyle::new()
-            .with_foreground_color(warpui::color::ColorU::new(128, 128, 128, 255))
+            .with_foreground_color(hiveui::color::ColorU::new(128, 128, 128, 255))
             .with_show_strikethrough(true),
     )
 }
@@ -132,7 +132,7 @@ fn add_slash_command_highlight(
 
         let current_properties = existing.properties();
         let mut bold_properties = current_properties;
-        bold_properties.weight = warpui::fonts::Weight::Bold;
+        bold_properties.weight = hiveui::fonts::Weight::Bold;
 
         Highlight::new()
             .with_text_style(updated_style)
@@ -140,7 +140,7 @@ fn add_slash_command_highlight(
     } else {
         // Create new highlight with default properties and bold weight
         let default_properties = Properties {
-            weight: warpui::fonts::Weight::Bold,
+            weight: hiveui::fonts::Weight::Bold,
             ..Default::default()
         };
         Highlight::new()
@@ -404,7 +404,7 @@ pub(crate) fn add_highlights_to_rich_text(
     find_context: Option<FindContext<'_>>,
     location_index: usize,
     line_count: usize,
-    theme: &WarpTheme,
+    theme: &HiveTheme,
     is_selecting: bool,
     is_action: bool,
     app: &AppContext,
@@ -449,7 +449,7 @@ pub(crate) fn add_highlights_to_rich_text(
                     .detected_links
                     .iter()
                     .filter_map(|(range, link)| {
-                        // Stylings like [](https://example.com) would cause warp to panic. We need to filter that out.
+                        // Stylings like [](https://example.com) would cause hive to panic. We need to filter that out.
                         if range.is_empty() {
                             return None;
                         }
@@ -650,29 +650,29 @@ pub fn render_citation(
     let theme = appearance.theme();
 
     let (icon, name) = match citation {
-        AIAgentCitation::WarpDriveObject { uid } => {
+        AIAgentCitation::HiveDriveObject { uid } => {
             let item = CloudModel::as_ref(app)
                 .get_by_uid(uid)?
-                .to_warp_drive_item(appearance)?;
+                .to_hive_drive_item(appearance)?;
             (
                 item.icon(appearance, Some(theme.active_ui_text_color())),
                 item.display_name().unwrap_or(String::from("Untitled")),
             )
         }
-        AIAgentCitation::WarpDocumentation { .. } => {
-            let icon = Icon::Warp.to_warpui_icon(theme.foreground()).finish();
+        AIAgentCitation::HiveDocumentation { .. } => {
+            let icon = Icon::Hive.to_hiveui_icon(theme.foreground()).finish();
             let name = String::from("Hive Docs");
             (Some(icon), name)
         }
         AIAgentCitation::WebPage { url } => {
             let icon = Icon::LinkExternal
-                .to_warpui_icon(theme.foreground())
+                .to_hiveui_icon(theme.foreground())
                 .finish();
             let name = url.clone();
             (Some(icon), name)
         }
         AIAgentCitation::AgentMemory { content, .. } => {
-            let icon = Icon::Cognition.to_warpui_icon(theme.foreground()).finish();
+            let icon = Icon::Cognition.to_hiveui_icon(theme.foreground()).finish();
             let name = if content.is_empty() {
                 String::from("Memory")
             } else {
@@ -729,7 +729,7 @@ pub fn render_citation(
 /// [`render_autonomy_checkbox_setting_speedbump_footer`].
 pub fn render_autonomy_dropdown_setting_speedbump_footer<A>(
     description: &'static str,
-    dropdown: &warpui::ViewHandle<crate::view_components::dropdown::Dropdown<A>>,
+    dropdown: &hiveui::ViewHandle<crate::view_components::dropdown::Dropdown<A>>,
     settings_link_handle: MouseStateHandle,
     app: &AppContext,
 ) -> Box<dyn Element>
@@ -757,7 +757,7 @@ where
                 .finish(),
             )
             .with_child(
-                Container::new(warpui::elements::ChildView::new(dropdown).finish())
+                Container::new(hiveui::elements::ChildView::new(dropdown).finish())
                     .with_margin_right(8.)
                     .finish(),
             )
@@ -774,7 +774,7 @@ where
                                     ctx.dispatch_typed_action(
                                         WorkspaceAction::ShowSettingsPageWithSearch {
                                             search_query: "Autonomy".to_string(),
-                                            section: Some(SettingsSection::WarpAgent),
+                                            section: Some(SettingsSection::HiveAgent),
                                         },
                                     );
                                 })),
@@ -849,7 +849,7 @@ pub fn render_autonomy_checkbox_setting_speedbump_footer(
                                 ctx.dispatch_typed_action(
                                     WorkspaceAction::ShowSettingsPageWithSearch {
                                         search_query: "Autonomy".to_string(),
-                                        section: Some(SettingsSection::WarpAgent),
+                                        section: Some(SettingsSection::HiveAgent),
                                     },
                                 );
                             })),
@@ -1277,13 +1277,13 @@ impl View for AIBlock {
         selectable.finish()
     }
 
-    fn on_focus(&mut self, focus_ctx: &warpui::FocusContext, ctx: &mut ViewContext<Self>) {
+    fn on_focus(&mut self, focus_ctx: &hiveui::FocusContext, ctx: &mut ViewContext<Self>) {
         if focus_ctx.is_self_focused() {
             self.focus_subview_if_necessary(ctx);
         }
     }
 
-    fn keymap_context(&self, app: &AppContext) -> warpui::keymap::Context {
+    fn keymap_context(&self, app: &AppContext) -> hiveui::keymap::Context {
         let mut context = Self::default_keymap_context();
 
         if self

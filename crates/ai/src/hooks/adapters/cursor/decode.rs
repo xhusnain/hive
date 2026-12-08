@@ -137,7 +137,7 @@ impl Decoder<'_> {
             CursorEvent::SubagentStop | CursorEvent::Stop => self.decode_follow_up(&output),
             CursorEvent::BeforeSubmitPrompt => self.decode_before_submit_prompt(&output),
             CursorEvent::PreCompact => self.decode_pre_compact(&output),
-            // Cursor documents no output for these, or output Warp cannot use.
+            // Cursor documents no output for these, or output Hive cannot use.
             CursorEvent::SessionEnd
             | CursorEvent::AfterShellExecution
             | CursorEvent::AfterMcpExecution
@@ -516,7 +516,7 @@ impl Decoder<'_> {
     }
 }
 
-// TODO: Reuse the Claude Code adapter's decoder if Warp adds one instead of maintaining this
+// TODO: Reuse the Claude Code adapter's decoder if Hive adds one instead of maintaining this
 // subset of the same schema here.
 /// The fields of Claude Code's `hookSpecificOutput` object that Cursor translates.
 struct ClaudeOutput {

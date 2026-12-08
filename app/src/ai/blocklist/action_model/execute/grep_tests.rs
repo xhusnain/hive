@@ -1,5 +1,5 @@
 use secret_redaction::regexes::FIREBASE_AUTH_DOMAIN;
-use warp_terminal::shell::ShellType;
+use hive_terminal::shell::ShellType;
 
 use super::*;
 
@@ -13,16 +13,16 @@ fn test_create_redacted_grep_error_event() {
     // Create input with a known secret pattern (Firebase domain)
     let queries = vec![
         "normal query".to_string(),
-        "query with warp-server-staging.firebaseapp.com secret".to_string(),
+        "query with hive-server-staging.firebaseapp.com secret".to_string(),
     ];
-    let path = "path/to/file/with/warp-server-staging.firebaseapp.com/secret".to_string();
+    let path = "path/to/file/with/hive-server-staging.firebaseapp.com/secret".to_string();
     let shell_type = Some(ShellType::Bash);
-    let working_directory = Some("/users/test/warp-server-staging.firebaseapp.com".to_string());
+    let working_directory = Some("/users/test/hive-server-staging.firebaseapp.com".to_string());
     let absolute_path =
-        "/absolute/path/with/warp-server-staging.firebaseapp.com/secret".to_string();
+        "/absolute/path/with/hive-server-staging.firebaseapp.com/secret".to_string();
     let error = GrepError::new("Error message".to_string())
-        .with_command("grep warp-server-staging.firebaseapp.com".to_string())
-        .with_output("Output with warp-server-staging.firebaseapp.com".to_string());
+        .with_command("grep hive-server-staging.firebaseapp.com".to_string())
+        .with_output("Output with hive-server-staging.firebaseapp.com".to_string());
 
     // Call the function with the test inputs
     let event = create_redacted_grep_error_event(
@@ -52,22 +52,22 @@ fn test_create_redacted_grep_error_event() {
         // Verify secrets are redacted from all relevant fields
         assert_eq!(redacted_queries.len(), 2);
         assert_eq!(redacted_queries[0], "normal query");
-        assert!(!redacted_queries[1].contains("warp-server-staging.firebaseapp.com"));
+        assert!(!redacted_queries[1].contains("hive-server-staging.firebaseapp.com"));
         assert!(redacted_queries[1].contains("*****"));
 
-        assert!(!redacted_path.contains("warp-server-staging.firebaseapp.com"));
+        assert!(!redacted_path.contains("hive-server-staging.firebaseapp.com"));
         assert!(redacted_path.contains("*****"));
 
-        assert!(!redacted_working_directory.contains("warp-server-staging.firebaseapp.com"));
+        assert!(!redacted_working_directory.contains("hive-server-staging.firebaseapp.com"));
         assert!(redacted_working_directory.contains("*****"));
 
-        assert!(!redacted_absolute_path.contains("warp-server-staging.firebaseapp.com"));
+        assert!(!redacted_absolute_path.contains("hive-server-staging.firebaseapp.com"));
         assert!(redacted_absolute_path.contains("*****"));
 
-        assert!(!redacted_command.contains("warp-server-staging.firebaseapp.com"));
+        assert!(!redacted_command.contains("hive-server-staging.firebaseapp.com"));
         assert!(redacted_command.contains("*****"));
 
-        assert!(!redacted_output.contains("warp-server-staging.firebaseapp.com"));
+        assert!(!redacted_output.contains("hive-server-staging.firebaseapp.com"));
         assert!(redacted_output.contains("*****"));
     } else {
         panic!("Expected GrepToolFailed event");
@@ -76,13 +76,13 @@ fn test_create_redacted_grep_error_event() {
 
 #[test]
 fn build_git_grep_command_single_quotes_shell_substitution() {
-    let queries = vec!["$(touch /tmp/warp-poc); `id`".to_string()];
+    let queries = vec!["$(touch /tmp/hive-poc); `id`".to_string()];
 
     let command = build_git_grep_command(&queries, "/tmp/repo path", ShellType::Bash);
 
     assert_eq!(
         command,
-        "git --no-pager grep --color=never --untracked -nIEz -e '$(touch /tmp/warp-poc); `id`' '/tmp/repo path'"
+        "git --no-pager grep --color=never --untracked -nIEz -e '$(touch /tmp/hive-poc); `id`' '/tmp/repo path'"
     );
 }
 
@@ -158,11 +158,11 @@ fn build_grep_content_scan_command_escapes_single_quote_through_both_quoting_lay
 
 #[test]
 fn build_grep_content_scan_command_keeps_adversarial_query_inert_through_both_quoting_layers() {
-    let queries = vec!["$(touch /tmp/warp-poc); `id`".to_string()];
+    let queries = vec!["$(touch /tmp/hive-poc); `id`".to_string()];
 
     let command = build_grep_content_scan_command(&queries, "/tmp/repo path", ShellType::Bash);
 
-    let expected_script = r#"files=$(grep --color=never -rlIE --devices=skip -e '$(touch /tmp/warp-poc); `id`' '/tmp/repo path'); status=$?; if [ "$status" -gt 1 ]; then exit "$status"; fi; if [ -n "$files" ]; then printf '%s\n' "$files" | while IFS= read -r f; do printf '\000%s\000' "$f"; grep --color=never -nIE --devices=skip -e '$(touch /tmp/warp-poc); `id`' -- "$f"; done; exit 0; fi; exit 1"#;
+    let expected_script = r#"files=$(grep --color=never -rlIE --devices=skip -e '$(touch /tmp/hive-poc); `id`' '/tmp/repo path'); status=$?; if [ "$status" -gt 1 ]; then exit "$status"; fi; if [ -n "$files" ]; then printf '%s\n' "$files" | while IFS= read -r f; do printf '\000%s\000' "$f"; grep --color=never -nIE --devices=skip -e '$(touch /tmp/hive-poc); `id`' -- "$f"; done; exit 0; fi; exit 1"#;
     assert_eq!(
         command,
         format!(

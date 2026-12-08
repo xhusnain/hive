@@ -8,12 +8,12 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::ids::ServerId;
 use persistence::model::ConversationUsageMetadata;
-use warp_cli::agent::Harness;
-use warp_graphql::object_permissions::AccessLevel;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user::TEST_USER_UID;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, EntityId, SingletonEntity};
+use hive_cli::agent::Harness;
+use hive_graphql::object_permissions::AccessLevel;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user::TEST_USER_UID;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, EntityId, SingletonEntity};
 
 use super::*;
 use crate::FeatureFlag;
@@ -661,7 +661,7 @@ fn environment_setup_failure_with_conversation_shows_continue_cta() {
 }
 
 /// Debug routing trusts the server-computed `debug_agent_available` capability
-/// (REMOTE-2661/warp-server#14231) entirely — it is not re-derived from `session_debug_until`
+/// (REMOTE-2661/hive-server#14231) entirely — it is not re-derived from `session_debug_until`
 /// or `debug_agent_active` client-side. An older/ineligible server response defaults
 /// `debug_agent_available` to `false`, so a task that otherwise looks eligible (failure-like
 /// state, `ENVIRONMENT_SETUP_FAILED`, an open `session_debug_until` window) must still fail

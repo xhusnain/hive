@@ -5,8 +5,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use warp_errors::report_error;
-use warp_multi_agent_api as api;
+use hive_errors::report_error;
+use hive_multi_agent_api as api;
 
 use crate::ai::agent::task::helper::TaskExt as _;
 

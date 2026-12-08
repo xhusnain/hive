@@ -1,6 +1,6 @@
 use markdown_parser::{CodeBlockText, FormattedTable};
-use warp_features::FeatureFlag;
-use warpui_core::fonts::Weight;
+use hive_features::FeatureFlag;
+use hiveui_core::fonts::Weight;
 
 use super::{
     BufferBlockItem, BufferTextStyle, CodeBlockType, MarkdownStyle, TextStyles,

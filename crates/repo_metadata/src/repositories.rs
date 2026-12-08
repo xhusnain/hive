@@ -5,13 +5,13 @@ use std::path::{Path, PathBuf};
 use futures::future::{Either, ready};
 #[cfg(test)]
 use virtual_fs::{Stub, VirtualFS};
-use warp_util::host_id::HostId;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::remote_path::{RemoteNavigationResult, RemotePath};
-use warp_util::standardized_path::StandardizedPath;
+use hive_util::host_id::HostId;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::remote_path::{RemoteNavigationResult, RemotePath};
+use hive_util::standardized_path::StandardizedPath;
 #[cfg(test)]
-use warpui_core::r#async::FutureId;
-use warpui_core::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hiveui_core::r#async::FutureId;
+use hiveui_core::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::{DirectoryWatcher, Repository};
 

@@ -2,10 +2,10 @@ use std::fmt::Write;
 
 use itertools::Itertools;
 use settings::ToggleableSetting as _;
-use warp_core::send_telemetry_from_app_ctx;
-use warp_errors::report_if_error;
-use warpui::modals::{AlertDialogWithCallbacks, AppModalCallback, ModalButton};
-use warpui::{
+use hive_core::send_telemetry_from_app_ctx;
+use hive_errors::report_if_error;
+use hiveui::modals::{AlertDialogWithCallbacks, AppModalCallback, ModalButton};
+use hiveui::{
     AppContext, EntityId, SingletonEntity, ViewContext, ViewHandle, WeakViewHandle, WindowId,
 };
 
@@ -582,7 +582,7 @@ impl<'a> QuitWarningDialog<'a> {
             not(target_family = "wasm"),
             any(target_os = "linux", target_os = "freebsd", windows)
         )) {
-            // Find a window to show the Warp-native modal in. If there is no active window, use
+            // Find a window to show the Hive-native modal in. If there is no active window, use
             // one of the windows with a running process.
             let window_id_to_focus = ctx
                 .windows()

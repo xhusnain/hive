@@ -6,11 +6,11 @@ use ai::agent::action_result::{AIAgentActionResultType, RequestCommandOutputResu
 use ai::llm_id::LLMId;
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use chrono::Local;
-use warp_multi_agent_api::request::input::tool_call_result::Result as ToolCallResult;
-use warp_multi_agent_api::response_event::StreamInit;
-use warp_multi_agent_api::run_shell_command_result::Result as RunShellCommandResult;
-use warpui::integration::TestStep;
-use warpui::{App, AppContext, SingletonEntity, WindowId, async_assert};
+use hive_multi_agent_api::request::input::tool_call_result::Result as ToolCallResult;
+use hive_multi_agent_api::response_event::StreamInit;
+use hive_multi_agent_api::run_shell_command_result::Result as RunShellCommandResult;
+use hiveui::integration::TestStep;
+use hiveui::{App, AppContext, SingletonEntity, WindowId, async_assert};
 
 use crate::ai::agent::{
     AIAgentAction, AIAgentExchange, AIAgentExchangeId, AIAgentOutput, AIAgentOutputMessage,

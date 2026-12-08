@@ -4,12 +4,12 @@ use std::collections::hash_map::Entry;
 use cloud_object_models::Workflow;
 use cloud_objects::cloud_object::{GenericCloudObject, Owner};
 use cloud_objects::ids::{ClientId, SyncId};
-use warp_core::safe_warn;
-use warpui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use hive_core::safe_warn;
+use hiveui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::CloudWorkflowModel;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::drive::OpenWarpDriveObjectSettings;
+use crate::drive::OpenHiveDriveObjectSettings;
 use crate::pane_group::{PaneContent, WorkflowPane};
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
@@ -69,7 +69,7 @@ impl WorkflowManager {
     pub fn create_pane(
         &mut self,
         source: &WorkflowOpenSource,
-        settings: &OpenWarpDriveObjectSettings,
+        settings: &OpenHiveDriveObjectSettings,
         mode: WorkflowViewMode,
         window_id: WindowId,
         ctx: &mut ModelContext<Self>,
@@ -124,7 +124,7 @@ impl WorkflowManager {
                             *initial_folder_id,
                             ClientId::default(),
                         ),
-                        &OpenWarpDriveObjectSettings::default(),
+                        &OpenHiveDriveObjectSettings::default(),
                         mode,
                         ctx,
                     );

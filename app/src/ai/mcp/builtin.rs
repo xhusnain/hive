@@ -1,14 +1,14 @@
-//! Built-in Warp-hosted MCP servers.
+//! Built-in Hive-hosted MCP servers.
 //!
 //! Built-in servers are attached automatically for logged-in users: their
 //! definitions are constructed in code and authenticated with the user's
-//! existing session credentials (warp-server accepts both session ID tokens
+//! existing session credentials (hive-server accepts both session ID tokens
 //! and API keys as `Bearer` credentials), so they require no MCP
 //! configuration and no manually minted API key.
 //!
 //! Lifecycle is owned by [`TemplatableMCPServerManager::sync_builtin_servers`]
 //! (attach on login, re-attach on token rotation, detach on logout), gated by
-//! [`warp_features::FeatureFlag::FactoryMcp`].
+//! [`hive_features::FeatureFlag::FactoryMcp`].
 //!
 //! CLI agent runs (`oz agent run`, including the cloud workers behind
 //! `oz agent run-cloud`) bypass that manager path; the agent driver attaches
@@ -17,7 +17,7 @@
 //! duration of the run.
 //!
 //! The preview URLs server is only useful inside a cloud run, so only the agent
-//! driver attaches it, gated by [`warp_features::FeatureFlag::PreviewUrlsMcp`].
+//! driver attaches it, gated by [`hive_features::FeatureFlag::PreviewUrlsMcp`].
 //!
 //! [`TemplatableMCPServerManager::sync_builtin_servers`]: super::TemplatableMCPServerManager::sync_builtin_servers
 
@@ -25,8 +25,8 @@ use std::collections::HashMap;
 
 use cloud_object_models::{JsonTemplate, TemplatableMCPServer};
 use uuid::Uuid;
-use warp_core::channel::ChannelState;
-use warp_server_auth::credentials::Credentials;
+use hive_core::channel::ChannelState;
+use hive_server_auth::credentials::Credentials;
 
 use super::templatable_installation::TemplatableMCPServerInstallation;
 
@@ -36,10 +36,10 @@ pub const FACTORY_MCP_INSTALLATION_UUID: Uuid =
     Uuid::from_u128(0xfac70a11_a55e_4bde_9c3a_1c0ffee0f001);
 
 /// The server name under which the Factory MCP's tools are grouped.
-pub const FACTORY_MCP_SERVER_NAME: &str = "warp-factory";
+pub const FACTORY_MCP_SERVER_NAME: &str = "hive-factory";
 
 /// The server name under which the preview URLs MCP's tools are grouped.
-pub const PREVIEW_URLS_MCP_SERVER_NAME: &str = "warp-preview-urls";
+pub const PREVIEW_URLS_MCP_SERVER_NAME: &str = "hive-preview-urls";
 
 /// The server name under which the computer use MCP's tools are given to third-party harnesses.
 /// Transcript viewers identify the server's tool calls by this name, so it is the server's own.
@@ -50,10 +50,10 @@ pub const COMPUTER_USE_MCP_SERVER_NAME: &str = computer_use_mcp::SERVER_NAME;
 pub const COMPUTER_USE_MCP_INSTALLATION_UUID: Uuid =
     Uuid::from_u128(0x19384842_354f_46f9_a666_c372292d61e8);
 
-/// Code-owned definition of a streamable-HTTP MCP server hosted by warp-server.
+/// Code-owned definition of a streamable-HTTP MCP server hosted by hive-server.
 struct BuiltinMcpServer {
     name: &'static str,
-    /// Endpoint path under the warp-server root.
+    /// Endpoint path under the hive-server root.
     path: &'static str,
     description: &'static str,
     /// Stable installation UUID, so lifecycle state, request grouping, and
@@ -67,7 +67,7 @@ struct BuiltinMcpServer {
 const FACTORY_MCP: BuiltinMcpServer = BuiltinMcpServer {
     name: FACTORY_MCP_SERVER_NAME,
     path: "/api/v1/mcp/factory",
-    description: "Warp's hosted Factory MCP server. Work with your team's software factories: \
+    description: "Hive's hosted Factory MCP server. Work with your team's software factories: \
                   list factories and their tasks, inspect a task's status and outputs, and send \
                   work in or hand it back.",
     installation_uuid: FACTORY_MCP_INSTALLATION_UUID,
@@ -77,7 +77,7 @@ const FACTORY_MCP: BuiltinMcpServer = BuiltinMcpServer {
 const PREVIEW_URLS_MCP: BuiltinMcpServer = BuiltinMcpServer {
     name: PREVIEW_URLS_MCP_SERVER_NAME,
     path: "/api/v1/mcp/preview-urls",
-    description: "Warp's hosted preview URLs MCP server. Expose a port from this cloud agent \
+    description: "Hive's hosted preview URLs MCP server. Expose a port from this cloud agent \
                   run's sandbox as a shareable preview URL.",
     installation_uuid: Uuid::from_u128(0xb6b375a8_1ba5_4a51_a407_22563d4f7e81),
     template_uuid: Uuid::from_u128(0xb6b375a8_1ba5_4a51_a407_22563d4f7e82),
@@ -110,11 +110,11 @@ pub fn builtin_bearer_token(credentials: &Credentials) -> Option<String> {
 }
 
 /// Builds the ephemeral installation for the built-in Factory MCP server: a
-/// streamable-HTTP MCP server hosted by warp-server at `/api/v1/mcp/factory`,
+/// streamable-HTTP MCP server hosted by hive-server at `/api/v1/mcp/factory`,
 /// pre-authenticated via the `Authorization` header.
 ///
 /// `ambient_headers` (workload token, cloud-agent ID) are attached alongside it
-/// when this run has an active ambient task, so warp-server can verify the
+/// when this run has an active ambient task, so hive-server can verify the
 /// caller is that task's own worker rather than soft-failing the check on a
 /// missing token.
 pub fn factory_mcp_installation(
@@ -130,7 +130,7 @@ pub fn factory_mcp_installation(
 }
 
 /// Like [`factory_mcp_installation`], for the preview URLs MCP server at
-/// `/api/v1/mcp/preview-urls`. warp-server binds its calls to this run's
+/// `/api/v1/mcp/preview-urls`. hive-server binds its calls to this run's
 /// execution through the ambient workload token, so it is only useful for
 /// cloud runs.
 pub fn preview_urls_mcp_installation(

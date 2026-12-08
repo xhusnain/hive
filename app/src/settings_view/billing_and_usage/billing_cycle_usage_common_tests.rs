@@ -1,11 +1,11 @@
 use cloud_objects::ids::ServerId;
-use warp_features::FeatureFlag;
-use warp_graphql::billing::{
+use hive_features::FeatureFlag;
+use hive_graphql::billing::{
     AiCreditsUsageAndCostSubjectType, AiCreditsUsageAndCostType, AiCreditsUsageBucket,
     AiCreditsUsageSource,
 };
-use warp_server_auth::user_uid::UserUid;
-use warpui::{App, SingletonEntity};
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{App, SingletonEntity};
 
 use super::{
     BarSegment, aggregate_segments, filter_entries_by_attributed_team, filter_legacy_buckets,
@@ -477,7 +477,7 @@ fn entry_attributed_to(team_uid: Option<&str>) -> BillingCycleUsageEntry {
 fn workspace_member(uid: &str) -> WorkspaceMember {
     WorkspaceMember {
         uid: UserUid::new(uid),
-        email: format!("{uid}@warp.dev"),
+        email: format!("{uid}@hive.dev"),
         role: MembershipRole::User,
         is_disabled: false,
         usage_info: WorkspaceMemberUsageInfo {
@@ -496,7 +496,7 @@ fn team_with_members(uids: &[&str]) -> Team {
         .iter()
         .map(|uid| TeamMember {
             uid: UserUid::new(uid),
-            email: format!("{uid}@warp.dev"),
+            email: format!("{uid}@hive.dev"),
             role: MembershipRole::User,
             is_disabled: false,
         })

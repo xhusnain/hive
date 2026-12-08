@@ -1,5 +1,5 @@
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use warp_graphql::platform_error::{PlatformErrorInfo, PlatformErrorMessageFormat};
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hive_graphql::platform_error::{PlatformErrorInfo, PlatformErrorMessageFormat};
 
 use super::AgentDriverError;
 use super::terminal::ShareSessionError;
@@ -10,7 +10,7 @@ use crate::server::server_api::ai::{TaskGitCredentialsError, TaskStatusUpdate};
 /// suitable for reporting via `update_agent_task`.
 pub fn classify_driver_error(error: &AgentDriverError) -> (AgentTaskState, TaskStatusUpdate) {
     match error {
-        // --- Warp-side errors (task → ERROR) ---
+        // --- Hive-side errors (task → ERROR) ---
         AgentDriverError::TerminalUnavailable | AgentDriverError::InvalidRuntimeState => (
             AgentTaskState::Error,
             TaskStatusUpdate::with_error_code(
@@ -64,7 +64,7 @@ pub fn classify_driver_error(error: &AgentDriverError) -> (AgentTaskState, TaskS
                 ),
             )
         }
-        AgentDriverError::WarpDriveSyncFailed => (
+        AgentDriverError::HiveDriveSyncFailed => (
             AgentTaskState::Error,
             TaskStatusUpdate::with_error_code(
                 "Drive failed to sync. Please check your network connection and try again.",
@@ -72,12 +72,12 @@ pub fn classify_driver_error(error: &AgentDriverError) -> (AgentTaskState, TaskS
             ),
         ),
         AgentDriverError::NotLoggedIn => {
-            let bin = warp_cli::binary_name().unwrap_or_else(|| "warp".to_string());
+            let bin = hive_cli::binary_name().unwrap_or_else(|| "hive".to_string());
             (
                 AgentTaskState::Error,
                 TaskStatusUpdate::with_error_code(
                     format!(
-                        "Authentication required. Log in via '{bin} login', provide an API key via '--api-key', or set the WARP_API_KEY environment variable."
+                        "Authentication required. Log in via '{bin} login', provide an API key via '--api-key', or set the HIVE_API_KEY environment variable."
                     ),
                     PlatformErrorCode::AuthenticationRequired,
                 ),
@@ -476,7 +476,7 @@ pub fn classify_driver_error(error: &AgentDriverError) -> (AgentTaskState, TaskS
         }
 
         // The harness didn't respond to any graceful exit attempt and had to
-        // be forcibly killed. This is a Warp/CLI interaction gap rather than
+        // be forcibly killed. This is a Hive/CLI interaction gap rather than
         // something the user misconfigured, but the run's own outcome was
         // already decided before shutdown, so classify like other harness
         // command-failure variants (FAILED) rather than an internal ERROR.

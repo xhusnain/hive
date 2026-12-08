@@ -1,5 +1,5 @@
 use byte_unit::Byte;
-use warp_terminal::test_util::mock_blockgrid;
+use hive_terminal::test_util::mock_blockgrid;
 
 use super::*;
 use crate::terminal::model::test_utils::TestBlockBuilder;

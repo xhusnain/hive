@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use ::settings::Setting;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthState;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthState;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::settings::input::InputBoxType;
 use crate::settings::{
@@ -138,7 +138,7 @@ impl SettingsInitializer {
         //
         // TODO(jefflloyd): Remove this approximately 6 weeks from 3/19/26.
         {
-            use warp_core::user_preferences::GetUserPreferences as _;
+            use hive_core::user_preferences::GetUserPreferences as _;
 
             AISettings::handle(ctx).update(ctx, |ai_settings, ctx| {
                 // If the new setting already has a value in preferences, the

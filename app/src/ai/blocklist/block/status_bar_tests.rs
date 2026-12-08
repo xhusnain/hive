@@ -2,12 +2,12 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use ai_types::AIConversationId;
-use warp_features::FeatureFlag;
-use warpui::{App, EntityId, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{App, EntityId, SingletonEntity};
 
 use super::{
-    BlocklistAIStatusBarEvent, ModelInUse, UNNAMED_FALLBACK_MODEL_WARPING_TEXT, WarpingModelInputs,
-    WarpingModelMessage, warping_model_message,
+    BlocklistAIStatusBarEvent, ModelInUse, UNNAMED_FALLBACK_MODEL_HIVEING_TEXT, HiveingModelInputs,
+    HiveingModelMessage, hiveing_model_message,
 };
 use crate::ai::agent::OutputModelInfo;
 use crate::ai::agent::conversation::AIConversation;
@@ -115,8 +115,8 @@ fn fallback(display_name: &str) -> ModelInUse {
     }
 }
 
-fn for_current(current: Option<ModelInUse>) -> WarpingModelInputs {
-    WarpingModelInputs {
+fn for_current(current: Option<ModelInUse>) -> HiveingModelInputs {
+    HiveingModelInputs {
         current,
         previous: None,
         is_new_user_query: false,
@@ -152,11 +152,11 @@ fn treats_an_empty_display_name_as_no_name() {
 
 #[test]
 fn names_the_model_reported_for_the_exchange() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(for_current(Some(named("Claude Sonnet 4.5")))),
-        Some(WarpingModelMessage {
+        hiveing_model_message(for_current(Some(named("Claude Sonnet 4.5")))),
+        Some(HiveingModelMessage {
             text: "Working with Claude Sonnet 4.5...".to_owned(),
             model_display_name: Some("Claude Sonnet 4.5".to_owned()),
             show_fallback_explanation: false,
@@ -168,29 +168,29 @@ fn names_the_model_reported_for_the_exchange() {
 /// copy rather than guessing at a model.
 #[test]
 fn stays_generic_until_a_model_is_reported() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
-    assert_eq!(warping_model_message(for_current(None)), None);
+    assert_eq!(hiveing_model_message(for_current(None)), None);
 }
 
 #[test]
 fn stays_generic_when_naming_is_disabled() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(false);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(false);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(for_current(Some(named("Claude Sonnet 4.5")))),
+        hiveing_model_message(for_current(Some(named("Claude Sonnet 4.5")))),
         None
     );
 }
 
 #[test]
 fn stays_generic_when_the_reported_model_has_no_display_name() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(for_current(Some(ModelInUse {
+        hiveing_model_message(for_current(Some(ModelInUse {
             display_name: None,
             is_fallback: false,
         }))),
@@ -205,12 +205,12 @@ fn stays_generic_when_the_reported_model_has_no_display_name() {
 /// into the row's other messages.
 #[test]
 fn names_a_fallback_model_without_the_naming_flag() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(false);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(false);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(for_current(Some(fallback("Claude Haiku 4.5")))),
-        Some(WarpingModelMessage {
+        hiveing_model_message(for_current(Some(fallback("Claude Haiku 4.5")))),
+        Some(HiveingModelMessage {
             text: "Working with Claude Haiku 4.5.".to_owned(),
             model_display_name: None,
             show_fallback_explanation: true,
@@ -222,13 +222,13 @@ fn names_a_fallback_model_without_the_naming_flag() {
 /// fallback message ends in a period, the model naming ends in an ellipsis.
 #[test]
 fn ends_the_fallback_message_in_a_period_and_the_named_message_in_an_ellipsis() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
     let fallback_text =
-        warping_model_message(for_current(Some(fallback("Claude Haiku 4.5")))).map(|m| m.text);
+        hiveing_model_message(for_current(Some(fallback("Claude Haiku 4.5")))).map(|m| m.text);
     let named_text =
-        warping_model_message(for_current(Some(named("Claude Haiku 4.5")))).map(|m| m.text);
+        hiveing_model_message(for_current(Some(named("Claude Haiku 4.5")))).map(|m| m.text);
 
     assert_eq!(
         fallback_text.as_deref(),
@@ -246,12 +246,12 @@ fn ends_the_fallback_message_in_a_period_and_the_named_message_in_an_ellipsis() 
 /// and that message does not exist with its flag off.
 #[test]
 fn names_a_fallback_model_without_the_explanation_line() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(false);
 
     assert_eq!(
-        warping_model_message(for_current(Some(fallback("Claude Haiku 4.5")))),
-        Some(WarpingModelMessage {
+        hiveing_model_message(for_current(Some(fallback("Claude Haiku 4.5")))),
+        Some(HiveingModelMessage {
             text: "Working with Claude Haiku 4.5...".to_owned(),
             model_display_name: Some("Claude Haiku 4.5".to_owned()),
             show_fallback_explanation: false,
@@ -268,9 +268,9 @@ fn describes_an_unnamed_fallback_model_generically() {
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(for_current(Some(ModelInUse::from(&model_info("", true))))),
-        Some(WarpingModelMessage {
-            text: UNNAMED_FALLBACK_MODEL_WARPING_TEXT.to_owned(),
+        hiveing_model_message(for_current(Some(ModelInUse::from(&model_info("", true))))),
+        Some(HiveingModelMessage {
+            text: UNNAMED_FALLBACK_MODEL_HIVEING_TEXT.to_owned(),
             model_display_name: None,
             show_fallback_explanation: true,
         })
@@ -281,11 +281,11 @@ fn describes_an_unnamed_fallback_model_generically() {
 /// name, so the row keeps its generic text rather than borrowing the fallback's.
 #[test]
 fn stays_generic_for_an_unnamed_fallback_model_when_fallback_messaging_is_disabled() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(false);
 
     assert_eq!(
-        warping_model_message(for_current(Some(ModelInUse {
+        hiveing_model_message(for_current(Some(ModelInUse {
             display_name: None,
             is_fallback: true,
         }))),
@@ -295,11 +295,11 @@ fn stays_generic_for_an_unnamed_fallback_model_when_fallback_messaging_is_disabl
 
 #[test]
 fn stays_generic_for_a_fallback_model_when_both_flags_are_disabled() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(false);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(false);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(false);
 
     assert_eq!(
-        warping_model_message(for_current(Some(fallback("Claude Haiku 4.5")))),
+        hiveing_model_message(for_current(Some(fallback("Claude Haiku 4.5")))),
         None
     );
 }
@@ -308,16 +308,16 @@ fn stays_generic_for_a_fallback_model_when_both_flags_are_disabled() {
 /// borrowed rather than to the flag.
 #[test]
 fn names_the_previous_exchanges_fallback_model_on_agent_follow_ups() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(WarpingModelInputs {
+        hiveing_model_message(HiveingModelInputs {
             current: None,
             previous: Some(fallback("Claude Haiku 4.5")),
             is_new_user_query: false,
         }),
-        Some(WarpingModelMessage {
+        Some(HiveingModelMessage {
             text: "Working with Claude Haiku 4.5.".to_owned(),
             // Borrowed, so it stays out of the row's other messages: the lookback
             // was justified for this one sentence, not for five more.
@@ -332,7 +332,7 @@ fn ignores_the_previous_exchanges_fallback_model_after_a_new_user_query() {
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(WarpingModelInputs {
+        hiveing_model_message(HiveingModelInputs {
             current: None,
             previous: Some(fallback("Claude Haiku 4.5")),
             is_new_user_query: true,
@@ -345,11 +345,11 @@ fn ignores_the_previous_exchanges_fallback_model_after_a_new_user_query() {
 /// never leaks forward into an exchange that has not reported yet.
 #[test]
 fn never_borrows_an_ordinary_model_from_the_previous_exchange() {
-    let _naming = FeatureFlag::WarpingModelName.override_enabled(true);
+    let _naming = FeatureFlag::HiveingModelName.override_enabled(true);
     let _fallback_messaging = FeatureFlag::FallbackModelLoadOutputMessaging.override_enabled(true);
 
     assert_eq!(
-        warping_model_message(WarpingModelInputs {
+        hiveing_model_message(HiveingModelInputs {
             current: None,
             previous: Some(named("Claude Sonnet 4.5")),
             is_new_user_query: false,

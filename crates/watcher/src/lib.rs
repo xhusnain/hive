@@ -17,8 +17,8 @@ use notify_debouncer_full::{
     DebounceEventHandler, DebounceEventResult, DebouncedEvent, Debouncer, NoCache,
     new_debouncer_opt,
 };
-use warp_errors::report_error;
-use warpui_core::{Entity, ModelContext};
+use hive_errors::report_error;
+use hiveui_core::{Entity, ModelContext};
 
 #[derive(Debug)]
 enum BackgroundFileWatcherCommand {
@@ -136,7 +136,7 @@ impl BulkFilesystemWatcherEvent {
 /// on macOS `notify` cannot build a CoreFoundation URL for it and then releases a null `CFError`,
 /// which traps and takes the whole process down. Rejecting it here keeps a caller's bad path from
 /// being a crash. See Sentry issue
-/// [WARP-CLIENT-DEV-XT3](https://warpdotdev.sentry.io/issues/WARP-CLIENT-DEV-XT3).
+/// [HIVE-CLIENT-DEV-XT3](https://xhusnain.sentry.io/issues/HIVE-CLIENT-DEV-XT3).
 fn ensure_watchable_path(path: &Path) -> Result<PathBuf> {
     if path.as_os_str().is_empty() {
         anyhow::bail!("the filesystem watcher cannot watch an empty path");

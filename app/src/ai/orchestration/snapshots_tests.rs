@@ -4,8 +4,8 @@ use cloud_object_models::{
 };
 use cloud_objects::cloud_object::{CloudObjectMetadata, CloudObjectPermissions, Owner};
 use cloud_objects::ids::{ServerId, SyncId};
-use warp_cli::agent::Harness;
-use warpui::App;
+use hive_cli::agent::Harness;
+use hiveui::App;
 
 use super::{
     AUTH_SECRET_INHERIT_LABEL, AuthSecretNamesInput, DEFAULT_MODEL_LABEL, HarnessEntryInput,
@@ -73,7 +73,7 @@ fn environment(id: SyncId, name: &str, owner: Owner) -> CloudAmbientAgentEnviron
 #[test]
 fn harness_snapshot_excludes_gemini_and_selects_initial() {
     let entries = vec![
-        entry(Harness::Oz, "Warp", true),
+        entry(Harness::Oz, "Hive", true),
         entry(Harness::Claude, "Claude Code", true),
         entry(Harness::Gemini, "Gemini", true),
     ];
@@ -90,7 +90,7 @@ fn harness_snapshot_excludes_gemini_and_selects_initial() {
 #[test]
 fn harness_snapshot_filters_product_disabled_local_harness() {
     let entries = vec![
-        entry(Harness::Oz, "Warp", true),
+        entry(Harness::Oz, "Hive", true),
         entry(Harness::Codex, "Codex", true),
     ];
 
@@ -104,7 +104,7 @@ fn harness_snapshot_filters_product_disabled_local_harness() {
 #[test]
 fn harness_snapshot_keeps_cloud_opencode_selectable() {
     let entries = vec![
-        entry(Harness::Oz, "Warp", true),
+        entry(Harness::Oz, "Hive", true),
         entry(Harness::OpenCode, "OpenCode", true),
     ];
 
@@ -123,7 +123,7 @@ fn harness_snapshot_keeps_cloud_opencode_selectable() {
 fn harness_snapshot_marks_missing_local_cli_disabled_and_sorts_last() {
     let entries = vec![
         entry(Harness::Claude, "Claude Code", true),
-        entry(Harness::Oz, "Warp", true),
+        entry(Harness::Oz, "Hive", true),
     ];
     let setup = |harness: Harness| match harness {
         Harness::Claude => LocalHarnessSetupState::MissingHarness {
@@ -150,7 +150,7 @@ fn harness_snapshot_marks_missing_local_cli_disabled_and_sorts_last() {
 #[test]
 fn harness_snapshot_marks_server_disabled_entries() {
     let entries = vec![
-        entry(Harness::Oz, "Warp", true),
+        entry(Harness::Oz, "Hive", true),
         entry(Harness::Claude, "Claude Code", false),
     ];
 
@@ -278,20 +278,20 @@ fn api_key_snapshot_maps_inherit_and_unset_selection() {
 // ── Host ────────────────────────────────────────────────────────────
 
 #[test]
-fn host_snapshot_orders_default_warp_connected_recent() {
+fn host_snapshot_orders_default_hive_connected_recent() {
     let snapshot = build_host_snapshot(
         Some("team-default".to_string()),
         Some("recent-host".to_string()),
         vec!["worker-1".to_string()],
-        "warp",
+        "hive",
     );
 
     let ids: Vec<&str> = snapshot.rows.iter().map(|r| r.id.as_str()).collect();
-    assert_eq!(ids, vec!["team-default", "warp", "worker-1", "recent-host"]);
+    assert_eq!(ids, vec!["team-default", "hive", "worker-1", "recent-host"]);
     assert_eq!(snapshot.rows[0].badge, Some(OptionBadge::Default));
     assert_eq!(snapshot.rows[2].badge, Some(OptionBadge::Connected));
     assert_eq!(snapshot.rows[3].badge, Some(OptionBadge::Recent));
-    assert_eq!(snapshot.selected_id.as_deref(), Some("warp"));
+    assert_eq!(snapshot.selected_id.as_deref(), Some("hive"));
     assert!(matches!(
         snapshot.footer,
         Some(OptionFooter::CustomText { .. })
@@ -303,12 +303,12 @@ fn host_snapshot_dedupes_connected_and_recent_against_known_rows() {
     let snapshot = build_host_snapshot(
         Some("team-default".to_string()),
         Some("team-default".to_string()),
-        vec!["warp".to_string(), "team-default".to_string()],
+        vec!["hive".to_string(), "team-default".to_string()],
         "team-default",
     );
 
     let ids: Vec<&str> = snapshot.rows.iter().map(|r| r.id.as_str()).collect();
-    assert_eq!(ids, vec!["team-default", "warp"]);
+    assert_eq!(ids, vec!["team-default", "hive"]);
 }
 
 // ── Environment ─────────────────────────────────────────────────────
@@ -373,7 +373,7 @@ fn environment_snapshot_shows_personal_and_current_team_environments() {
             None,
             &RunAgentsExecutionMode::Remote {
                 environment_id: current_team_id.uid(),
-                worker_host: "warp".to_string(),
+                worker_host: "hive".to_string(),
                 computer_use_enabled: false,
                 runner_id: String::new(),
             },

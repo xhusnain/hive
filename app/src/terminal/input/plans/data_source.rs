@@ -4,9 +4,9 @@ use ai_types::AIConversationId;
 use fuzzy_match::match_indices_case_insensitive;
 use itertools::Itertools;
 use ordered_float::OrderedFloat;
-use warp_search_core::data_source::{Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity, SingletonEntity};
+use hive_search_core::data_source::{Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity, SingletonEntity};
 
 use crate::ai::document::ai_document_model::AIDocumentModel;
 use crate::terminal::input::plans::AcceptPlan;

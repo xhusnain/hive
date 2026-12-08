@@ -14,11 +14,11 @@ use ::local_control::protocol::{
 use ::local_control::{ActionKind, ControlError, ErrorCode, InstanceId};
 use serde_json::json;
 #[cfg(feature = "local_fs")]
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::path::LineAndColumnArg;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::path::LineAndColumnArg;
 #[cfg(feature = "local_fs")]
-use warpui::SingletonEntity;
-use warpui::{AppContext, ModelContext, TypedActionView};
+use hiveui::SingletonEntity;
+use hiveui::{AppContext, ModelContext, TypedActionView};
 
 #[cfg(feature = "local_fs")]
 use crate::code::editor_management::CodeSource;
@@ -38,7 +38,7 @@ use crate::settings_view::SettingsSection;
 #[cfg(feature = "local_fs")]
 use crate::util::file::external_editor::EditorSettings;
 #[cfg(feature = "local_fs")]
-use crate::util::openable_file_type::{EditorLayout, resolve_file_target_to_open_in_warp};
+use crate::util::openable_file_type::{EditorLayout, resolve_file_target_to_open_in_hive};
 #[cfg(feature = "local_fs")]
 use crate::workspace::PaneViewLocator;
 use crate::workspace::{CommandSearchOptions, InitContent, WorkspaceAction};
@@ -83,11 +83,11 @@ pub(crate) fn handle(
             target,
             ctx,
         ),
-        ActionKind::SurfaceWarpDriveOpen => surface_workspace_action(
+        ActionKind::SurfaceHiveDriveOpen => surface_workspace_action(
             instance_id,
             action,
-            SurfaceDestination::WarpDrive,
-            WorkspaceAction::OpenWarpDrive,
+            SurfaceDestination::HiveDrive,
+            WorkspaceAction::OpenHiveDrive,
             target,
             ctx,
         ),
@@ -122,10 +122,10 @@ pub(crate) fn handle(
             surface_command_search_open(instance_id, params, target, ctx)
         }
         ActionKind::SurfaceThemePickerOpen => surface_theme_picker_open(instance_id, target, ctx),
-        ActionKind::SurfaceWarpDriveToggle => workspace_action(
+        ActionKind::SurfaceHiveDriveToggle => workspace_action(
             instance_id,
             action,
-            WorkspaceAction::ToggleWarpDrive,
+            WorkspaceAction::ToggleHiveDrive,
             target,
             ctx,
         ),
@@ -680,7 +680,7 @@ fn settings_section(page: String) -> Result<SettingsSection, ControlError> {
             format!("surface.settings.open cannot resolve settings page {page:?}"),
         )
     })?;
-    if section == SettingsSection::WarpDrive {
+    if section == SettingsSection::HiveDrive {
         return Err(ControlError::new(
             ErrorCode::UnsupportedAction,
             "surface.settings.open does not open Drive settings",
@@ -755,7 +755,7 @@ fn file_open(
     {
         let layout = params.new_tab.then_some(EditorLayout::NewTab);
         let file_target =
-            resolve_file_target_to_open_in_warp(&path, EditorSettings::as_ref(ctx), layout);
+            resolve_file_target_to_open_in_hive(&path, EditorSettings::as_ref(ctx), layout);
         workspace.update(ctx, |workspace, ctx| {
             workspace.open_file_with_target(
                 path.clone(),
@@ -779,8 +779,8 @@ fn file_open(
 }
 
 /// Resolves the path for `file.open` against the targeted terminal session's working
-/// directory, so a caller running `warpctrl file open README.md` from a session gets the
-/// file the shell would resolve rather than one relative to Warp's own process directory.
+/// directory, so a caller running `hivectrl file open README.md` from a session gets the
+/// file the shell would resolve rather than one relative to Hive's own process directory.
 #[cfg(feature = "local_fs")]
 fn resolve_file_open_path(
     path: &str,

@@ -1,21 +1,21 @@
 use ui_components::{Component as _, Options as _, button};
-use warp_core::send_telemetry_from_ctx;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warpui_core::elements::{
+use hive_core::send_telemetry_from_ctx;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hiveui_core::elements::{
     Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Empty, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Stack,
 };
-use warpui_core::fonts::Weight;
-use warpui_core::keymap::Keystroke;
-use warpui_core::platform::Cursor;
-use warpui_core::prelude::Align;
-use warpui_core::text_layout::TextAlignment;
-use warpui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
-use warpui_core::{
+use hiveui_core::fonts::Weight;
+use hiveui_core::keymap::Keystroke;
+use hiveui_core::platform::Cursor;
+use hiveui_core::prelude::Align;
+use hiveui_core::text_layout::TextAlignment;
+use hiveui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
+use hiveui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext,
 };
@@ -132,7 +132,7 @@ impl OfferVariant {
             OfferVariant::HeadStart => "get_more_ai",
             // Telemetry identifier, not user-facing copy: kept stable across the
             // card's copy changes so existing dashboards don't lose continuity.
-            OfferVariant::ChooseHowToStart => "use_warp_with_ai",
+            OfferVariant::ChooseHowToStart => "use_hive_with_ai",
         }
     }
 }
@@ -142,7 +142,7 @@ pub enum OfferSlideAction {
     SelectPrimary,
     SelectSetUpLater,
     Back,
-    GetWarping,
+    GetHiveing,
     CopyUpgradeUrl,
     PasteAuthTokenFromClipboard,
 }
@@ -166,7 +166,7 @@ pub struct OfferSlide {
     primary_mouse_state: MouseStateHandle,
     secondary_mouse_state: MouseStateHandle,
     back_button: button::Button,
-    get_warping_button: button::Button,
+    get_hiveing_button: button::Button,
     selected_choice: OfferChoice,
     scroll_state: ClippedScrollStateHandle,
     show_auth_prompt_bar: bool,
@@ -184,7 +184,7 @@ impl OfferSlide {
             primary_mouse_state: MouseStateHandle::default(),
             secondary_mouse_state: MouseStateHandle::default(),
             back_button: button::Button::default(),
-            get_warping_button: button::Button::default(),
+            get_hiveing_button: button::Button::default(),
             selected_choice: OfferChoice::default(),
             scroll_state: ClippedScrollStateHandle::new(),
             show_auth_prompt_bar: false,
@@ -267,7 +267,7 @@ impl OfferSlide {
                 .with_spacing(10.);
             for feature in features {
                 let check = ConstrainedBox::new(Box::new(
-                    Icon::CheckSkinny.to_warpui_icon(Fill::Solid(green)),
+                    Icon::CheckSkinny.to_hiveui_icon(Fill::Solid(green)),
                 ))
                 .with_width(14.)
                 .with_height(14.)
@@ -348,7 +348,7 @@ impl OfferSlide {
             },
         );
         let enter = Keystroke::parse("enter").unwrap_or_default();
-        let get_warping = self.get_warping_button.render(
+        let get_hiveing = self.get_hiveing_button.render(
             appearance,
             button::Params {
                 content: button::Content::Label("Get started".into()),
@@ -356,7 +356,7 @@ impl OfferSlide {
                 options: button::Options {
                     keystroke: Some(enter),
                     on_click: Some(Box::new(|ctx, _app, _pos| {
-                        ctx.dispatch_typed_action(OfferSlideAction::GetWarping);
+                        ctx.dispatch_typed_action(OfferSlideAction::GetHiveing);
                     })),
                     ..button::Options::default(appearance)
                 },
@@ -368,7 +368,7 @@ impl OfferSlide {
             .with_main_axis_alignment(MainAxisAlignment::SpaceBetween)
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_child(back)
-            .with_child(get_warping)
+            .with_child(get_hiveing)
             .finish()
     }
 
@@ -519,7 +519,7 @@ impl OfferSlide {
         self.select_choice(choices[next_index], ctx);
     }
 
-    fn get_warping(&mut self, ctx: &mut ViewContext<Self>) {
+    fn get_hiveing(&mut self, ctx: &mut ViewContext<Self>) {
         match self.selected_choice {
             OfferChoice::Primary => self.request_upgrade(ctx),
             OfferChoice::SetUpLater => self.set_up_later(ctx),
@@ -583,7 +583,7 @@ impl OnboardingSlide for OfferSlide {
         self.move_selection(1, ctx);
     }
     fn on_enter(&mut self, ctx: &mut ViewContext<Self>) {
-        self.get_warping(ctx);
+        self.get_hiveing(ctx);
     }
 }
 
@@ -597,7 +597,7 @@ impl TypedActionView for OfferSlide {
                 self.select_choice(OfferChoice::SetUpLater, ctx);
             }
             OfferSlideAction::Back => self.back(ctx),
-            OfferSlideAction::GetWarping => self.get_warping(ctx),
+            OfferSlideAction::GetHiveing => self.get_hiveing(ctx),
             OfferSlideAction::CopyUpgradeUrl => {
                 ctx.emit(OfferSlideEvent::CopyUpgradeUrlRequested);
             }

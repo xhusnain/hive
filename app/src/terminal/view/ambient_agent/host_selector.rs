@@ -3,21 +3,21 @@ use std::sync::Arc;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use settings::Setting as _;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::Fill;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_if_error;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::Fill;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_if_error;
+use hiveui::elements::{
     Border, ChildAnchor, ChildView, OffsetPositioning, ParentAnchor, ParentElement as _,
     ParentOffsetBounds, Stack,
 };
-use warpui::fonts::{Properties, Weight};
-use warpui::text_layout::ClipConfig;
-use warpui::{
+use hiveui::fonts::{Properties, Weight};
+use hiveui::text_layout::ClipConfig;
+use hiveui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
-use crate::ai::blocklist::inline_action::orchestration_controls::ORCHESTRATION_WARP_WORKER_HOST;
+use crate::ai::blocklist::inline_action::orchestration_controls::ORCHESTRATION_HIVE_WORKER_HOST;
 use crate::ai::cloud_agent_settings::CloudAgentSettings;
 use crate::ai::connected_self_hosted_workers::ConnectedSelfHostedWorkersModel;
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
@@ -53,14 +53,14 @@ const DISCONNECTED_BADGE: &str = "Disconnected";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Host {
-    Warp,
+    Hive,
     SelfHosted { slug: String },
 }
 
 impl Host {
     fn display_name(&self) -> &str {
         match self {
-            Host::Warp => "Hive",
+            Host::Hive => "Hive",
             Host::SelfHosted { slug } => slug.as_str(),
         }
     }
@@ -68,7 +68,7 @@ impl Host {
     /// Returns the value to send as `worker_host` in the config snapshot.
     pub fn worker_host_value(&self) -> Option<String> {
         match self {
-            Host::Warp => Some(ORCHESTRATION_WARP_WORKER_HOST.to_string()),
+            Host::Hive => Some(ORCHESTRATION_HIVE_WORKER_HOST.to_string()),
             Host::SelfHosted { slug } => Some(slug.clone()),
         }
     }
@@ -104,7 +104,7 @@ impl HostSelector {
         // field is exercised at construction time (not just written to on
         // `SelectHost`), so it stays out of clippy's `field is never read`
         // warning while still serving as the source of truth for the label.
-        let selected = Host::Warp;
+        let selected = Host::Hive;
         let initial_label = selected.display_name().to_string();
 
         let button = ctx.add_typed_action_view(|_ctx| {
@@ -171,8 +171,8 @@ impl HostSelector {
             .value()
             .as_deref()
         {
-            let restored = if saved_slug == ORCHESTRATION_WARP_WORKER_HOST {
-                Host::Warp
+            let restored = if saved_slug == ORCHESTRATION_HIVE_WORKER_HOST {
+                Host::Hive
             } else {
                 Host::SelfHosted {
                     slug: saved_slug.to_string(),
@@ -246,7 +246,7 @@ impl HostSelector {
             return;
         }
 
-        self.selected = Host::Warp;
+        self.selected = Host::Hive;
         let label = self.selected.display_name().to_string();
         self.button.update(ctx, |button, ctx| {
             button.set_label(label, ctx);
@@ -370,10 +370,10 @@ fn build_menu_items(
     if let Some(host) = default_host {
         items.push(item_for(host.clone(), Some(DEFAULT_BADGE)));
     }
-    items.push(item_for(Host::Warp, None));
+    items.push(item_for(Host::Hive, None));
     let default_slug = match default_host {
         Some(Host::SelfHosted { slug }) => Some(slug.as_str()),
-        Some(Host::Warp) | None => None,
+        Some(Host::Hive) | None => None,
     };
     let mut connected_hosts = ConnectedSelfHostedWorkersModel::as_ref(ctx)
         .worker_hosts_excluding(&scope, default_slug)

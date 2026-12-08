@@ -1,5 +1,5 @@
 use anyhow::Error;
-use warpui::App;
+use hiveui::App;
 
 use super::*;
 use crate::editor::EditOrigin;

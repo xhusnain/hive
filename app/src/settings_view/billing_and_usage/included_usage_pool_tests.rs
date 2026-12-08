@@ -1,9 +1,9 @@
 use chrono::{DateTime, Duration, TimeZone, Utc};
 use pathfinder_geometry::vector::vec2f;
-use warp_graphql::queries::get_request_limit_info::WorkspaceIncludedUsageInfo;
-use warpui::elements::{Expanded, Flex, ParentElement, Text};
-use warpui::platform::WindowStyle;
-use warpui::{
+use hive_graphql::queries::get_request_limit_info::WorkspaceIncludedUsageInfo;
+use hiveui::elements::{Expanded, Flex, ParentElement, Text};
+use hiveui::platform::WindowStyle;
+use hiveui::{
     App, AppContext, Element, Entity, EntityIdSet, Presenter, SingletonEntity, TypedActionView,
     View, WindowInvalidation,
 };
@@ -178,7 +178,7 @@ fn scale_plan_identity_and_paid_plan_behavior() {
     assert!(
         crate::workspaces::workspace::BillingMetadata::is_stripe_paid_plan(CustomerType::Scale)
     );
-    let gql: CustomerType = warp_graphql::billing::CustomerType::Scale.into();
+    let gql: CustomerType = hive_graphql::billing::CustomerType::Scale.into();
     assert_eq!(gql, CustomerType::Scale);
 }
 

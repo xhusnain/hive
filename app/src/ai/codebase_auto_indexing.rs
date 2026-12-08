@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 use std::hash::Hash;
 
-use warp_features::FeatureFlag;
-use warpui::{AppContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::settings::CodeSettings;
 use crate::workspaces::user_workspaces::UserWorkspaces;

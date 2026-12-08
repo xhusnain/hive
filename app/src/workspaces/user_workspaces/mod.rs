@@ -5,13 +5,13 @@ use ::settings::{ChangeEventReason, Setting};
 use anyhow::Result;
 use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, ObjectType, Owner};
 use cloud_objects::ids::ServerId;
-use warp_core::channel::ChannelState;
-use warp_core::user_preferences::GetUserPreferences;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_server_auth::user_uid::UserUid;
-use warpui::{
+use hive_core::channel::ChannelState;
+use hive_core::user_preferences::GetUserPreferences;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_server_auth::user_uid::UserUid;
+use hiveui::{
     AppContext, Entity, ModelContext, SingletonEntity, Tracked, ViewContext, WeakViewHandle,
     WindowId,
 };
@@ -164,7 +164,7 @@ pub struct WorkspacesMetadataResponse {
 // independent queries.
 pub struct WorkspacesMetadataWithPricing {
     pub metadata: WorkspacesMetadataResponse,
-    pub pricing_info: Option<warp_graphql::billing::PricingInfo>,
+    pub pricing_info: Option<hive_graphql::billing::PricingInfo>,
 }
 
 pub struct CreateTeamResponse {
@@ -254,7 +254,7 @@ impl UserWorkspaces {
         };
 
         // One-release migration: moving feature_model_choices off of `LLMPreferences` to `Workspace`.
-        // This means that on the first time the user opens a version of warp without a
+        // This means that on the first time the user opens a version of hive without a
         // Workspace.feature_model_choice saved in their sqlite db, we can fall back to reading feature
         // model choices from the old LLMPreferences cache.
         // TODO: delete once it's safe to assume every client has fetched at least once since
@@ -311,7 +311,7 @@ impl UserWorkspaces {
         }
     }
 
-    pub fn warp_agent_cli_upgrade_link(user_id: Option<UserUid>) -> String {
+    pub fn hive_agent_cli_upgrade_link(user_id: Option<UserUid>) -> String {
         let upgrade_link = user_id.map_or_else(
             || {
                 format!(
@@ -322,7 +322,7 @@ impl UserWorkspaces {
             },
             Self::upgrade_link,
         );
-        format!("{upgrade_link}?source=warp-agent-cli")
+        format!("{upgrade_link}?source=hive-agent-cli")
     }
     pub fn admin_billing_link_for_team(team_uid: ServerId) -> String {
         format!(
@@ -529,7 +529,7 @@ impl UserWorkspaces {
         }
     }
 
-    pub fn is_at_tier_limit_for_some_warp_drive_objects(
+    pub fn is_at_tier_limit_for_some_hive_drive_objects(
         team_uid: ServerId,
         ctx: &AppContext,
     ) -> bool {

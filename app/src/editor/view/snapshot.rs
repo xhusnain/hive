@@ -11,16 +11,16 @@ use parking_lot::Mutex;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use rayon::prelude::*;
 use string_offset::ByteOffset;
-use warp_completer::completer::Description;
-use warp_errors::report_error;
-use warpui::fonts::{Cache as FontCache, FamilyId, Properties};
-use warpui::platform::LineStyle;
-use warpui::text::point::Point;
-use warpui::text_layout::{
+use hive_completer::completer::Description;
+use hive_errors::report_error;
+use hiveui::fonts::{Cache as FontCache, FamilyId, Properties};
+use hiveui::platform::LineStyle;
+use hiveui::text::point::Point;
+use hiveui::text_layout::{
     self, ClipConfig, ComputeBaselinePositionFn, DEFAULT_TOP_BOTTOM_RATIO, LayoutCache,
     StyleAndFont, TextAlignment, TextStyle, default_compute_baseline_position_fn,
 };
-use warpui::{AppContext, EntityId, ModelHandle};
+use hiveui::{AppContext, EntityId, ModelHandle};
 
 use super::model::EditorModel;
 use super::{

@@ -43,7 +43,7 @@ Rust is installed for you if you don't have it. The first build takes a while (o
 
 ## Why Hive?
 
-Most terminals get heavier with every release: sign-in walls, cloud sync, built-in AI you didn't ask for, telemetry. Hive goes the other way. It starts from the open-source [Warp](https://github.com/warpdotdev/warp) terminal and removes the accounts, the built-in agents, the cloud features, crash reporting and the auto-updater, so what is left is a quick native terminal tuned for day-to-day development.
+Most terminals get heavier with every release: sign-in walls, cloud sync, built-in AI you didn't ask for, telemetry. Hive goes the other way. It has no accounts, no built-in agents, no cloud features and no crash reporting: just a quick native terminal tuned for day-to-day development.
 
 ## Features
 
@@ -67,7 +67,7 @@ Most terminals get heavier with every release: sign-in walls, cloud sync, built-
 brew install protobuf pkgconf
 xcodebuild -downloadComponent MetalToolchain
 
-cargo build -p warp --bin hive --features gui
+cargo build -p hive --bin hive --features gui
 ./target/debug/hive
 ```
 
@@ -78,11 +78,8 @@ On Linux, run `./script/linux/install_build_deps` first. `install.sh` makes the 
 **Is Hive free?**
 Yes. Hive is free and open source under the AGPL-3.0 license.
 
-**Is Hive a Warp alternative?**
-Yes. Hive is based on Warp's open-source code, without the account, cloud, telemetry and built-in AI features.
-
 **Does Hive need an account or internet connection?**
-No. There is no sign-in, and Hive doesn't contact any Hive or Warp servers.
+No. There is no sign-in, and Hive doesn't contact any servers of its own.
 
 **Can I use AI coding agents in Hive?**
 Yes, your own. Run Claude Code, OpenAI Codex, Gemini CLI or any other CLI agent in a tab or pane. Hive doesn't bundle or resell any AI service.
@@ -113,20 +110,20 @@ macOS (Apple Silicon and Intel) and Linux, through the install command above.
 
 ## Licensing
 
-Hive is based on the open-source Warp terminal by Denver Technologies, Inc. and keeps its licenses:
+Hive's code is open source:
 
-- The UI framework (the `warpui_core` and `warpui` crates) is under the [MIT license](LICENSE-MIT).
+- The UI framework (the `hiveui_core` and `hiveui` crates) is under the [MIT license](LICENSE-MIT).
 - The rest of the code is under the [AGPL v3](LICENSE-AGPL).
-- Hive bundles Warp's [OpenCode status plugin](https://github.com/warpdotdev/opencode-warp) (MIT, in `resources/agent-hooks/opencode`) to show OpenCode's status.
+- Copyright notices are in [LICENSE-AGPL](LICENSE-AGPL) and [LICENSE-MIT](LICENSE-MIT).
+- Hive bundles an MIT-licensed OpenCode status plugin (in `resources/agent-hooks/opencode`) to show OpenCode's status.
 
 ## Open Source Dependencies
 
-Hive, like Warp before it, is built on these open-source projects, among others:
+Hive is built on these open-source projects, among others:
 
 - [Tokio](https://github.com/tokio-rs/tokio)
 - [NuShell](https://github.com/nushell/nushell)
 - [Fig Completion Specs](https://github.com/withfig/autocomplete)
-- [Warp Server Framework](https://github.com/seanmonstar/warp)
 - [Alacritty](https://github.com/alacritty/alacritty)
 - [Hyper HTTP library](https://github.com/hyperium/hyper)
 - [FontKit](https://github.com/servo/font-kit)

@@ -1,9 +1,9 @@
-use warp_core::semantic_selection::SemanticSelection;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::block_filter::BlockFilterQuery;
-use warp_terminal::model::index::{Point, Side};
-use warpui::App;
-use warpui::text::SelectionType;
+use hive_core::semantic_selection::SemanticSelection;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::block_filter::BlockFilterQuery;
+use hive_terminal::model::index::{Point, Side};
+use hiveui::App;
+use hiveui::text::SelectionType;
 
 use crate::terminal::model::block::SerializedBlock;
 use crate::terminal::model::blocks::BlockListPoint;

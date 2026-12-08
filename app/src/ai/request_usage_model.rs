@@ -7,13 +7,13 @@ use chrono::{DateTime, Local, Utc};
 use futures::channel::oneshot::{self, Receiver};
 use instant::Instant;
 use serde::{Deserialize, Serialize};
-use warp_core::user_preferences::GetUserPreferences as _;
-use warp_errors::report_error;
-use warp_graphql::billing::BonusGrantType;
-use warp_graphql::queries::get_request_limit_info::WorkspaceIncludedUsageInfo;
-use warp_graphql::scalars::time::ServerTimestamp;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, Entity, ModelContext, SingletonEntity};
+use hive_core::user_preferences::GetUserPreferences as _;
+use hive_errors::report_error;
+use hive_graphql::billing::BonusGrantType;
+use hive_graphql::queries::get_request_limit_info::WorkspaceIncludedUsageInfo;
+use hive_graphql::scalars::time::ServerTimestamp;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::agent::AIAgentExchangeId;
@@ -644,7 +644,7 @@ impl AIRequestUsageModel {
         });
 
         // If you have provided your own API key or connected a Grok or ChatGPT
-        // subscription, it doesn't matter if you are out of warp-provided requests.
+        // subscription, it doesn't matter if you are out of hive-provided requests.
         let has_byo_credentials = Self::has_usable_member_byo_inference_path(scope, ctx);
 
         has_base_plan_ai_requests

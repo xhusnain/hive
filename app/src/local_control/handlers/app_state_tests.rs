@@ -1,5 +1,5 @@
 use ::local_control::{ActionKind, ErrorCode};
-use warp_features::FeatureFlag;
+use hive_features::FeatureFlag;
 
 #[cfg(feature = "local_fs")]
 use super::resolve_against_working_directory;
@@ -66,7 +66,7 @@ fn file_open_resolves_relative_paths_against_the_session_working_directory() {
 #[test]
 fn unavailable_surface_open_returns_structured_error() {
     let flag_guard = FeatureFlag::AgentManagementView.override_enabled(false);
-    warpui::App::test((), |mut app| async move {
+    hiveui::App::test((), |mut app| async move {
         let error = app
             .update(|ctx| {
                 ensure_surface_available(

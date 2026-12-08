@@ -1,8 +1,8 @@
 use anyhow::anyhow;
-use warp_errors::report_error;
-use warp_server_auth::credentials::RefreshToken;
-use warpui::ui_components::components::UiComponent as _;
-use warpui::{AppContext, Element, Entity, SingletonEntity, View, ViewContext};
+use hive_errors::report_error;
+use hive_server_auth::credentials::RefreshToken;
+use hiveui::ui_components::components::UiComponent as _;
+use hiveui::{AppContext, Element, Entity, SingletonEntity, View, ViewContext};
 use wasm_bindgen::prelude::*;
 
 use super::auth_manager::{AuthManager, AuthManagerEvent};

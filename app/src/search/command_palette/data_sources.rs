@@ -1,15 +1,15 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use warp_core::context_flag::ContextFlag;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{QueryFilter, QueryResult};
-use warp_search_core::mixer::AddAsyncSourceOptions;
-use warpui::keymap::BindingId;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
+use hive_core::context_flag::ContextFlag;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{QueryFilter, QueryResult};
+use hive_search_core::mixer::AddAsyncSourceOptions;
+use hiveui::keymap::BindingId;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
 
-use super::{conversations, warp_drive};
-use crate::drive::settings::WarpDriveSettings;
+use super::{conversations, hive_drive};
+use crate::drive::settings::HiveDriveSettings;
 use crate::search::action::CommandBindingDataSource;
 use crate::search::binding_source::BindingSource;
 use crate::search::command_palette::mixer::{CommandPaletteItemAction, ItemSummary};
@@ -24,7 +24,7 @@ use crate::settings::AISettings;
 pub struct DataSourceStore {
     actions_data_source: ModelHandle<CommandBindingDataSource>,
     sessions_data_source: ModelHandle<navigation::DataSource>,
-    warp_drive_data_source: ModelHandle<warp_drive::DataSource>,
+    hive_drive_data_source: ModelHandle<hive_drive::DataSource>,
     launch_config_data_source: ModelHandle<launch_config::DataSource>,
     new_session_data_source: Option<ModelHandle<NewSessionDataSource>>,
     all_conversation_data_source: ModelHandle<conversations::DataSource>,
@@ -45,8 +45,8 @@ impl DataSourceStore {
         let sessions_data_source =
             ctx.add_model(|_| navigation::DataSource::new(active_session_handle));
 
-        let warp_drive_data_source =
-            ctx.add_model(|ctx| warp_drive::DataSource::new(window_id, ctx));
+        let hive_drive_data_source =
+            ctx.add_model(|ctx| hive_drive::DataSource::new(window_id, ctx));
 
         let launch_config_data_source = ctx.add_model(launch_config::DataSource::new);
 
@@ -62,7 +62,7 @@ impl DataSourceStore {
         Self {
             actions_data_source,
             sessions_data_source,
-            warp_drive_data_source,
+            hive_drive_data_source,
             launch_config_data_source,
             new_session_data_source,
             all_conversation_data_source,
@@ -93,20 +93,20 @@ impl DataSourceStore {
                 HashSet::from([QueryFilter::Sessions]),
             );
 
-            if WarpDriveSettings::is_warp_drive_enabled(ctx) {
-                let mut warp_drive_filters = HashSet::from([
+            if HiveDriveSettings::is_hive_drive_enabled(ctx) {
+                let mut hive_drive_filters = HashSet::from([
                     QueryFilter::Notebooks,
                     QueryFilter::Plans,
                     QueryFilter::Drive,
                     QueryFilter::Workflows,
                 ]);
 
-                warp_drive_filters.insert(QueryFilter::EnvironmentVariables);
+                hive_drive_filters.insert(QueryFilter::EnvironmentVariables);
 
                 if AISettings::as_ref(ctx).is_any_ai_enabled(ctx) {
-                    warp_drive_filters.insert(QueryFilter::AgentModeWorkflows);
+                    hive_drive_filters.insert(QueryFilter::AgentModeWorkflows);
                 }
-                mixer.add_sync_source(self.warp_drive_data_source.clone(), warp_drive_filters);
+                mixer.add_sync_source(self.hive_drive_data_source.clone(), hive_drive_filters);
             }
 
             mixer.add_sync_source(
@@ -211,15 +211,15 @@ impl DataSourceStore {
                 .as_ref(app)
                 .query_result(*binding_id),
             ItemSummary::Workflow { id } => self
-                .warp_drive_data_source
+                .hive_drive_data_source
                 .as_ref(app)
                 .query_result(id, app),
             ItemSummary::EnvVarCollection { id } => self
-                .warp_drive_data_source
+                .hive_drive_data_source
                 .as_ref(app)
                 .query_result(id, app),
             ItemSummary::Notebook { id } => self
-                .warp_drive_data_source
+                .hive_drive_data_source
                 .as_ref(app)
                 .query_result(id, app),
             ItemSummary::Session { pane_view_locator } => self
@@ -233,7 +233,7 @@ impl DataSourceStore {
             }
             ItemSummary::CloudObject => {
                 // We don't yet support all cloud objects in the command palette but
-                // we have a `ViewInWarpDrive` action that supports all of them, so
+                // we have a `ViewInHiveDrive` action that supports all of them, so
                 // this is necessary to make the compiler happy.
                 None
             }

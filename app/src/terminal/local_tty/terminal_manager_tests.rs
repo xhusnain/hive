@@ -4,10 +4,10 @@ use super::*;
 #[cfg(unix)]
 #[test]
 fn planned_environment_becomes_the_next_recovery_baseline() {
-    use warp_terminal::local_tty::shell::DirectShellStarter;
-    use warp_terminal::shell::ShellType;
+    use hive_terminal::local_tty::shell::DirectShellStarter;
+    use hive_terminal::shell::ShellType;
 
-    warpui::App::test((), |mut app| async move {
+    hiveui::App::test((), |mut app| async move {
         let init = app.update(TerminalSurfaceInit::new_for_test);
         let mut resources = ShellRecoveryResources {
             starter: ShellStarter::Direct(DirectShellStarter::new_for_test(
@@ -15,12 +15,12 @@ fn planned_environment_becomes_the_next_recovery_baseline() {
                 "/bin/bash".into(),
                 Vec::new(),
             )),
-            original_env: HashMap::from([("WARP_API_KEY".into(), "standby-key".into())]),
+            original_env: HashMap::from([("HIVE_API_KEY".into(), "standby-key".into())]),
             channel_event_proxy: ChannelEventListener::new_for_test(),
             model_events: init.model_events,
         };
         let run_env = HashMap::from([
-            ("WARP_API_KEY".into(), "run-key".into()),
+            ("HIVE_API_KEY".into(), "run-key".into()),
             ("CUSTOM_SETUP_VALUE".into(), "run-value".into()),
         ]);
         assert_eq!(resources.adopt_environment(run_env.clone()), run_env);
@@ -29,7 +29,7 @@ fn planned_environment_becomes_the_next_recovery_baseline() {
             "/run/kubeconfig".into(),
         )])));
         assert_eq!(
-            recovered.get(&OsString::from("WARP_API_KEY")).unwrap(),
+            recovered.get(&OsString::from("HIVE_API_KEY")).unwrap(),
             "run-key"
         );
         assert_eq!(
@@ -42,7 +42,7 @@ fn planned_environment_becomes_the_next_recovery_baseline() {
             recovered.get(&OsString::from("KUBECONFIG")).unwrap(),
             "/run/kubeconfig"
         );
-        let next_env = HashMap::from([("WARP_API_KEY".into(), "next-run-key".into())]);
+        let next_env = HashMap::from([("HIVE_API_KEY".into(), "next-run-key".into())]);
         resources.adopt_environment(next_env.clone());
         assert_eq!(resources.recovery_environment(None), next_env);
     });
@@ -56,7 +56,7 @@ fn replacement_join_returns_without_waiting_for_a_stuck_loop() {
         mio_channel::channel().1
     });
     let started = Instant::now();
-    let result = warpui::r#async::block_on(join_event_loop(handle, Duration::ZERO));
+    let result = hiveui::r#async::block_on(join_event_loop(handle, Duration::ZERO));
     assert!(result.err().unwrap().to_string().contains("timeout"));
     assert!(started.elapsed() < Duration::from_secs(1));
     release_tx.send(()).unwrap();
@@ -69,7 +69,7 @@ fn replacement_join_returns_the_original_channel() {
     while !handle.is_finished() {
         std::thread::yield_now();
     }
-    let receiver = warpui::r#async::block_on(join_event_loop(handle, Duration::ZERO)).unwrap();
+    let receiver = hiveui::r#async::block_on(join_event_loop(handle, Duration::ZERO)).unwrap();
     sender.send(Message::ShutdownForReplacement).unwrap();
     assert!(matches!(
         receiver.try_recv(),

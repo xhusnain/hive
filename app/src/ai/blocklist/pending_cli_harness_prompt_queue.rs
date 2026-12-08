@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use ai_types::AmbientAgentTaskId;
 use session_sharing_protocol::common::ParticipantId;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 /// A shared-session-injected prompt queued for a task whose CLI-harness session is registered
 /// (see `LocalAgentTaskSyncModel::register_cli_session`) but hasn't started a live PTY yet.

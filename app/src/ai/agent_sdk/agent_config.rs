@@ -1,11 +1,11 @@
 //! Commands to interact with available agents via the public API.
 
 use cloud_object_models::GithubRepo;
-use warp_cli::agent::ListAgentSkillsArgs;
-use warp_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
-use warp_graphql::queries::user_repo_auth_status::UserRepoAuthStatusEnum;
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_cli::agent::ListAgentSkillsArgs;
+use hive_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
+use hive_graphql::queries::user_repo_auth_status::UserRepoAuthStatusEnum;
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::ai::agent_sdk::oauth_flow::poll_oauth_until_terminal;
 use crate::server::server_api::ServerApiProvider;
@@ -339,7 +339,7 @@ impl AgentConfigRunner {
     }
 }
 
-impl warpui::Entity for AgentConfigRunner {
+impl hiveui::Entity for AgentConfigRunner {
     type Event = ();
 }
 

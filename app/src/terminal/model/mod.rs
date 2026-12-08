@@ -4,9 +4,9 @@ pub use terminal_model::TerminalModel;
 macro_rules! assert_lines_approx_eq {
     ($actual:expr_2021, $expected:expr_2021) => {{
         float_cmp::assert_approx_eq!(
-            warpui::units::Lines,
+            hiveui::units::Lines,
             $actual,
-            warpui::units::IntoLines::into_lines($expected)
+            hiveui::units::IntoLines::into_lines($expected)
         )
     }};
 }

@@ -128,9 +128,9 @@ fn deserializes_configuration_response_with_shared_repository_types() {
         ExecutionRepositoryRefType::Branch
     );
     assert_eq!(repository.ref_.as_ref().unwrap().value, "main");
-    assert_eq!(repository.clone_from.as_ref().unwrap().repo, "warp-fork");
+    assert_eq!(repository.clone_from.as_ref().unwrap().repo, "hive-fork");
     assert!(repository.preserve_origin);
-    assert_eq!(config.spec.deferred_repositories[0].repo, "warp-server");
+    assert_eq!(config.spec.deferred_repositories[0].repo, "hive-server");
     let providers = config.spec.providers.as_ref().unwrap();
     assert_eq!(providers.gcp.as_ref().unwrap().pool_id, "oz-pool");
     assert_eq!(
@@ -140,7 +140,7 @@ fn deserializes_configuration_response_with_shared_repository_types() {
     assert!(serde_json::from_str::<serde_json::Value>(&config.spec.mcp_servers_json).is_ok());
     assert_eq!(
         config.environment_variables[0].name,
-        "WARP_FACTORY_REPO_DIR"
+        "HIVE_FACTORY_REPO_DIR"
     );
     assert_eq!(config.environment_variables[0].value, "factory");
     assert_eq!(config.git_credentials[0].token, "ghs_secret");
@@ -191,8 +191,8 @@ fn deserializes_error_and_unknown_result_variants() {
 fn rejects_invalid_workload_token_headers() {
     let client = http_client::Client::new_for_test();
     for header in [
-        "X-Warp-Ambient-Workload-Token",
-        "x-warp-ambient-workload-token",
+        "X-Hive-Ambient-Workload-Token",
+        "x-hive-ambient-workload-token",
     ] {
         let operation = PrewarmedSandboxConfig::build(PrewarmedSandboxConfigVariables {
             input: PrewarmedSandboxConfigInput {

@@ -11,14 +11,14 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use tempfile::TempPath;
 use uuid::Uuid;
-use warp_terminal::shell::ShellType;
-use warpui::ModelSpawner;
-use warpui::r#async::FutureExt as _;
+use hive_terminal::shell::ShellType;
+use hiveui::ModelSpawner;
+use hiveui::r#async::FutureExt as _;
 
 use super::git_credentials::restricted::protected_environment_key;
 use super::{AgentDriver, AgentDriverError};
 
-const VARS_FILE_ENV: &str = "WARP_VARS_FILE";
+const VARS_FILE_ENV: &str = "HIVE_VARS_FILE";
 
 pub(super) struct SetupVars {
     path: PathBuf,
@@ -51,7 +51,7 @@ pub(super) fn file_path(working_dir: &Path, environment: &HashMap<OsString, OsSt
     } else {
         working_dir.join(root)
     };
-    root.join(".warp.vars")
+    root.join(".hive.vars")
 }
 
 fn valid_key(key: &str) -> bool {
@@ -64,7 +64,7 @@ fn valid_key(key: &str) -> bool {
 
 fn reserved_key(key: &str) -> bool {
     let key = key.to_ascii_uppercase();
-    key.starts_with("WARP_") || key.starts_with("OZ_")
+    key.starts_with("HIVE_") || key.starts_with("OZ_")
 }
 
 fn read_heredoc(lines: &mut Lines<'_>, delimiter: &str) -> Option<String> {
@@ -99,14 +99,14 @@ fn parse(contents: &str, metadata: &HashMap<String, String>) -> HashMap<String, 
             };
             (key, value)
         } else {
-            log::warn!("Skipping malformed .warp.vars line (key unknown)");
+            log::warn!("Skipping malformed .hive.vars line (key unknown)");
             continue;
         };
         if !valid_key(key) || value.contains('\0') {
             warn_invalid_key(key);
         } else if reserved_key(key) {
             if metadata.get(key) != Some(&value) {
-                log::warn!("Skipping protected .warp.vars key {key}");
+                log::warn!("Skipping protected .hive.vars key {key}");
             }
         } else {
             let key = if cfg!(windows) {
@@ -122,10 +122,10 @@ fn parse(contents: &str, metadata: &HashMap<String, String>) -> HashMap<String, 
 
 fn warn_invalid_key(key: &str) {
     if valid_key(key) {
-        log::warn!("Skipping malformed .warp.vars entry for key {key}");
+        log::warn!("Skipping malformed .hive.vars entry for key {key}");
     } else {
         // Invalid identifiers may contain arbitrary file contents, including secret values.
-        log::warn!("Skipping malformed .warp.vars entry (invalid key)");
+        log::warn!("Skipping malformed .hive.vars entry (invalid key)");
     }
 }
 
@@ -182,7 +182,7 @@ impl SetupVars {
     fn read(&mut self) {
         match std::fs::read_to_string(&self.path) {
             Ok(contents) => self.values = parse(&contents, &self.metadata),
-            Err(error) => log::warn!("Could not read .warp.vars: {}", error.kind()),
+            Err(error) => log::warn!("Could not read .hive.vars: {}", error.kind()),
         }
     }
 
@@ -192,7 +192,7 @@ impl SetupVars {
     ) -> io::Result<()> {
         self.metadata = runtime_env
             .iter()
-            .filter(|(key, _)| key.starts_with("WARP_METADATA_") && valid_key(key))
+            .filter(|(key, _)| key.starts_with("HIVE_METADATA_") && valid_key(key))
             .map(|(key, value)| (key.clone(), value.clone()))
             .collect();
         write_metadata(&mut open_vars_file(&self.path)?, &self.metadata)
@@ -201,7 +201,7 @@ impl SetupVars {
 
 fn write_metadata(file: &mut File, metadata: &HashMap<String, String>) -> io::Result<()> {
     for (key, value) in metadata {
-        let delimiter = format!("WARP_METADATA_{}", Uuid::new_v4().simple());
+        let delimiter = format!("HIVE_METADATA_{}", Uuid::new_v4().simple());
         writeln!(file, "\n{key}<<{delimiter}\n{value}\n{delimiter}")?;
     }
     Ok(())
@@ -249,16 +249,16 @@ fn merge(
                 environment.insert(existing_key.clone(), path.clone());
                 applied.insert(existing_key, path);
             } else {
-                log::warn!("Skipping malformed .warp.vars PATH");
+                log::warn!("Skipping malformed .hive.vars PATH");
             }
         } else if reserved_key(key)
             || protected.keys().any(|name| same_key(name, key))
             || (protected
-                .get(OsStr::new("WARP_GITHUB_CREDENTIAL_MODE"))
+                .get(OsStr::new("HIVE_GITHUB_CREDENTIAL_MODE"))
                 .is_some_and(|mode| mode == "restricted_installation")
                 && protected_environment_key(&key.to_ascii_uppercase()))
         {
-            log::warn!("Skipping protected .warp.vars key {key}");
+            log::warn!("Skipping protected .hive.vars key {key}");
         } else {
             environment.insert(key.into(), value.into());
             applied.insert(key.into(), value.into());
@@ -309,7 +309,7 @@ fn private_assignment_script(
         ShellType::PowerShell => ".ps1",
     };
     let mut file = tempfile::Builder::new()
-        .prefix("warp-vars-")
+        .prefix("hive-vars-")
         .suffix(suffix)
         .tempfile()?;
     file.write_all(assignment_script(values, shell).as_bytes())?;
@@ -334,7 +334,7 @@ impl AgentDriver {
             .spawn(move |me, _| {
                 me.setup_vars = None;
                 let Some(path) = me.resolved_env_vars.get(OsStr::new(VARS_FILE_ENV)) else {
-                    log::warn!("Could not initialize .warp.vars: exported path is missing");
+                    log::warn!("Could not initialize .hive.vars: exported path is missing");
                     return;
                 };
                 let mut runtime: HashMap<_, _> = std::env::vars_os().collect();
@@ -349,7 +349,7 @@ impl AgentDriver {
                         .iter()
                         .filter_map(|(key, value)| {
                             let (key, value) = (key.to_str()?, value.to_str()?);
-                            (key.starts_with("WARP_METADATA_") && valid_key(key))
+                            (key.starts_with("HIVE_METADATA_") && valid_key(key))
                                 .then(|| (key.to_owned(), value.to_owned()))
                         })
                         .collect()
@@ -359,7 +359,7 @@ impl AgentDriver {
                 match SetupVars::create(Path::new(path), metadata) {
                     Ok(vars) => me.setup_vars = Some(vars),
                     Err(error) => {
-                        log::warn!("Could not initialize .warp.vars: {}", error.kind());
+                        log::warn!("Could not initialize .hive.vars: {}", error.kind());
                     }
                 }
             })
@@ -472,7 +472,7 @@ impl AgentDriver {
             .await?
             .ok_or(AgentDriverError::InvalidRuntimeState)?;
         // Keep values out of terminal command text and error attribution. Only this generated,
-        // private assignment script is evaluated; .warp.vars itself is never shell input.
+        // private assignment script is evaluated; .hive.vars itself is never shell input.
         let (file, command) = private_assignment_script(&values, shell).map_err(|_| {
             AgentDriverError::EnvironmentSetupFailed(
                 "Could not prepare setup variable assignments".into(),

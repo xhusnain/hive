@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use ai::skills::{SkillDescriptor, SkillPathOrigin, SkillReference};
-use warp_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
 
 mod telemetry;
 pub use telemetry::{SkillOpenOrigin, SkillTelemetryEvent};

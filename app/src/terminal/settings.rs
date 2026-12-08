@@ -1,9 +1,9 @@
 use serde::{Deserialize, Serialize};
 use settings::macros::define_settings_group;
 use settings::{RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
-use warp_features::FeatureFlag;
-use warpui::units::Pixels;
-use warpui::{AppContext, SingletonEntity};
+use hive_features::FeatureFlag;
+use hiveui::units::Pixels;
+use hiveui::{AppContext, SingletonEntity};
 
 use crate::settings::{AISettings, InputSettings, TerminalSpacing};
 

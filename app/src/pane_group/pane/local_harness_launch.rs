@@ -7,8 +7,8 @@ use ai_types::AmbientAgentTaskId;
 use cloud_object_models::{AgentConfigSnapshot, HarnessConfig, HarnessModelConfig};
 use shell_words::quote as shell_quote;
 use uuid::Uuid;
-use warp_cli::agent::{Harness, HarnessTransport};
-use warp_terminal::shell::ShellType;
+use hive_cli::agent::{Harness, HarnessTransport};
+use hive_terminal::shell::ShellType;
 
 use crate::ai::agent_sdk::driver::AgentDriverError;
 use crate::ai::agent_sdk::driver::harness::claude_code::prepare_claude_environment_config;
@@ -208,7 +208,7 @@ pub(super) async fn prepare_local_harness_child_launch(
                 .map_err(|error: AgentDriverError| error.to_string())?;
             // Local child harness panes inherit the user's existing local
             // auth/session state. We still prepare harness config files here,
-            // but there are no Warp-managed secrets to materialize into the
+            // but there are no Hive-managed secrets to materialize into the
             // hidden child pane.
             prepare_claude_environment_config(
                 &working_dir,

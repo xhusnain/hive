@@ -1,8 +1,8 @@
 use ai_types::AIConversationId;
 use settings::Setting as _;
-use warp_errors::report_if_error;
-use warp_features::FeatureFlag;
-use warpui::{App, EntityId, ModelHandle, SingletonEntity};
+use hive_errors::report_if_error;
+use hive_features::FeatureFlag;
+use hiveui::{App, EntityId, ModelHandle, SingletonEntity};
 
 use super::AgentNotificationsModel;
 use crate::BlocklistAIHistoryModel;

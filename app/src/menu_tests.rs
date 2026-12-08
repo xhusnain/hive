@@ -1,6 +1,6 @@
-use warp_core::ui::appearance::Appearance;
-use warpui::platform::WindowStyle;
-use warpui::{App, TypedActionView};
+use hive_core::ui::appearance::Appearance;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, TypedActionView};
 
 use super::{
     AnyMenuItem, AnySubMenu, Menu, MenuAction, MenuItem, MenuItemFields, SelectAction, SubMenu,

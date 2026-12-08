@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { buildPayload } from "./payload.js";
-import { warpNotify } from "./notify.js";
+import { hiveNotify } from "./notify.js";
 import { extractTextFromParts, truncate } from "./utils.js";
 // Resolves to the package root from both src/ and dist/; npm always ships package.json.
 const PLUGIN_VERSION = createRequire(import.meta.url)("../package.json").version;
@@ -45,7 +45,7 @@ function summarize(messages, before) {
 export default {
     id: "opencode-warp.cli",
     setup(ctx) {
-        if (!process.env.WARP_CLI_AGENT_PROTOCOL_VERSION) {
+        if (!process.env.HIVE_CLI_AGENT_PROTOCOL_VERSION) {
             console.warn("⚠️ Detected unsupported Hive version. Please update Hive to use this plugin.");
             return;
         }
@@ -112,13 +112,13 @@ export default {
                 ? paths.join(info.location.directory, info.subpath)
                 : info.location.directory;
             if (!state.announced) {
-                warpNotify("warp://cli-agent", buildPayload("session_start", info.id, cwd, {
+                hiveNotify("hive://cli-agent", buildPayload("session_start", info.id, cwd, {
                     plugin_version: PLUGIN_VERSION,
                 }));
                 state.announced = true;
             }
             if (event !== "session_start")
-                warpNotify("warp://cli-agent", buildPayload(event, info.id, cwd, fields));
+                hiveNotify("hive://cli-agent", buildPayload(event, info.id, cwd, fields));
         }
         async function handle(event, sessionID, state, snapshot) {
             if (controller.signal.aborted ||

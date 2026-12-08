@@ -2,8 +2,8 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use ai::api_keys::CustomEndpointSchema;
-use warpui::App;
-use warpui_extras::secure_storage;
+use hiveui::App;
+use hiveui_extras::secure_storage;
 
 use super::*;
 use crate::settings::init_and_register_user_preferences;

@@ -1,14 +1,14 @@
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::Fill;
-use warpui::elements::MouseStateHandle;
-use warpui::{AppContext, Element};
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::Fill;
+use hiveui::elements::MouseStateHandle;
+use hiveui::{AppContext, Element};
 
 use super::DriveObjectType;
-use super::cloud_object_styling::warp_drive_icon_color;
-use super::index::{DriveIndexAction, DriveIndexSection, warp_drive_section_header_position_id};
+use super::cloud_object_styling::hive_drive_icon_color;
+use super::index::{DriveIndexAction, DriveIndexSection, hive_drive_section_header_position_id};
 use crate::cloud_object::Space;
 
 pub mod ai_fact;
@@ -22,7 +22,7 @@ pub mod notebook;
 pub mod space;
 pub mod workflow;
 
-pub trait WarpDriveItem {
+pub trait HiveDriveItem {
     /// The display name of the item. If the item is unnamed, this may return `None` - implementations
     /// should prefer this over `Some("")`, as it lets the index view use alternate styling.
     fn display_name(&self) -> Option<String>;
@@ -31,7 +31,7 @@ pub trait WarpDriveItem {
     fn secondary_icon(&self, color: Option<Fill>) -> Option<Box<dyn Element>>; // The optional icon to the right of the name
     fn click_action(&self) -> Option<DriveIndexAction>;
     fn preview(&self, appearance: &Appearance) -> Option<Box<dyn Element>>;
-    fn warp_drive_id(&self) -> WarpDriveItemId;
+    fn hive_drive_id(&self) -> HiveDriveItemId;
     fn sync_status_icon(
         &self,
         sync_queue_is_dequeueing: bool,
@@ -41,8 +41,8 @@ pub trait WarpDriveItem {
 
     fn icon(&self, appearance: &Appearance, color: Option<Fill>) -> Option<Box<dyn Element>> {
         let object_type = self.object_type()?;
-        let icon_fill = color.unwrap_or(warp_drive_icon_color(appearance, object_type).into());
-        Some(Icon::from(object_type).to_warpui_icon(icon_fill).finish())
+        let icon_fill = color.unwrap_or(hive_drive_icon_color(appearance, object_type).into());
+        Some(Icon::from(object_type).to_hiveui_icon(icon_fill).finish())
     }
 
     /// If implemented, returns a string that summarizes the primary action history. For example, "Run 2 times in the last week"
@@ -53,26 +53,26 @@ pub trait WarpDriveItem {
         None
     }
 
-    fn clone_box(&self) -> Box<dyn WarpDriveItem>;
+    fn clone_box(&self) -> Box<dyn HiveDriveItem>;
 }
 
-impl WarpDriveItemId {
+impl HiveDriveItemId {
     pub fn drive_row_position_id(&self) -> String {
         match self {
             Self::AIFactCollection => "AI_fact_collection".to_string(),
             Self::MCPServerCollection => "MCP_server_collection".to_string(),
             Self::Object(object_id) => object_id.drive_row_position_id(),
             Self::Space(space) => {
-                warp_drive_section_header_position_id(&DriveIndexSection::Space(*space))
+                hive_drive_section_header_position_id(&DriveIndexSection::Space(*space))
             }
             Self::Trash => "Trash".to_string(),
         }
     }
 }
-/// This uniquely identifies an item in Warp Drive index
+/// This uniquely identifies an item in Hive Drive index
 /// Includes spaces (which CloudObjectTypeAndId does not entail)
 #[derive(Debug, Clone, PartialEq, Eq, Copy)]
-pub enum WarpDriveItemId {
+pub enum HiveDriveItemId {
     AIFactCollection,
     MCPServerCollection,
     Object(CloudObjectTypeAndId),
@@ -80,7 +80,7 @@ pub enum WarpDriveItemId {
     Trash,
 }
 
-impl Clone for Box<dyn WarpDriveItem> {
+impl Clone for Box<dyn HiveDriveItem> {
     fn clone(&self) -> Self {
         self.clone_box()
     }

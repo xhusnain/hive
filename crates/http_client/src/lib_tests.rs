@@ -30,7 +30,7 @@ fn routing_opt_in_is_captured_at_builder_creation() {
     });
     let mut client = Client::new();
     client.set_iap_token_provider(provider.clone());
-    let url = "https://rtc.staging.warp.dev/api/v1/agent/events";
+    let url = "https://rtc.staging.hive.dev/api/v1/agent/events";
 
     let request = client.post(url).bearer_auth("app-token").build().unwrap();
     assert!(
@@ -43,7 +43,7 @@ fn routing_opt_in_is_captured_at_builder_creation() {
     let builder = client.post(url).bearer_auth("app-token");
     provider.enabled.store(false, Ordering::Relaxed);
     let request = builder.build().unwrap();
-    assert_eq!(request.wrapped.headers()["x-warp-enable-iap"], "1");
+    assert_eq!(request.wrapped.headers()["x-hive-enable-iap"], "1");
     assert_eq!(request.wrapped.headers()[AUTHORIZATION], "Bearer app-token");
 
     let request = client.post(url).bearer_auth("app-token").build().unwrap();
@@ -111,7 +111,7 @@ fn external_client_omits_automatic_headers_and_preserves_signing_headers() {
         assert!(
             api_request
                 .headers()
-                .contains_key(headers::WARP_OS_CATEGORY)
+                .contains_key(headers::HIVE_OS_CATEGORY)
         );
         assert!(
             api_request
@@ -199,9 +199,9 @@ fn omits_trace_link_header_when_no_span() {
 }
 
 #[test]
-fn request_carries_trace_link_header_on_warp_header_path() {
-    // The header rides the same `include_warp_http_headers` gate as every other
-    // X-Warp-* header (added only inside `add_warp_http_headers`), so building a
+fn request_carries_trace_link_header_on_hive_header_path() {
+    // The header rides the same `include_hive_http_headers` gate as every other
+    // X-Hive-* header (added only inside `add_hive_http_headers`), so building a
     // request through the client while a span is active carries it.
     let value = with_active_span(|| {
         let client = Client::new();
@@ -216,6 +216,6 @@ fn request_carries_trace_link_header_on_warp_header_path() {
             .map(|value| value.to_str().unwrap().to_string())
     });
 
-    let value = value.expect("trace-link header should be added on the warp-header path");
+    let value = value.expect("trace-link header should be added on the hive-header path");
     assert!(value.starts_with("00-"), "unexpected header value: {value}");
 }

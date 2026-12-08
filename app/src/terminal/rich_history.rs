@@ -1,13 +1,13 @@
 use std::borrow::Cow;
 use std::ops::Sub;
 
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon as UiIcon;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon as UiIcon;
+use hiveui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, Icon, ParentElement, Shrinkable,
 };
-use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use warpui::{AppContext, Element, SingletonEntity};
+use hiveui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use hiveui::{AppContext, Element, SingletonEntity};
 
 use super::HistoryEntry;
 use crate::input_suggestions::AIQueryHistoryEntryDetails;

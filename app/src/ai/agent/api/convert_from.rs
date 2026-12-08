@@ -16,8 +16,8 @@ use ai::skills::{
 };
 use ai_types::TaskId;
 use api::ask_user_question::question::QuestionType;
-use warp_core::channel::ChannelState;
-use warp_multi_agent_api as api;
+use hive_core::channel::ChannelState;
+use hive_multi_agent_api as api;
 
 use crate::ai::agent::api::convert_conversation::{
     convert_input_context, convert_tool_call_result_to_input,
@@ -764,8 +764,8 @@ impl ConvertAPIToolCallToAIAgentAction for api::message::ToolCall {
                             agent_run_id,
                         }
                     }
-                    Some(Metadata::WarpDocumentationSearch(_)) => {
-                        SubagentType::WarpDocumentationSearch
+                    Some(Metadata::HiveDocumentationSearch(_)) => {
+                        SubagentType::HiveDocumentationSearch
                     }
                     None => SubagentType::Unknown,
                 };

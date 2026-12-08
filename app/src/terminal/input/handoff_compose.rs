@@ -2,7 +2,7 @@
 //! writes a cloud handoff prompt, before a cloud pane/model exists.
 
 use cloud_objects::ids::SyncId;
-use warpui::{Entity, ModelContext};
+use hiveui::{Entity, ModelContext};
 
 use crate::ai::ambient_agents::telemetry::HandoffEntryPoint;
 

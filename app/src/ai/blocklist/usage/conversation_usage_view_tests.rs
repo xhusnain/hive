@@ -25,9 +25,9 @@
 use std::collections::HashMap;
 
 use persistence::model::{ModelTokenUsage, PRIMARY_AGENT_CATEGORY};
-use warp_core::ui::appearance::Appearance;
-use warpui::App;
-use warpui::platform::WindowStyle;
+use hive_core::ui::appearance::Appearance;
+use hiveui::App;
+use hiveui::platform::WindowStyle;
 
 use super::*;
 use crate::settings::UsageDisplayUnit;
@@ -64,7 +64,7 @@ fn initialize_test_app(app: &mut App) {
     app.add_singleton_model(UserWorkspaces::default_mock);
 }
 
-fn build_view(_ctx: &mut warpui::ViewContext<ConversationUsageView>) -> ConversationUsageView {
+fn build_view(_ctx: &mut hiveui::ViewContext<ConversationUsageView>) -> ConversationUsageView {
     ConversationUsageView::new(
         placeholder_usage_info(),
         DisplayMode::Footer,

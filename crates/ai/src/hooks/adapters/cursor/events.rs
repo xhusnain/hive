@@ -1,5 +1,5 @@
-//! Cursor's 21 hook events and what the adapter knows about each one: the Warp boundary it
-//! projects onto, whether Warp fires it in Phase 1, what its matcher is tested against, which
+//! Cursor's 21 hook events and what the adapter knows about each one: the Hive boundary it
+//! projects onto, whether Hive fires it in Phase 1, what its matcher is tested against, which
 //! output fields Cursor documents for it, and how it fails. Every other part of the adapter reads
 //! an event's facts from this table and matches on `CursorEvent` only to pick per-event code.
 
@@ -19,12 +19,12 @@ use crate::hooks::model::{
 /// Cursor's default per-definition cap on the follow-ups a stop hook may request.
 pub(super) const DEFAULT_LOOP_LIMIT: u32 = 5;
 
-/// Warp's cap on hook-requested follow-ups in one continuation chain. A definition that asks for
+/// Hive's cap on hook-requested follow-ups in one continuation chain. A definition that asks for
 /// more, or for no limit, gets this value.
 pub(super) const LOOP_LIMIT_HOST_CAP: u32 = 8;
 
-/// Cursor's subagent type for a general-purpose worker, which every child Warp launches is. The
-/// others Cursor names (`explore`, `shell`) are kinds of subagent Warp does not have.
+/// Cursor's subagent type for a general-purpose worker, which every child Hive launches is. The
+/// others Cursor names (`explore`, `shell`) are kinds of subagent Hive does not have.
 pub(super) const SUBAGENT_TYPE: &str = "generalPurpose";
 
 /// One of the event names Cursor's `hooks.json` accepts, in the order Cursor's reference lists
@@ -79,14 +79,14 @@ impl CursorEvent {
 /// shared `MatcherTarget` so the adapter can distinguish variants that report the same target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum MatchedValue {
-    /// The adapter's tool name for the action (`Shell`, `Read`, `MCP:<tool>`, and Warp's own
+    /// The adapter's tool name for the action (`Shell`, `Read`, `MCP:<tool>`, and Hive's own
     /// names).
     ToolName,
     /// The model's full shell command.
     CommandText,
     /// The MCP tool's own name, without the `MCP:` prefix.
     McpToolName,
-    /// The subagent type, which is [`SUBAGENT_TYPE`] for every child Warp launches.
+    /// The subagent type, which is [`SUBAGENT_TYPE`] for every child Hive launches.
     SubagentType,
     /// A fixed word Cursor documents for the event.
     Literal(&'static str),
@@ -129,7 +129,7 @@ impl ControlEffect {
 /// reads the same way.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct VerdictRules {
-    /// The noun Warp's own denial reasons use for what was blocked, as in "so the command was
+    /// The noun Hive's own denial reasons use for what was blocked, as in "so the command was
     /// denied".
     pub subject: &'static str,
     /// Cursor documents `user_message` on this event as shown only when the hook denies, so on
@@ -144,7 +144,7 @@ pub(super) struct VerdictRules {
 pub(super) enum AskRule {
     /// The user is asked, as Cursor documents for the shell and MCP hooks.
     Honor,
-    /// Cursor accepts the value but does not enforce it, so it is no opinion unless Warp's strict
+    /// Cursor accepts the value but does not enforce it, so it is no opinion unless Hive's strict
     /// hook policy is on.
     IgnoreUnlessStrict,
     /// Cursor documents `ask` as a denial on this event.
@@ -159,9 +159,9 @@ pub(super) struct CursorEventSpec {
     pub event: CursorEvent,
     /// The event name as `hooks.json` spells it.
     pub name: &'static str,
-    /// The Warp boundary the event projects onto; `None` when Warp has no such moment.
+    /// The Hive boundary the event projects onto; `None` when Hive has no such moment.
     pub boundary: Option<HookBoundary>,
-    /// Whether Warp fires the event in Phase 1. False for a facet whose boundary fires but whose
+    /// Whether Hive fires the event in Phase 1. False for a facet whose boundary fires but whose
     /// payload does not exist yet (`afterFileEdit`) as well as for events whose boundary does not
     /// fire.
     pub fires_in_phase_1: bool,
@@ -476,7 +476,7 @@ pub(super) static CURSOR_EVENTS: [CursorEventSpec; CursorEvent::COUNT] = [
     },
 ];
 
-/// Declares one binding per parsed definition whose event has a Warp boundary. Definitions are
+/// Declares one binding per parsed definition whose event has a Hive boundary. Definitions are
 /// already in table order, then array order, which is the order they merge in.
 pub(super) fn declare_bindings(
     definitions: &[ParsedDefinition],

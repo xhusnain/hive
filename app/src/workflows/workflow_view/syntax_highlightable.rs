@@ -4,15 +4,15 @@ use std::time::Duration;
 
 use async_channel::Sender;
 use string_offset::ByteOffset;
-use warp_completer::completer::SuggestionTypeName;
-use warp_completer::signatures::CommandRegistry;
-use warp_completer::util::parse_current_commands_and_tokens;
-use warp_completer::{ParsedTokenData, ParsedTokensSnapshot};
-use warp_core::r#async::debounce;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::theme::AnsiColorIdentifier;
-use warpui::r#async::SpawnedFutureHandle;
-use warpui::{Entity, ModelContext, SingletonEntity, ViewHandle};
+use hive_completer::completer::SuggestionTypeName;
+use hive_completer::signatures::CommandRegistry;
+use hive_completer::util::parse_current_commands_and_tokens;
+use hive_completer::{ParsedTokenData, ParsedTokensSnapshot};
+use hive_core::r#async::debounce;
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::theme::AnsiColorIdentifier;
+use hiveui::r#async::SpawnedFutureHandle;
+use hiveui::{Entity, ModelContext, SingletonEntity, ViewHandle};
 
 use crate::completer::SessionAgnosticContext;
 use crate::editor::{EditorView, TextStyleOperation};

@@ -110,7 +110,7 @@ mod hooks {
     use ai::hooks::test_util::{ScriptedRunner, test_binding, test_source_id};
     use ai::hooks::{DeclaredBinding, HookBoundary, HookPayload};
     use ai_types::{AIAgentActionId, TaskId};
-    use warpui::App;
+    use hiveui::App;
 
     use crate::ai::agent::{AIAgentAction, CancellationReason};
     use crate::ai::blocklist::hooks::pre_tool::{PreToolHookState, cached_state};
@@ -177,7 +177,7 @@ mod hooks {
             harness_type: "oz".to_owned(),
             execution_mode: RunAgentsExecutionMode::Remote {
                 environment_id: "env-1".to_owned(),
-                worker_host: "warp".to_owned(),
+                worker_host: "hive".to_owned(),
                 computer_use_enabled: false,
                 runner_id: String::new(),
             },
@@ -246,11 +246,11 @@ mod hooks {
         });
     }
 
-    /// Queues `action`, lets its allowing hook resolve, and waits until Warp blocks it on the user.
+    /// Queues `action`, lets its allowing hook resolve, and waits until Hive blocks it on the user.
     async fn queue_until_blocked_with_verdict(
         app: &mut App,
         harness: &HookTestApp,
-        model: &warpui::ModelHandle<super::BlocklistAIActionModel>,
+        model: &hiveui::ModelHandle<super::BlocklistAIActionModel>,
         action: AIAgentAction,
     ) {
         let action_id = action.id.clone();
@@ -284,7 +284,7 @@ mod hooks {
             let action = shell_action("shell", "ls");
             let action_id = action.id.clone();
 
-            // The hook allows, Warp itself still asks, so the action ends up blocked on the user.
+            // The hook allows, Hive itself still asks, so the action ends up blocked on the user.
             queue_until_blocked_with_verdict(&mut app, &harness, &model, action).await;
             assert_eq!(tool_pre_inputs_seen(&harness), vec!["ls"]);
 

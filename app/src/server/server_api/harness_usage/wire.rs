@@ -24,9 +24,9 @@ pub(super) struct Problem {
 #[derive(Clone, Copy, Default, Deserialize)]
 pub(super) enum ProblemType {
     // RFC 7807 type URIs sent by the server; they must match exactly, so they are not rebranded.
-    #[serde(rename = "https://docs.warp.dev/errors/feature_not_available")]
+    #[serde(rename = "https://docs.hive.dev/errors/feature_not_available")]
     Disabled,
-    #[serde(rename = "https://docs.warp.dev/errors/operation_not_supported")]
+    #[serde(rename = "https://docs.hive.dev/errors/operation_not_supported")]
     Unsupported,
     #[default]
     #[serde(other)]

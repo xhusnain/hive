@@ -8,8 +8,8 @@ use ai_types::{AIConversationId, AmbientAgentTaskId};
 use futures::channel::oneshot;
 use session_sharing_protocol::common::SessionId;
 use update_queue::LocalTaskUpdateQueue;
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use warpui::{Entity, EntityId, ModelContext, SingletonEntity};
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hiveui::{Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::history_model::{
     BlocklistAIHistoryEvent, BlocklistAIHistoryModel, ConversationStatusUpdate,
@@ -655,7 +655,7 @@ pub(crate) fn classify_renderable_error(
                 PlatformErrorCode::ResourceUnavailable,
             )),
         ),
-        RenderableAIError::InternalWarpError => (
+        RenderableAIError::InternalHiveError => (
             AgentTaskState::Error,
             Some(TaskStatusUpdate::with_error_code(
                 "An internal error occurred during the conversation. Please try again.",
@@ -764,7 +764,7 @@ fn map_cli_session_status(
         } => {
             // User-actionable errors (bad credentials, org restrictions, billing) map to
             // FAILED. Everything else (rate limits, server errors, model errors, etc.)
-            // maps to ERROR since they are typically Anthropic's or Warp's fault.
+            // maps to ERROR since they are typically Anthropic's or Hive's fault.
             // The list of error types on Claude Code comes from https://code.claude.com/docs/en/hooks#stopfailure-input
             let task_state = match error_type.as_deref() {
                 Some("authentication_failed" | "oauth_org_not_allowed" | "billing_error") => {

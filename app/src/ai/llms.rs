@@ -9,18 +9,18 @@ use ai::llm_provider::LLMProvider;
 use cloud_objects::ids::ServerId;
 use parking_lot::FairMutex;
 use serde::{Deserialize, Serialize, de};
-use warp_core::ui::Icon;
-use warp_errors::report_error;
-use warp_features::FeatureFlag;
-use warp_multi_agent_api as api;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use hive_core::ui::Icon;
+use hive_errors::report_error;
+use hive_features::FeatureFlag;
+use hive_multi_agent_api as api;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::agent::conversation::AIConversation;
 use super::custom_model_routers::{self, CustomModelRouter, ModelConfigError};
 use super::execution_profiles::profiles::AIExecutionProfilesModel;
 use crate::server::server_api::ServerApiProvider;
-use crate::user_config::{WarpConfig, WarpConfigUpdateEvent};
+use crate::user_config::{HiveConfig, HiveConfigUpdateEvent};
 use crate::workspaces::update_manager::TeamUpdateManager;
 #[cfg(feature = "agent_mode_evals")]
 use crate::workspaces::user_workspaces::ResolvedTeamScope;
@@ -36,7 +36,7 @@ pub fn is_using_api_key_for_provider(provider: &LLMProvider, app: &AppContext) -
 }
 
 /// Like [`is_using_api_key_for_provider`], but for requests in `conversation`: a connected
-/// ChatGPT subscription does not count once that conversation has switched to Warp credits.
+/// ChatGPT subscription does not count once that conversation has switched to Hive credits.
 pub fn is_using_api_key_for_provider_in_conversation(
     provider: &LLMProvider,
     conversation: Option<&AIConversation>,
@@ -65,7 +65,7 @@ fn is_chatgpt_subscription_active_in_conversation(
     conversation: Option<&AIConversation>,
 ) -> bool {
     manager.has_chatgpt_subscription()
-        && !conversation.is_some_and(AIConversation::use_warp_credits_instead_of_chatgpt)
+        && !conversation.is_some_and(AIConversation::use_hive_credits_instead_of_chatgpt)
 }
 
 /// Whether requests to `provider` in `conversation` are billed to the user's connected ChatGPT
@@ -566,7 +566,7 @@ impl LLMInfo {
 /// The set of LLMs available for a feature.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AvailableLLMs {
-    /// The Warp "default" LLM.
+    /// The Hive "default" LLM.
     default_id: LLMId,
     choices: Vec<LLMInfo>,
 
@@ -868,8 +868,8 @@ impl LLMPreferences {
         // Rebuild custom model routers whenever the local `model_configs/` directory
         // changes, and reconcile any now-stale local selection.
         if FeatureFlag::CustomModelRouters.is_enabled() {
-            ctx.subscribe_to_model(&WarpConfig::handle(ctx), |me, _, event, ctx| {
-                if matches!(event, WarpConfigUpdateEvent::ModelConfigs) {
+            ctx.subscribe_to_model(&HiveConfig::handle(ctx), |me, _, event, ctx| {
+                if matches!(event, HiveConfigUpdateEvent::ModelConfigs) {
                     me.rebuild_custom_model_routers(ctx);
                     me.reconcile_stale_custom_router_selection(ctx);
                 }
@@ -1335,7 +1335,7 @@ impl LLMPreferences {
         self.custom_llms.iter().find(|info| info.id == *id)
     }
 
-    /// Returns `true` when `id` identifies a model that can run in a Warp cloud
+    /// Returns `true` when `id` identifies a model that can run in a Hive cloud
     /// (Oz) agent, and is therefore safe to forward as a cloud
     /// `config.model_id`.
     ///
@@ -1365,7 +1365,7 @@ impl LLMPreferences {
         }
     }
 
-    /// True when the pane's active Agent Mode model can run in a Warp cloud
+    /// True when the pane's active Agent Mode model can run in a Hive cloud
     /// (Oz) agent (see [`Self::is_cloud_runnable_oz_model_id`]).
     pub(crate) fn is_active_base_model_cloud_runnable(
         &self,
@@ -1475,7 +1475,7 @@ impl LLMPreferences {
     /// (server-fetched + cached), so it is best-effort at startup before
     /// the server responds.
     fn rebuild_custom_model_routers(&mut self, ctx: &mut ModelContext<Self>) {
-        let local = WarpConfig::as_ref(ctx).custom_model_routers().clone();
+        let local = HiveConfig::as_ref(ctx).custom_model_routers().clone();
 
         let mut deduped = Vec::with_capacity(local.len());
         let mut seen = HashSet::new();
@@ -1514,8 +1514,8 @@ impl LLMPreferences {
             false
         });
         if !validation_errors.is_empty() {
-            WarpConfig::handle(ctx).update(ctx, |_, ctx| {
-                ctx.emit(WarpConfigUpdateEvent::ModelConfigErrors(validation_errors));
+            HiveConfig::handle(ctx).update(ctx, |_, ctx| {
+                ctx.emit(HiveConfigUpdateEvent::ModelConfigErrors(validation_errors));
             });
         }
 
@@ -1935,7 +1935,7 @@ impl LLMPreferences {
 
     pub fn new_choices_since_last_update(&self) -> Option<Vec<LLMInfo>> {
         self.last_update.as_ref().map(|update| {
-            // We don't want to display new choices if they are warp branded.
+            // We don't want to display new choices if they are hive branded.
             let filter_choices: Vec<LLMInfo> = update
                 .new_choices
                 .clone()

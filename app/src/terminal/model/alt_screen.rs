@@ -9,28 +9,28 @@ use parking_lot::Mutex;
 use pathfinder_color::ColorU;
 use regex_dfas::RegexDFAs;
 use vec1::Vec1;
-use warp_core::semantic_selection::SemanticSelection;
-use warp_errors::report_error;
-use warp_terminal::event_listener::ChannelEventListener;
-use warp_terminal::model::ansi::{
+use hive_core::semantic_selection::SemanticSelection;
+use hive_errors::report_error;
+use hive_terminal::event_listener::ChannelEventListener;
+use hive_terminal::model::ansi::{
     Attr, CharsetIndex, ClearMode, CommandFinishedValue, CursorShape, CursorStyle, LineClearMode,
     Mode, PrecmdValue, PreexecValue, StandardCharset, TabulationClearMode,
 };
-use warp_terminal::model::grid::grid_handler::{
+use hive_terminal::model::grid::grid_handler::{
     FragmentBoundary, GridHandler, Link, PerformResetGridChecks, PossiblePath, TermMode,
 };
-use warp_terminal::model::grid::{Dimensions, GridStorage, RespectDisplayedOutput};
-use warp_terminal::model::image_map::StoredImageMetadata;
-use warp_terminal::model::index::{Direction, Point, Side, VisibleRow};
-use warp_terminal::model::iterm_image::ITermImage;
-use warp_terminal::model::kitty::{KittyAction, KittyResponse};
-use warp_terminal::model::secrets::{ObfuscateSecrets, RespectObfuscatedSecrets};
-use warp_terminal::model::selection::{
+use hive_terminal::model::grid::{Dimensions, GridStorage, RespectDisplayedOutput};
+use hive_terminal::model::image_map::StoredImageMetadata;
+use hive_terminal::model::index::{Direction, Point, Side, VisibleRow};
+use hive_terminal::model::iterm_image::ITermImage;
+use hive_terminal::model::kitty::{KittyAction, KittyResponse};
+use hive_terminal::model::secrets::{ObfuscateSecrets, RespectObfuscatedSecrets};
+use hive_terminal::model::selection::{
     ExpandedSelectionRange, ScrollDelta, Selection, SelectionRange,
 };
-use warp_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior, ansi};
-use warpui::text::SelectionType;
-use warpui::units::Lines;
+use hive_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior, ansi};
+use hiveui::text::SelectionType;
+use hiveui::units::Lines;
 
 use crate::terminal::event::Event as TerminalEvent;
 use crate::terminal::grid_renderer::ColorSampler;
@@ -397,7 +397,7 @@ impl ansi::Handler for AltScreen {
         self.ansi_handler().input(c);
     }
 
-    fn set_hyperlink(&mut self, hyperlink: Option<warp_terminal::model::ansi::Hyperlink>) {
+    fn set_hyperlink(&mut self, hyperlink: Option<hive_terminal::model::ansi::Hyperlink>) {
         self.ansi_handler().set_hyperlink(hyperlink);
     }
 

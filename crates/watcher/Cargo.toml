@@ -2,14 +2,14 @@
 name = "watcher"
 version = "0.1.0"
 edition = "2024"
-authors = ["Warp Team <dev@warp.dev>"]
+authors = ["Hive contributors"]
 publish.workspace = true
 license.workspace = true
 
 [dependencies]
-warp_errors.workspace = true
+hive_errors.workspace = true
 async-channel.workspace = true
-warpui_core.workspace = true
+hiveui_core.workspace = true
 log.workspace = true
 anyhow.workspace = true
 notify-debouncer-full.workspace = true

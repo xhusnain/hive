@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
 use parking_lot::FairMutex;
-use warp_core::ui::appearance::Appearance;
-use warp_terminal::model::BlockId;
-use warpui::prelude::{Container, Empty, MouseStateHandle};
-use warpui::scene::{CornerRadius, Radius};
-use warpui::{
+use hive_core::ui::appearance::Appearance;
+use hive_terminal::model::BlockId;
+use hiveui::prelude::{Container, Empty, MouseStateHandle};
+use hiveui::scene::{CornerRadius, Radius};
+use hiveui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
 

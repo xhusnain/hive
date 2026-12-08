@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use ai_types::AIConversationId;
 use itertools::Itertools;
-use warp_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
-use warp_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use warpui::{AppContext, Entity};
+use hive_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
+use hive_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use hiveui::{AppContext, Entity};
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::conversation_navigation::ConversationNavigationData;

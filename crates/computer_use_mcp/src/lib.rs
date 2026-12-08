@@ -1,8 +1,8 @@
 //! A Model Context Protocol server that lets an external agent harness drive this computer's
-//! mouse, keyboard, and screen through Warp's computer-use implementation.
+//! mouse, keyboard, and screen through Hive's computer-use implementation.
 //!
 //! The harness's own model drives the tools directly, so the server owns the translation that
-//! warp-server performs for Warp's native computer-use agent: mapping coordinates in the
+//! hive-server performs for Hive's native computer-use agent: mapping coordinates in the
 //! downscaled screenshots the model sees onto native screen pixels, and turning key names into
 //! platform key presses.
 
@@ -29,7 +29,7 @@ pub use stdio::run_stdio;
 
 /// The name the server introduces itself by. Transcripts identify its tool calls by this name,
 /// and viewers title those calls from the tool and argument names in `tool_contract.json`.
-pub const SERVER_NAME: &str = "warp-computer-use";
+pub const SERVER_NAME: &str = "hive-computer-use";
 
 /// The longest stopping a recording takes, including post-processing and uploading it. Harnesses
 /// must wait longer than this for a tool call to finish.

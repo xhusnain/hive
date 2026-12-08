@@ -8,9 +8,9 @@ use cloud_object_models::{
 };
 use cloud_objects::cloud_object::{CloudObjectMetadata, CloudObjectPermissions, Owner};
 use cloud_objects::ids::{ServerId, SyncId};
-use warp_cli::environment::EnvironmentCreateArgs;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::App;
+use hive_cli::environment::EnvironmentCreateArgs;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::App;
 
 use super::{
     EnvironmentChoice, classify_agent_mode_base_model_id, parse_ambient_task_id,

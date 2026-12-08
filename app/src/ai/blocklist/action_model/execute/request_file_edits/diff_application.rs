@@ -15,9 +15,9 @@ use ai::diff_validation::{
 use ai::paths::host_native_absolute_path;
 use itertools::Itertools;
 use vec1::Vec1;
-use warp_core::{safe_debug, safe_warn};
-use warp_server_auth::auth_state::AuthState;
-use warpui::r#async::executor::Background;
+use hive_core::{safe_debug, safe_warn};
+use hive_server_auth::auth_state::AuthState;
+use hiveui::r#async::executor::Background;
 
 use super::telemetry::{
     DiffInvalidFileEvent, DiffMatchFailedEvent, MissingLineNumbersEvent,

@@ -57,7 +57,7 @@ pub enum HookBoundary {
 }
 
 impl HookBoundary {
-    /// Whether Warp fires this boundary in Phase 1. The others are parsed and validated but never
+    /// Whether Hive fires this boundary in Phase 1. The others are parsed and validated but never
     /// fired.
     pub fn fires_in_phase_1(&self) -> bool {
         match self {
@@ -350,14 +350,14 @@ pub enum PromptAttachmentKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SubagentLaunch {
     /// Names the child before it exists, so a hook that saw it start can recognize it again.
-    /// Warp makes it up for the launch; it is not the id the child gets once it runs.
+    /// Hive makes it up for the launch; it is not the id the child gets once it runs.
     pub subagent_id: Uuid,
     pub name: String,
     /// The prompt the child starts with.
     pub task: String,
     /// The model the child will use, when the call named one.
     pub model_id: Option<String>,
-    /// `oz` for Warp's own harness, else the third-party harness's name.
+    /// `oz` for Hive's own harness, else the third-party harness's name.
     pub harness: String,
     pub execution_mode: SubagentExecutionMode,
     /// Whether the call launches more than one child.
@@ -372,14 +372,14 @@ pub enum SubagentExecutionMode {
     Remote,
 }
 
-/// What Warp's own permission check knows at the time the boundary fires.
+/// What Hive's own permission check knows at the time the boundary fires.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PermissionFacts {
-    pub warp_would_ask: Option<bool>,
+    pub hive_would_ask: Option<bool>,
     pub autonomy: Option<String>,
 }
 
-/// Everything a boundary knows, in Warp's own types. Adapters turn this into a vendor's stdin
+/// Everything a boundary knows, in Hive's own types. Adapters turn this into a vendor's stdin
 /// shape; scripts never see it directly.
 #[derive(Debug, Clone)]
 pub struct HookEnvelope {
@@ -402,7 +402,7 @@ pub struct HookEnvelope {
     pub source_revision: u64,
     pub model_id: Option<LLMId>,
     pub user_email: Option<String>,
-    pub warp_version: String,
+    pub hive_version: String,
     /// Version of the stdin and stdout JSON contract scripts see; see [`HOOK_PROTOCOL_VERSION`].
     pub protocol_version: u32,
     pub permission_facts: PermissionFacts,
@@ -512,7 +512,7 @@ pub enum HookVerdict {
     Allow,
     Deny,
     Ask,
-    /// Represented because Claude Code defines it; Warp does not support resumable deferral, so
+    /// Represented because Claude Code defines it; Hive does not support resumable deferral, so
     /// the dispatcher reports it as unsupported instead of merging it.
     Defer,
 }
@@ -530,7 +530,7 @@ impl HookVerdict {
     }
 }
 
-/// Text explaining a verdict. `binding` is absent when Warp itself wrote the reason.
+/// Text explaining a verdict. `binding` is absent when Hive itself wrote the reason.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HookReason {
     pub text: String,

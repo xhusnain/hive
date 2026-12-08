@@ -11,12 +11,12 @@ use cloud_objects::ids::ServerId;
 use ordered_float::OrderedFloat;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use warp_graphql::billing::{
+use hive_graphql::billing::{
     AddonCreditAutoReloadStatus, AddonCreditsOption, AiCreditsUsageAndCostSubjectType,
     AiCreditsUsageAndCostType, AiCreditsUsageBucket, AiCreditsUsageSource, ServiceAgreement,
     ServiceAgreementType,
 };
-use warp_server_auth::user_uid::UserUid;
+use hive_server_auth::user_uid::UserUid;
 
 use super::gql_convert::{ToAgentModeCommandExecutionPredicates, ToPathBufs};
 use super::team::{DiscoverableTeam, MembershipRole, Team};
@@ -339,7 +339,7 @@ pub enum DelinquencyStatus {
 
 /// Rust representation of feature policies from the GraphQL Schema.
 #[derive(Clone, Debug, Copy, Serialize, Deserialize)]
-pub struct WarpAiPolicy {
+pub struct HiveAiPolicy {
     pub limit: i64,
     pub is_code_suggestions_toggleable: bool,
     pub is_prompt_suggestions_toggleable: bool,
@@ -554,7 +554,7 @@ pub struct Tier {
     pub name: String,
     pub description: String,
     pub charge_unit: ChargeUnit,
-    pub warp_ai_policy: Option<WarpAiPolicy>,
+    pub hive_ai_policy: Option<HiveAiPolicy>,
     pub workspace_size_policy: Option<WorkspaceSizePolicy>,
     pub shared_notebooks_policy: Option<SharedNotebooksPolicy>,
     pub shared_workflows_policy: Option<SharedWorkflowsPolicy>,
@@ -810,8 +810,8 @@ impl BillingMetadata {
             || self.delinquency_status == DelinquencyStatus::Unpaid
     }
 
-    // Whether the enterprise customer is our Stable Warp Enterprise team (internal team of Warpers).
-    pub fn is_warp_plan(&self) -> bool {
+    // Whether the enterprise customer is our Stable Hive Enterprise team (internal team of Hiveers).
+    pub fn is_hive_plan(&self) -> bool {
         self.tier.name == "Hive Plan"
     }
 
@@ -906,7 +906,7 @@ pub struct LlmHostSettings {
     pub enabled: bool,
     pub enablement_setting: HostEnablementSetting,
     /// Full resource name of the GCP workload identity provider that Gemini Enterprise
-    /// (GEAP) credential minting exchanges Warp OIDC JWTs against. Only populated on the
+    /// (GEAP) credential minting exchanges Hive OIDC JWTs against. Only populated on the
     /// `GeminiEnterprise` host entry; `None` for other hosts and for workspace caches
     /// written before this field existed.
     #[serde(default)]
@@ -1128,7 +1128,7 @@ pub struct WorkspaceSettings {
     /// The team-level agent attribution setting. When `Enable` or `Disable`, the
     /// user toggle is locked. When `RespectUserSetting` (or absent), the user can choose.
     #[serde(default)]
-    pub enable_warp_attribution: AdminEnablementSetting,
+    pub enable_hive_attribution: AdminEnablementSetting,
     #[serde(default)]
     pub default_host_slug: Option<String>,
 }
@@ -1287,7 +1287,7 @@ pub struct TeamSettings {
     /// The team-level agent attribution setting. When `Enable` or `Disable`, the
     /// user toggle is locked. When `RespectUserSetting` (or absent), the user can choose.
     #[serde(default)]
-    pub enable_warp_attribution: AdminEnablementSetting,
+    pub enable_hive_attribution: AdminEnablementSetting,
     #[serde(default)]
     pub default_host_slug: Option<String>,
     pub team_byo: Option<TeamByoSettings>,

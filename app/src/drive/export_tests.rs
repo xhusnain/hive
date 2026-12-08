@@ -15,8 +15,8 @@ use cloud_objects::ids::SyncId;
 use futures::channel::oneshot;
 use parking_lot::Mutex;
 use tempfile::TempDir;
-use warp_util::path::ShellFamily;
-use warpui::{AddSingletonModel, App, SingletonEntity, WindowId};
+use hive_util::path::ShellFamily;
+use hiveui::{AddSingletonModel, App, SingletonEntity, WindowId};
 
 use super::{ExportEvent, ExportId, ExportManager, safe_filename};
 use crate::cloud_object::Space;
@@ -287,7 +287,7 @@ fn test_export_notebook_with_embeds() {
                 r#"
 # This is a notebook
 It has *text*.
-```warp-embedded-object
+```hive-embedded-object
 id: {}
 ```
 
@@ -324,7 +324,7 @@ print("hello")
             r#"
 # This is a notebook
 It has *text*\.
-```warp-embedded-object
+```hive-embedded-object
 ---
 name: Test workflow
 command: echo hello world
@@ -412,7 +412,7 @@ fn test_safe_filename() {
             "allowed $special %characters",
             "allowed $special %characters",
         ),
-        ("warp:drive", "warp_drive"),
+        ("hive:drive", "hive_drive"),
         ("a/b/c/d:e", "a_b_c_d_e"),
         ("the\0sneaky\0null", "the_sneaky_null"),
         ("ascii\x03control\x1bchars", "ascii_control_chars"),

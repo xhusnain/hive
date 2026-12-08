@@ -1,16 +1,16 @@
 use chrono::Local;
 use persistence::model::ConversationUsageMetadata;
-use warp_core::ui::appearance::Appearance;
-use warp_core::ui::icons::Icon;
-use warp_core::ui::theme::color::internal_colors;
-use warp_errors::report_error;
-use warp_graphql::queries::get_conversation_usage::ConversationUsage;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_core::ui::icons::Icon;
+use hive_core::ui::theme::color::internal_colors;
+use hive_errors::report_error;
+use hive_graphql::queries::get_conversation_usage::ConversationUsage;
+use hiveui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
 };
-use warpui::platform::Cursor;
-use warpui::{AppContext, Element, View};
+use hiveui::platform::Cursor;
+use hiveui::{AppContext, Element, View};
 
 use crate::ai::blocklist::usage::conversation_usage_view::{
     ConversationUsageInfo, ConversationUsageView, DisplayMode,
@@ -135,7 +135,7 @@ impl UsageHistoryEntry {
         };
         let chevron = ConstrainedBox::new(
             chevron_icon
-                .to_warpui_icon(appearance.theme().foreground())
+                .to_hiveui_icon(appearance.theme().foreground())
                 .finish(),
         )
         .with_width(16.)

@@ -1,9 +1,9 @@
 use ai::skills::SkillReference;
 use input_classifier::InputType;
 use settings::Setting as _;
-use warp_features::FeatureFlag;
-use warp_search_core::inline_menu::InputDrivenInlineMenuLifecycle;
-use warpui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use hive_features::FeatureFlag;
+use hive_search_core::inline_menu::InputDrivenInlineMenuLifecycle;
+use hiveui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::ai::blocklist::{
     BlocklistAIInputEvent, BlocklistAIInputModel, InputTypeAutoDetectionSource,

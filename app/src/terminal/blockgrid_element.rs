@@ -1,14 +1,14 @@
 use pathfinder_geometry::vector::{Vector2F, vec2f};
-use warp_core::ui::appearance::Appearance;
-use warp_terminal::model::blockgrid::BlockGrid;
-use warp_terminal::model::grid::Dimensions;
-use warp_terminal::model::secrets::ObfuscateSecrets;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_terminal::model::blockgrid::BlockGrid;
+use hive_terminal::model::grid::Dimensions;
+use hive_terminal::model::secrets::ObfuscateSecrets;
+use hiveui::elements::{
     AfterLayoutContext, AppContext, Element, EventContext, LayoutContext, PaintContext, Point,
     SizeConstraint,
 };
-use warpui::event::DispatchedEvent;
-use warpui::geometry::rect::RectF;
+use hiveui::event::DispatchedEvent;
+use hiveui::geometry::rect::RectF;
 
 use super::blockgrid_renderer::{BlockGridRenderer, GridRenderParams};
 use crate::settings::EnforceMinimumContrast;
@@ -44,7 +44,7 @@ impl BlockGridElement {
             block_grid: block_grid.clone(),
             block_grid_params: BlockGridParams {
                 grid_render_params: GridRenderParams {
-                    warp_theme: theme.clone(),
+                    hive_theme: theme.clone(),
                     font_family: appearance.monospace_font_family(),
                     font_size: appearance.monospace_font_size(),
                     font_weight: appearance.monospace_font_weight(),

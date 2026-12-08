@@ -1,6 +1,6 @@
 use clap::ValueEnum as _;
-use warp_cli::skill::SkillSpec;
-use warp_graphql::queries::execution_config::{
+use hive_cli::skill::SkillSpec;
+use hive_graphql::queries::execution_config::{
     AwsBedrockInferenceClientConfig, ExecutionConfiguration,
 };
 
@@ -63,7 +63,7 @@ fn assignment_harness_transport(
     runtime_env: &HashMap<String, String>,
 ) -> anyhow::Result<HarnessTransport> {
     runtime_env
-        .get("WARP_HARNESS_TRANSPORT")
+        .get("HIVE_HARNESS_TRANSPORT")
         .map(|value| HarnessTransport::from_str(value, false).map_err(anyhow::Error::msg))
         .transpose()
         .map(|transport| transport.unwrap_or_default())
@@ -141,7 +141,7 @@ impl AgentDriver {
         spawner
             .spawn(move |me, _| me.task_id = Some(task_id))
             .await?;
-        runtime_env.insert("WARP_API_KEY".into(), api_key);
+        runtime_env.insert("HIVE_API_KEY".into(), api_key);
         let result = Self::install_assignment(
             spawner,
             task_id,
@@ -178,7 +178,7 @@ impl AgentDriver {
                 .await?;
         }
         #[cfg(target_family = "wasm")]
-        runtime_env.remove("WARP_CLOUD_AGENT_OTLP_TOKEN");
+        runtime_env.remove("HIVE_CLOUD_AGENT_OTLP_TOKEN");
         let (prepared_mode, standby_owner, runner_commands) = spawner
             .spawn(|me, _| {
                 (
@@ -220,7 +220,7 @@ impl AgentDriver {
         }
         let assigned_mode = git_credentials::credential_mode(
             runtime_env
-                .get("WARP_GITHUB_CREDENTIAL_MODE")
+                .get("HIVE_GITHUB_CREDENTIAL_MODE")
                 .map(String::as_str),
         )
         .map_err(AgentDriverError::ConfigBuildFailed)?;
@@ -251,7 +251,7 @@ impl AgentDriver {
             })
             .collect::<Result<Vec<_>, _>>()?;
         runtime_env.insert(
-            "WARP_SANDBOX_DEADLINE".into(),
+            "HIVE_SANDBOX_DEADLINE".into(),
             expires_at.timestamp().to_string(),
         );
         let use_factory_repositories = factory_repository_contract(
@@ -385,12 +385,12 @@ impl AgentDriver {
         AgentDriverRunner::refresh_team_metadata(spawner, true).await?;
         if runner_preparation {
             setup_events
-                .record_result(SetupStep::WarpDriveSync, async {
+                .record_result(SetupStep::HiveDriveSync, async {
                     spawner
-                        .spawn(|_, ctx| crate::ai::agent_sdk::common::refresh_warp_drive(ctx))
+                        .spawn(|_, ctx| crate::ai::agent_sdk::common::refresh_hive_drive(ctx))
                         .await?
                         .await
-                        .map_err(|_| AgentDriverError::WarpDriveSyncFailed)
+                        .map_err(|_| AgentDriverError::HiveDriveSyncFailed)
                 })
                 .await?;
         }
@@ -450,7 +450,7 @@ impl AgentDriver {
                 if let Some(vars) = me.setup_vars.as_mut() {
                     vars.write_assignment_metadata(&metadata).map_err(|_| {
                         AgentDriverError::EnvironmentSetupFailed(
-                            "Could not write assignment metadata to .warp.vars".into(),
+                            "Could not write assignment metadata to .hive.vars".into(),
                         )
                     })?;
                 }
@@ -496,13 +496,13 @@ impl AgentDriver {
             );
             let _ = spawner
                 .spawn(move |_, ctx| {
-                    use warp_core::telemetry::TelemetryEvent as _;
+                    use hive_core::telemetry::TelemetryEvent as _;
                     let event =
                         super::harness::ThirdPartyHarnessTelemetryEvent::TransportFallback {
                             harness: harness_name,
                             reason: reason.as_str(),
                         };
-                    warp_core::send_telemetry_from_app_ctx!(event, ctx);
+                    hive_core::send_telemetry_from_app_ctx!(event, ctx);
                 })
                 .await;
         }
@@ -570,7 +570,7 @@ impl AgentDriver {
             // to normal run startup after the IN_PROGRESS update.
             let retained_mcp = retained_mcp
                 .into_iter()
-                .filter(|installation| installation.warp_id().is_none())
+                .filter(|installation| installation.hive_id().is_none())
                 .collect::<Vec<_>>();
             let mcp_restart = Self::start_retained_mcp_servers(spawner, retained_mcp).await;
             Self::handle_mcp_startup_result(mcp_restart, spawner).await?;

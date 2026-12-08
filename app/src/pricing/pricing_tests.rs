@@ -1,4 +1,4 @@
-use warp_graphql::billing::{OveragesPricing, PricingInfo};
+use hive_graphql::billing::{OveragesPricing, PricingInfo};
 
 use super::PricingInfoModel;
 

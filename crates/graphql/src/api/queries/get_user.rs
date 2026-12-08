@@ -1,4 +1,4 @@
-use warp_graphql_schema::schema;
+use hive_graphql_schema::schema;
 
 use crate::experiment::Experiment;
 use crate::mutations::create_anonymous_user::AnonymousUserType;

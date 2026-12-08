@@ -11,10 +11,10 @@ use futures::channel::oneshot;
 use pathfinder_geometry::vector::vec2f;
 use persistence::model::ConversationUsageMetadata;
 use session_sharing_protocol::sharer::SessionSourceType;
-use warp_multi_agent_api::{self as api, client_action as api_client_action};
-use warp_server_auth::user::TEST_USER_UID;
-use warpui::platform::WindowStyle;
-use warpui::{App, EntityId, TypedActionView, ViewHandle};
+use hive_multi_agent_api::{self as api, client_action as api_client_action};
+use hive_server_auth::user::TEST_USER_UID;
+use hiveui::platform::WindowStyle;
+use hiveui::{App, EntityId, TypedActionView, ViewHandle};
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
@@ -2008,7 +2008,7 @@ fn test_deep_linked_ambient_continuation_refreshes_when_task_data_arrives() {
 
         terminal.update(&mut app, |view, ctx| {
             // Mirrors opening a cloud conversation directly (for example, a
-            // Warp-on-Web deep link) before AgentConversationsModel has loaded
+            // Hive-on-Web deep link) before AgentConversationsModel has loaded
             // the ambient task. The restored pane only has the task id from
             // conversation metadata, so it first renders the conservative
             // ended-session UI.
@@ -2592,7 +2592,7 @@ fn test_copy_shared_session_link_does_not_write_clipboard_when_session_pending()
         // Write a sentinel to the clipboard so we can detect if it is overwritten.
         terminal.update(&mut app, |_, ctx| {
             ctx.clipboard()
-                .write(warpui::clipboard::ClipboardContent::plain_text(
+                .write(hiveui::clipboard::ClipboardContent::plain_text(
                     "sentinel".to_string(),
                 ));
         });

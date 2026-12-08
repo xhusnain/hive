@@ -8,10 +8,10 @@ use serde_json::json;
 use static_assertions::assert_not_impl_any;
 use tempfile::TempDir;
 use url::Url;
-use warp_cli::agent::HarnessTransport;
-use warp_terminal::shell::ShellType;
-use warpui::App;
-use warpui::r#async::FutureExt as _;
+use hive_cli::agent::HarnessTransport;
+use hive_terminal::shell::ShellType;
+use hiveui::App;
+use hiveui::r#async::FutureExt as _;
 
 use super::attachments::ResolvedFile;
 use super::protocol::{ContentBlock, EnvVariable, HttpHeader, PromptCapabilities};
@@ -397,9 +397,9 @@ fn sent_env(servers: &[McpServer]) -> Value {
 
 #[test]
 fn codex_stdio_servers_are_sent_the_variables_they_ask_to_have_forwarded() {
-    let servers = servers_forwarding(&["WARP_API_KEY", "OZ_RUN_ID"]);
+    let servers = servers_forwarding(&["HIVE_API_KEY", "OZ_RUN_ID"]);
     let run_env = environment(&[
-        ("WARP_API_KEY", "run-key"),
+        ("HIVE_API_KEY", "run-key"),
         ("OZ_RUN_ID", "run-1"),
         ("OTHER_SECRET", "not-asked-for"),
     ]);
@@ -414,7 +414,7 @@ fn codex_stdio_servers_are_sent_the_variables_they_ask_to_have_forwarded() {
             "args": ["computer-use-mcp"],
             "env": [
                 {"name": "DISPLAY", "value": ":99"},
-                {"name": "WARP_API_KEY", "value": "run-key"},
+                {"name": "HIVE_API_KEY", "value": "run-key"},
                 {"name": "OZ_RUN_ID", "value": "run-1"},
             ],
         }])
@@ -423,8 +423,8 @@ fn codex_stdio_servers_are_sent_the_variables_they_ask_to_have_forwarded() {
 
 #[test]
 fn forwarded_variables_that_are_unset_are_left_off_the_server() {
-    let servers = servers_forwarding(&["WARP_API_KEY", "WARP_SERVER_ROOT_URL"]);
-    let run_env = environment(&[("WARP_API_KEY", "run-key")]);
+    let servers = servers_forwarding(&["HIVE_API_KEY", "HIVE_SERVER_ROOT_URL"]);
+    let run_env = environment(&[("HIVE_API_KEY", "run-key")]);
 
     let sent = mcp_servers_for_acp(Harness::Codex, &servers, &run_env, |_| None);
 
@@ -432,18 +432,18 @@ fn forwarded_variables_that_are_unset_are_left_off_the_server() {
         sent_env(&sent),
         json!([
             {"name": "DISPLAY", "value": ":99"},
-            {"name": "WARP_API_KEY", "value": "run-key"},
+            {"name": "HIVE_API_KEY", "value": "run-key"},
         ])
     );
 }
 
 #[test]
 fn forwarded_variables_come_from_the_run_environment_before_the_process_environment() {
-    let servers = servers_forwarding(&["WARP_API_KEY", "WARP_SERVER_ROOT_URL"]);
-    let run_env = environment(&[("WARP_API_KEY", "run-key")]);
+    let servers = servers_forwarding(&["HIVE_API_KEY", "HIVE_SERVER_ROOT_URL"]);
+    let run_env = environment(&[("HIVE_API_KEY", "run-key")]);
     let process_env = environment(&[
-        ("WARP_API_KEY", "standby-key"),
-        ("WARP_SERVER_ROOT_URL", "https://process.example"),
+        ("HIVE_API_KEY", "standby-key"),
+        ("HIVE_SERVER_ROOT_URL", "https://process.example"),
     ]);
 
     let sent = mcp_servers_for_acp(Harness::Codex, &servers, &run_env, |name| {
@@ -454,16 +454,16 @@ fn forwarded_variables_come_from_the_run_environment_before_the_process_environm
         sent_env(&sent),
         json!([
             {"name": "DISPLAY", "value": ":99"},
-            {"name": "WARP_API_KEY", "value": "run-key"},
-            {"name": "WARP_SERVER_ROOT_URL", "value": "https://process.example"},
+            {"name": "HIVE_API_KEY", "value": "run-key"},
+            {"name": "HIVE_SERVER_ROOT_URL", "value": "https://process.example"},
         ])
     );
 }
 
 #[test]
 fn a_harness_that_passes_on_its_environment_is_not_sent_forwarded_variables() {
-    let servers = servers_forwarding(&["WARP_API_KEY"]);
-    let run_env = environment(&[("WARP_API_KEY", "run-key")]);
+    let servers = servers_forwarding(&["HIVE_API_KEY"]);
+    let run_env = environment(&[("HIVE_API_KEY", "run-key")]);
 
     let sent = mcp_servers_for_acp(Harness::Claude, &servers, &run_env, |_| None);
 
@@ -477,7 +477,7 @@ fn a_harness_that_passes_on_its_environment_is_not_sent_forwarded_variables() {
 fn a_server_that_asks_for_no_forwarded_variables_is_sent_none() {
     let mut servers = servers_forwarding(&[]);
     servers.harness_settings.clear();
-    let run_env = environment(&[("WARP_API_KEY", "run-key")]);
+    let run_env = environment(&[("HIVE_API_KEY", "run-key")]);
 
     let sent = mcp_servers_for_acp(Harness::Codex, &servers, &run_env, |_| None);
 
@@ -502,7 +502,7 @@ fn a_variable_the_server_config_sets_is_not_replaced_by_the_harness_environment(
 
 #[test]
 fn remote_servers_are_sent_no_forwarded_variables() {
-    let mut servers = servers_forwarding(&["WARP_API_KEY"]);
+    let mut servers = servers_forwarding(&["HIVE_API_KEY"]);
     servers.configs.insert(
         "computer".to_owned(),
         JSONMCPServer {
@@ -512,7 +512,7 @@ fn remote_servers_are_sent_no_forwarded_variables() {
             },
         },
     );
-    let run_env = environment(&[("WARP_API_KEY", "run-key")]);
+    let run_env = environment(&[("HIVE_API_KEY", "run-key")]);
 
     let sent = mcp_servers_for_acp(Harness::Codex, &servers, &run_env, |_| None);
 
@@ -529,7 +529,7 @@ fn remote_servers_are_sent_no_forwarded_variables() {
 
 #[test]
 fn pi_is_handed_no_mcp_servers_when_its_session_opens() {
-    let servers = servers_forwarding(&["WARP_API_KEY"]);
+    let servers = servers_forwarding(&["HIVE_API_KEY"]);
 
     let sent = mcp_servers_for_acp(Harness::Pi, &servers, &HashMap::new(), |_| None);
 

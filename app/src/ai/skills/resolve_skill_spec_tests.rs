@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context as _, Result};
-use warp_cli::skill::SkillSpec;
+use hive_cli::skill::SkillSpec;
 
 use super::*;
 
@@ -22,7 +22,7 @@ fn write_skill_file(path: &Path, name: &str, description: &str, body: &str) -> R
 #[test]
 fn resolve_from_skill_dirs_by_directory_scan_resolves_home_skill_dir() -> Result<()> {
     let temp_dir = tempfile::TempDir::new().context("Failed to create temp dir")?;
-    let skill_dir = temp_dir.path().join(".warp").join("skills");
+    let skill_dir = temp_dir.path().join(".hive").join("skills");
     let skill_path = skill_dir.join("my-skill").join("SKILL.md");
 
     write_skill_file(
@@ -49,7 +49,7 @@ fn resolve_from_root_path_by_directory_scan_respects_directory_precedence() -> R
 
     let spec = SkillSpec::without_repo("my-skill".to_string());
     let agents_skill = root.join(".agents/skills/my-skill/SKILL.md");
-    let warp_skill = root.join(".warp/skills/my-skill/SKILL.md");
+    let hive_skill = root.join(".hive/skills/my-skill/SKILL.md");
 
     let claude_skill = root.join(".claude/skills/my-skill/SKILL.md");
     let codex_skill = root.join(".codex/skills/my-skill/SKILL.md");
@@ -61,7 +61,7 @@ fn resolve_from_root_path_by_directory_scan_respects_directory_precedence() -> R
         "# Agents version\n\nUse this one.",
     )?;
     write_skill_file(
-        &warp_skill,
+        &hive_skill,
         "my-skill",
         "desc",
         "# Hive version\n\nDo not pick this when .agents exists.",
@@ -70,7 +70,7 @@ fn resolve_from_root_path_by_directory_scan_respects_directory_precedence() -> R
         &claude_skill,
         "my-skill",
         "desc",
-        "# Claude version\n\nDo not pick this when .warp exists.",
+        "# Claude version\n\nDo not pick this when .hive exists.",
     )?;
     write_skill_file(
         &codex_skill,
@@ -122,13 +122,13 @@ fn instructions_body_strips_front_matter_using_line_range() -> Result<()> {
 #[test]
 fn parse_org_from_git_url_supports_ssh_and_https() {
     assert_eq!(
-        parse_org_from_git_url("git@github.com:warpdotdev/warp-internal.git"),
-        Some("warpdotdev".to_string())
+        parse_org_from_git_url("git@github.com:xhusnain/hive-internal.git"),
+        Some("xhusnain".to_string())
     );
 
     assert_eq!(
-        parse_org_from_git_url("https://github.com/warpdotdev/warp-internal.git"),
-        Some("warpdotdev".to_string())
+        parse_org_from_git_url("https://github.com/xhusnain/hive-internal.git"),
+        Some("xhusnain".to_string())
     );
 }
 
@@ -188,7 +188,7 @@ fn resolve_simple_name_uses_directory_precedence() -> Result<()> {
     let root = temp_dir.path();
 
     // Create skills with same name in different directories
-    // Note: .agents/skills has highest precedence, followed by .warp, then .claude.
+    // Note: .agents/skills has highest precedence, followed by .hive, then .claude.
     let agents_skill = root.join(".agents/skills/my-skill/SKILL.md");
     write_skill_file(
         &agents_skill,
@@ -197,9 +197,9 @@ fn resolve_simple_name_uses_directory_precedence() -> Result<()> {
         "# Agents version\n\nThis should be picked by precedence.",
     )?;
 
-    let warp_skill = root.join(".warp/skills/my-skill/SKILL.md");
+    let hive_skill = root.join(".hive/skills/my-skill/SKILL.md");
     write_skill_file(
-        &warp_skill,
+        &hive_skill,
         "my-skill",
         "desc",
         "# Hive version\n\nThis should lose to .agents but beat .claude.",

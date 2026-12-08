@@ -1,13 +1,13 @@
 use std::collections::{HashMap, HashSet};
 
-use warpui::keymap::EditableBinding;
-use warpui::{AppContext, Entity, EntityId, SingletonEntity, WindowId};
+use hiveui::keymap::EditableBinding;
+use hiveui::{AppContext, Entity, EntityId, SingletonEntity, WindowId};
 
 use super::WorkspaceAction;
 use crate::util::bindings::{BindingGroup, CustomAction};
 
 pub fn init(app: &mut AppContext) {
-    use warpui::keymap::macros::*;
+    use hiveui::keymap::macros::*;
 
     app.register_editable_bindings(vec![
         EditableBinding::new(

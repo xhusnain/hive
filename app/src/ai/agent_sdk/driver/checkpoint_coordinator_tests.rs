@@ -12,7 +12,7 @@ use mockito::{Matcher, Server};
 use tempfile::TempDir;
 use tokio::sync::oneshot;
 use uuid::Uuid;
-use warp_cli::agent::Harness;
+use hive_cli::agent::Harness;
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
@@ -157,7 +157,7 @@ impl HarnessSupportClient for FailingUploadTargetsClient {
     }
     async fn report_transport(
         &self,
-        _transport: warp_cli::agent::HarnessTransport,
+        _transport: hive_cli::agent::HarnessTransport,
         _fallback_reason: Option<&'static str>,
     ) -> Result<()> {
         Ok(())
@@ -298,7 +298,7 @@ impl HarnessSupportClient for RecordingClient {
     }
     async fn report_transport(
         &self,
-        _transport: warp_cli::agent::HarnessTransport,
+        _transport: hive_cli::agent::HarnessTransport,
         _fallback_reason: Option<&'static str>,
     ) -> Result<()> {
         Ok(())

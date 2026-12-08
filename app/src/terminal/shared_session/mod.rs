@@ -3,10 +3,10 @@ use instant::Duration;
 use serde::{Deserialize, Serialize};
 use session_sharing_protocol::common::{Role, Scrollback, ScrollbackBlock, SessionId};
 use session_sharing_protocol::sharer::SessionSourceType;
-use warp_core::channel::{Channel, ChannelState};
-use warp_features::FeatureFlag;
-use warpui::keymap::ContextPredicate;
-use warpui::{AppContext, WindowId, id};
+use hive_core::channel::{Channel, ChannelState};
+use hive_features::FeatureFlag;
+use hiveui::keymap::ContextPredicate;
+use hiveui::{AppContext, WindowId, id};
 
 use super::model::block::SerializedBlock;
 use super::{GridType, TerminalModel};
@@ -30,7 +30,7 @@ pub mod viewer;
 
 #[cfg(test)]
 pub use tests::MAX_BYTES_SHAREABLE;
-use warp_terminal::model::BlockIndex;
+use hive_terminal::model::BlockIndex;
 
 /// The toast copy when copying a shared session link.
 pub const COPY_LINK_TEXT: &str = "Sharing link copied";
@@ -284,7 +284,7 @@ impl SharedSessionScrollbackType {
 
 #[cfg(not(test))]
 pub fn max_session_size(window_id: WindowId, app: &AppContext) -> Byte {
-    use warpui::SingletonEntity;
+    use hiveui::SingletonEntity;
 
     use crate::workspaces::user_workspaces::UserWorkspaces;
     UserWorkspaces::as_ref(app)
@@ -326,7 +326,7 @@ pub enum SharedSessionActionSource {
 }
 
 /// Returns the native intent URL to join a shared session.
-/// This should be used when opening the session from within Warp.
+/// This should be used when opening the session from within Hive.
 pub fn join_native_intent(session_id: &SessionId) -> String {
     format!(
         "{}://shared_session/{}",

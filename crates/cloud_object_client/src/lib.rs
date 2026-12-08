@@ -12,8 +12,8 @@ use cloud_objects::ids::{
 };
 #[cfg(any(test, feature = "test-util"))]
 use mockall::automock;
-use warp_graphql::mcp_gallery_template::MCPGalleryTemplate;
-use warp_graphql::object_permissions::AccessLevel;
+use hive_graphql::mcp_gallery_template::MCPGalleryTemplate;
+use hive_graphql::object_permissions::AccessLevel;
 
 /// Identifies a guest to remove from an object.
 #[derive(Clone, Debug)]
@@ -274,8 +274,8 @@ pub trait ObjectClient: 'static + Send + Sync {
         notebook_id: cloud_object_models::NotebookId,
     ) -> Result<ServerMetadata>;
 
-    /// Gets updates for all Warp Drive actions.
-    async fn get_warp_drive_updates(
+    /// Gets updates for all Hive Drive actions.
+    async fn get_hive_drive_updates(
         &self,
         message_sender: Sender<ObjectUpdateMessage>,
         stream_ready_sender: Sender<()>,

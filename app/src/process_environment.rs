@@ -1,6 +1,6 @@
 use std::ffi::OsString;
 
-use warpui::{Entity, SingletonEntity};
+use hiveui::{Entity, SingletonEntity};
 
 /// The process environment at the start of application initialization.
 pub struct InitialProcessEnvironment {

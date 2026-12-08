@@ -6,11 +6,11 @@ use chrono::Local;
 use cloud_objects::ids::ServerId;
 use pathfinder_color::ColorU;
 use smol_str::SmolStr;
-use warp_core::ui::icons::Icon;
-use warp_editor::render::model::LineCount;
-use warp_util::local_or_remote_path::LocalOrRemotePath;
-use warp_util::path::EscapeChar;
-use warpui::App;
+use hive_core::ui::icons::Icon;
+use hive_editor::render::model::LineCount;
+use hive_util::local_or_remote_path::LocalOrRemotePath;
+use hive_util::path::EscapeChar;
+use hiveui::App;
 
 use super::{
     CLIAgent, UBER_TEAM_UID, build_diff_hunk_prompt, build_review_prompt,
@@ -271,9 +271,9 @@ fn test_detect_known_agents() {
                 ("omp", CLIAgent::OhMyPi),
                 ("grok", CLIAgent::Grok),
                 ("muse", CLIAgent::Muse),
-                ("warp", CLIAgent::WarpTui),
-                ("warp-dev", CLIAgent::WarpTui),
-                ("./script/run-tui", CLIAgent::WarpTui),
+                ("hive", CLIAgent::HiveTui),
+                ("hive-dev", CLIAgent::HiveTui),
+                ("./script/run-tui", CLIAgent::HiveTui),
             ] {
                 assert_eq!(
                     CLIAgent::detect(command, None, None, ctx),
@@ -727,114 +727,114 @@ fn test_oh_my_pi_supports_bash_mode() {
 }
 
 #[test]
-fn test_warp_tui_matches_binaries_and_launchers() {
+fn test_hive_tui_matches_binaries_and_launchers() {
     // Direct binary names.
-    assert!(CLIAgent::WarpTui.matches_command("warp", None));
-    assert!(CLIAgent::WarpTui.matches_command("warp-preview", None));
-    assert!(CLIAgent::WarpTui.matches_command("warp-dev", None));
-    assert!(CLIAgent::WarpTui.matches_command("warp-tui", None));
-    assert!(CLIAgent::WarpTui.matches_command("warp-tui-oss", None));
+    assert!(CLIAgent::HiveTui.matches_command("hive", None));
+    assert!(CLIAgent::HiveTui.matches_command("hive-preview", None));
+    assert!(CLIAgent::HiveTui.matches_command("hive-dev", None));
+    assert!(CLIAgent::HiveTui.matches_command("hive-tui", None));
+    assert!(CLIAgent::HiveTui.matches_command("hive-tui-oss", None));
     // The dev launcher script.
-    assert!(CLIAgent::WarpTui.matches_command("./script/run-tui", None));
-    assert!(CLIAgent::WarpTui.matches_command("script/run-tui", None));
+    assert!(CLIAgent::HiveTui.matches_command("./script/run-tui", None));
+    assert!(CLIAgent::HiveTui.matches_command("script/run-tui", None));
     // Absolute / relative paths to the binary.
-    assert!(CLIAgent::WarpTui.matches_command("/workspace/warp/target/debug/warp-tui", None,));
-    assert!(CLIAgent::WarpTui.matches_command("./target/debug/warp-tui", None));
-    assert!(CLIAgent::WarpTui.matches_command(
-        "/Applications/WarpPreview.app/Contents/MacOS/warp-preview --resume abc",
+    assert!(CLIAgent::HiveTui.matches_command("/workspace/hive/target/debug/hive-tui", None,));
+    assert!(CLIAgent::HiveTui.matches_command("./target/debug/hive-tui", None));
+    assert!(CLIAgent::HiveTui.matches_command(
+        "/Applications/HivePreview.app/Contents/MacOS/hive-preview --resume abc",
         None,
     ));
     // With arguments and leading whitespace.
-    assert!(CLIAgent::WarpTui.matches_command("  warp --resume abc", None));
+    assert!(CLIAgent::HiveTui.matches_command("  hive --resume abc", None));
 }
 
 #[test]
-fn test_warp_tui_matches_with_env_var_prefix() {
+fn test_hive_tui_matches_with_env_var_prefix() {
     // Env-var assignments before the command are skipped when an escape char is
     // provided (mirrors `CLIAgent::detect`).
     assert!(
-        CLIAgent::WarpTui.matches_command("WARP_API_KEY=secret warp", Some(EscapeChar::Backslash),)
+        CLIAgent::HiveTui.matches_command("HIVE_API_KEY=secret hive", Some(EscapeChar::Backslash),)
     );
 }
 
 #[test]
-fn test_warp_tui_does_not_match_other_commands() {
-    assert!(!CLIAgent::WarpTui.matches_command("vim", None));
-    assert!(!CLIAgent::WarpTui.matches_command("htop", None));
-    assert!(!CLIAgent::WarpTui.matches_command("claude", None));
+fn test_hive_tui_does_not_match_other_commands() {
+    assert!(!CLIAgent::HiveTui.matches_command("vim", None));
+    assert!(!CLIAgent::HiveTui.matches_command("htop", None));
+    assert!(!CLIAgent::HiveTui.matches_command("claude", None));
     // Lookalikes / substrings should not match.
-    assert!(!CLIAgent::WarpTui.matches_command("warp-preview-wrapper", None));
-    assert!(!CLIAgent::WarpTui.matches_command("mywarp-dev", None));
-    assert!(!CLIAgent::WarpTui.matches_command("warp-tui-wrapper", None));
-    assert!(!CLIAgent::WarpTui.matches_command("mywarp-tui", None));
-    assert!(!CLIAgent::WarpTui.matches_command("", None));
+    assert!(!CLIAgent::HiveTui.matches_command("hive-preview-wrapper", None));
+    assert!(!CLIAgent::HiveTui.matches_command("myhive-dev", None));
+    assert!(!CLIAgent::HiveTui.matches_command("hive-tui-wrapper", None));
+    assert!(!CLIAgent::HiveTui.matches_command("myhive-tui", None));
+    assert!(!CLIAgent::HiveTui.matches_command("", None));
     // `cargo run` is a known non-match (the first token is `cargo`).
-    assert!(!CLIAgent::WarpTui.matches_command("cargo run -p warp_tui", None));
+    assert!(!CLIAgent::HiveTui.matches_command("cargo run -p hive_tui", None));
 }
 
 #[test]
-fn test_warp_tui_does_not_match_acp_bridge() {
+fn test_hive_tui_does_not_match_acp_bridge() {
     assert!(
-        !CLIAgent::WarpTui.matches_command("warp acp-bridge --launch-file /tmp/launch.json", None)
+        !CLIAgent::HiveTui.matches_command("hive acp-bridge --launch-file /tmp/launch.json", None)
     );
-    assert!(!CLIAgent::WarpTui.matches_command(
-        "/Applications/WarpLocal.app/Contents/MacOS/warp acp-bridge --launch-file /tmp/launch.json",
+    assert!(!CLIAgent::HiveTui.matches_command(
+        "/Applications/HiveLocal.app/Contents/MacOS/hive acp-bridge --launch-file /tmp/launch.json",
         Some(EscapeChar::Backslash),
     ));
     assert!(
-        !CLIAgent::WarpTui
-            .matches_command("warp-dev acp-bridge --launch-file /tmp/launch.json", None,)
+        !CLIAgent::HiveTui
+            .matches_command("hive-dev acp-bridge --launch-file /tmp/launch.json", None,)
     );
 }
 
 #[test]
-fn test_warp_tui_does_not_match_acp_bridge_with_shell_syntax() {
-    assert!(!CLIAgent::WarpTui.matches_command(
-        "FOO=bar '/Applications/Hive Local.app/Contents/MacOS/warp' 'acp-bridge' --launch-file /tmp/launch.json",
+fn test_hive_tui_does_not_match_acp_bridge_with_shell_syntax() {
+    assert!(!CLIAgent::HiveTui.matches_command(
+        "FOO=bar '/Applications/Hive Local.app/Contents/MacOS/hive' 'acp-bridge' --launch-file /tmp/launch.json",
         Some(EscapeChar::Backslash),
     ));
-    assert!(!CLIAgent::WarpTui.matches_command(
-        r#""C:\Program Files\Warp\warp" acp-bridge --launch-file launch.json"#,
+    assert!(!CLIAgent::HiveTui.matches_command(
+        r#""C:\Program Files\Hive\hive" acp-bridge --launch-file launch.json"#,
         Some(EscapeChar::Backtick),
     ));
 }
 
 #[test]
-fn test_warp_tui_matches_acp_bridge_as_an_argument() {
-    assert!(CLIAgent::WarpTui.matches_command("warp --prompt acp-bridge", None));
-    assert!(CLIAgent::WarpTui.matches_command(
-        "FOO=bar warp --prompt 'acp-bridge'",
+fn test_hive_tui_matches_acp_bridge_as_an_argument() {
+    assert!(CLIAgent::HiveTui.matches_command("hive --prompt acp-bridge", None));
+    assert!(CLIAgent::HiveTui.matches_command(
+        "FOO=bar hive --prompt 'acp-bridge'",
         Some(EscapeChar::Backslash),
     ));
 }
 
 #[test]
-fn test_warp_tui_variant_properties() {
+fn test_hive_tui_variant_properties() {
     assert!(CLIAgent::Claude.supports_cli_agent_footer());
-    assert_eq!(CLIAgent::WarpTui.command_prefix(), "warp");
+    assert_eq!(CLIAgent::HiveTui.command_prefix(), "hive");
     assert_eq!(
-        CLIAgent::WarpTui.command_prefixes(),
+        CLIAgent::HiveTui.command_prefixes(),
         &[
-            "warp",
-            "warp-preview",
-            "warp-dev",
-            "warp-tui",
-            "warp-tui-oss",
+            "hive",
+            "hive-preview",
+            "hive-dev",
+            "hive-tui",
+            "hive-tui-oss",
             "run-tui",
         ]
     );
-    assert_eq!(CLIAgent::WarpTui.display_name(), "Hive TUI");
-    assert_eq!(CLIAgent::WarpTui.brand_color(), Some(ColorU::black()));
-    assert_eq!(CLIAgent::WarpTui.icon(), Some(Icon::Warp));
-    assert_eq!(CLIAgent::WarpTui.brand_icon_color(), ColorU::white());
-    assert!(CLIAgent::WarpTui.supported_skill_providers().is_empty());
-    assert!(!CLIAgent::WarpTui.supports_bash_mode());
-    assert!(!CLIAgent::WarpTui.supports_cli_agent_footer());
+    assert_eq!(CLIAgent::HiveTui.display_name(), "Hive TUI");
+    assert_eq!(CLIAgent::HiveTui.brand_color(), Some(ColorU::black()));
+    assert_eq!(CLIAgent::HiveTui.icon(), Some(Icon::Hive));
+    assert_eq!(CLIAgent::HiveTui.brand_icon_color(), ColorU::white());
+    assert!(CLIAgent::HiveTui.supported_skill_providers().is_empty());
+    assert!(!CLIAgent::HiveTui.supports_bash_mode());
+    assert!(!CLIAgent::HiveTui.supports_cli_agent_footer());
     // Serialized name round-trips (also covered by
     // `test_serialized_name_round_trips_known_agents`, asserted explicitly here).
     assert_eq!(
-        CLIAgent::from_serialized_name(&CLIAgent::WarpTui.to_serialized_name()),
-        CLIAgent::WarpTui
+        CLIAgent::from_serialized_name(&CLIAgent::HiveTui.to_serialized_name()),
+        CLIAgent::HiveTui
     );
 }
 

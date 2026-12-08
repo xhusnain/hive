@@ -25,7 +25,7 @@ pub(crate) fn test_config() -> ComputerUseMcpConfig {
     }
 }
 
-/// Writes an executable that stands in for the Warp CLI: it records its arguments next to itself
+/// Writes an executable that stands in for the Hive CLI: it records its arguments next to itself
 /// and then runs `body`.
 #[cfg(unix)]
 pub(crate) fn fake_cli(directory: &Path, body: &str) -> PathBuf {

@@ -1,5 +1,5 @@
 use cloud_objects::ids::ServerId;
-use warpui::{App, SingletonEntity as _};
+use hiveui::{App, SingletonEntity as _};
 
 use super::*;
 use crate::test_util::settings::initialize_settings_for_tests;

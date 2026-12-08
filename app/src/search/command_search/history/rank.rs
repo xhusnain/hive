@@ -5,7 +5,7 @@
 use chrono::{DateTime, Local};
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use warp_core::SessionId;
+use hive_core::SessionId;
 
 use crate::terminal::HistoryEntry;
 

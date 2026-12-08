@@ -6,9 +6,9 @@ use ai::llm_id::LLMId;
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use anyhow::anyhow;
 use session_sharing_protocol::common::SessionId;
-use warp_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use warpui::r#async::FutureExt as _;
-use warpui::{App, EntityId, SingletonEntity};
+use hive_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use hiveui::r#async::FutureExt as _;
+use hiveui::{App, EntityId, SingletonEntity};
 
 use super::super::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use super::{
@@ -86,9 +86,9 @@ fn server_overloaded_is_error_with_resource_unavailable() {
 }
 
 #[test]
-fn internal_warp_error_is_error() {
+fn internal_hive_error_is_error() {
     assert_update(
-        classify_renderable_error(&RenderableAIError::InternalWarpError),
+        classify_renderable_error(&RenderableAIError::InternalHiveError),
         AgentTaskState::Error,
         Some(PlatformErrorCode::InternalError),
         Some("internal error"),
@@ -221,7 +221,7 @@ fn map_conversation_status_waiting_for_events_reports_in_progress_with_no_messag
 
         let conversation = AIConversation::new(false, false);
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -381,7 +381,7 @@ fn map_conversation_status_error_classifies_status_error_via_setter() {
 
         let conversation = AIConversation::new(false, false);
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -514,14 +514,14 @@ fn fixed_session_id() -> SessionId {
 /// background poll to happen at least once.
 async fn pump_spawned_tasks() {
     for _ in 0..5 {
-        warpui::r#async::Timer::after(Duration::from_millis(2)).await;
+        hiveui::r#async::Timer::after(Duration::from_millis(2)).await;
     }
 }
 
 fn install_model_with_call_counter(
     app: &mut App,
 ) -> (
-    warpui::ModelHandle<LocalAgentTaskSyncModel>,
+    hiveui::ModelHandle<LocalAgentTaskSyncModel>,
     Arc<AtomicUsize>,
 ) {
     register_cli_agent_sessions_model(app);
@@ -568,7 +568,7 @@ fn cli_task_mapping_survives_cli_session_end() {
         let model = app.add_singleton_model(|ctx| {
             LocalAgentTaskSyncModel::new_with_ai_client_for_test(ai_client, ctx)
         });
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
 
         model.update(&mut app, |model, ctx| {
             model.register_cli_session(terminal_view_id, fixed_task_id(), ctx);
@@ -617,8 +617,8 @@ fn install_model_with_constant_result(
     app: &mut App,
     succeed: bool,
 ) -> (
-    warpui::ModelHandle<LocalAgentTaskSyncModel>,
-    warpui::ModelHandle<CLIAgentSessionsModel>,
+    hiveui::ModelHandle<LocalAgentTaskSyncModel>,
+    hiveui::ModelHandle<CLIAgentSessionsModel>,
 ) {
     app.add_singleton_model(|_| BlocklistAIHistoryModel::new(vec![], vec![], &[]));
     let cli_sessions_model = app.add_singleton_model(|_| CLIAgentSessionsModel::new());
@@ -639,9 +639,9 @@ fn install_model_with_constant_result(
 }
 
 fn emit_cli_status(
-    cli_sessions_model: &warpui::ModelHandle<CLIAgentSessionsModel>,
+    cli_sessions_model: &hiveui::ModelHandle<CLIAgentSessionsModel>,
     app: &mut App,
-    terminal_view_id: warpui::EntityId,
+    terminal_view_id: hiveui::EntityId,
     status: CLIAgentSessionStatus,
 ) {
     cli_sessions_model.update(app, |_, ctx| {
@@ -811,7 +811,7 @@ fn cli_prompt_submit_bypasses_cached_in_progress_for_claude_and_codex() {
 
             for expected_calls in 2..=3 {
                 let event = parse_event(
-                    Some("warp://cli-agent"),
+                    Some("hive://cli-agent"),
                     &format!(r#"{{"agent":"{agent_name}","event":"prompt_submit"}}"#),
                 )
                 .unwrap();
@@ -848,7 +848,7 @@ fn wait_for_idle_resolves_immediately_when_task_is_idle() {
 fn wait_for_idle_resolves_after_updates_deliver_and_terminal_state_is_confirmed() {
     App::test((), |mut app| async move {
         let (model, cli_sessions_model) = install_model_with_constant_result(&mut app, true);
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         let task_id = fixed_task_id();
 
         // `register_cli_session` puts an IN_PROGRESS update in flight, and the
@@ -907,7 +907,7 @@ fn wait_for_idle_resolves_after_updates_deliver_and_terminal_state_is_confirmed(
 fn confirmed_terminal_state_remembers_blocked() {
     App::test((), |mut app| async move {
         let (model, cli_sessions_model) = install_model_with_constant_result(&mut app, true);
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         let task_id = fixed_task_id();
 
         model.update(&mut app, |model, ctx| {
@@ -955,7 +955,7 @@ fn failed_delivery_does_not_confirm_terminal_state() {
         let model = app.add_singleton_model(|ctx| {
             LocalAgentTaskSyncModel::new_with_ai_client_for_test(Arc::new(mock), ctx)
         });
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         let task_id = fixed_task_id();
 
         model.update(&mut app, |model, ctx| {
@@ -997,7 +997,7 @@ fn shared_session_link_fires_update_agent_task_with_session_id() {
         let task_id = fixed_task_id();
         conversation.set_run_id(task_id.to_string());
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1032,7 +1032,7 @@ fn shared_session_link_uses_correct_argument_order() {
         let task_id = fixed_task_id();
         conversation.set_run_id(task_id.to_string());
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1083,7 +1083,7 @@ fn shared_session_link_skips_viewer_conversations() {
             AIConversation::new(/* is_viewing_shared_session */ true, false);
         conversation.set_run_id(fixed_task_id().to_string());
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1117,7 +1117,7 @@ fn shared_session_link_skips_remote_child_conversations() {
         conversation.set_run_id(fixed_task_id().to_string());
         conversation.mark_as_remote_child();
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1150,7 +1150,7 @@ fn shared_session_link_skips_when_task_id_missing() {
         // No set_run_id call: the conversation has no task_id yet.
         let conversation = AIConversation::new(false, false);
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1213,7 +1213,7 @@ fn conversation_server_token_assigned_fires_update_with_conversation_id() {
         conversation.set_run_id(task_id.to_string());
         conversation.set_server_conversation_token("server-conversation-id".to_string());
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1262,7 +1262,7 @@ fn conversation_server_token_assigned_skips_viewer_conversations() {
         conversation.set_run_id(fixed_task_id().to_string());
         conversation.set_server_conversation_token("server-conversation-id".to_string());
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1297,7 +1297,7 @@ fn conversation_server_token_assigned_skips_remote_child_conversations() {
         conversation.set_server_conversation_token("server-conversation-id".to_string());
         conversation.mark_as_remote_child();
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1338,7 +1338,7 @@ fn preserve_terminal_setup_failure_conversation_reports_token_without_task_state
         conversation.set_task_sync_mode(TaskSyncMode::PreserveTerminalSetupFailure);
         conversation.set_server_conversation_token("debug-conversation-token".to_string());
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });
@@ -1390,7 +1390,7 @@ fn conversation_server_token_assigned_skips_without_task_id() {
         let mut conversation = AIConversation::new(false, false);
         conversation.set_server_conversation_token("server-conversation-id".to_string());
         let conversation_id = conversation.id();
-        let terminal_view_id = warpui::EntityId::new();
+        let terminal_view_id = hiveui::EntityId::new();
         history_model.update(&mut app, |model, ctx| {
             model.restore_conversations(terminal_view_id, vec![conversation], ctx);
         });

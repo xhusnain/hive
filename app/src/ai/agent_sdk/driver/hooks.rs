@@ -17,9 +17,9 @@ use ai::skills::ParsedSkill;
 use ai_types::{AIAgentActionId, AIConversationId, AmbientAgentTaskId};
 use anyhow::Context as _;
 use cloud_object_models::SourceRepo;
-use warp_cli::agent::OutputFormat;
-use warp_errors::{report_error, report_if_error};
-use warpui::{AppContext, ModelContext, SingletonEntity as _};
+use hive_cli::agent::OutputFormat;
+use hive_errors::{report_error, report_if_error};
+use hiveui::{AppContext, ModelContext, SingletonEntity as _};
 
 use super::{
     AgentDriver, AgentDriverError, IdleTimeoutSender, SDKConversationOutputStatus, output,
@@ -72,7 +72,7 @@ impl ConfiguredHookLocation {
 }
 
 /// Whether the server dispatched the run (`--task-id` was passed), which makes it an Oz run. A
-/// `warp agent run` without it is a command-line run, even though it creates a task of its own.
+/// `hive agent run` without it is a command-line run, even though it creates a task of its own.
 pub(crate) fn run_surface_for(dispatched_task: bool) -> RunSurface {
     if dispatched_task {
         RunSurface::Oz
@@ -164,18 +164,18 @@ pub(crate) fn partition_sources(
 }
 
 #[cfg(feature = "local_fs")]
-fn repository_identity(repo: &SourceRepo) -> Option<warp_cli::agent::RepositoryIdentity> {
+fn repository_identity(repo: &SourceRepo) -> Option<hive_cli::agent::RepositoryIdentity> {
     let code_forge = match repo.code_forge? {
-        cloud_object_models::CodeForge::GitHub => warp_cli::agent::RepositoryForge::GitHub,
-        cloud_object_models::CodeForge::GitLab => warp_cli::agent::RepositoryForge::GitLab,
+        cloud_object_models::CodeForge::GitHub => hive_cli::agent::RepositoryForge::GitHub,
+        cloud_object_models::CodeForge::GitLab => hive_cli::agent::RepositoryForge::GitLab,
         cloud_object_models::CodeForge::AzureDevOps => {
-            warp_cli::agent::RepositoryForge::AzureDevOps
+            hive_cli::agent::RepositoryForge::AzureDevOps
         }
         cloud_object_models::CodeForge::None | cloud_object_models::CodeForge::Unknown => {
             return None;
         }
     };
-    Some(warp_cli::agent::RepositoryIdentity {
+    Some(hive_cli::agent::RepositoryIdentity {
         code_forge,
         repo_owner: repo.owner.clone(),
         repo_name: repo.repo.clone(),

@@ -8,14 +8,14 @@ use parking_lot::Mutex;
 #[cfg(feature = "local_fs")]
 use repo_metadata::DirectoryWatcher;
 use settings::Setting as _;
-use warp_completer::completer::{CommandExitStatus, CommandOutput};
-use warp_core::SessionId;
-use warp_core::command::ExitCode;
-use warp_features::FeatureFlag;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warp_terminal::shell::Shell;
-use warpui::{App, SingletonEntity};
-use warpui_extras::user_preferences;
+use hive_completer::completer::{CommandExitStatus, CommandOutput};
+use hive_core::SessionId;
+use hive_core::command::ExitCode;
+use hive_features::FeatureFlag;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hive_terminal::shell::Shell;
+use hiveui::{App, SingletonEntity};
+use hiveui_extras::user_preferences;
 
 use super::{ActiveChipSurfaces, ChipUpdateStatus, CurrentPrompt, PromptContext};
 use crate::CLIAgentSessionsModel;
@@ -35,7 +35,7 @@ use crate::context_chips::{ChipAvailability, ChipDisabledReason, ContextChipKind
 use crate::menu::MenuItem;
 use crate::server::server_api::ServerApiProvider;
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
-use crate::settings::WarpPromptSeparator;
+use crate::settings::HivePromptSeparator;
 #[cfg(windows)]
 use crate::system::SystemInfo;
 use crate::terminal::cli_agent_sessions::{
@@ -73,7 +73,7 @@ fn test_context_menu_items() {
                     ContextChipKind::VirtualEnvironment,
                 ],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -131,7 +131,7 @@ fn test_prompt_to_string() {
                     ContextChipKind::ShellGitBranch,
                 ],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -187,7 +187,7 @@ fn test_fingerprint_skips_contextual_chip_recompute_when_context_is_unchanged() 
             Prompt::mock_with(
                 [ContextChipKind::WorkingDirectory],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -247,7 +247,7 @@ fn test_shell_chip_is_disabled_when_required_executable_is_missing() {
             Prompt::mock_with(
                 [ContextChipKind::ShellGitBranch],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -351,7 +351,7 @@ fn test_invalidating_command_count_unaffected_for_chips_without_invalidate_on_co
             Prompt::mock_with(
                 [ContextChipKind::WorkingDirectory],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -397,7 +397,7 @@ fn test_disabling_chips() {
             Prompt::mock_with(
                 [ContextChipKind::ShellGitBranch],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -512,7 +512,7 @@ fn test_chips_to_run_only_includes_active_surface_configurations() {
             Prompt::mock_with(
                 [ContextChipKind::Username],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -666,7 +666,7 @@ fn test_cli_agent_footer_chips_require_a_visible_supported_footer() {
         );
 
         CLIAgentSessionsModel::handle(&app).update(&mut app, |sessions, ctx| {
-            sessions.set_session(terminal_view_id, session_for(CLIAgent::WarpTui), ctx);
+            sessions.set_session(terminal_view_id, session_for(CLIAgent::HiveTui), ctx);
         });
         assert!(cli_footer_chips(&app).is_empty());
 
@@ -756,7 +756,7 @@ fn test_externally_driven_chip_skips_periodic_timer() {
             Prompt::mock_with(
                 [ContextChipKind::ShellGitBranch],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -776,7 +776,7 @@ fn test_externally_driven_chip_skips_periodic_timer() {
         let repo_handle = watcher_handle.update(&mut app, |watcher, ctx| {
             watcher
                 .add_directory(
-                    warp_util::standardized_path::StandardizedPath::from_local_canonicalized(
+                    hive_util::standardized_path::StandardizedPath::from_local_canonicalized(
                         temp_dir.path(),
                     )
                     .unwrap(),
@@ -817,7 +817,7 @@ fn test_git_status_change_updates_chip_value() {
             Prompt::mock_with(
                 [ContextChipKind::ShellGitBranch],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -837,7 +837,7 @@ fn test_git_status_change_updates_chip_value() {
         let repo_handle = watcher_handle.update(&mut app, |watcher, ctx| {
             watcher
                 .add_directory(
-                    warp_util::standardized_path::StandardizedPath::from_local_canonicalized(
+                    hive_util::standardized_path::StandardizedPath::from_local_canonicalized(
                         temp_dir.path(),
                     )
                     .unwrap(),
@@ -888,7 +888,7 @@ fn test_git_status_change_updates_branch_status_chip_value() {
             Prompt::mock_with(
                 [ContextChipKind::GitBranchStatus],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -908,7 +908,7 @@ fn test_git_status_change_updates_branch_status_chip_value() {
         let repo_handle = watcher_handle.update(&mut app, |watcher, ctx| {
             watcher
                 .add_directory(
-                    warp_util::standardized_path::StandardizedPath::from_local_canonicalized(
+                    hive_util::standardized_path::StandardizedPath::from_local_canonicalized(
                         temp_dir.path(),
                     )
                     .unwrap(),
@@ -969,7 +969,7 @@ fn test_git_status_pr_info_updates_github_pr_chip_value() {
             Prompt::mock_with(
                 [ContextChipKind::GithubPullRequest],
                 false,
-                WarpPromptSeparator::None,
+                HivePromptSeparator::None,
             )
         });
         app.add_singleton_model(SessionSettings::new_with_defaults);
@@ -989,7 +989,7 @@ fn test_git_status_pr_info_updates_github_pr_chip_value() {
         let repo_handle = watcher_handle.update(&mut app, |watcher, ctx| {
             watcher
                 .add_directory(
-                    warp_util::standardized_path::StandardizedPath::from_local_canonicalized(
+                    hive_util::standardized_path::StandardizedPath::from_local_canonicalized(
                         temp_dir.path(),
                     )
                     .unwrap(),
@@ -1023,7 +1023,7 @@ fn test_git_status_pr_info_updates_github_pr_chip_value() {
             model.set_pr_info_for_test(
                 Some(PrInfo {
                     number: 123,
-                    url: "https://github.com/warp/warp/pull/123".to_string(),
+                    url: "https://github.com/hive/hive/pull/123".to_string(),
                     state: "OPEN".to_string(),
                     draft: true,
                     base_branch: "main".to_string(),
@@ -1039,7 +1039,7 @@ fn test_git_status_pr_info_updates_github_pr_chip_value() {
             assert_eq!(
                 value,
                 Some(&crate::context_chips::ChipValue::Text(
-                    "https://github.com/warp/warp/pull/123".to_string(),
+                    "https://github.com/hive/hive/pull/123".to_string(),
                 )),
             );
         });
@@ -1063,7 +1063,7 @@ fn test_git_status_pr_info_updates_github_pr_chip_value() {
             model.set_pr_info_for_test(
                 Some(PrInfo {
                     number: 456,
-                    url: "https://github.com/warp/warp/pull/456".to_string(),
+                    url: "https://github.com/hive/hive/pull/456".to_string(),
                     state: "OPEN".to_string(),
                     draft: false,
                     base_branch: "main".to_string(),

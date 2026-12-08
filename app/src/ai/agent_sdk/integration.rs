@@ -1,13 +1,13 @@
 use futures::future;
-use warp_cli::GlobalOptions;
-use warp_cli::integration::{CreateIntegrationArgs, IntegrationCommand, UpdateIntegrationArgs};
-use warp_cli::provider::ProviderType;
-use warp_cli::scope::TeamSelection;
-use warp_graphql::mutations::create_simple_integration::CreateSimpleIntegrationOutput;
-use warp_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
-use warp_graphql::queries::get_simple_integrations::SimpleIntegrationsOutput;
-use warpui::platform::TerminationMode;
-use warpui::{AppContext, ModelContext, SingletonEntity};
+use hive_cli::GlobalOptions;
+use hive_cli::integration::{CreateIntegrationArgs, IntegrationCommand, UpdateIntegrationArgs};
+use hive_cli::provider::ProviderType;
+use hive_cli::scope::TeamSelection;
+use hive_graphql::mutations::create_simple_integration::CreateSimpleIntegrationOutput;
+use hive_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
+use hive_graphql::queries::get_simple_integrations::SimpleIntegrationsOutput;
+use hiveui::platform::TerminationMode;
+use hiveui::{AppContext, ModelContext, SingletonEntity};
 
 use super::common::{EnvironmentChoice, ResolveConfigurationError};
 use super::integration_output;
@@ -66,8 +66,8 @@ impl IntegrationCommandRunner {
 
     fn create(&self, args: CreateIntegrationArgs, ctx: &mut ModelContext<Self>) {
         let refresh_future = super::common::refresh_workspace_metadata(ctx);
-        let warp_drive_sync_future = super::common::refresh_warp_drive(ctx);
-        let setup_future = future::try_join(refresh_future, warp_drive_sync_future);
+        let hive_drive_sync_future = super::common::refresh_hive_drive(ctx);
+        let setup_future = future::try_join(refresh_future, hive_drive_sync_future);
 
         ctx.spawn(setup_future, move |runner, setup_result, ctx| {
             if let Err(err) = setup_result {
@@ -388,8 +388,8 @@ impl IntegrationCommandRunner {
 
     fn update(&self, args: UpdateIntegrationArgs, ctx: &mut ModelContext<Self>) {
         let refresh_future = super::common::refresh_workspace_metadata(ctx);
-        let warp_drive_sync_future = super::common::refresh_warp_drive(ctx);
-        let setup_future = future::try_join(refresh_future, warp_drive_sync_future);
+        let hive_drive_sync_future = super::common::refresh_hive_drive(ctx);
+        let setup_future = future::try_join(refresh_future, hive_drive_sync_future);
 
         ctx.spawn(setup_future, move |runner, setup_result, ctx| {
             if let Err(err) = setup_result {
@@ -534,7 +534,7 @@ impl IntegrationCommandRunner {
     }
 }
 
-impl warpui::Entity for IntegrationCommandRunner {
+impl hiveui::Entity for IntegrationCommandRunner {
     type Event = ();
 }
 impl SingletonEntity for IntegrationCommandRunner {}

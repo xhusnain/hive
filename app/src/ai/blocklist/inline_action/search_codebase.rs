@@ -2,14 +2,14 @@ use std::ops::Range;
 use std::sync::{Arc, RwLock};
 
 use ai::agent::action_result::FileContext;
-use warp_core::ui::appearance::Appearance;
-use warp_terminal::shell::ShellLaunchData;
-use warpui::elements::{
+use hive_core::ui::appearance::Appearance;
+use hive_terminal::shell::ShellLaunchData;
+use hiveui::elements::{
     Container, CornerRadius, CrossAxisAlignment, Element, Flex, FormattedTextElement,
     MainAxisAlignment, ParentElement, Radius, SelectableArea, SelectionHandle, Shrinkable,
 };
-use warpui::ui_components::components::UiComponentStyles;
-use warpui::{
+use hiveui::ui_components::components::UiComponentStyles;
+use hiveui::{
     AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
 
@@ -42,7 +42,7 @@ pub enum SearchCodebaseViewEvent {
     #[cfg(feature = "local_fs")]
     OpenDetectedFilePath {
         absolute_path: std::path::PathBuf,
-        line_and_column_num: Option<warp_util::path::LineAndColumnArg>,
+        line_and_column_num: Option<hive_util::path::LineAndColumnArg>,
     },
     TextSelected,
 }
@@ -265,7 +265,7 @@ impl SearchCodebaseView {
     fn create_header_text_style(
         &self,
         appearance: &Appearance,
-        header_background: warp_core::ui::theme::Fill,
+        header_background: hive_core::ui::theme::Fill,
     ) -> UiComponentStyles {
         UiComponentStyles {
             font_family_id: Some(appearance.ui_font_family()),
@@ -283,7 +283,7 @@ impl SearchCodebaseView {
     fn create_header_container(
         &self,
         header_row: Box<dyn Element>,
-        header_background: warp_core::ui::theme::Fill,
+        header_background: hive_core::ui::theme::Fill,
         corner_radius: CornerRadius,
         app: &AppContext,
     ) -> Box<dyn Element> {
@@ -321,7 +321,7 @@ impl SearchCodebaseView {
         &self,
         _appearance: &Appearance,
         text: String,
-        icon: warpui::elements::Icon,
+        icon: hiveui::elements::Icon,
         app: &AppContext,
     ) -> Box<dyn Element> {
         super::search_results_common::render_status_header(text, icon, app)

@@ -4,11 +4,11 @@ use std::sync::Arc;
 use ai::agent::action_result::{AIAgentActionResultType, TransferShellCommandControlToUserResult};
 use ai_types::TaskId;
 use chrono::{DateTime, Utc};
-use warp_core::command::ExitCode;
-use warp_multi_agent_api as api;
-use warp_terminal::model::BlockId;
+use hive_core::command::ExitCode;
+use hive_multi_agent_api as api;
+use hive_terminal::model::BlockId;
 
-use crate::ai::agent::base_user_query::warp_client_origin;
+use crate::ai::agent::base_user_query::hive_client_origin;
 use crate::ai::agent::{
     AIAgentActionResult, AIAgentAttachment, AIAgentContext, AIAgentInput, BaseUserQuery,
     RunningCommand, UserQueryMode,
@@ -22,8 +22,8 @@ fn git_context_converts_repository_and_pull_request_metadata() {
             branch: Some("feature/repo-pr".to_string()),
         },
         AIAgentContext::Repository {
-            name: "warp-internal".to_string(),
-            owner: Some("warpdotdev".to_string()),
+            name: "hive-internal".to_string(),
+            owner: Some("xhusnain".to_string()),
             host: Some("github.com".to_string()),
         },
         AIAgentContext::PullRequest {
@@ -31,7 +31,7 @@ fn git_context_converts_repository_and_pull_request_metadata() {
             state: "OPEN".to_string(),
             draft: true,
             base_branch: "main".to_string(),
-            url: "https://github.com/warpdotdev/warp-internal/pull/42".to_string(),
+            url: "https://github.com/xhusnain/hive-internal/pull/42".to_string(),
         },
     ];
 
@@ -41,8 +41,8 @@ fn git_context_converts_repository_and_pull_request_metadata() {
     assert_eq!(git.branch, "feature/repo-pr");
 
     let repository = git.repository.expect("expected repository context");
-    assert_eq!(repository.name, "warp-internal");
-    assert_eq!(repository.owner, "warpdotdev");
+    assert_eq!(repository.name, "hive-internal");
+    assert_eq!(repository.owner, "xhusnain");
     assert_eq!(repository.host, "github.com");
 
     let pull_request = git.pull_request.expect("expected pull request context");
@@ -54,7 +54,7 @@ fn git_context_converts_repository_and_pull_request_metadata() {
     assert_eq!(pull_request.base_branch, "main");
     assert_eq!(
         pull_request.url,
-        "https://github.com/warpdotdev/warp-internal/pull/42"
+        "https://github.com/xhusnain/hive-internal/pull/42"
     );
 }
 
@@ -71,7 +71,7 @@ fn git_context_skips_pull_request_metadata_with_invalid_number() {
                 state: "OPEN".to_string(),
                 draft: false,
                 base_branch: "main".to_string(),
-                url: "https://github.com/warpdotdev/warp-internal/pull/1".to_string(),
+                url: "https://github.com/xhusnain/hive-internal/pull/1".to_string(),
             },
         ];
 
@@ -95,7 +95,7 @@ fn git_context_skips_pull_request_metadata_with_unknown_state() {
             state: "SOMETHING_ELSE".to_string(),
             draft: false,
             base_branch: "main".to_string(),
-            url: "https://github.com/warpdotdev/warp-internal/pull/42".to_string(),
+            url: "https://github.com/xhusnain/hive-internal/pull/42".to_string(),
         },
     ];
 
@@ -285,9 +285,9 @@ fn local_user_query_converts_without_a_base() {
     assert_eq!(query.query, "hello");
     assert_eq!(query.mode, Some(normal_mode()));
     assert_eq!(query.intended_agent, 0);
-    // The fresh-local marker: warp-server resolves the author of a bare `WarpClient` origin
+    // The fresh-local marker: hive-server resolves the author of a bare `HiveClient` origin
     // to the authenticated caller, and leaves an origin-less input alone.
-    assert_eq!(query.origin, Some(warp_client_origin()));
+    assert_eq!(query.origin, Some(hive_client_origin()));
     assert!(query.author.is_none());
     assert!(query.source_message.is_none());
 }
@@ -314,7 +314,7 @@ fn an_injected_query_without_an_origin_is_not_marked_fresh() {
 #[test]
 fn injected_attribution_is_sent_as_is() {
     let author = api::QueryAuthor {
-        principal: Some(api::query_author::Principal::User(api::WarpUser {
+        principal: Some(api::query_author::Principal::User(api::HiveUser {
             uid: "external-author".to_string(),
             email: "author@example.com".to_string(),
             team_uid: "team".to_string(),
@@ -367,7 +367,7 @@ fn a_viewer_typed_query_carries_the_viewer_as_author() {
         query.query, "viewer text",
         "the prompt text fills the empty base query"
     );
-    assert_eq!(query.origin, Some(warp_client_origin()));
+    assert_eq!(query.origin, Some(hive_client_origin()));
     let Some(api::query_author::Principal::User(user)) = query.author.unwrap().principal else {
         panic!("expected the viewer as author");
     };
@@ -518,11 +518,11 @@ fn cli_agent_user_query_keeps_a_seeded_intended_agent() {
 fn mcp_context_servers_carry_their_identity_alongside_the_installation_id() {
     use crate::ai::agent::{MCPContext, MCPServer};
 
-    let server = |id: &str, name: &str, warp_id: &str| MCPServer {
+    let server = |id: &str, name: &str, hive_id: &str| MCPServer {
         id: id.to_string(),
         name: name.to_string(),
         description: String::new(),
-        warp_id: warp_id.to_string(),
+        hive_id: hive_id.to_string(),
         resources: vec![],
         tools: vec![],
     };

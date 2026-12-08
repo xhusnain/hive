@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use cloud_objects::ids::ServerId;
-use warp_errors::report_error;
-use warp_server_auth::auth_state::AuthStateProvider;
-use warpui::{Entity, ModelContext, SingletonEntity};
+use hive_errors::report_error;
+use hive_server_auth::auth_state::AuthStateProvider;
+use hiveui::{Entity, ModelContext, SingletonEntity};
 
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::network::{NetworkStatus, NetworkStatusEvent, NetworkStatusKind};
@@ -11,7 +11,7 @@ use crate::server::server_api::ServerApiProvider;
 use crate::server::server_api::ai::ConnectedSelfHostedWorker;
 use crate::server::team_scope::RequestTeamScope;
 use crate::workspaces::user_workspaces::{TeamScope, UserWorkspaces, UserWorkspacesEvent};
-pub const WARP_WORKER_HOST: &str = "warp";
+pub const HIVE_WORKER_HOST: &str = "hive";
 
 pub enum ConnectedSelfHostedWorkersEvent {
     Changed,
@@ -69,7 +69,7 @@ impl ConnectedSelfHostedWorkersModel {
             .iter()
             .map(|worker| worker.worker_host.clone())
             .filter(|host| !host.trim().is_empty())
-            .filter(|host| !host.eq_ignore_ascii_case(WARP_WORKER_HOST))
+            .filter(|host| !host.eq_ignore_ascii_case(HIVE_WORKER_HOST))
             .filter(|host| match excluded {
                 Some(excluded) => !host.eq_ignore_ascii_case(excluded),
                 None => true,

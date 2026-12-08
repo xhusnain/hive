@@ -1,11 +1,11 @@
 use chrono::{Duration, Local};
 use fuzzy_match::FuzzyMatchResult;
-use warp_core::command::ExitCode;
-use warp_search_core::data_source::Query;
-use warp_search_core::item::SearchItem;
-use warp_search_core::mixer::SyncDataSource;
-use warp_terminal::model::BlockId;
-use warpui::{App, SingletonEntity};
+use hive_core::command::ExitCode;
+use hive_search_core::data_source::Query;
+use hive_search_core::item::SearchItem;
+use hive_search_core::mixer::SyncDataSource;
+use hive_terminal::model::BlockId;
+use hiveui::{App, SingletonEntity};
 
 use crate::search::ai_context_menu::blocks::data_source::BlockDataSource;
 use crate::search::ai_context_menu::blocks::search_item::BlockSearchItem;

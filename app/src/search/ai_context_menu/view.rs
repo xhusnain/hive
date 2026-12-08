@@ -7,29 +7,29 @@ use itertools::Itertools;
 #[cfg(not(target_family = "wasm"))]
 use repo_metadata::repositories::DetectedRepositories;
 use settings::Setting as _;
-use warp_core::r#async::debounce;
-use warp_core::ui::appearance::Appearance;
-use warp_features::FeatureFlag;
-use warp_search_core::data_source::{Query, QueryFilter, QueryResult};
+use hive_core::r#async::debounce;
+use hive_core::ui::appearance::Appearance;
+use hive_features::FeatureFlag;
+use hive_search_core::data_source::{Query, QueryFilter, QueryResult};
 #[cfg(not(target_family = "wasm"))]
-use warp_search_core::mixer::AddAsyncSourceOptions;
-use warp_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
-use warpui::elements::{
+use hive_search_core::mixer::AddAsyncSourceOptions;
+use hive_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
+use hiveui::elements::{
     AnchorPair, Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Dismiss, Empty, Fill, Flex, Hoverable, Icon, MouseStateHandle, OffsetPositioning, OffsetType,
     ParentElement, PositionedElementOffsetBounds, PositioningAxis, Radius, SavePosition,
     ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Shrinkable, Stack, Text,
     UniformList, UniformListState, XAxisAnchor, YAxisAnchor,
 };
-use warpui::platform::Cursor;
-use warpui::windowing::WindowManager;
-use warpui::{
+use hiveui::platform::Cursor;
+use hiveui::windowing::WindowManager;
+use hiveui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
 
 use super::styles;
-use crate::drive::settings::WarpDriveSettings;
+use crate::drive::settings::HiveDriveSettings;
 #[cfg(not(target_family = "wasm"))]
 use crate::search::ai_context_menu::blocks::data_source::BlockDataSource;
 #[cfg(not(target_family = "wasm"))]
@@ -373,7 +373,7 @@ impl AIContextMenu {
         is_cli_agent_input: bool,
         app: &AppContext,
     ) -> Vec<AIContextMenuCategory> {
-        let show_warp_drive = WarpDriveSettings::is_warp_drive_enabled(app);
+        let show_hive_drive = HiveDriveSettings::is_hive_drive_enabled(app);
 
         // Compute once — used by CLI agent, AI-mode, and terminal-mode branches.
         let is_active_dir_in_git_repo = {
@@ -422,7 +422,7 @@ impl AIContextMenu {
         // For ambient agent sessions, only show limited categories
         if is_in_ambient_agent {
             let mut categories = vec![];
-            if show_warp_drive {
+            if show_hive_drive {
                 if FeatureFlag::DriveObjectsAsContext.is_enabled() {
                     categories.push(AIContextMenuCategory::Workflows);
                     categories.push(AIContextMenuCategory::Notebooks);
@@ -458,7 +458,7 @@ impl AIContextMenu {
             {
                 categories.push(AIContextMenuCategory::Code);
             }
-            if show_warp_drive && FeatureFlag::DriveObjectsAsContext.is_enabled() {
+            if show_hive_drive && FeatureFlag::DriveObjectsAsContext.is_enabled() {
                 categories.push(AIContextMenuCategory::Workflows);
                 categories.push(AIContextMenuCategory::Notebooks);
                 categories.push(AIContextMenuCategory::Plans);
@@ -472,7 +472,7 @@ impl AIContextMenu {
             if FeatureFlag::ConversationsAsContext.is_enabled() {
                 categories.push(AIContextMenuCategory::Conversations);
             }
-            if show_warp_drive {
+            if show_hive_drive {
                 categories.push(AIContextMenuCategory::Rules);
             }
             categories.push(AIContextMenuCategory::Skills);

@@ -1,11 +1,11 @@
 ---
 name: remove-feature-flag
-description: Remove a feature flag after it has been rolled out and stabilized in the Warp codebase.
+description: Remove a feature flag after it has been rolled out and stabilized in the Hive codebase.
 ---
 
 # remove-feature-flag
 
-Remove a feature flag after it has been rolled out and stabilized in the Warp codebase.
+Remove a feature flag after it has been rolled out and stabilized in the Hive codebase.
 
 ## Overview
 
@@ -35,7 +35,7 @@ default = [
 ```
 
 ### 2. Remove from FeatureFlag enum
-Remove the variant from the `FeatureFlag` enum in `warp_core/src/features.rs`:
+Remove the variant from the `FeatureFlag` enum in `hive_core/src/features.rs`:
 
 ```rust
 #[derive(Sequence)]
@@ -79,9 +79,9 @@ if FeatureFlag::YourFeatureName.is_enabled() {
 // new behavior (unconditionally enabled)
 ```
 
-Use ripgrep to find all occurrences. The shared `FeatureFlag` may be used from the headless TUI, so search `crates/warp_tui/` (and other non-`app/` crates), not just `app/` and `warp_core/`:
+Use ripgrep to find all occurrences. The shared `FeatureFlag` may be used from the headless TUI, so search `crates/hive_tui/` (and other non-`app/` crates), not just `app/` and `hive_core/`:
 ```bash
-rg "YourFeatureName" app/ warp_core/ crates/warp_tui/
+rg "YourFeatureName" app/ hive_core/ crates/hive_tui/
 ```
 
 ### 6. Remove keybinding predicates
@@ -143,10 +143,10 @@ CI owns broader platform and workspace coverage.
 
 ```bash
 # Find all occurrences of the flag name (include the TUI and other non-app crates)
-rg "YourFeatureName" app/ warp_core/ crates/warp_tui/
+rg "YourFeatureName" app/ hive_core/ crates/hive_tui/
 
 # Find feature flag checks
-rg "FeatureFlag::YourFeatureName" app/ crates/warp_tui/
+rg "FeatureFlag::YourFeatureName" app/ crates/hive_tui/
 
 # Find cfg attributes
 rg 'cfg\(feature = "your_feature_name"\)' app/
