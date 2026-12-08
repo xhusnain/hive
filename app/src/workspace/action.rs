@@ -546,6 +546,8 @@ pub enum WorkspaceAction {
     OpenAgentLauncher,
     /// Open a folder picker to add a repo to the agent launcher.
     OpenAgentLauncherRepoPicker,
+    /// Open the "Review agent work" window.
+    OpenAgentReview,
     /// Open a file in a new tab with a code pane
     OpenFileInNewTab {
         full_path: PathBuf,
@@ -1150,6 +1152,7 @@ impl WorkspaceAction {
             | FocusNextAgentNeedingAttention
             | OpenAgentLauncher
             | OpenAgentLauncherRepoPicker
+            | OpenAgentReview
             | NavigatePrevPaneOrPanel
             | NavigateNextPaneOrPanel
             | ToggleProjectExplorer

@@ -1485,6 +1485,13 @@ pub fn init(app: &mut AppContext) {
     .with_linux_or_windows_key_binding("ctrl-alt-n")]);
 
     app.register_editable_bindings([EditableBinding::new(
+        "workspace:open_agent_review",
+        "Review agent work",
+        WorkspaceAction::OpenAgentReview,
+    )
+    .with_context_predicate(id!("Workspace"))]);
+
+    app.register_editable_bindings([EditableBinding::new(
         TOGGLE_NOTIFICATION_MAILBOX_BINDING_NAME,
         "Toggle notification mailbox",
         WorkspaceAction::ToggleNotificationMailbox { select_first: true },

@@ -52,7 +52,9 @@ const ESCAPE: u8 = 0x1b;
 
 #[derive(Debug, Clone)]
 pub enum AgentsPanelEvent {
-    NavigateToTerminal { terminal_view_id: EntityId },
+    NavigateToTerminal {
+        terminal_view_id: EntityId,
+    },
     /// Type these bytes into the agent's terminal, as if the user had.
     SendInput {
         terminal_view_id: EntityId,
@@ -138,6 +140,7 @@ pub struct AgentsPanelView {
     scroll_state: ClippedScrollStateHandle,
     tick: Option<SpawnedFutureHandle>,
     new_task_button: ViewHandle<ActionButton>,
+    review_button: ViewHandle<ActionButton>,
     empty_new_task_button: ViewHandle<ActionButton>,
 }
 
@@ -243,6 +246,13 @@ impl AgentsPanelView {
                     .with_tooltip_keybinding("workspace:open_agent_launcher")
                     .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenAgentLauncher))
             }),
+            review_button: ctx.add_view(|_| {
+                ActionButton::new("", NakedTheme)
+                    .with_icon(Icon::GitBranch)
+                    .with_size(ButtonSize::Small)
+                    .with_tooltip("Review agent work")
+                    .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenAgentReview))
+            }),
             empty_new_task_button: ctx.add_view(|_| {
                 ActionButton::new("New agent task", PrimaryTheme)
                     .with_icon(Icon::Plus)
@@ -275,7 +285,12 @@ impl AgentsPanelView {
         editor
     }
 
-    fn send_input(&mut self, terminal_view_id: EntityId, bytes: Vec<u8>, ctx: &mut ViewContext<Self>) {
+    fn send_input(
+        &mut self,
+        terminal_view_id: EntityId,
+        bytes: Vec<u8>,
+        ctx: &mut ViewContext<Self>,
+    ) {
         ctx.emit(AgentsPanelEvent::SendInput {
             terminal_view_id,
             bytes,
@@ -493,7 +508,13 @@ impl AgentsPanelView {
             .with_main_axis_alignment(MainAxisAlignment::SpaceBetween)
             .with_cross_axis_alignment(CrossAxisAlignment::Start)
             .with_child(Shrinkable::new(1., column.finish()).finish())
-            .with_child(ChildView::new(&self.new_task_button).finish());
+            .with_child(
+                Flex::row()
+                    .with_spacing(2.)
+                    .with_child(ChildView::new(&self.review_button).finish())
+                    .with_child(ChildView::new(&self.new_task_button).finish())
+                    .finish(),
+            );
         Container::new(row.finish())
             .with_padding(
                 Padding::default()
@@ -791,7 +812,10 @@ mod tests {
 
     #[test]
     fn reply_is_text_then_enter() {
-        assert_eq!(reply_bytes("run the tests"), Some(b"run the tests\r".to_vec()));
+        assert_eq!(
+            reply_bytes("run the tests"),
+            Some(b"run the tests\r".to_vec())
+        );
         assert_eq!(reply_bytes("  two\nlines  "), Some(b"two lines\r".to_vec()));
         assert_eq!(reply_bytes("   "), None);
     }

@@ -1071,6 +1071,7 @@ pub struct Workspace {
     onboarding_tutorial_deferred_by_modal: Option<DeferredOnboardingTutorial>,
     new_worktree_modal: ModalViewState<Modal<NewWorktreeModal>>,
     agent_launch_modal: ModalViewState<Modal<crate::agents::launch_modal::AgentLaunchModal>>,
+    agent_review_modal: ModalViewState<Modal<crate::agents::review_modal::AgentReviewModal>>,
     close_session_confirmation_dialog: ViewHandle<CloseSessionConfirmationDialog>,
     rewind_confirmation_dialog: ViewHandle<RewindConfirmationDialog>,
     delete_conversation_confirmation_dialog: ViewHandle<DeleteConversationConfirmationDialog>,
@@ -2179,6 +2180,51 @@ impl Workspace {
         ModalViewState::new(modal)
     }
 
+    fn build_agent_review_modal(
+        ctx: &mut ViewContext<Self>,
+    ) -> ModalViewState<Modal<crate::agents::review_modal::AgentReviewModal>> {
+        let body = ctx.add_typed_action_view(crate::agents::review_modal::AgentReviewModal::new);
+        ctx.subscribe_to_view(&body, |me, _, event, ctx| {
+            use crate::agents::review_modal::AgentReviewModalEvent;
+            match event {
+                AgentReviewModalEvent::Close => me.close_agent_review_modal(ctx),
+                AgentReviewModalEvent::OpenTab {
+                    cwd,
+                    title,
+                    command,
+                } => {
+                    me.close_agent_review_modal(ctx);
+                    me.open_agent_tabs(
+                        vec![crate::agents::launch::LaunchSlot {
+                            agent: crate::agents::launch::LaunchAgent::Claude,
+                            branch: None,
+                            cwd: cwd.clone(),
+                            title: title.clone(),
+                            command: command.clone(),
+                        }],
+                        ctx,
+                    );
+                }
+            }
+        });
+        let modal = ctx.add_typed_action_view(|ctx| {
+            Modal::new(None, body, ctx)
+                .with_modal_style(UiComponentStyles {
+                    width: Some(640.),
+                    ..Default::default()
+                })
+                .with_body_style(UiComponentStyles {
+                    padding: Some(Coords::uniform(0.)),
+                    background: Some(ElementFill::None),
+                    ..Default::default()
+                })
+        });
+        ctx.subscribe_to_view(&modal, |me, _, event, ctx| match event {
+            ModalEvent::Close => me.close_agent_review_modal(ctx),
+        });
+        ModalViewState::new(modal)
+    }
+
     fn build_remove_tab_config_confirmation_dialog(
         ctx: &mut ViewContext<Self>,
     ) -> ViewHandle<RemoveTabConfigConfirmationDialog> {
@@ -3056,6 +3102,7 @@ impl Workspace {
         let tab_config_params_modal = Self::build_tab_config_params_modal(ctx);
         let new_worktree_modal = Self::build_new_worktree_modal(ctx);
         let agent_launch_modal = Self::build_agent_launch_modal(ctx);
+        let agent_review_modal = Self::build_agent_review_modal(ctx);
 
         let session_config_modal = Self::build_session_config_modal(ctx);
 
@@ -3428,6 +3475,7 @@ impl Workspace {
             onboarding_tutorial_deferred_by_modal: None,
             new_worktree_modal,
             agent_launch_modal,
+            agent_review_modal,
             close_session_confirmation_dialog,
             rewind_confirmation_dialog,
             delete_conversation_confirmation_dialog,
@@ -4894,6 +4942,31 @@ impl Workspace {
         ctx.notify();
     }
 
+    fn open_agent_review(&mut self, ctx: &mut ViewContext<Self>) {
+        let mut repos: Vec<PathBuf> = crate::ai::persisted_workspace::PersistedWorkspace::as_ref(ctx)
+            .workspaces()
+            .map(|workspace| workspace.path)
+            .collect();
+        if let Some(cwd) = self
+            .active_session_view(ctx)
+            .and_then(|view| view.as_ref(ctx).pwd())
+        {
+            repos.insert(0, PathBuf::from(cwd));
+        }
+        self.agent_review_modal.view.update(ctx, |modal, ctx| {
+            modal.body().update(ctx, |body, ctx| body.on_open(repos, ctx));
+        });
+        self.agent_review_modal.open();
+        self.current_workspace_state.is_agent_review_modal_open = true;
+        ctx.notify();
+    }
+
+    fn close_agent_review_modal(&mut self, ctx: &mut ViewContext<Self>) {
+        self.current_workspace_state.is_agent_review_modal_open = false;
+        self.agent_review_modal.close();
+        ctx.notify();
+    }
+
     fn close_agent_launch_modal(&mut self, ctx: &mut ViewContext<Self>) {
         self.current_workspace_state.is_agent_launch_modal_open = false;
         self.agent_launch_modal.close();
@@ -4967,8 +5040,11 @@ impl Workspace {
         }
 
         let base = request.base.clone();
+        let task = request.task.clone();
         ctx.spawn(
             async move {
+                use crate::agents::review;
+                let base_sha = review::ops::resolve_commit(&repo, &base).await;
                 let mut ready = Vec::new();
                 let mut errors = Vec::new();
                 for slot in slots {
@@ -4977,6 +5053,34 @@ impl Workspace {
                         Ok(()) => ready.push(slot),
                         Err(err) => errors.push(err),
                     }
+                }
+                // Remember the run so the review window can compare and merge it.
+                match base_sha {
+                    Ok(base_sha) if !ready.is_empty() => {
+                        let created_at = review::now_secs();
+                        let record = review::RunRecord {
+                            id: review::run_id(created_at, &task),
+                            task,
+                            repo: repo.clone(),
+                            base,
+                            base_sha,
+                            created_at,
+                            agents: ready
+                                .iter()
+                                .map(|slot: &launch::LaunchSlot| review::RunAgent {
+                                    agent: slot.agent.display_name().to_string(),
+                                    branch: slot.branch.clone().unwrap_or_default(),
+                                    worktree: slot.cwd.clone(),
+                                    state: review::AgentState::Open,
+                                })
+                                .collect(),
+                        };
+                        if let Err(err) = review::save_run(&record) {
+                            log::warn!("Agent launcher: couldn't save the run record: {err}");
+                        }
+                    }
+                    Ok(_) => {}
+                    Err(err) => log::warn!("Agent launcher: couldn't resolve {base}: {err}"),
                 }
                 (ready, errors)
             },
@@ -25132,6 +25236,7 @@ impl TypedActionView for Workspace {
             }
             OpenAgentLauncher => self.open_agent_launcher(ctx),
             OpenAgentLauncherRepoPicker => self.open_repo_picker_for_agent_launcher(ctx),
+            OpenAgentReview => self.open_agent_review(ctx),
             StartNewConversation { terminal_view_id } => {
                 Self::set_pending_query_state_for_terminal_view(
                     *terminal_view_id,
@@ -27012,6 +27117,9 @@ impl View for Workspace {
 
         if self.agent_launch_modal.is_open() {
             stack.add_child(self.agent_launch_modal.render());
+        }
+        if self.agent_review_modal.is_open() {
+            stack.add_child(self.agent_review_modal.render());
         }
 
         if self.workflow_modal.as_ref(app).is_open() {
