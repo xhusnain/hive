@@ -59,22 +59,6 @@ use cloud_objects::ids::{ObjectUid, ServerId, SyncId};
 #[cfg(target_os = "macos")]
 use command::blocking::Command;
 use futures::Future;
-use instant::Instant;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use onboarding::DeferredOnboardingTutorial;
-pub(crate) use onboarding::OnboardingTutorial;
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::rect::RectF;
-#[cfg(feature = "local_fs")]
-use repo_metadata::RemoteRepositoryIdentifier;
-#[cfg(feature = "local_fs")]
-use repo_metadata::repositories::DetectedRepositories;
-use serde_json;
-use session_sharing_protocol::common::SessionId as SharedSessionId;
-#[cfg(target_family = "wasm")]
-use url::Url;
 use hive_cli::agent::Harness;
 use hive_core::channel::ChannelState;
 use hive_core::context_flag::ContextFlag;
@@ -133,6 +117,22 @@ use hiveui::{
     AppContext, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity, TypedActionView,
     UpdateModel, UpdateView, View, ViewAsRef, ViewContext, ViewHandle, WeakViewHandle, WindowId,
 };
+use instant::Instant;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use onboarding::DeferredOnboardingTutorial;
+pub(crate) use onboarding::OnboardingTutorial;
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::rect::RectF;
+#[cfg(feature = "local_fs")]
+use repo_metadata::RemoteRepositoryIdentifier;
+#[cfg(feature = "local_fs")]
+use repo_metadata::repositories::DetectedRepositories;
+use serde_json;
+use session_sharing_protocol::common::SessionId as SharedSessionId;
+#[cfg(target_family = "wasm")]
+use url::Url;
 
 use self::vertical_tabs::telemetry::{VerticalTabsDisplayOption, VerticalTabsTelemetryEvent};
 use self::vertical_tabs::{
@@ -331,9 +331,9 @@ use crate::server::server_api::ai::AIClient;
 use crate::server::server_api::{ServerApi, ServerApiProvider, ServerTime};
 use crate::server::telemetry::{
     AddTabWithShellSource, AnonymousUserSignupEntrypoint, CloseTarget, EnvVarTelemetryMetadata,
-    FileTreeSource, KnowledgePaneEntrypoint, LaunchConfigUiLocation,
+    FileTreeSource, HiveDriveSource, KnowledgePaneEntrypoint, LaunchConfigUiLocation,
     MCPServerCollectionPaneEntrypoint, NotificationsTurnedOnSource, PaletteSource,
-    SharingDialogSource, TabRenameEvent, TierLimitHitEvent, HiveDriveSource,
+    SharingDialogSource, TabRenameEvent, TierLimitHitEvent,
 };
 use crate::session_management::{SessionNavigationData, SessionSource, TabNavigationData};
 use crate::settings::cloud_preferences::CloudPreferencesSettings;
@@ -387,6 +387,7 @@ use crate::terminal::enable_auto_reload_modal::{
     EnableAutoReloadModal, EnableAutoReloadModalEvent,
 };
 use crate::terminal::general_settings::GeneralSettings;
+use crate::terminal::hiveify::settings::HiveifySettings;
 #[cfg(not(target_family = "wasm"))]
 use crate::terminal::input::slash_commands::fork_button_action;
 use crate::terminal::input::{EXTERNAL_ALT_C_BINDING_CONTEXT, Input, MenuPositioning};
@@ -423,7 +424,6 @@ use crate::terminal::view::{
     AgentOnboardingVersion, ConversationRestorationInNewPaneType, LeftPanelTargetView,
     NOTIFICATIONS_TROUBLESHOOT_URL, OnboardingVersion, SyncEvent, SyncInputType, TerminalAction,
 };
-use crate::terminal::hiveify::settings::HiveifySettings;
 use crate::terminal::{self, BlockListSettings, TerminalModel, TerminalView};
 use crate::themes::theme::{RespectSystemTheme, ThemeKind};
 use crate::themes::theme_chooser::{ThemeChooser, ThemeChooserEvent, ThemeChooserMode};
@@ -1066,6 +1066,7 @@ pub struct Workspace {
     onboarding_tutorial_deferred_by_modal: Option<DeferredOnboardingTutorial>,
     new_worktree_modal: ModalViewState<Modal<NewWorktreeModal>>,
     agent_launch_modal: ModalViewState<Modal<crate::agents::launch_modal::AgentLaunchModal>>,
+    agent_switcher: ModalViewState<Modal<crate::agents::switcher::AgentSwitcher>>,
     agent_review_modal: ModalViewState<Modal<crate::agents::review_modal::AgentReviewModal>>,
     close_session_confirmation_dialog: ViewHandle<CloseSessionConfirmationDialog>,
     rewind_confirmation_dialog: ViewHandle<RewindConfirmationDialog>,
@@ -2174,6 +2175,64 @@ impl Workspace {
         ModalViewState::new(modal)
     }
 
+    fn build_agent_switcher(
+        ctx: &mut ViewContext<Self>,
+    ) -> ModalViewState<Modal<crate::agents::switcher::AgentSwitcher>> {
+        use crate::agents::switcher::{AgentSwitcher, AgentSwitcherEvent};
+        let body = ctx.add_typed_action_view(AgentSwitcher::new);
+        ctx.subscribe_to_view(&body, |me, _, event, ctx| match event {
+            AgentSwitcherEvent::Close => me.close_agent_switcher(ctx),
+            AgentSwitcherEvent::Focus(terminal_view_id) => {
+                let terminal_view_id = *terminal_view_id;
+                me.close_agent_switcher(ctx);
+                me.handle_action(
+                    &WorkspaceAction::FocusTerminalViewInWorkspace { terminal_view_id },
+                    ctx,
+                );
+            }
+        });
+        let modal = ctx.add_typed_action_view(|ctx| {
+            Modal::new(None, body, ctx)
+                .with_modal_style(UiComponentStyles {
+                    width: Some(520.),
+                    ..Default::default()
+                })
+                .with_body_style(UiComponentStyles {
+                    padding: Some(Coords::uniform(0.)),
+                    background: Some(ElementFill::None),
+                    ..Default::default()
+                })
+        });
+        ctx.subscribe_to_view(&modal, |me, _, event, ctx| match event {
+            ModalEvent::Close => me.close_agent_switcher(ctx),
+        });
+        let orchestrator = crate::agents::orchestrator::Orchestrator::handle(ctx);
+        ctx.subscribe_to_model(&orchestrator, |me, _, event, ctx| {
+            if let crate::agents::orchestrator::OrchestratorEvent::Failed(message) = event {
+                let message = message.clone();
+                me.toast_stack.update(ctx, |view, ctx| {
+                    view.add_ephemeral_toast(DismissibleToast::error(message), ctx);
+                });
+            }
+        });
+        ModalViewState::new(modal)
+    }
+
+    fn open_agent_switcher(&mut self, ctx: &mut ViewContext<Self>) {
+        self.agent_switcher.view.update(ctx, |modal, ctx| {
+            modal.body().update(ctx, |body, ctx| body.on_open(ctx));
+        });
+        self.agent_switcher.open();
+        self.current_workspace_state.is_agent_switcher_open = true;
+        ctx.notify();
+    }
+
+    fn close_agent_switcher(&mut self, ctx: &mut ViewContext<Self>) {
+        self.current_workspace_state.is_agent_switcher_open = false;
+        self.agent_switcher.close();
+        ctx.notify();
+    }
+
     fn build_agent_review_modal(
         ctx: &mut ViewContext<Self>,
     ) -> ModalViewState<Modal<crate::agents::review_modal::AgentReviewModal>> {
@@ -2190,7 +2249,7 @@ impl Workspace {
                     me.close_agent_review_modal(ctx);
                     me.open_agent_tabs(
                         vec![crate::agents::launch::LaunchSlot {
-                            agent: crate::agents::launch::LaunchAgent::Claude,
+                            agent: crate::agents::launch::LaunchAgent::claude(),
                             branch: None,
                             cwd: cwd.clone(),
                             title: title.clone(),
@@ -3091,6 +3150,7 @@ impl Workspace {
         let tab_config_params_modal = Self::build_tab_config_params_modal(ctx);
         let new_worktree_modal = Self::build_new_worktree_modal(ctx);
         let agent_launch_modal = Self::build_agent_launch_modal(ctx);
+        let agent_switcher = Self::build_agent_switcher(ctx);
         let agent_review_modal = Self::build_agent_review_modal(ctx);
 
         let session_config_modal = Self::build_session_config_modal(ctx);
@@ -3462,6 +3522,7 @@ impl Workspace {
             onboarding_tutorial_deferred_by_modal: None,
             new_worktree_modal,
             agent_launch_modal,
+            agent_switcher,
             agent_review_modal,
             close_session_confirmation_dialog,
             rewind_confirmation_dialog,
@@ -3607,10 +3668,7 @@ impl Workspace {
         let slots = sessions
             .into_iter()
             .map(|meta| LaunchSlot {
-                agent: LaunchAgent::ALL
-                    .into_iter()
-                    .find(|agent| agent.slug() == meta.agent)
-                    .unwrap_or(LaunchAgent::Claude),
+                agent: LaunchAgent::find(&meta.agent).unwrap_or_else(LaunchAgent::claude),
                 branch: None,
                 command: crate::agent_session::session_command(
                     &meta.id,
@@ -4962,17 +5020,41 @@ impl Workspace {
         });
     }
 
-    fn open_agent_launcher(&mut self, ctx: &mut ViewContext<Self>) {
+    fn open_agent_launcher(
+        &mut self,
+        mode: crate::agents::launch_modal::LaunchMode,
+        ctx: &mut ViewContext<Self>,
+    ) {
         let cwd = self
             .active_session_view(ctx)
             .and_then(|view| view.as_ref(ctx).pwd())
             .map(PathBuf::from);
         self.agent_launch_modal.view.update(ctx, |modal, ctx| {
-            modal.body().update(ctx, |body, ctx| body.on_open(cwd, ctx));
+            modal
+                .body()
+                .update(ctx, |body, ctx| body.on_open(cwd, mode, ctx));
         });
         self.agent_launch_modal.open();
         self.current_workspace_state.is_agent_launch_modal_open = true;
         ctx.notify();
+    }
+
+    fn open_agents_config(&mut self, ctx: &mut ViewContext<Self>) {
+        let Some(dir) = crate::agents::launch::LaunchAgent::config_dir() else {
+            return;
+        };
+        let path = dir.join(hive_orchestrator::config::CONFIG_FILE);
+        if !path.exists() {
+            let _ = std::fs::create_dir_all(&dir);
+            let _ = std::fs::write(&path, hive_orchestrator::config::SAMPLE_HEADER);
+        }
+        self.handle_action(
+            &WorkspaceAction::OpenFileInNewTab {
+                full_path: path,
+                line_and_column: None,
+            },
+            ctx,
+        );
     }
 
     fn open_agent_review(&mut self, ctx: &mut ViewContext<Self>) {
@@ -5020,6 +5102,14 @@ impl Workspace {
             AgentLaunchModalEvent::Launch(request) => {
                 self.close_agent_launch_modal(ctx);
                 self.launch_agents(request.clone(), ctx);
+            }
+            AgentLaunchModalEvent::StartTeam(request) => {
+                self.close_agent_launch_modal(ctx);
+                let window = ctx.window_id();
+                let request = request.clone();
+                crate::agents::orchestrator::Orchestrator::handle(ctx).update(ctx, |model, ctx| {
+                    model.start(request, Some(window), ctx);
+                });
             }
             AgentLaunchModalEvent::PickNewRepo => {
                 ctx.dispatch_typed_action_deferred(WorkspaceAction::OpenAgentLauncherRepoPicker);
@@ -5070,23 +5160,9 @@ impl Workspace {
         if slots.is_empty() {
             return;
         }
-        // Each agent gets its own ports, so parallel dev servers don't clash.
         let port_bases = launch::pick_port_blocks(slots.len(), launch::port_is_free);
         for (index, slot) in slots.iter_mut().enumerate() {
-            let env = launch::agent_env(slot, port_bases.get(index).copied());
-            // On macOS and Linux the agent runs in a background session, so
-            // quitting or updating Hive doesn't stop it (#9), unless that is
-            // turned off on the Agents settings page.
-            #[cfg(unix)]
-            if *crate::settings::HiveAgentSettings::as_ref(ctx).keep_agents_running_after_quit {
-                slot.command = crate::agent_session::session_command(
-                    &crate::agent_session::new_id(),
-                    slot.agent.slug(),
-                    &slot.title,
-                    &slot.command,
-                );
-            }
-            slot.command = launch::command_with_env(&slot.command, &env);
+            Self::prepare_agent_command(slot, port_bases.get(index).copied(), ctx);
         }
         if !request.use_worktrees {
             self.open_agent_tabs(slots, ctx);
@@ -5163,6 +5239,77 @@ impl Workspace {
                 me.open_agent_tabs(ready, ctx);
             },
         );
+    }
+
+    fn prepare_agent_command(
+        slot: &mut crate::agents::launch::LaunchSlot,
+        port_base: Option<u16>,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        use crate::agents::launch;
+        let env = launch::agent_env(slot, port_base);
+        #[cfg(unix)]
+        if *crate::settings::HiveAgentSettings::as_ref(ctx).keep_agents_running_after_quit {
+            slot.command = crate::agent_session::session_command(
+                &crate::agent_session::new_id(),
+                &slot.agent.slug().to_owned(),
+                &slot.title,
+                &slot.command,
+            );
+        }
+        #[cfg(not(unix))]
+        let _ = ctx;
+        slot.command = launch::command_with_env(&slot.command, &env);
+    }
+
+    pub(crate) fn open_command_tab(
+        &mut self,
+        cwd: PathBuf,
+        title: String,
+        command: String,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        use crate::launch_configs::launch_config::{CommandTemplate, PaneMode, PaneTemplateType};
+        let layout = PaneTemplateType::PaneTemplate {
+            cwd,
+            commands: vec![CommandTemplate { exec: command }],
+            is_focused: Some(true),
+            pane_mode: PaneMode::Terminal,
+            shell: None,
+        };
+        self.add_tab_with_pane_layout(
+            PanesLayout::Template(layout),
+            Arc::new(HashMap::new()),
+            Some(title),
+            ctx,
+        );
+    }
+
+    pub(crate) fn open_agent_seat(
+        &mut self,
+        mut slot: crate::agents::launch::LaunchSlot,
+        port_base: Option<u16>,
+        in_background: bool,
+        ctx: &mut ViewContext<Self>,
+    ) -> Option<EntityId> {
+        Self::prepare_agent_command(&mut slot, port_base, ctx);
+        let previous = (!self.tabs.is_empty()).then(|| self.active_tab_pane_group().id());
+        self.open_agent_tabs(vec![slot], ctx);
+        let terminal = self
+            .active_tab_pane_group()
+            .as_ref(ctx)
+            .active_session_view(ctx)
+            .map(|view| view.id());
+        if in_background
+            && let Some(previous) = previous
+            && let Some(index) = self
+                .tabs
+                .iter()
+                .position(|tab| tab.pane_group.id() == previous)
+        {
+            self.activate_tab(index, ctx);
+        }
+        terminal
     }
 
     fn open_agent_tabs(
@@ -25322,7 +25469,14 @@ impl TypedActionView for Workspace {
             FocusNextAgentNeedingAttention => {
                 self.focus_next_agent_needing_attention(ctx);
             }
-            OpenAgentLauncher => self.open_agent_launcher(ctx),
+            OpenAgentLauncher => {
+                self.open_agent_launcher(crate::agents::launch_modal::LaunchMode::SideBySide, ctx)
+            }
+            OpenTeamLauncher => {
+                self.open_agent_launcher(crate::agents::launch_modal::LaunchMode::Team, ctx)
+            }
+            OpenAgentSwitcher => self.open_agent_switcher(ctx),
+            OpenAgentsConfig => self.open_agents_config(ctx),
             OpenAgentLauncherRepoPicker => self.open_repo_picker_for_agent_launcher(ctx),
             OpenAgentReview => self.open_agent_review(ctx),
             StartNewConversation { terminal_view_id } => {
@@ -27171,6 +27325,9 @@ impl View for Workspace {
             stack.add_child(self.new_worktree_modal.render());
         }
 
+        if self.agent_switcher.is_open() {
+            stack.add_child(self.agent_switcher.render());
+        }
         if self.agent_launch_modal.is_open() {
             stack.add_child(self.agent_launch_modal.render());
         }

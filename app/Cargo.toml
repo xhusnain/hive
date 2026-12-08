@@ -238,6 +238,7 @@ hive_graphql.workspace = true
 hive_search_core.workspace = true
 hive_server_auth.workspace = true
 hive_server_client.workspace = true
+hive_orchestrator.workspace = true
 hive_util.workspace = true
 hiveui = { workspace = true, features = ["schema_gen", "settings_value"] }
 hiveui_core.workspace = true

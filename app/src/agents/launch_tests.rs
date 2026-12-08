@@ -29,14 +29,14 @@ fn slug_from_task() {
 
 #[test]
 fn commands_quote_the_task() {
-    assert_eq!(LaunchAgent::Claude.command("fix it"), "claude 'fix it'");
-    assert_eq!(LaunchAgent::Gemini.command("go"), "gemini -i go");
+    assert_eq!(LaunchAgent::claude().command("fix it"), "claude 'fix it'");
+    assert_eq!(LaunchAgent::builtin("gemini").command("go"), "gemini -i go");
     #[cfg(not(windows))]
     assert_eq!(
-        LaunchAgent::Codex.command("don't $(rm -rf) \n now"),
+        LaunchAgent::builtin("codex").command("don't $(rm -rf) \n now"),
         r#"codex 'don'\''t $(rm -rf) now'"#
     );
-    assert_eq!(LaunchAgent::Claude.command("  "), "claude");
+    assert_eq!(LaunchAgent::claude().command("  "), "claude");
 }
 
 #[test]
@@ -44,7 +44,10 @@ fn one_worktree_per_agent_with_unique_branches() {
     let existing: HashSet<String> = ["fix-the-login-bug-claude-1".to_string()].into();
     let slots = plan(
         &request(
-            vec![(LaunchAgent::Claude, 2), (LaunchAgent::Codex, 1)],
+            vec![
+                (LaunchAgent::claude(), 2),
+                (LaunchAgent::builtin("codex"), 1),
+            ],
             true,
         ),
         &existing,
@@ -67,7 +70,10 @@ fn one_worktree_per_agent_with_unique_branches() {
 fn shared_directory_without_worktrees() {
     let slots = plan(
         &request(
-            vec![(LaunchAgent::Claude, 1), (LaunchAgent::Codex, 0)],
+            vec![
+                (LaunchAgent::claude(), 1),
+                (LaunchAgent::builtin("codex"), 0),
+            ],
             false,
         ),
         &HashSet::new(),
@@ -84,9 +90,9 @@ fn launch_is_capped() {
     let slots = plan(
         &request(
             vec![
-                (LaunchAgent::Claude, 9),
-                (LaunchAgent::Codex, 4),
-                (LaunchAgent::Gemini, 4),
+                (LaunchAgent::claude(), 9),
+                (LaunchAgent::builtin("codex"), 4),
+                (LaunchAgent::builtin("gemini"), 4),
             ],
             false,
         ),
@@ -97,7 +103,7 @@ fn launch_is_capped() {
     assert_eq!(
         slots
             .iter()
-            .filter(|s| s.agent == LaunchAgent::Claude)
+            .filter(|s| s.agent == LaunchAgent::claude())
             .count(),
         MAX_AGENTS_PER_KIND as usize
     );
@@ -155,7 +161,7 @@ fn port_blocks_skip_busy_ports() {
 #[test]
 fn agent_env_has_ports_and_place() {
     let slots = plan(
-        &request(vec![(LaunchAgent::Codex, 1)], true),
+        &request(vec![(LaunchAgent::builtin("codex"), 1)], true),
         &HashSet::new(),
         wt,
     );

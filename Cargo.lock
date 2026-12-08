@@ -6280,6 +6280,7 @@ dependencies = [
  "hive_managed_secrets",
  "hive_multi_agent_api",
  "hive_multi_agent_client",
+ "hive_orchestrator",
  "hive_ripgrep",
  "hive_search_core",
  "hive_server_auth",
@@ -6837,6 +6838,16 @@ dependencies = [
 [[package]]
 name = "hive_net"
 version = "0.1.0"
+
+[[package]]
+name = "hive_orchestrator"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 0.8.23",
+]
 
 [[package]]
 name = "hive_ripgrep"

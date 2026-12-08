@@ -8,8 +8,8 @@ use std::path::PathBuf;
 
 use ::local_control::protocol::{AgentInputParams, AgentStartParams, TargetSelector};
 use ::local_control::{ActionKind, ControlError, ErrorCode, InstanceId};
-use serde_json::json;
 use hiveui::{EntityId, ModelContext, SingletonEntity};
+use serde_json::json;
 
 use crate::agents::launch::{
     LaunchAgent, LaunchRequest, MAX_AGENTS_PER_KIND, MAX_AGENTS_PER_LAUNCH,
@@ -176,9 +176,7 @@ fn input_bytes(text: &str, enter: bool, keys: &[String]) -> Result<Vec<u8>, Cont
 }
 
 fn launch_agent(name: &str) -> Option<LaunchAgent> {
-    LaunchAgent::ALL
-        .into_iter()
-        .find(|agent| agent.slug().eq_ignore_ascii_case(name.trim()))
+    LaunchAgent::find(name)
 }
 
 fn launch_request(params: AgentStartParams) -> Result<LaunchRequest, ControlError> {
@@ -197,8 +195,13 @@ fn launch_request(params: AgentStartParams) -> Result<LaunchRequest, ControlErro
     for count in params.agents {
         let agent = launch_agent(&count.agent).ok_or_else(|| {
             invalid(format!(
-                "unknown agent '{}'; use claude, codex or gemini",
-                count.agent
+                "unknown agent '{}'; use one of: {}",
+                count.agent,
+                LaunchAgent::configured()
+                    .iter()
+                    .map(|a| a.slug().to_owned())
+                    .collect::<Vec<_>>()
+                    .join(", ")
             ))
         })?;
         if count.count > 0 {

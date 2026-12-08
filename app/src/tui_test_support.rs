@@ -405,6 +405,7 @@ pub fn register_tui_session_view_test_singletons(app: &mut hiveui::App) {
     app.add_singleton_model(|_| PersistenceWriter::new(None));
     app.add_singleton_model(QueuedQueryModel::new);
     app.add_singleton_model(|_| CLIAgentSessionsModel::new());
+    app.add_singleton_model(crate::agents::orchestrator::Orchestrator::new);
     app.add_singleton_model(OrchestrationEventService::new);
     app.add_singleton_model(LocalAgentTaskSyncModel::new);
     app.add_singleton_model(PendingCliHarnessPromptQueue::new);

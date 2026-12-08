@@ -103,6 +103,7 @@ hive_server_auth = { path = "crates/hive_server_auth" }
 hive_server_client = { path = "crates/hive_server_client" }
 hive_terminal = { path = "crates/hive_terminal" }
 hive_util = { path = "crates/hive_util" }
+hive_orchestrator = { path = "crates/hive_orchestrator" }
 hive_web_event_bus = { path = "crates/hive_web_event_bus" }
 hiveui = { path = "crates/hiveui" }
 hiveui_core = { path = "crates/hiveui_core" }

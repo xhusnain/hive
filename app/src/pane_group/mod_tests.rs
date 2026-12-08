@@ -752,6 +752,7 @@ fn initialize_app_with_streamer(
         )
     });
     app.add_singleton_model(|_| CLIAgentSessionsModel::new());
+    app.add_singleton_model(crate::agents::orchestrator::Orchestrator::new);
     app.add_singleton_model(OrchestrationEventService::new);
     app.add_singleton_model(
         crate::terminal::view::inline_banner::ByoLlmAuthBannerSessionState::new,

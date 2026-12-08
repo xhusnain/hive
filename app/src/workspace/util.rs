@@ -1,9 +1,9 @@
 use cloud_objects::ids::ServerId;
-use serde::{Deserialize, Serialize};
 use hive_core::ui::appearance::Appearance;
 use hive_core::ui::icons::Icon;
 use hiveui::elements::MouseStateHandle;
 use hiveui::{AppContext, EntityId, SingletonEntity, ViewContext, ViewHandle, WindowId};
+use serde::{Deserialize, Serialize};
 
 use super::OneTimeModalModel;
 use crate::menu::{MenuItem, MenuItemFields};
@@ -117,6 +117,7 @@ pub struct WorkspaceState {
     pub is_session_config_modal_open: bool,
     pub is_new_worktree_modal_open: bool,
     pub is_agent_launch_modal_open: bool,
+    pub is_agent_switcher_open: bool,
     pub is_agent_review_modal_open: bool,
     pub is_remove_tab_config_dialog_open: bool,
     /// Whether the transcript details panel is open (WASM only, for conversation transcript viewing).
@@ -161,6 +162,7 @@ impl WorkspaceState {
             || self.is_session_config_modal_open
             || self.is_new_worktree_modal_open
             || self.is_agent_launch_modal_open
+            || self.is_agent_switcher_open
             || self.is_agent_review_modal_open
             || self.is_remove_tab_config_dialog_open
             || {
@@ -207,6 +209,7 @@ impl WorkspaceState {
         self.is_session_config_modal_open = false;
         self.is_new_worktree_modal_open = false;
         self.is_agent_launch_modal_open = false;
+        self.is_agent_switcher_open = false;
         self.is_agent_review_modal_open = false;
         self.is_remove_tab_config_dialog_open = false;
     }

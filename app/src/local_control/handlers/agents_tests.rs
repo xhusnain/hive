@@ -58,7 +58,10 @@ fn launch_request_maps_agents_and_defaults_base() {
     .unwrap();
     assert_eq!(
         request.agents,
-        vec![(LaunchAgent::Claude, 2), (LaunchAgent::Gemini, 1)]
+        vec![
+            (LaunchAgent::claude(), 2),
+            (LaunchAgent::builtin("gemini"), 1)
+        ]
     );
     assert_eq!(request.base, "HEAD");
     assert!(request.use_worktrees);
@@ -69,7 +72,7 @@ fn launch_request_caps_and_rejects() {
     let capped = launch_request(params(&temp_repo(), vec![("claude", 9)])).unwrap();
     assert_eq!(
         capped.agents,
-        vec![(LaunchAgent::Claude, MAX_AGENTS_PER_KIND)]
+        vec![(LaunchAgent::claude(), MAX_AGENTS_PER_KIND)]
     );
     assert!(
         launch_request(params(

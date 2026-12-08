@@ -7,7 +7,6 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use instant::Instant;
 use hive_core::ui::Icon;
 use hive_core::ui::appearance::Appearance;
 use hive_core::ui::theme::Fill as ThemeFill;
@@ -28,6 +27,7 @@ use hiveui::ui_components::components::{UiComponent, UiComponentStyles};
 use hiveui::{
     AppContext, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use instant::Instant;
 
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
 use crate::terminal::CLIAgent;
@@ -143,11 +143,14 @@ pub struct AgentsPanelView {
     tick: Option<SpawnedFutureHandle>,
     new_task_button: ViewHandle<ActionButton>,
     review_button: ViewHandle<ActionButton>,
+    team_button: ViewHandle<ActionButton>,
+    board: ViewHandle<crate::agents::board::RunBoard>,
     /// Context and plan use per agent terminal, read from the agents' files.
     usage: HashMap<EntityId, crate::agents::usage::AgentUsage>,
     /// When each agent's usage was last read.
     usage_read_at: HashMap<EntityId, Instant>,
     empty_new_task_button: ViewHandle<ActionButton>,
+    empty_team_button: ViewHandle<ActionButton>,
 }
 
 /// Display order: agents that need the user first, then running ones.
@@ -228,6 +231,9 @@ impl AgentsPanelView {
             ctx.notify();
         });
 
+        let orchestrator = crate::agents::orchestrator::Orchestrator::handle(ctx);
+        ctx.subscribe_to_model(&orchestrator, |_, _, _, ctx| ctx.notify());
+
         let existing: Vec<EntityId> = CLIAgentSessionsModel::as_ref(ctx)
             .sessions()
             .map(|(id, _)| id)
@@ -254,12 +260,27 @@ impl AgentsPanelView {
                     .with_tooltip_keybinding("workspace:open_agent_launcher")
                     .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenAgentLauncher))
             }),
+            board: ctx.add_typed_action_view(crate::agents::board::RunBoard::new),
+            team_button: ctx.add_view(|_| {
+                ActionButton::new("", NakedTheme)
+                    .with_icon(Icon::Users)
+                    .with_size(ButtonSize::Small)
+                    .with_tooltip("Start an agent team")
+                    .with_tooltip_keybinding("workspace:open_team_launcher")
+                    .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenTeamLauncher))
+            }),
             review_button: ctx.add_view(|_| {
                 ActionButton::new("", NakedTheme)
                     .with_icon(Icon::GitBranch)
                     .with_size(ButtonSize::Small)
                     .with_tooltip("Review agent work")
                     .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenAgentReview))
+            }),
+            empty_team_button: ctx.add_view(|_| {
+                ActionButton::new("Start a team", NakedTheme)
+                    .with_icon(Icon::Users)
+                    .with_size(ButtonSize::Small)
+                    .on_click(|ctx| ctx.dispatch_typed_action(WorkspaceAction::OpenTeamLauncher))
             }),
             empty_new_task_button: ctx.add_view(|_| {
                 ActionButton::new("New agent task", PrimaryTheme)
@@ -566,6 +587,7 @@ impl AgentsPanelView {
                 Flex::row()
                     .with_spacing(2.)
                     .with_child(ChildView::new(&self.review_button).finish())
+                    .with_child(ChildView::new(&self.team_button).finish())
                     .with_child(ChildView::new(&self.new_task_button).finish())
                     .finish(),
             );
@@ -605,8 +627,9 @@ impl AgentsPanelView {
                 ))
                 .with_child(
                     Container::new(line(
-                        "Start a task on several agents at once, each in its own worktree, or \
-                         run claude, codex or gemini in any tab. Agents that need you come first.",
+                        "Run one task on several agents side by side, or start a team: a lead \
+                         splits the task, workers each do a part, a reviewer checks every part. \
+                         Agents that need you come first.",
                         theme.sub_text_color(theme.background()),
                         12.,
                     ))
@@ -614,9 +637,15 @@ impl AgentsPanelView {
                     .finish(),
                 )
                 .with_child(
-                    Container::new(ChildView::new(&self.empty_new_task_button).finish())
-                        .with_margin_top(12.)
-                        .finish(),
+                    Container::new(
+                        Flex::row()
+                            .with_spacing(8.)
+                            .with_child(ChildView::new(&self.empty_new_task_button).finish())
+                            .with_child(ChildView::new(&self.empty_team_button).finish())
+                            .finish(),
+                    )
+                    .with_margin_top(12.)
+                    .finish(),
                 )
                 .finish(),
         )
@@ -805,10 +834,14 @@ impl View for AgentsPanelView {
             .with_main_axis_size(MainAxisSize::Max)
             .with_child(self.render_header(app));
 
-        if sessions.is_empty() {
+        let has_runs = crate::agents::board::RunBoard::has_content(app);
+        if sessions.is_empty() && !has_runs {
             column.add_child(self.render_empty_state(app));
         } else {
             let mut rows = Flex::column().with_cross_axis_alignment(CrossAxisAlignment::Stretch);
+            if has_runs {
+                rows.add_child(ChildView::new(&self.board).finish());
+            }
             for (terminal_view_id, session) in sessions {
                 rows.add_child(self.render_row(terminal_view_id, session, app));
             }

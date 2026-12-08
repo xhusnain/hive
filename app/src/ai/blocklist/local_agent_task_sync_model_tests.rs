@@ -545,6 +545,7 @@ fn install_model_with_call_counter(
 /// that instantiate the model must register it first.
 fn register_cli_agent_sessions_model(app: &mut App) {
     app.add_singleton_model(|_| CLIAgentSessionsModel::new());
+    app.add_singleton_model(crate::agents::orchestrator::Orchestrator::new);
 }
 
 /// A pane-scoped CLI session can end during setup without ending the driver run,

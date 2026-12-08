@@ -6,8 +6,6 @@ use ai::document::{AIDocumentId, AIDocumentVersion};
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
-use session_sharing_protocol::common::SessionId;
-use ui_components::lightbox;
 use hive_core::ui::theme::AnsiColorIdentifier;
 use hive_util::path::LineAndColumnArg;
 use hiveui::accessibility::AccessibilityVerbosity;
@@ -16,6 +14,8 @@ use hiveui::geometry::vector::Vector2F;
 use hiveui::platform::Cursor;
 use hiveui::platform::keyboard::KeyCode;
 use hiveui::{EntityId, WeakViewHandle, WindowId};
+use session_sharing_protocol::common::SessionId;
+use ui_components::lightbox;
 
 use super::global_actions::{ForkFromExchange, ForkedConversationDestination};
 use super::tab_settings::{
@@ -546,6 +546,9 @@ pub enum WorkspaceAction {
     FocusNextAgentNeedingAttention,
     /// Open the "New agent task" launcher.
     OpenAgentLauncher,
+    OpenTeamLauncher,
+    OpenAgentSwitcher,
+    OpenAgentsConfig,
     /// Open a folder picker to add a repo to the agent launcher.
     OpenAgentLauncherRepoPicker,
     /// Open the "Review agent work" window.
@@ -1148,6 +1151,9 @@ impl WorkspaceAction {
             | JumpToLatestToast
             | FocusNextAgentNeedingAttention
             | OpenAgentLauncher
+            | OpenTeamLauncher
+            | OpenAgentSwitcher
+            | OpenAgentsConfig
             | OpenAgentLauncherRepoPicker
             | OpenAgentReview
             | NavigatePrevPaneOrPanel

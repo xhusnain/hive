@@ -4,7 +4,6 @@
 //! surviving a quit), sharing a session with a teammate, and letting scripts
 //! drive agents through the `hive agents` command.
 
-use settings::{Setting as _, ToggleableSetting as _};
 use hive_core::ui::appearance::Appearance;
 use hive_errors::report_if_error;
 use hiveui::elements::{Element, MouseStateHandle};
@@ -12,6 +11,7 @@ use hiveui::ui_components::button::ButtonVariant;
 use hiveui::ui_components::components::UiComponent;
 use hiveui::ui_components::switch::SwitchStateHandle;
 use hiveui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use settings::{Setting as _, ToggleableSetting as _};
 
 use super::settings_page::{
     Category, LocalOnlyIconState, MatchData, PageTitle, PageType, SettingsPageMeta,
@@ -59,6 +59,14 @@ impl AgentsPageView {
                 vec![
                     Box::new(NewTaskWidget::default()) as Box<dyn SettingsWidget<View = Self>>,
                     Box::new(WorktreeWidget::default()),
+                ],
+            ),
+            Category::new(
+                "Teams",
+                vec![
+                    Box::new(TeamWidget::default()) as Box<dyn SettingsWidget<View = Self>>,
+                    Box::new(TeamFileWidget::default()),
+                    Box::new(SwitcherWidget),
                 ],
             ),
             Category::new(
@@ -262,6 +270,102 @@ impl SettingsWidget for NewTaskWidget {
             "Run Claude Code, Codex or Gemini CLI side by side on one task, each in its own tab. \
              Shortcut: ⌘⌥N (Ctrl+Alt+N on Linux).",
             button,
+        )
+    }
+}
+
+#[derive(Default)]
+struct TeamWidget {
+    button: MouseStateHandle,
+}
+
+impl SettingsWidget for TeamWidget {
+    type View = AgentsPageView;
+
+    fn search_terms(&self) -> &str {
+        "team orchestrate orchestrator lead worker reviewer split merge task board"
+    }
+
+    fn render(
+        &self,
+        _: &AgentsPageView,
+        appearance: &Appearance,
+        _: &AppContext,
+    ) -> Box<dyn Element> {
+        let button = appearance
+            .ui_builder()
+            .button(ButtonVariant::Accent, self.button.clone())
+            .with_text_label("Start a team".to_owned())
+            .build()
+            .on_click(|ctx, _, _| ctx.dispatch_typed_action(WorkspaceAction::OpenTeamLauncher))
+            .finish();
+        row(
+            appearance,
+            "Run a task as a team",
+            "A lead splits the task into parts, each worker does one part in its own worktree, \
+             and a reviewer checks every part before it is merged on one team branch. Follow it \
+             on the task board in the Agents panel. Shortcut: ⌘⌥K (Ctrl+Alt+K on Linux).",
+            button,
+        )
+    }
+}
+
+#[derive(Default)]
+struct TeamFileWidget {
+    button: MouseStateHandle,
+}
+
+impl SettingsWidget for TeamFileWidget {
+    type View = AgentsPageView;
+
+    fn search_terms(&self) -> &str {
+        "agents.toml custom agent command args aider team preset roles"
+    }
+
+    fn render(
+        &self,
+        _: &AgentsPageView,
+        appearance: &Appearance,
+        _: &AppContext,
+    ) -> Box<dyn Element> {
+        let button = appearance
+            .ui_builder()
+            .button(ButtonVariant::Secondary, self.button.clone())
+            .with_text_label("Edit agents.toml".to_owned())
+            .build()
+            .on_click(|ctx, _, _| ctx.dispatch_typed_action(WorkspaceAction::OpenAgentsConfig))
+            .finish();
+        row(
+            appearance,
+            "Your agents and teams",
+            "Add any CLI agent (its command, arguments and which roles it may take) and save team \
+             presets in ~/.hive/agents.toml. Claude Code, Codex and Gemini CLI are built in.",
+            button,
+        )
+    }
+}
+
+struct SwitcherWidget;
+
+impl SettingsWidget for SwitcherWidget {
+    type View = AgentsPageView;
+
+    fn search_terms(&self) -> &str {
+        "switch agent jump keyboard switcher find"
+    }
+
+    fn render(
+        &self,
+        _: &AgentsPageView,
+        appearance: &Appearance,
+        _: &AppContext,
+    ) -> Box<dyn Element> {
+        row(
+            appearance,
+            "Switch between agents",
+            "Press ⌘⌥A (Ctrl+Alt+A on Linux), type part of an agent's name, task or status, and \
+             press Enter to jump to it.",
+            empty(),
         )
     }
 }

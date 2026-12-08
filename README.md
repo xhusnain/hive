@@ -57,8 +57,53 @@ Most terminals get heavier with every release: sign-in walls, cloud sync, built-
 - **Bring your own AI agents:** run Claude Code, Codex, Gemini CLI or any CLI agent in panes, side by side.
 - **Live agent status:** Hive shows what each agent is doing (working, waiting for your permission, asking a question, done) and the tool it is running. Claude Code, Codex, Copilot CLI and OpenCode need nothing installed; Gemini CLI needs one click on Install; Aider reports when it is waiting for you.
 - **Multi-agent orchestrator:** an Agents panel, a task launcher with a git worktree per agent, review and merge, agents that keep running after Hive quits, and session sharing over Tailscale. Everything is set up in Settings > Agents.
+- **Agent teams:** a lead splits your task, workers each do one part in their own worktree, a reviewer checks every part, and the approved parts are merged on one team branch for you to review. See [Agent teams](#agent-teams).
+- **Agent switcher:** press ⌘⌥A (Ctrl+Alt+A), type part of a name or task, press Enter.
 - **Updates you can see:** Settings > Updates lists the new changes on GitHub and rebuilds Hive in a tab when you click Update now.
 - **macOS and Linux.**
+
+## Agent teams
+
+Press ⌘⌥K (Ctrl+Alt+K on Linux), or click the people icon in the Agents panel, then:
+
+1. Type the task and pick the repository and the branch to start from.
+2. Pick a team preset, or choose the lead, how many workers of each agent, and a reviewer.
+3. Click **Start team**.
+
+What happens next:
+
+- The **lead** reads the repo in its own worktree and writes a plan with up to one part per worker.
+- Each **worker** does one part on its own branch and worktree, commits, and writes a short summary.
+- The **reviewer** checks each part and approves it or asks for changes. Changes go back to the worker, up to the team's review rounds.
+- Hive merges the approved parts on the team branch `hive/<run>/team`. If two parts conflict, the lead resolves it.
+- When the run is done, open **Review and merge** to merge the team branch into your branch or open a pull request. Your own checkout is never touched before that.
+
+The **task board** at the top of the Agents panel shows every part with its owner, state, diff size and token use. From there you can jump to any agent, pause or stop the run, approve a part or ask for changes yourself, retry a failed part, open a part's diff, read the run's log, run a past task again, and clean up worktrees.
+
+Agents hand work to each other through files you can read: `.hive/plan.json` in the team worktree, and `.hive/task.md`, `result.md`, `review.md` and `feedback.md` in each worker's worktree. Hive keeps each run's record and old reviews in `.hive/runs/<run>/` in your repo and adds `.hive/` to `.git/info/exclude`, so none of it is committed.
+
+### Your own agents and teams
+
+Click **Edit teams** on the task board, or **Edit agents.toml** in Settings > Agents, to open `~/.hive/agents.toml`:
+
+```toml
+[[agent]]
+id = "aider"
+name = "Aider"
+command = "aider"
+args = ["--yes-always"]
+prompt_flag = "--message"     # put the prompt after this flag (leave out to pass it last)
+roles = ["worker"]            # lead, worker, reviewer; leave out for any
+
+[[team]]
+name = "Fast pair"
+lead = "claude"
+workers = ["codex", "codex"]
+reviewer = "claude"
+review_rounds = 3
+```
+
+Claude Code (`claude`), Codex (`codex`) and Gemini CLI (`gemini`) are built in; an `[[agent]]` with the same id replaces one. You can also save the team you picked in the launcher with **Save team**. Custom agents show up in the side-by-side launcher and in `hive agents start` too.
 
 ## Build from source
 

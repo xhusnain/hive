@@ -14,54 +14,78 @@ pub const MAX_AGENTS_PER_KIND: u8 = 4;
 /// Longest task slug used in a branch name.
 const MAX_SLUG_CHARS: usize = 32;
 
-/// A coding agent CLI the launcher knows how to start with a prompt.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum LaunchAgent {
-    Claude,
-    Codex,
-    Gemini,
-}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LaunchAgent(pub hive_orchestrator::AgentDef);
 
 impl LaunchAgent {
-    pub const ALL: [LaunchAgent; 3] =
-        [LaunchAgent::Claude, LaunchAgent::Codex, LaunchAgent::Gemini];
+    pub fn builtin(id: &str) -> LaunchAgent {
+        hive_orchestrator::config::builtin_agents()
+            .into_iter()
+            .find(|agent| agent.id == id)
+            .map(LaunchAgent)
+            .expect("built-in agent")
+    }
 
-    pub fn display_name(self) -> &'static str {
-        match self {
-            LaunchAgent::Claude => "Claude Code",
-            LaunchAgent::Codex => "Codex",
-            LaunchAgent::Gemini => "Gemini CLI",
+    pub fn claude() -> LaunchAgent {
+        LaunchAgent::builtin("claude")
+    }
+
+    pub fn config_dir() -> Option<PathBuf> {
+        hive_core::paths::hive_home_config_dir()
+    }
+
+    pub fn config() -> (hive_orchestrator::Config, Vec<String>) {
+        match LaunchAgent::config_dir() {
+            Some(dir) => hive_orchestrator::Config::load(&dir),
+            None => (hive_orchestrator::Config::default(), Vec::new()),
         }
     }
 
-    /// Short lowercase name used in branch names and tab titles.
-    pub fn slug(self) -> &'static str {
-        match self {
-            LaunchAgent::Claude => "claude",
-            LaunchAgent::Codex => "codex",
-            LaunchAgent::Gemini => "gemini",
-        }
+    pub fn configured() -> Vec<LaunchAgent> {
+        LaunchAgent::config()
+            .0
+            .agents
+            .into_iter()
+            .map(LaunchAgent)
+            .collect()
     }
 
-    /// The executable and the arguments that come before the prompt.
-    /// Each CLI starts an interactive session with the prompt as its first turn.
-    fn argv_prefix(self) -> &'static [&'static str] {
-        match self {
-            LaunchAgent::Claude => &["claude"],
-            LaunchAgent::Codex => &["codex"],
-            LaunchAgent::Gemini => &["gemini", "-i"],
-        }
+    pub fn find(id: &str) -> Option<LaunchAgent> {
+        LaunchAgent::configured()
+            .into_iter()
+            .find(|agent| agent.slug().eq_ignore_ascii_case(id.trim()))
     }
 
-    /// The shell command that starts this agent on `task`.
-    pub fn command(self, task: &str) -> String {
-        let task = single_line(task);
-        let mut parts: Vec<String> = self.argv_prefix().iter().map(|s| s.to_string()).collect();
-        if !task.is_empty() {
-            parts.push(quote_for_shell(&task));
-        }
-        parts.join(" ")
+    pub fn display_name(&self) -> &str {
+        &self.0.name
     }
+
+    pub fn slug(&self) -> &str {
+        &self.0.id
+    }
+
+    pub fn command(&self, task: &str) -> String {
+        self.0
+            .argv(task)
+            .iter()
+            .enumerate()
+            .map(|(index, arg)| {
+                if index == 0 && is_plain_word(arg) {
+                    arg.clone()
+                } else {
+                    quote_for_shell(arg)
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+}
+
+fn is_plain_word(arg: &str) -> bool {
+    !arg.is_empty()
+        && arg
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/'))
 }
 
 /// What the user asked for in the launcher.
@@ -101,7 +125,8 @@ pub fn plan(
     let mut taken: HashSet<String> = existing_branches.clone();
     let mut slots = Vec::new();
 
-    for &(agent, count) in &request.agents {
+    for (agent, count) in &request.agents {
+        let count = *count;
         let count = count.min(MAX_AGENTS_PER_KIND);
         for i in 1..=count {
             if slots.len() >= MAX_AGENTS_PER_LAUNCH {
@@ -126,7 +151,7 @@ pub fn plan(
                 None => agent.slug().to_string(),
             };
             slots.push(LaunchSlot {
-                agent,
+                agent: agent.clone(),
                 branch,
                 cwd,
                 title,
@@ -177,21 +202,16 @@ fn unique_name(stem: &str, taken: &HashSet<String>, also_taken: impl Fn(&str) ->
         .expect("an unused name always exists")
 }
 
-/// Collapses newlines and runs of whitespace so the command stays one line.
-fn single_line(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
 /// Quotes one argument for the user's shell.
 #[cfg(not(windows))]
-fn quote_for_shell(arg: &str) -> String {
+pub fn quote_for_shell(arg: &str) -> String {
     // POSIX single quotes; also valid in fish.
     shell_words::quote(arg).into_owned()
 }
 
 /// Quotes one argument for PowerShell, the default shell on Windows.
 #[cfg(windows)]
-fn quote_for_shell(arg: &str) -> String {
+pub fn quote_for_shell(arg: &str) -> String {
     format!("'{}'", arg.replace('\'', "''"))
 }
 

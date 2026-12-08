@@ -87,7 +87,7 @@ Order, from fewest links to most:
 
 After each step: `cargo check`, `cargo test -p hive`, open the app and run a shell.
 
-### Phase 4: Orchestrator mode
+### Phase 4: Orchestrator mode (done 2026-12-08)
 A new crate, `crates/hive_orchestrator`, plus a UI built on Hive's panes.
 
 - **Agents:** any CLI agent, set up in `~/.hive/agents.toml`
@@ -129,6 +129,6 @@ which works across different Wi-Fi networks and regions.
 - [ ] Remove background timers and pollers left over from cloud features.
 - [ ] Release build profile tuned for size and speed (LTO, strip).
 
-### Phase 6: More features (to decide later)
-Ideas: saved team presets (for example one Sonnet worker plus an Opus reviewer), how much
-each agent's run cost, run history and replay, and a keyboard-first agent switcher.
+### Phase 6: More features (done 2026-12-08)
+Saved team presets (`[[team]]` in agents.toml or Save team in the launcher), token use per
+agent and per run on the task board, run history with Run again, and the agent switcher (⌘⌥A).

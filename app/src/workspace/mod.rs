@@ -1472,6 +1472,31 @@ pub fn init(app: &mut AppContext) {
     .with_linux_or_windows_key_binding("ctrl-alt-n")]);
 
     app.register_editable_bindings([EditableBinding::new(
+        "workspace:open_team_launcher",
+        "Hive: Orchestrate (start an agent team)",
+        WorkspaceAction::OpenTeamLauncher,
+    )
+    .with_context_predicate(id!("Workspace"))
+    .with_mac_key_binding("cmd-alt-k")
+    .with_linux_or_windows_key_binding("ctrl-alt-k")]);
+
+    app.register_editable_bindings([EditableBinding::new(
+        "workspace:open_agent_switcher",
+        "Switch to an agent",
+        WorkspaceAction::OpenAgentSwitcher,
+    )
+    .with_context_predicate(id!("Workspace"))
+    .with_mac_key_binding("cmd-alt-a")
+    .with_linux_or_windows_key_binding("ctrl-alt-a")]);
+
+    app.register_editable_bindings([EditableBinding::new(
+        "workspace:open_agents_config",
+        "Edit agents and teams (agents.toml)",
+        WorkspaceAction::OpenAgentsConfig,
+    )
+    .with_context_predicate(id!("Workspace"))]);
+
+    app.register_editable_bindings([EditableBinding::new(
         "workspace:open_agent_review",
         "Review agent work",
         WorkspaceAction::OpenAgentReview,
