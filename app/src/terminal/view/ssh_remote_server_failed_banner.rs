@@ -18,7 +18,7 @@ use crate::Appearance;
 const BANNER_TITLE: &str = "Couldn't connect to the Hive SSH extension";
 
 const BANNER_BODY: &str = "While advanced features like file browsing and code review are currently \
-    disabled, the rest of your Warpified experience is fully available.";
+    disabled, the rest of Hive's shell integration is fully available.";
 
 #[derive(Clone, Debug)]
 pub enum SshRemoteServerFailedBannerAction {

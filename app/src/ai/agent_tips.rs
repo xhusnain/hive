@@ -294,7 +294,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "Warpify a remote SSH session to enable the Hive Agent inside that environment.".to_string(),
+            description: "Enable Hive shell integration in a remote SSH session to use the Hive Agent inside that environment.".to_string(),
             link: Some("https://github.com/xhusnain/hive#readme".to_string()),
             binding_name: None,
             action: None,

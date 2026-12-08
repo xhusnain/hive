@@ -20,9 +20,9 @@ use warpui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View
 use crate::Appearance;
 use crate::terminal::warpify::render::SSH_DOCS_URL;
 
-const BANNER_TITLE: &str = "Tmux SSH warpification has been deprecated";
+const BANNER_TITLE: &str = "Tmux-based SSH shell integration has been deprecated";
 
-const BANNER_BODY: &str = "Warp now connects to remote sessions using the SSH extension, which is \
+const BANNER_BODY: &str = "Hive now connects to remote sessions using the SSH extension, which is \
     more robust than the tmux-based flow. The tmux option has been removed.";
 
 const LEARN_MORE_LABEL: &str = "Learn more";

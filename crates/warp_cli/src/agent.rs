@@ -275,7 +275,7 @@ const HARNESS_VALUE_VARIANTS: [Harness; 6] = [
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Harness {
-    /// Use Warp's built-in MAA infrastructure (default).
+    /// Use Hive's built-in MAA infrastructure (default).
     #[default]
     Oz,
     /// Delegate to the `claude` CLI.
@@ -435,7 +435,7 @@ pub enum AgentProfileCommand {
 /// Agent-related subcommands.
 #[derive(Debug, Clone, Subcommand)]
 pub enum AgentCommand {
-    /// Run a new Warp Agent.
+    /// Run a new Hive Agent.
     Run(RunAgentArgs),
     /// Dispatch a cloud agent.
     RunCloud(RunCloudArgs),
@@ -532,7 +532,7 @@ pub struct RunAgentArgs {
     /// Working directory for the agent
     #[arg(short = 'C', long = "cwd")]
     pub cwd: Option<PathBuf>,
-    /// Display agent progress in the Warp interface.
+    /// Display agent progress in the Hive interface.
     #[arg(long = "gui", hide = true)]
     pub gui: bool,
     #[command(flatten)]
@@ -653,7 +653,7 @@ pub struct RunAgentArgs {
 
     /// Execution harness for the agent run.
     ///
-    /// "oz" (default) uses Warp Agent.
+    /// "oz" (default) uses Hive Agent.
     /// "claude" delegates to the `claude` CLI.
     #[arg(long = "harness", value_name = "HARNESS", default_value_t = Harness::Oz, hide = true)]
     pub harness: Harness,
@@ -809,7 +809,7 @@ pub struct RunCloudArgs {
     #[arg(long = "runner", value_name = "ID")]
     pub runner: Option<String>,
 
-    /// Open the agent's session in Warp once it's available.
+    /// Open the agent's session in Hive once it's available.
     #[arg(long = "open")]
     pub open: bool,
 
@@ -828,7 +828,7 @@ pub struct RunCloudArgs {
     #[arg(long = "agent", value_name = "UID")]
     pub agent_uid: Option<String>,
 
-    /// Where this job should be hosted. Setting "warp" runs it on Warp's infrastructure. Any other
+    /// Where this job should be hosted. Setting "warp" runs it on Hive's infrastructure. Any other
     /// value is treated is a self-hosted job and the value will be matched with the self-hosted
     /// worker's name.
     #[arg(long = "host", value_name = "WORKER_ID")]
@@ -855,7 +855,7 @@ pub struct RunCloudArgs {
 
     /// Execution harness for the agent run.
     ///
-    /// "oz" (the default) runs on Warp's built-in agent infrastructure. Other
+    /// "oz" (the default) runs on Hive's built-in agent infrastructure. Other
     /// values delegate the run to an external agent CLI; see the possible
     /// values below.
     #[arg(long = "harness", value_name = "HARNESS", default_value_t = Harness::Oz)]

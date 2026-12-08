@@ -32,7 +32,7 @@ maybe_define_setting!(SubshellCommandsDenylist, group: WarpifySettings, {
     surface: settings::SettingSurfaces::GUI,
     private: false,
     toml_path: "warpify.subshells.subshell_commands_denylist",
-    description: "Commands that should not trigger the subshell warpification prompt.",
+    description: "Commands that should not trigger the subshell shell integration prompt.",
 });
 
 maybe_define_setting!(SshHostsDenylist, group: WarpifySettings, {
@@ -43,7 +43,7 @@ maybe_define_setting!(SshHostsDenylist, group: WarpifySettings, {
     surface: settings::SettingSurfaces::GUI,
     private: false,
     toml_path: "warpify.ssh.ssh_hosts_denylist",
-    description: "SSH hosts that should not trigger the warpification prompt.",
+    description: "SSH hosts that should not trigger the shell integration prompt.",
 });
 
 maybe_define_setting!(EnableSshWarpification, group: WarpifySettings, {
@@ -104,7 +104,7 @@ maybe_define_setting!(UseSshTmuxWrapper, group: WarpifySettings, {
     surface: settings::SettingSurfaces::GUI,
     private: false,
     toml_path: "warpify.ssh.use_ssh_tmux_wrapper",
-    description: "Deprecated: whether to use a tmux-based wrapper for SSH warpification.",
+    description: "Deprecated: whether to use a tmux-based wrapper for SSH shell integration.",
 });
 
 // When set, the user previously opted into the now-deprecated tmux SSH wrapper and should
@@ -147,7 +147,7 @@ pub enum SshExtensionInstallMode {
     AlwaysAsk,
     /// Automatically install and connect without prompting.
     AlwaysInstall,
-    /// Never install; fall back to wrapper-only SSH warpification.
+    /// Never install; fall back to wrapper-only SSH shell integration.
     NeverInstall,
 }
 

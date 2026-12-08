@@ -1,4 +1,4 @@
-//! Implementations for user-facing `warpctrl` command groups.
+//! Implementations for user-facing `hivectl` command groups.
 use local_control::discovery::InstanceRecord;
 use local_control::protocol::{
     Action, ActionKind, ActionNameParams, AgentCount, AgentInputParams, AgentStartParams,
@@ -350,7 +350,7 @@ pub(super) fn run_instance_command(
     }
 }
 
-/// JSON payload for `warpctrl instance list`.
+/// JSON payload for `hivectl instance list`.
 #[derive(Serialize)]
 pub(super) struct InstanceListOutput {
     instances: Vec<InstanceSummary>,

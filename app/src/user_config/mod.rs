@@ -24,15 +24,13 @@ use crate::themes::theme::{ThemeKind, WarpThemeConfig};
 
 lazy_static! {
     pub static ref LAUNCH_CONFIG_COMMENT: String = format!(
-        "# Warp Launch Configuration
+        "# Hive Launch Configuration
 #
 #
 # Use this to start a certain configuration of windows, tabs, and panes.
 # Open the launch configuration palette to access and open any launch configuration.
 #
 # This file defines your launch configuration.
-# More on how to do so here:
-# https://docs.warp.dev/terminal/sessions/launch-configurations
 #
 # All launch configurations are stored under {}.
 # Edit them anytime!
@@ -43,7 +41,7 @@ lazy_static! {
 # windows:
 #  - tabs:
 #      - layout:
-#          cwd: /Users/warp-user/project
+#          cwd: /Users/hive-user/project
 #          commands:
 #            - exec: code .
 ",

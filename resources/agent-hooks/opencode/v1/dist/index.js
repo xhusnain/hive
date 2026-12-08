@@ -43,7 +43,7 @@ export const WarpPlugin = async ({ client, directory }) => {
             body: {
                 service: "opencode-warp",
                 level: "warn",
-                message: "⚠️ Detected unsupported Warp version. Please update Warp to use this plugin.",
+                message: "⚠️ Detected unsupported Hive version. Please update Hive to use this plugin.",
             },
         })
             .catch((err) => {

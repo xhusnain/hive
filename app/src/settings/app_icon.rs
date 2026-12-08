@@ -2,12 +2,11 @@ use ::settings::macros::define_settings_group;
 use ::settings::{SupportedPlatforms, SyncToCloud};
 use enum_iterator::Sequence;
 use serde::{Deserialize, Serialize};
-use warp_core::channel::{Channel, ChannelState};
 
 /// The app icon to use (mac-only).
 ///
-/// IMPORTANT NOTE: If you add a new icon, you will need to update the logic in WarpDockTilePlugin.m
-/// to read the new icon and also add the icon to app/DockTilePlugin/Resources.
+/// Hive ships a single app icon, so only [`AppIcon::Default`] has an effect. The other variants
+/// are kept so that existing settings files still parse; they are treated as the default.
 #[derive(
     Default,
     Debug,
@@ -21,7 +20,7 @@ use warp_core::channel::{Channel, ChannelState};
     settings_value::SettingsValue,
 )]
 #[schemars(
-    description = "The app icon displayed in the dock.",
+    description = "Unused: Hive has a single app icon.",
     rename_all = "snake_case"
 )]
 pub enum AppIcon {
@@ -92,35 +91,6 @@ impl std::fmt::Display for AppIcon {
     }
 }
 
-impl AppIconSettings {
-    pub fn get_base_icon_file_name(icon: AppIcon) -> &'static str {
-        match icon {
-            AppIcon::Aurora => "aurora",
-            AppIcon::Default => match ChannelState::channel() {
-                Channel::Dev => "dev",
-                Channel::Preview => "preview",
-                Channel::Local => "local",
-                _ => "warp_2",
-            },
-            AppIcon::Classic1 => "classic_1",
-            AppIcon::Classic2 => "classic_2",
-            AppIcon::Classic3 => "classic_3",
-            AppIcon::Comets => "comets",
-            AppIcon::GlassSky => "glass_sky",
-            AppIcon::Glitch => "glitch",
-            AppIcon::Cow => "cow",
-            AppIcon::Glow => "glow",
-            AppIcon::Holographic => "holographic",
-            AppIcon::Mono => "mono",
-            AppIcon::Neon => "neon",
-            AppIcon::Original => "original",
-            AppIcon::Starburst => "starburst",
-            AppIcon::Sticker => "sticker",
-            AppIcon::WarpOne => "blue",
-        }
-    }
-}
-
 define_settings_group!(AppIconSettings, settings: [
     app_icon: AppIconState {
         type: AppIcon,
@@ -131,7 +101,7 @@ define_settings_group!(AppIconSettings, settings: [
         private: false,
         storage_key: "AppIcon",
         toml_path: "appearance.icon.app_icon",
-        description: "The app icon displayed in the dock.",
+        description: "Unused: Hive has a single app icon.",
     },
     show_dock_icon: ShowDockIconState {
         type: bool,

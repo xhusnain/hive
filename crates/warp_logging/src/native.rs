@@ -461,7 +461,7 @@ fn collect_log_paths_in(log_directory: &Path, logfile_name: &str) -> Result<Vec<
 
     if files.is_empty() {
         return Err(anyhow::anyhow!(
-            "No warp logs were found for {logfile_name}"
+            "No Hive logs were found for {logfile_name}"
         ));
     }
 
@@ -523,7 +523,6 @@ fn temp_log_file_path(log_directory: impl AsRef<Path>, channel_logfile_name: &st
         .as_ref()
         .join(format!("{channel_logfile_name}.{TEMP_LOG_FILE_SUFFIX}"))
 }
-
 
 fn init_internal(
     is_from_crash_recovery_process: bool,
@@ -636,7 +635,6 @@ fn init_internal(
         }
         base_logger.format(format_for_terminal_output);
     }
-
 
     base_logger.init();
 

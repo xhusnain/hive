@@ -717,7 +717,7 @@ impl UsageDisplayUnit {
     }
 }
 
-/// One configurable item in the Warp Agent CLI statusline.
+/// One configurable item in the agent CLI statusline.
 #[derive(
     Debug,
     serde::Serialize,
@@ -799,7 +799,7 @@ impl TuiStatuslineItem {
     }
 }
 
-/// Ordered and enabled items in the Warp Agent CLI statusline.
+/// Ordered and enabled items in the agent CLI statusline.
 #[derive(
     Debug,
     serde::Serialize,

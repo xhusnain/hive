@@ -319,7 +319,7 @@ fn validate_loop_limit(
     };
     if loop_limit.is_null() {
         warnings.push(format!(
-            "{event}[{index}]: loop_limit null asks for no limit; Warp caps follow-ups at \
+            "{event}[{index}]: loop_limit null asks for no limit; Hive caps follow-ups at \
              {LOOP_LIMIT_HOST_CAP}"
         ));
         return Ok(Some(LOOP_LIMIT_HOST_CAP));
@@ -331,7 +331,7 @@ fn validate_loop_limit(
     };
     if limit > u64::from(LOOP_LIMIT_HOST_CAP) {
         warnings.push(format!(
-            "{event}[{index}]: loop_limit {limit} is above Warp's cap; {LOOP_LIMIT_HOST_CAP} \
+            "{event}[{index}]: loop_limit {limit} is above Hive's cap; {LOOP_LIMIT_HOST_CAP} \
              is used"
         ));
         return Ok(Some(LOOP_LIMIT_HOST_CAP));

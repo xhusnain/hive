@@ -1,4 +1,4 @@
-//! Shell completion generation for `warpctrl`.
+//! Shell completion generation for `hivectl`.
 use clap_complete::aot::{Shell, generate};
 use local_control::protocol::{ControlError, ErrorCode};
 
@@ -12,7 +12,11 @@ pub(super) fn generate_completions_to_stdout(shell: Option<Shell>) -> Result<(),
         )
     })?;
     let mut cmd = ControlArgs::clap_command();
-    let bin_name = crate::binary_name().unwrap_or_else(|| "warpctrl".to_owned());
+    let bin_name = crate::binary_name().unwrap_or_else(|| {
+        warp_core::channel::ChannelState::channel()
+            .warpctrl_command_name()
+            .to_owned()
+    });
     generate(shell, &mut cmd, bin_name, &mut std::io::stdout());
     Ok(())
 }

@@ -180,9 +180,9 @@ impl TerminationType {
                 format!("{pty_spawn_error:#}").into()
             }
             TerminationType::Premature { shell_detail, .. } => format!(
-                "Something went wrong while starting {shell_detail} and Warpifying it, causing the \
-                process to terminate. Warpify script output is displayed here, which may point at \
-                a cause."
+                "Something went wrong while starting {shell_detail} and enabling Hive shell \
+                integration, causing the process to terminate. The shell integration script \
+                output is displayed here, which may point at a cause."
             )
             .into(),
         };

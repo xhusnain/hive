@@ -17,8 +17,8 @@ if [[ -z "$WARP_PLIST_PATH" ]]; then
 fi
 
 if [[ -n "$GIT_RELEASE_TAG" ]]; then
-  echo "Updating plist Warp version to $GIT_RELEASE_TAG"
-  plutil -insert WarpVersion -string "$GIT_RELEASE_TAG" "$WARP_PLIST_PATH"
+  echo "Updating plist Hive version to $GIT_RELEASE_TAG"
+  plutil -insert HiveVersion -string "$GIT_RELEASE_TAG" "$WARP_PLIST_PATH"
 
   # We convert our version format to be period-separated integers only to align better with
   # Apple's guidance on values for `CFBundleVersion` / `CFBundleShortVersionString`.

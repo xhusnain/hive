@@ -954,7 +954,7 @@ if [[ "'$?'" == 0 ]]; then
     done > "'$WARP_TMP_DIR'"/.zshenv
   fi
 else
-  echo \"Failed to bootstrap warp. Continuing with a non-bootstrapped shell.\"
+  echo \"Failed to bootstrap Hive. Continuing with a non-bootstrapped shell.\"
 fi
 TMPPREFIX="'$HOME/.zshtmp-'" WARP_SSH_RCFILES="'${ZDOTDIR:-$HOME}'" ZDOTDIR="'$WARP_TMP_DIR'" exec -l zsh -g $TRACE_FLAG_IF_WARP_SHELL_DEBUG_MODE
     ;;

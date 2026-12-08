@@ -46,7 +46,7 @@ impl WarpifyBannerState {
     }
 
     pub fn title(&self) -> &str {
-        "Warpify subshell"
+        "Enable Hive shell integration in this subshell"
     }
 
     pub fn action(&self) -> TerminalAction {
