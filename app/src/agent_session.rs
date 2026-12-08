@@ -11,6 +11,10 @@
 //! the next start. A holder that loses its tab without the marker (the user
 //! closed the tab) hangs up the agent, like closing a terminal always did.
 //!
+//! A holder also takes *guests*: read-only (or typing) viewers that don't
+//! own the tab, which is how `hive share` shows a session to a teammate
+//! (see session_share.rs).
+//!
 //! Unix only. On Windows agents run in their tab as before.
 
 #[cfg(test)]
@@ -34,9 +38,21 @@ const REPLAY_BYTES: usize = 512 * 1024;
 const QUIT_MARKER_FRESH: Duration = Duration::from_secs(20);
 
 /// Frame types. A frame is `[type: u8][len: u32 BE][payload]`.
-const FRAME_DATA: u8 = 1;
-const FRAME_RESIZE: u8 = 2;
-const FRAME_EXIT: u8 = 3;
+pub(crate) const FRAME_DATA: u8 = 1;
+pub(crate) const FRAME_RESIZE: u8 = 2;
+pub(crate) const FRAME_EXIT: u8 = 3;
+/// A guest's first frame (instead of a tab's resize). Payload: one byte,
+/// 1 if the guest may type, else 0. Guests get the session size as a resize
+/// frame, then the replay and live output.
+pub(crate) const FRAME_GUEST: u8 = 4;
+
+/// The `agent` of a plain shell started by `hive share --shell`. Such a
+/// session ends with its tab, even when Hive quits.
+pub(crate) const SHELL_AGENT: &str = "shell";
+
+/// Guests connected to one holder at most.
+#[cfg(unix)]
+const MAX_GUESTS: usize = 8;
 
 /// What a holder records about its agent, so Hive can reattach it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -59,7 +75,7 @@ pub fn sessions_dir() -> Option<PathBuf> {
     warp_core::paths::warp_home_config_dir().map(|dir| dir.join("sessions"))
 }
 
-fn socket_path(dir: &std::path::Path, id: &str) -> PathBuf {
+pub(crate) fn socket_path(dir: &std::path::Path, id: &str) -> PathBuf {
     dir.join(format!("{id}.sock"))
 }
 
@@ -119,7 +135,7 @@ fn trim_replay(buffer: &mut Vec<u8>) {
     buffer.drain(..start);
 }
 
-fn encode_frame(kind: u8, payload: &[u8]) -> Vec<u8> {
+pub(crate) fn encode_frame(kind: u8, payload: &[u8]) -> Vec<u8> {
     let mut frame = Vec::with_capacity(payload.len() + 5);
     frame.push(kind);
     frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
@@ -127,18 +143,18 @@ fn encode_frame(kind: u8, payload: &[u8]) -> Vec<u8> {
     frame
 }
 
-fn resize_payload(cols: u16, rows: u16) -> [u8; 4] {
+pub(crate) fn resize_payload(cols: u16, rows: u16) -> [u8; 4] {
     let [c1, c2] = cols.to_be_bytes();
     let [r1, r2] = rows.to_be_bytes();
     [c1, c2, r1, r2]
 }
 
-fn parse_resize(payload: &[u8]) -> Option<(u16, u16)> {
+pub(crate) fn parse_resize(payload: &[u8]) -> Option<(u16, u16)> {
     let [c1, c2, r1, r2] = payload.try_into().ok()?;
     Some((u16::from_be_bytes([c1, c2]), u16::from_be_bytes([r1, r2])))
 }
 
-fn read_frame(reader: &mut impl std::io::Read) -> std::io::Result<(u8, Vec<u8>)> {
+pub(crate) fn read_frame(reader: &mut impl std::io::Read) -> std::io::Result<(u8, Vec<u8>)> {
     let mut header = [0u8; 5];
     reader.read_exact(&mut header)?;
     let len = u32::from_be_bytes([header[1], header[2], header[3], header[4]]) as usize;
@@ -152,17 +168,17 @@ fn read_frame(reader: &mut impl std::io::Read) -> std::io::Result<(u8, Vec<u8>)>
 
 /// Parsed `--agent-session` arguments.
 #[derive(Debug, PartialEq, Eq)]
-struct Args {
-    mode: Mode,
-    id: String,
-    agent: String,
-    title: String,
-    command: Vec<String>,
-    size: Option<(u16, u16)>,
+pub(crate) struct Args {
+    pub(crate) mode: Mode,
+    pub(crate) id: String,
+    pub(crate) agent: String,
+    pub(crate) title: String,
+    pub(crate) command: Vec<String>,
+    pub(crate) size: Option<(u16, u16)>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum Mode {
+pub(crate) enum Mode {
     Run,
     Hold,
 }
@@ -246,6 +262,14 @@ pub fn mark_app_quitting() {
 
 /// Sessions whose agent is still running with no tab attached.
 pub fn detached_sessions() -> Vec<SessionMeta> {
+    live_sessions()
+        .into_iter()
+        .filter(|meta| !meta.attached && meta.agent != SHELL_AGENT)
+        .collect()
+}
+
+/// Every session whose holder is running, attached or not.
+pub fn live_sessions() -> Vec<SessionMeta> {
     let Some(dir) = sessions_dir() else {
         return Vec::new();
     };
@@ -257,7 +281,7 @@ pub fn detached_sessions() -> Vec<SessionMeta> {
         .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "json"))
         .filter_map(|entry| std::fs::read(entry.path()).ok())
         .filter_map(|bytes| serde_json::from_slice::<SessionMeta>(&bytes).ok())
-        .filter(|meta| !meta.attached && holder_alive(&dir, meta))
+        .filter(|meta| holder_alive(&dir, meta))
         .collect();
     sessions.sort_by(|a, b| a.id.cmp(&b.id));
     sessions
@@ -281,7 +305,7 @@ fn holder_alive(_dir: &std::path::Path, _meta: &SessionMeta) -> bool {
 }
 
 #[cfg(unix)]
-mod imp {
+pub(crate) mod imp {
     use std::fs::File;
     use std::io::{Read, Write};
     use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
@@ -297,7 +321,7 @@ mod imp {
 
     use super::*;
 
-    pub(super) fn run(args: Args) -> Result<()> {
+    pub(crate) fn run(args: Args) -> Result<()> {
         let dir = sessions_dir().context("no home directory")?;
         std::fs::create_dir_all(&dir)?;
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))?;
@@ -307,7 +331,7 @@ mod imp {
         }
     }
 
-    fn terminal_size(fd: i32) -> Option<(u16, u16)> {
+    pub(crate) fn terminal_size(fd: i32) -> Option<(u16, u16)> {
         let mut size: libc::winsize = unsafe { std::mem::zeroed() };
         let ok = unsafe { libc::ioctl(fd, libc::TIOCGWINSZ, &mut size) } == 0;
         (ok && size.ws_col > 0 && size.ws_row > 0).then_some((size.ws_col, size.ws_row))
@@ -385,12 +409,12 @@ mod imp {
     }
 
     /// Restores the terminal mode when dropped.
-    struct RawMode {
+    pub(crate) struct RawMode {
         original: Option<nix::sys::termios::Termios>,
     }
 
     impl RawMode {
-        fn enable() -> Self {
+        pub(crate) fn enable() -> Self {
             use nix::sys::termios::{SetArg, cfmakeraw, tcgetattr, tcsetattr};
             let stdin = std::io::stdin();
             let original = tcgetattr(stdin.as_raw_fd()).ok();
@@ -491,8 +515,19 @@ mod imp {
     struct Shared {
         replay: Vec<u8>,
         client: Option<(u64, UnixStream)>,
+        /// Viewers from `hive share`, each with a write timeout so a slow
+        /// one is dropped instead of stalling the tab.
+        guests: Vec<(u64, UnixStream)>,
         next_client: u64,
         size: (u16, u16),
+    }
+
+    impl Shared {
+        /// Sends `frame` to every guest, dropping those that can't keep up.
+        fn send_to_guests(&mut self, frame: &[u8]) {
+            self.guests
+                .retain_mut(|(_, guest)| guest.write_all(frame).is_ok());
+        }
     }
 
     fn hold(dir: &Path, args: Args) -> Result<()> {
@@ -540,6 +575,7 @@ mod imp {
         let shared = Arc::new(Mutex::new(Shared {
             replay: Vec::new(),
             client: None,
+            guests: Vec::new(),
             next_client: 0,
             size,
         }));
@@ -562,6 +598,7 @@ mod imp {
                 {
                     state.client = None;
                 }
+                state.send_to_guests(&frame);
             }
         });
 
@@ -595,9 +632,11 @@ mod imp {
         let code = status.code().unwrap_or(1).clamp(0, 255) as u8;
         {
             let mut state = shared.lock().unwrap();
+            let frame = encode_frame(FRAME_EXIT, &[code]);
             if let Some((_, client)) = state.client.as_mut() {
-                let _ = client.write_all(&encode_frame(FRAME_EXIT, &[code]));
+                let _ = client.write_all(&frame);
             }
+            state.send_to_guests(&frame);
         }
         let _ = std::fs::remove_file(&socket);
         let _ = std::fs::remove_file(&meta_file);
@@ -623,12 +662,18 @@ mod imp {
         meta_file: &PathBuf,
         quit_marker: &Path,
     ) {
-        // A tab announces itself with its size. Anything else is a probe.
-        let Ok((FRAME_RESIZE, payload)) = read_frame(&mut stream) else {
-            return;
-        };
-        let Some(size) = parse_resize(&payload) else {
-            return;
+        // A tab announces itself with its size, a guest with FRAME_GUEST.
+        // Anything else is a probe.
+        let size = match read_frame(&mut stream) {
+            Ok((FRAME_RESIZE, payload)) => match parse_resize(&payload) {
+                Some(size) => size,
+                None => return,
+            },
+            Ok((FRAME_GUEST, payload)) => {
+                let may_type = payload.first() == Some(&1);
+                return serve_guest(stream, master, shared, may_type);
+            }
+            _ => return,
         };
         let Ok(writer) = stream.try_clone() else {
             return;
@@ -652,6 +697,7 @@ mod imp {
             }
             set_terminal_size(master, size);
             state.size = size;
+            state.send_to_guests(&encode_frame(FRAME_RESIZE, &resize_payload(size.0, size.1)));
             client_id
         };
         set_attached(&meta, meta_file, true);
@@ -667,7 +713,9 @@ mod imp {
                 Ok((FRAME_RESIZE, payload)) => {
                     if let Some(size) = parse_resize(&payload) {
                         set_terminal_size(master, size);
-                        shared.lock().unwrap().size = size;
+                        let mut state = shared.lock().unwrap();
+                        state.size = size;
+                        state.send_to_guests(&encode_frame(FRAME_RESIZE, &payload));
                     }
                 }
                 Ok(_) => {}
@@ -691,10 +739,57 @@ mod imp {
             return;
         }
         set_attached(&meta, meta_file, false);
-        if !quit_marker_is_fresh(quit_marker) {
+        let is_shell = meta.lock().unwrap().agent == SHELL_AGENT;
+        if is_shell || !quit_marker_is_fresh(quit_marker) {
             // The user closed the tab: hang up the agent, as a terminal would.
             unsafe { libc::kill(-child_pid, libc::SIGHUP) };
         }
+    }
+
+    /// A viewer from `hive share`: the session's size, replay and live
+    /// output, and its typing if allowed. It never resizes the agent or
+    /// counts as the tab.
+    fn serve_guest(
+        mut stream: UnixStream,
+        master: i32,
+        shared: Arc<Mutex<Shared>>,
+        may_type: bool,
+    ) {
+        let Ok(mut writer) = stream.try_clone() else {
+            return;
+        };
+        let _ = writer.set_write_timeout(Some(Duration::from_secs(2)));
+        let guest_id = {
+            let mut state = shared.lock().unwrap();
+            if state.guests.len() >= MAX_GUESTS {
+                return;
+            }
+            let guest_id = state.next_client;
+            state.next_client += 1;
+            let (cols, rows) = state.size;
+            let welcome = [
+                encode_frame(FRAME_RESIZE, &resize_payload(cols, rows)),
+                encode_frame(FRAME_DATA, &state.replay),
+            ]
+            .concat();
+            if writer.write_all(&welcome).is_err() {
+                return;
+            }
+            state.guests.push((guest_id, writer));
+            guest_id
+        };
+
+        let mut master_writer = unsafe { File::from_raw_fd(libc::dup(master)) };
+        while let Ok((kind, payload)) = read_frame(&mut stream) {
+            if kind == FRAME_DATA && may_type && master_writer.write_all(&payload).is_err() {
+                break;
+            }
+        }
+        shared
+            .lock()
+            .unwrap()
+            .guests
+            .retain(|(id, _)| *id != guest_id);
     }
 
     fn set_attached(meta: &Arc<Mutex<SessionMeta>>, meta_file: &PathBuf, attached: bool) {

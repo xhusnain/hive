@@ -33,6 +33,6 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 | 📋 | Signed and notarized macOS builds | [#11](https://github.com/xhusnain/hive/issues/11) |
 | 🔧 | Agent status on Windows (Claude Code, Copilot, Gemini in PowerShell; next release) | [#12](https://github.com/xhusnain/hive/issues/12) |
 | 📋 | Homebrew cask, RPM and Flatpak packages | [#13](https://github.com/xhusnain/hive/issues/13) |
-| 📋 | Share terminal sessions over Tailscale | [#14](https://github.com/xhusnain/hive/issues/14) |
+| 🔧 | Share terminal sessions over Tailscale (`hive share` / `hive join`, macOS and Linux; next release) | [#14](https://github.com/xhusnain/hive/issues/14) |
 
 Have an idea that isn't here? [Open an issue](https://github.com/xhusnain/hive/issues/new).

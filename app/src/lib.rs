@@ -13,6 +13,7 @@ mod billing;
 mod changelog_model;
 pub(crate) mod agent_hooks;
 pub(crate) mod agent_session;
+pub(crate) mod session_share;
 pub(crate) mod agents;
 pub(crate) mod hive_update;
 mod chip_configurator;
@@ -782,6 +783,11 @@ pub fn run() -> Result<()> {
     // `hive --agent-session run|hold ...` keeps a launched agent running in
     // the background (see agent_session.rs).
     if let Some(result) = agent_session::run_if_requested() {
+        return result;
+    }
+    // `hive share` / `hive join` share a session over Tailscale (see
+    // session_share.rs).
+    if let Some(result) = session_share::run_if_requested() {
         return result;
     }
 

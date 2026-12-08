@@ -141,6 +141,9 @@ Start a New agent task (⌘⌥N) with "Give each agent its own worktree" on. Eac
 **Do my agents stop when I quit or update Hive?**
 Not on macOS and Linux. Agents started from the task launcher (⌘⌥N) or `hive agents start` run in a small background process, so quitting or updating Hive leaves them working, and their tabs come back when Hive opens again. Closing an agent's tab still stops that agent, like closing any terminal. On Windows, agents still stop with Hive for now.
 
+**Can a teammate watch my agent work?**
+Yes, over [Tailscale](https://tailscale.com), with no cloud service in between (macOS and Linux). In a Hive terminal, run `hive share` to share your running agent session, or `hive share --shell` to start a new shell and share that. Hive prints a line like `hive join 100.101.102.103:51234/4f3a…`; a teammate on your tailnet runs it in any terminal to watch live. They can only watch unless you share with `--write`. Sharing stops when you press Ctrl+C (or exit the shared shell); they leave with Ctrl+]. Tailscale encrypts the connection and only lets in devices on your tailnet; the random token in the line keeps out everyone else on it.
+
 **Can I start and control agents from a script?**
 Yes, with the `hive agents` command. Turn it on once in Settings > Scripting, then from any Hive terminal (or anywhere, after running "Install the hive command globally" from the command palette on macOS):
 
