@@ -97,9 +97,10 @@ fn subpage_display_names_are_correct() {
     assert_eq!(SettingsSection::AgentProfiles.to_string(), "Profiles");
     assert_eq!(SettingsSection::AgentMCPServers.to_string(), "MCP servers");
     assert_eq!(SettingsSection::Knowledge.to_string(), "Knowledge");
+    // Hive shortened this label; the slug keeps "Third party CLI agents".
     assert_eq!(
         SettingsSection::ThirdPartyCLIAgents.to_string(),
-        "Third party CLI agents"
+        "CLI agents"
     );
     assert_eq!(
         SettingsSection::CodeIndexing.to_string(),
@@ -153,8 +154,13 @@ const ALL_SECTIONS: &[SettingsSection] = &[
 /// Sections whose user-facing Display label has deliberately diverged from the
 /// slug it was seeded from, because the slug is a stored contract that the
 /// rename must not follow.
-const SECTIONS_WITH_RENAMED_DISPLAY_LABELS: &[SettingsSection] =
-    &[SettingsSection::WarpCloudAgentAPIKeys];
+// Hive relabeled Account as "Profile" and Third party CLI agents as "CLI agents"
+// for display only; their slugs stay as stored.
+const SECTIONS_WITH_RENAMED_DISPLAY_LABELS: &[SettingsSection] = &[
+    SettingsSection::WarpCloudAgentAPIKeys,
+    SettingsSection::Account,
+    SettingsSection::ThirdPartyCLIAgents,
+];
 
 #[test]
 fn all_sections_list_is_exhaustive() {

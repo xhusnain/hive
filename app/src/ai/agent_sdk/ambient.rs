@@ -56,8 +56,9 @@ const STREAM_RETRY_BACKOFF_STEPS: &[u64] = &[1, 2, 5, 10];
 const HTTP_UNPROCESSABLE_ENTITY: u16 = 422;
 #[cfg(not(target_family = "wasm"))]
 const HTTP_NOT_FOUND: u16 = 404;
+// RFC 7807 problem type sent by the server; must match it exactly, so it is not rebranded.
 const OPERATION_NOT_SUPPORTED_TYPE_URI: &str =
-    "https://github.com/xhusnain/hive/issues";
+    "https://docs.warp.dev/errors/operation_not_supported";
 
 /// Singleton model that runs async work for ambient agent CLI commands.
 struct AmbientAgentRunner;

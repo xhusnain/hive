@@ -22,7 +22,7 @@ fn bridge_command_names_the_executable_and_the_launch_file_escaped_for_the_shell
     );
     assert_eq!(
         command,
-        "/Applications/Warp\\ Preview.app/Contents/MacOS/preview acp-bridge --launch-file \
+        "/Applications/Hive\\ Preview.app/Contents/MacOS/preview acp-bridge --launch-file \
          /tmp/oz-acp\\ x/launch.json"
     );
 

@@ -153,7 +153,7 @@ fn git_identity_bootstrap_subprocess() {
 
         assert_eq!(
             super::driver::git_credentials::global_git_identity(),
-            Some(("Warp".into(), "agent@warp.dev".into()))
+            Some(("Hive".into(), "agent@warp.dev".into()))
         );
     });
     credentials.assert();

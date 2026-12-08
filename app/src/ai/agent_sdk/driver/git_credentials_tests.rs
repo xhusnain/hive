@@ -80,7 +80,7 @@ fn default_git_identity_ignores_repository_identity() -> Result<()> {
 
         assert_eq!(
             global_git_identity(),
-            Some(("Warp".into(), "agent@warp.dev".into()))
+            Some(("Hive".into(), "agent@warp.dev".into()))
         );
         assert_eq!(
             repository_git_identity(home),
@@ -105,7 +105,7 @@ fn default_git_identity_uses_last_value_per_scope() -> Result<()> {
 
         assert_eq!(
             read_git_config(&GitIdentityScope::Global, "user.name"),
-            Some("Warp".into())
+            Some("Hive".into())
         );
         Ok(())
     })
@@ -135,7 +135,7 @@ fn default_git_identity_fills_missing_name() -> Result<()> {
 
         assert_eq!(
             global_git_identity(),
-            Some(("Warp".into(), "customer@example.com".into()))
+            Some(("Hive".into(), "customer@example.com".into()))
         );
         Ok(())
     })
@@ -182,7 +182,7 @@ fn setup_git_identity_overrides_default_for_commits() -> Result<()> {
         configure_git_credentials(&[])?;
         ensure_default_git_identity();
         let baseline = global_git_identity();
-        assert_eq!(baseline, Some(("Warp".into(), "agent@warp.dev".into())));
+        assert_eq!(baseline, Some(("Hive".into(), "agent@warp.dev".into())));
         init_repo(home);
         configure_repository_git_identity_if_unset(home, GITHUB_HOST, baseline.clone());
         run_git_config("user.name", "Customer");
@@ -249,7 +249,7 @@ fn assignment_without_any_credentials_sets_default_identity() -> Result<()> {
 
             assert_eq!(
                 global_git_identity(),
-                Some(("Warp".into(), "agent@warp.dev".into()))
+                Some(("Hive".into(), "agent@warp.dev".into()))
             );
             Ok(())
         },

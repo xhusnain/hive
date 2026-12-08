@@ -51,7 +51,7 @@ fn native_workspace_leave_preserves_other_access() {
     let mut dialog = CloudActionConfirmationDialog::new();
     dialog.set_variant(
         CloudActionConfirmationDialogVariant::LeaveNativeWorkspaceTeam {
-            team_name: "Warp".to_string(),
+            team_name: "Hive".to_string(),
         },
     );
 
