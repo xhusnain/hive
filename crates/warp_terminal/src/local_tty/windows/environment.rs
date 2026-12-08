@@ -77,6 +77,29 @@ pub(super) fn get_shell_environment_variables(options: &PtyOptions) -> Vec<u16> 
         },
     );
 
+    // Hive's agent status hooks: the hook commands run this executable, and
+    // the PowerShell bootstrap wraps `claude` and `copilot` with the hooks in
+    // this folder. See app/src/agent_hooks.rs.
+    if let Ok(exe) = std::env::current_exe() {
+        env.insert(
+            map_key("HIVE_BIN".into()),
+            EnvEntry {
+                preferred_key: "HIVE_BIN".into(),
+                value: exe.into_os_string(),
+            },
+        );
+    }
+    let agent_hooks = warp_core::paths::data_dir().join("agent-hooks");
+    if agent_hooks.is_dir() {
+        env.insert(
+            map_key("HIVE_AGENT_HOOKS".into()),
+            EnvEntry {
+                preferred_key: "HIVE_AGENT_HOOKS".into(),
+                value: agent_hooks.into_os_string(),
+            },
+        );
+    }
+
     if let Some(start_dir) = &options.start_dir {
         env.insert(
             map_key(INITIAL_WORKING_DIR_NAME.into()),

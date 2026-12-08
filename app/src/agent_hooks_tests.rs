@@ -369,3 +369,28 @@ fn e2e_install() {
     let dir = std::env::var("HIVE_E2E_HOOKS_DIR").expect("set HIVE_E2E_HOOKS_DIR");
     install_into(Path::new(&dir)).unwrap();
 }
+
+#[test]
+fn hook_commands_suit_each_platform() {
+    assert_eq!(
+        hook_command_for(
+            "/Applications/Hive.app/Contents/MacOS/hive",
+            false,
+            "claude"
+        ),
+        "\"${HIVE_BIN:-/Applications/Hive.app/Contents/MacOS/hive}\" --agent-hook claude"
+    );
+    // Windows: cmd and Git Bash both run a quoted path with forward slashes.
+    assert_eq!(
+        hook_command_for(
+            r"C:\Users\Ann Lee\AppData\Local\Programs\Hive\hive.exe",
+            true,
+            "claude"
+        ),
+        "\"C:/Users/Ann Lee/AppData/Local/Programs/Hive/hive.exe\" --agent-hook claude"
+    );
+    assert_eq!(
+        powershell_hook_command(r"C:\Program Files\O'Neil\hive.exe", "copilot"),
+        r"& 'C:\Program Files\O''Neil\hive.exe' --agent-hook copilot"
+    );
+}

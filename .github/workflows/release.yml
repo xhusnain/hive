@@ -172,6 +172,32 @@ jobs:
         shell: pwsh
         run: ./script/windows/bundle.ps1 -CHANNEL oss -RELEASE_TAG "$env:RELEASE_TAG" -FEATURES 'release_bundle,gui'
 
+      # Agent status on Windows (#12): the built hive.exe must turn a Claude
+      # Code hook event into the terminalSequence Claude prints for Hive, and
+      # stay silent outside Hive (no HIVE_BIN).
+      - name: Smoke-test agent hooks
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem target -Recurse -Filter hive.exe | Where-Object { $_.DirectoryName -notmatch '\\deps$' } | Select-Object -First 1
+          if (-not $exe) { throw "hive.exe not found under target" }
+          Write-Output "Testing $($exe.FullName)"
+          $in = Join-Path $env:RUNNER_TEMP hook-in.json
+          '{"hook_event_name":"Stop","session_id":"smoke","cwd":"C:\\"}' | Set-Content -NoNewline $in
+          function Run-Hook([string]$outName) {
+            $out = Join-Path $env:RUNNER_TEMP $outName
+            $p = Start-Process -FilePath $exe.FullName -ArgumentList '--agent-hook','claude' -RedirectStandardInput $in -RedirectStandardOutput $out -NoNewWindow -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "hook exited with $($p.ExitCode)" }
+            return (Get-Content -Raw $out)
+          }
+          $env:HIVE_BIN = $exe.FullName
+          $inside = Run-Hook 'hook-inside.txt'
+          Write-Output "inside Hive: $inside"
+          if ($inside -notmatch 'terminalSequence' -or $inside -notmatch 'warp://cli-agent') { throw "no terminalSequence from the claude hook" }
+          Remove-Item Env:HIVE_BIN
+          $outside = Run-Hook 'hook-outside.txt'
+          if ($outside) { throw "hook printed output outside Hive: $outside" }
+          Write-Output "agent hook smoke test passed"
+
       - name: Rename
         shell: pwsh
         run: |

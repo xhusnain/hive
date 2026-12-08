@@ -252,6 +252,25 @@ $null = New-Module -Name Warp-Module -ScriptBlock {
                 shell_path = (Get-Process -Id $PID).Path
             }
         }
+        # Hive's agent status hooks on Windows (macOS and Linux use wrapper
+        # scripts on PATH instead). See app/src/agent_hooks.rs.
+        if ($env:HIVE_AGENT_HOOKS -and (Test-Path -LiteralPath (Join-Path $env:HIVE_AGENT_HOOKS 'claude-settings.json'))) {
+            function global:claude {
+                $real = Get-Command -Name claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+                if (-not $real) { Write-Error 'claude: command not found'; return }
+                if ($env:HIVE_DISABLE_AGENT_HOOKS) { & $real.Source @args; return }
+                & $real.Source --settings (Join-Path $env:HIVE_AGENT_HOOKS 'claude-settings.json') @args
+            }
+            function global:copilot {
+                $real = Get-Command -Name copilot -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+                if (-not $real) { Write-Error 'copilot: command not found'; return }
+                $first = if ($args.Count -gt 0) { [string]$args[0] } else { '' }
+                $interactive = ($first -eq '' -or $first.StartsWith('-')) -and $first -notin @('-h', '--help', '-v', '--version')
+                if ($env:HIVE_DISABLE_AGENT_HOOKS -or -not $interactive) { & $real.Source @args; return }
+                & $real.Source --plugin-dir (Join-Path $env:HIVE_AGENT_HOOKS 'copilot-plugin') @args
+            }
+        }
+
         Warp-Send-JsonMessage $bootstrappedMsg
         $global:WARP_BOOTSTRAPPED = 1
     }

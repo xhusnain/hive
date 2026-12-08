@@ -99,6 +99,11 @@ pub fn run_hook_if_requested() -> Option<anyhow::Result<()>> {
         .and_then(|a| a.into_string().ok())
         .unwrap_or_default();
     let event = args.next().and_then(|a| a.into_string().ok());
+    // On Windows the hooks can't check for Hive in shell syntax; stay silent
+    // when the agent isn't running inside Hive.
+    if cfg!(windows) && std::env::var_os(HIVE_BIN_ENV).is_none() {
+        return Some(Ok(()));
+    }
     Some(run_hook(&agent, event.as_deref()))
 }
 
@@ -163,12 +168,45 @@ fn emit(notification: &CLIAgentNotification, can_use_terminal_sequence: bool) {
         }
     }
 
+    // Windows has no /dev/tty. Claude Code prints the sequence for us (below);
+    // other agents' hooks write it to the console Hive's terminal is reading.
+    #[cfg(windows)]
+    if !can_use_terminal_sequence && write_to_windows_console(&sequence) {
+        return;
+    }
+
     if can_use_terminal_sequence {
         let output = serde_json::json!({ "terminalSequence": sequence });
         let mut stdout = std::io::stdout();
         let _ = writeln!(stdout, "{output}");
         let _ = stdout.flush();
     }
+}
+
+/// Writes `sequence` to the console this process is attached to, with
+/// escape sequences enabled so it reaches Hive instead of being printed.
+#[cfg(windows)]
+fn write_to_windows_console(sequence: &str) -> bool {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::System::Console::{
+        CONSOLE_MODE, ENABLE_PROCESSED_OUTPUT, ENABLE_VIRTUAL_TERMINAL_PROCESSING, GetConsoleMode,
+        SetConsoleMode,
+    };
+    let Ok(mut console) = std::fs::OpenOptions::new().write(true).open("CONOUT$") else {
+        return false;
+    };
+    let handle = HANDLE(console.as_raw_handle());
+    let mut mode = CONSOLE_MODE(0);
+    unsafe {
+        if GetConsoleMode(handle, &mut mode).is_ok() {
+            let _ = SetConsoleMode(
+                handle,
+                mode | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING,
+            );
+        }
+    }
+    console.write_all(sequence.as_bytes()).is_ok() && console.flush().is_ok()
 }
 
 fn str_field<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
@@ -603,15 +641,31 @@ exit 127
 const SHIMMED_AGENTS: &[&str] = &["claude", "copilot", "opencode", "aider"];
 
 fn hook_command(agent: &str) -> String {
-    let fallback = std::env::current_exe()
+    let exe = std::env::current_exe()
         .ok()
         .map(|p| p.display().to_string())
         .unwrap_or_else(|| "hive".to_owned());
-    // Prefer the executable of the Hive that opened this terminal.
-    format!(
-        "\"${{{HIVE_BIN_ENV}:-{}}}\" {AGENT_HOOK_ARG} {agent}",
-        fallback.replace('"', "\\\"")
-    )
+    hook_command_for(&exe, cfg!(windows), agent)
+}
+
+/// The shell command a hook runs. On macOS and Linux it prefers the Hive that
+/// opened the terminal (`$HIVE_BIN`). On Windows agents run hooks through
+/// cmd or Git Bash, so it is a plain quoted path with forward slashes, which
+/// both accept.
+fn hook_command_for(exe: &str, windows: bool, agent: &str) -> String {
+    if windows {
+        format!("\"{}\" {AGENT_HOOK_ARG} {agent}", exe.replace('\\', "/"))
+    } else {
+        format!(
+            "\"${{{HIVE_BIN_ENV}:-{}}}\" {AGENT_HOOK_ARG} {agent}",
+            exe.replace('"', "\\\"")
+        )
+    }
+}
+
+/// The same command for PowerShell, which Copilot CLI uses on Windows.
+fn powershell_hook_command(exe: &str, agent: &str) -> String {
+    format!("& '{}' {AGENT_HOOK_ARG} {agent}", exe.replace('\'', "''"))
 }
 
 /// The `--settings` file with Hive's Claude Code hooks.
@@ -686,9 +740,18 @@ fn copilot_hooks() -> Value {
         .iter()
         .map(|event| {
             let command = format!("{} {event}", hook_command("copilot"));
+            let exe = std::env::current_exe()
+                .map(|p| p.display().to_string())
+                .unwrap_or_else(|_| "hive".to_owned());
+            let powershell = format!("{} {event}", powershell_hook_command(&exe, "copilot"));
             (
                 (*event).to_owned(),
-                serde_json::json!([{ "type": "command", "bash": command, "timeoutSec": 5 }]),
+                serde_json::json!([{
+                    "type": "command",
+                    "bash": command,
+                    "powershell": powershell,
+                    "timeoutSec": 5
+                }]),
             )
         })
         .collect();
