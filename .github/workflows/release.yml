@@ -62,9 +62,26 @@ jobs:
           ./script/install_cargo_bundle
           ./script/install_cargo_release_deps --no-build-deps
 
+      # Signs with a Developer ID certificate and notarizes when the Apple
+      # secrets are set (see docs/SIGNING.md); otherwise self-signs as before.
       - name: Build and package
         id: bundle
-        run: ./script/macos/bundle --channel oss --selfsign --arch ${{ matrix.arch }} --release-tag "$RELEASE_TAG"
+        env:
+          WARP_DEVELOPER_ID_CERT: ${{ secrets.APPLE_DEVELOPER_ID_CERT_P12_BASE64 }}
+          WARP_DEVELOPER_ID_CERT_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_CERT_PASSWORD }}
+          WARP_NOTARIZATION_APPLE_ID: ${{ secrets.APPLE_NOTARIZATION_APPLE_ID }}
+          WARP_NOTARIZATION_PASSWORD: ${{ secrets.APPLE_NOTARIZATION_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CODESIGN_KEYCHAIN_NAME: hive-codesign-keychain
+        run: |
+          if [ -n "$WARP_DEVELOPER_ID_CERT" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            echo "Signing with the Developer ID certificate and notarizing."
+            export WARP_CODESIGN_KEYCHAIN_PASSWORD="$(openssl rand -hex 24)"
+            ./script/macos/bundle --channel oss --read-passwords-from-env --arch ${{ matrix.arch }} --release-tag "$RELEASE_TAG"
+          else
+            echo "No Apple signing secrets; self-signing."
+            ./script/macos/bundle --channel oss --selfsign --arch ${{ matrix.arch }} --release-tag "$RELEASE_TAG"
+          fi
 
       - name: Rename
         run: |
@@ -78,7 +95,7 @@ jobs:
           if-no-files-found: error
 
   linux:
-    name: Linux (.deb + AppImage)
+    name: Linux (.deb, .rpm, AppImage)
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
@@ -100,7 +117,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y fakeroot libwayland-dev libxkbcommon-dev libx11-xcb-dev libxcursor-dev libxi-dev
+          sudo apt-get install -y fakeroot rpm libwayland-dev libxkbcommon-dev libx11-xcb-dev libxcursor-dev libxi-dev
           ./script/linux/install_build_deps
           ./script/linux/install_linuxdeploy
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -108,7 +125,7 @@ jobs:
 
       - name: Build and package
         id: bundle
-        run: ./script/linux/bundle --channel oss --packages deb,appimage --release-tag "$RELEASE_TAG"
+        run: ./script/linux/bundle --channel oss --packages deb,rpm,appimage --release-tag "$RELEASE_TAG"
 
       - name: Rename
         run: |
@@ -117,6 +134,7 @@ jobs:
           ls -la "$dir"
           cp "$dir"/*.deb dist/Hive-linux-amd64.deb
           cp "$dir"/*.AppImage dist/Hive-linux-x86_64.AppImage
+          cp "$dir"/*.rpm dist/Hive-linux-x86_64.rpm
 
       - uses: actions/upload-artifact@v4
         with:
@@ -199,6 +217,7 @@ jobs:
             | macOS, Intel | [Hive-macOS-intel.dmg](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-macOS-intel.dmg) |
             | Windows 10/11 (x64) | [Hive-windows-x64-setup.exe](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-windows-x64-setup.exe) |
             | Linux, Debian/Ubuntu | [Hive-linux-amd64.deb](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-linux-amd64.deb) |
+            | Linux, Fedora/RHEL/openSUSE | [Hive-linux-x86_64.rpm](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-linux-x86_64.rpm) |
             | Linux, any distro | [Hive-linux-x86_64.AppImage](https://github.com/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/Hive-linux-x86_64.AppImage) |
 
             The builds are not signed with an Apple or Microsoft certificate yet. See the README's "Install" section for the one-time step to open Hive on macOS and Windows.

@@ -877,8 +877,13 @@ fi
 
 if [[ $CODESIGN = true ]]; then
   # TODO - does this need to change per user?  Seems like it's tied to the WARP_NOTARIZATION_PASSWORD password.
-  APPLE_TEAM_ID="2BBY89MBSN"
-  CODESIGN_KEYCHAIN_NAME="warp-codesign-keychain"
+  # Hive's release workflow passes its own team ID; Warp's is the fallback.
+  APPLE_TEAM_ID="${APPLE_TEAM_ID:-2BBY89MBSN}"
+  if [[ $RELEASE_CHANNEL = "oss" && "$APPLE_TEAM_ID" = "2BBY89MBSN" ]]; then
+    echo "APPLE_TEAM_ID must be set to your own team ID to sign Hive" >&2
+    exit 1
+  fi
+  CODESIGN_KEYCHAIN_NAME="${CODESIGN_KEYCHAIN_NAME:-warp-codesign-keychain}"
 
   echo "Starting codesigning..."
 
