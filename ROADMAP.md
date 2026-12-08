@@ -19,7 +19,7 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 | ✅ | Context and plan-limit use per agent in the Agents panel: Claude Code context tokens; Codex context % and 5-hour / weekly limits. Read from the agents' own files, never estimated; other agents and dollar cost when they record it *(on main, next release)* | [#7](https://github.com/xhusnain/hive/issues/7) |
 | ✅ | Separate ports and environment per worktree: each launched agent gets 10 free ports (`PORT`, `HIVE_PORT_RANGE`), `HIVE_*` variables, and a copy of `.env` files *(on main, next release)* | [#8](https://github.com/xhusnain/hive/issues/8) |
 | 📋 | Agent sessions that keep running after Hive closes | [#9](https://github.com/xhusnain/hive/issues/9) |
-| 📋 | `hive` CLI to start and control agents from scripts | [#10](https://github.com/xhusnain/hive/issues/10) |
+| ✅ | `hive agents` command: list agents with their status, start agents on a task, and type replies or keys into them from scripts *(on main, next release)* | [#10](https://github.com/xhusnain/hive/issues/10) |
 
 ## Platform
 
