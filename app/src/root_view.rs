@@ -744,7 +744,6 @@ pub fn create_transferred_window(
     new_window_id
 }
 
-
 fn on_gpu_driver_selected_callback() -> Option<Box<OnGPUDeviceSelected>> {
     None
 }

@@ -30,8 +30,7 @@ use crate::util::openable_file_type::{
 #[path = "open_in_warp_tests.rs"]
 mod tests;
 
-const LEARN_MORE_MARKDOWN_URL: &str =
-    "https://github.com/xhusnain/hive#readme";
+const LEARN_MORE_MARKDOWN_URL: &str = "https://github.com/xhusnain/hive#readme";
 const LEARN_MORE_CODE_URL: &str = "https://github.com/xhusnain/hive#readme";
 
 /// A path to a file that can be opened in Warp, along with its type.

@@ -85,12 +85,10 @@ struct AppPtySpawnHooks {
 }
 
 impl PtySpawnHooks for AppPtySpawnHooks {
-    fn before_spawn(&self) {
-    }
+    fn before_spawn(&self) {}
 
     fn after_spawn(&self) {
-        if self.is_crash_reporting_enabled {
-        }
+        if self.is_crash_reporting_enabled {}
     }
 
     fn spawned(&self, mode: PtySpawnMode, ctx: &mut AppContext) {

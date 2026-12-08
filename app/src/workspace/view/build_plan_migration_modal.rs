@@ -626,7 +626,10 @@ impl BuildPlanMigrationModal {
 
         let learn_more_fragments = vec![
             FormattedTextFragment::plain_text("Learn more on our "),
-            FormattedTextFragment::hyperlink("pricing page", "https://github.com/xhusnain/hive#readme"),
+            FormattedTextFragment::hyperlink(
+                "pricing page",
+                "https://github.com/xhusnain/hive#readme",
+            ),
             FormattedTextFragment::plain_text("."),
         ];
         let learn_more = Container::new(

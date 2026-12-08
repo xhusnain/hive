@@ -1416,7 +1416,10 @@ impl SettingsView {
                 .iter()
                 .position(|item| matches!(item, SettingsNavItem::Page(SettingsSection::About)))
                 .unwrap_or(nav_items.len());
-            nav_items.insert(about_index, SettingsNavItem::Page(SettingsSection::Scripting));
+            nav_items.insert(
+                about_index,
+                SettingsNavItem::Page(SettingsSection::Scripting),
+            );
         }
 
         let initial_page = match page {
@@ -2027,7 +2030,6 @@ impl SettingsView {
                 umbrella.expanded = true;
             }
         }
-
 
         if let Some(settings_page) = self.current_settings_page() {
             update_page!(

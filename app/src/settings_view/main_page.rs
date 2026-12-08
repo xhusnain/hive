@@ -146,7 +146,12 @@ impl SettingsWidget for VersionWidget {
             .finish();
         Container::new(
             Flex::row()
-                .with_child(ui_builder.span(format!("Version {version}")).build().finish())
+                .with_child(
+                    ui_builder
+                        .span(format!("Version {version}"))
+                        .build()
+                        .finish(),
+                )
                 .with_child(Container::new(copy_button).with_padding_left(6.).finish())
                 .finish(),
         )

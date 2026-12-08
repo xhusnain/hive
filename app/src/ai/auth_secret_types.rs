@@ -38,10 +38,8 @@ pub fn learn_more_url_for_harness(harness: Harness) -> &'static str {
 }
 
 const DEFAULT_LEARN_MORE_URL: &str = "https://github.com/xhusnain/hive#readme";
-const CODEX_LEARN_MORE_URL: &str =
-    "https://github.com/xhusnain/hive#readme";
-const CLAUDE_LEARN_MORE_URL: &str =
-    "https://github.com/xhusnain/hive#readme";
+const CODEX_LEARN_MORE_URL: &str = "https://github.com/xhusnain/hive#readme";
+const CLAUDE_LEARN_MORE_URL: &str = "https://github.com/xhusnain/hive#readme";
 
 pub fn build_managed_secret_value(
     info: &AuthSecretTypeInfo,

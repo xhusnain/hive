@@ -592,9 +592,7 @@ impl AIDocumentModel {
                     notebook.model().data.clone(),
                 )
             })
-            .ok_or_else(|| {
-                format!("Plan document {ai_document_id} was not found in Drive.")
-            })?;
+            .ok_or_else(|| format!("Plan document {ai_document_id} was not found in Drive."))?;
         let (sync_id, title, content) = notebook;
         if sync_id.into_server().is_none() {
             return Err(format!(

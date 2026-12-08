@@ -1,5 +1,5 @@
-use std::collections::HashSet;
 use crate::agents::panel::{AgentsPanelEvent, AgentsPanelView};
+use std::collections::HashSet;
 use std::path::PathBuf;
 
 use ai_types::AIConversationId;
@@ -145,7 +145,9 @@ pub enum LeftPanelEvent {
     },
     SignInRequested,
     /// A row in the Agents panel was clicked.
-    NavigateToTerminal { terminal_view_id: warpui::EntityId },
+    NavigateToTerminal {
+        terminal_view_id: warpui::EntityId,
+    },
     /// The Agents panel answered an agent: type these bytes into its terminal.
     SendInputToTerminal {
         terminal_view_id: warpui::EntityId,
@@ -158,7 +160,9 @@ pub enum ToolPanelView {
     /// Hive's Agents panel: every CLI coding agent and what it is doing.
     Agents,
     ProjectExplorer,
-    GlobalSearch { entry_focus: GlobalSearchEntryFocus },
+    GlobalSearch {
+        entry_focus: GlobalSearchEntryFocus,
+    },
     WarpDrive,
     ConversationListView,
 }

@@ -3530,7 +3530,10 @@ impl BillingAndUsagePageView {
                 ]
             } else if !billing_metadata.is_usage_based_pricing_toggleable() {
                 vec![
-                    FormattedTextFragment::hyperlink("Contact support", "https://github.com/xhusnain/hive/issues"),
+                    FormattedTextFragment::hyperlink(
+                        "Contact support",
+                        "https://github.com/xhusnain/hive/issues",
+                    ),
                     FormattedTextFragment::plain_text(" for more AI usage."),
                 ]
             } else {

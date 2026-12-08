@@ -160,7 +160,9 @@ impl SingletonEntity for HiveUpdateModel {}
 async fn fetch_latest_release(client: &http_client::Client) -> anyhow::Result<GitHubRelease> {
     let user_agent = format!("Hive/{}", ChannelState::app_version().unwrap_or("dev"));
     let response = client
-        .get(format!("https://api.github.com/repos/{REPO}/releases/latest"))
+        .get(format!(
+            "https://api.github.com/repos/{REPO}/releases/latest"
+        ))
         .header("Accept", "application/vnd.github+json")
         .header("User-Agent", user_agent)
         .timeout(REQUEST_TIMEOUT)

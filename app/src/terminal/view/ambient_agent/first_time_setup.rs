@@ -194,7 +194,10 @@ impl FirstTimeCloudAgentSetupView {
             FormattedTextFragment::plain_text(
                 "Use Oz cloud agents to run parallel agents, build agents that run autonomously, and check in on your agents from anywhere. ",
             ),
-            FormattedTextFragment::hyperlink("Visit docs", "https://github.com/xhusnain/hive#readme"),
+            FormattedTextFragment::hyperlink(
+                "Visit docs",
+                "https://github.com/xhusnain/hive#readme",
+            ),
         ];
         column.add_child(
             FormattedTextElement::new(

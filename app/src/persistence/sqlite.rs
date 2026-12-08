@@ -276,7 +276,6 @@ unsafe fn init_logging() {
                 // debug messages are ignored.
                 // In local builds without crash reporting, all SQLite messages get logged locally.
 
-
                 log::log!(
                     level,
                     "SQLite error {} ({}): {}",

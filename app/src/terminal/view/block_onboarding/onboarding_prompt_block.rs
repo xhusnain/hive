@@ -66,8 +66,7 @@ impl OnboardingPromptBlock {
         const LINE_TWO: &str =
             "Hive works with many custom prompts like oh-my-zsh, Starship, Powerlevel10K. ";
         const LINK_TEXT: &str = "Learn more";
-        const LINK_DESTINATION: &str =
-            "https://github.com/xhusnain/hive#readme";
+        const LINK_DESTINATION: &str = "https://github.com/xhusnain/hive#readme";
 
         Flex::column()
             .with_children([

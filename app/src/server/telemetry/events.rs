@@ -6420,9 +6420,7 @@ impl TelemetryEventDesc for TelemetryEventDiscriminants {
             Self::WebCloudObjectOpenedOnDesktop => {
                 "Drive object on the web was opened on the desktop"
             }
-            Self::DriveSharingOnboardingBlockShown => {
-                "Showed onboarding block for Drive sharing"
-            }
+            Self::DriveSharingOnboardingBlockShown => "Showed onboarding block for Drive sharing",
             Self::UnsupportedShell => "Booted Hive with a shell that isn't supported",
             Self::LogOut => "Logged out of the Hive client",
             Self::SettingsImportInitiated => "Started the import settings flow for new users",
@@ -6582,9 +6580,7 @@ impl TelemetryEventDesc for TelemetryEventDiscriminants {
             Self::ToggleLigatureRendering => "Toggled ligature rendering",
             Self::WorkflowAliasAdded => "Added an alias to a Drive workflow",
             Self::WorkflowAliasRemoved => "Removed an alias from a Drive workflow",
-            Self::WorkflowAliasArgumentEdited => {
-                "Edited an argument in a Drive workflow alias"
-            }
+            Self::WorkflowAliasArgumentEdited => "Edited an argument in a Drive workflow alias",
             Self::WorkflowAliasEnvVarsAttached => {
                 "Added or removed environment variables for a Drive workflow alias"
             }
