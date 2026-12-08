@@ -130,7 +130,7 @@ fn toggle_focus_reporting(_: &(), ctx: &mut AppContext) {
     });
 }
 
-fn save_app(_: &(), ctx: &mut AppContext) {
+pub(crate) fn save_app(_: &(), ctx: &mut AppContext) {
     if !AppExecutionMode::as_ref(ctx).can_save_session() {
         return;
     }

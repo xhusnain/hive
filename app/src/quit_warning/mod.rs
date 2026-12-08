@@ -330,6 +330,11 @@ impl<'a> UnsavedStateSummary<'a> {
     fn for_scope(scope: QuitScope<'a>, ctx: &mut AppContext) -> Self {
         let sessions = scope.sessions(ctx);
         let sessions_summary = RunningSessionSummary::new(&sessions);
+        let sessions_summary = if matches!(scope, QuitScope::App) {
+            sessions_summary.without_background_agents()
+        } else {
+            sessions_summary
+        };
 
         let code_editors = scope.code_editors(ctx);
         let code_editor_summary = CodeEditorSummary::new(&code_editors);

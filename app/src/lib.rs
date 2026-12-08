@@ -1,5 +1,8 @@
 #![allow(clippy::doc_lazy_continuation)]
 
+pub(crate) mod agent_hooks;
+pub(crate) mod agent_session;
+pub(crate) mod agents;
 mod ai;
 mod alloc;
 mod antivirus;
@@ -11,11 +14,6 @@ mod auth;
 mod banner;
 mod billing;
 mod changelog_model;
-pub(crate) mod agent_hooks;
-pub(crate) mod agent_session;
-pub(crate) mod session_share;
-pub(crate) mod agents;
-pub(crate) mod hive_update;
 mod chip_configurator;
 mod cloud_object;
 mod code;
@@ -41,6 +39,7 @@ mod external_secrets;
 mod font_fallback;
 mod global_resource_handles;
 mod gpu_state;
+pub(crate) mod hive_update;
 mod input_classifier;
 mod linear;
 #[cfg(feature = "local_fs")]
@@ -74,6 +73,7 @@ mod safe_triangle;
 mod search_bar;
 mod server;
 mod session_management;
+pub(crate) mod session_share;
 mod shell_indicator;
 mod suggestions;
 mod system;
@@ -1099,7 +1099,6 @@ fn run_internal(mut launch_mode: LaunchMode) -> Result<()> {
     // for other entrypoints.
     features::init_feature_flags();
 
-
     let mut tracing_initialization = launch_mode
         .needs_profiling()
         .then(tracing::init)
@@ -1296,7 +1295,6 @@ fn run_internal(mut launch_mode: LaunchMode) -> Result<()> {
                 if let Some(initialization) = tracing_initialization.as_mut() {
                     initialization.shutdown();
                 }
-
             })),
             ..Default::default()
         }
@@ -2597,7 +2595,6 @@ pub(crate) fn initialize_app(
         ctx.add_singleton_model(ScheduledAgentManager::new);
     }
 
-
     ctx.add_singleton_model(LocalWorkflows::new);
 
     ctx.add_singleton_model(LLMPreferences::new);
@@ -2811,6 +2808,10 @@ pub(crate) fn app_callbacks(
         on_will_terminate: Some(Box::new(move |ctx| {
             // Before the terminals close: launched agents keep running.
             agent_session::mark_app_quitting();
+            // Save the session once more without the agents' tabs, which
+            // reattach on the next start; the writer handles it before it
+            // terminates below.
+            workspace::global_actions::save_app(&(), ctx);
             NotebookManager::handle(ctx).update(ctx, |manager, ctx| {
                 // Notebooks are only saved periodically, so ensure that any pending changes have
                 // been sent to the writer thread before terminating.

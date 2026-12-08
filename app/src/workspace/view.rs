@@ -567,7 +567,6 @@ pub const TOTAL_TAB_BAR_HEIGHT: f32 = TAB_BAR_HEIGHT + TAB_BAR_BORDER_HEIGHT;
 
 const TAB_BAR_ICON_PADDING: f32 = 4.;
 
-
 const TAB_BAR_OVERFLOW_MENU_WIDTH: f32 = 300.;
 
 #[cfg(not(target_family = "wasm"))]
@@ -4990,10 +4989,11 @@ impl Workspace {
     }
 
     fn open_agent_review(&mut self, ctx: &mut ViewContext<Self>) {
-        let mut repos: Vec<PathBuf> = crate::ai::persisted_workspace::PersistedWorkspace::as_ref(ctx)
-            .workspaces()
-            .map(|workspace| workspace.path)
-            .collect();
+        let mut repos: Vec<PathBuf> =
+            crate::ai::persisted_workspace::PersistedWorkspace::as_ref(ctx)
+                .workspaces()
+                .map(|workspace| workspace.path)
+                .collect();
         if let Some(cwd) = self
             .active_session_view(ctx)
             .and_then(|view| view.as_ref(ctx).pwd())
@@ -5001,7 +5001,9 @@ impl Workspace {
             repos.insert(0, PathBuf::from(cwd));
         }
         self.agent_review_modal.view.update(ctx, |modal, ctx| {
-            modal.body().update(ctx, |body, ctx| body.on_open(repos, ctx));
+            modal
+                .body()
+                .update(ctx, |body, ctx| body.on_open(repos, ctx));
         });
         self.agent_review_modal.open();
         self.current_workspace_state.is_agent_review_modal_open = true;
@@ -5157,7 +5159,10 @@ impl Workspace {
             },
             |me, (ready, errors), ctx| {
                 if let Some(first) = errors.first() {
-                    log::warn!("Agent launcher: {} worktree(s) failed: {errors:?}", errors.len());
+                    log::warn!(
+                        "Agent launcher: {} worktree(s) failed: {errors:?}",
+                        errors.len()
+                    );
                     let message = if errors.len() == 1 {
                         first.clone()
                     } else {
@@ -5205,7 +5210,8 @@ impl Workspace {
                 session.supports_rich_status()
                     && matches!(
                         session.status,
-                        CLIAgentSessionStatus::Blocked { .. } | CLIAgentSessionStatus::Failed { .. }
+                        CLIAgentSessionStatus::Blocked { .. }
+                            | CLIAgentSessionStatus::Failed { .. }
                     )
             })
             .map(|(id, _)| id)
@@ -9607,8 +9613,7 @@ impl Workspace {
             async { cli_install::uninstall_oz() },
             |view, result, ctx| {
                 let toast = DismissibleToast::success(
-                    "Removed the global hive command — it still works inside Hive."
-                        .to_string(),
+                    "Removed the global hive command — it still works inside Hive.".to_string(),
                 );
                 view.handle_cli_command_result(
                     result,
@@ -11978,6 +11983,19 @@ impl Workspace {
         });
     }
 
+    /// Whether the tab is a single terminal running a background agent
+    /// session (`hive --agent-session run ...`).
+    fn runs_agent_session(pane_group: &ViewHandle<PaneGroup>, app: &AppContext) -> bool {
+        let terminals = pane_group.as_ref(app).terminal_views(app);
+        let [terminal] = terminals.as_slice() else {
+            return false;
+        };
+        let model = terminal.as_ref(app).model.lock();
+        let block = model.block_list().active_block();
+        block.is_active_and_long_running()
+            && crate::agent_session::inner_agent_command(&block.command_to_string()).is_some()
+    }
+
     pub fn snapshot(
         &self,
         window_id: WindowId,
@@ -12016,10 +12034,14 @@ impl Workspace {
         } else {
             None
         };
+        // As Hive quits, tabs running a background agent session are left
+        // out: Hive reattaches those agents on the next start (#9).
+        let quitting = crate::agent_session::app_is_quitting();
         let tabs: Vec<TabSnapshot> = self
             .tab_views()
             .enumerate()
             .filter(|(tab_index, _)| Some(*tab_index) != transferred_tab_index)
+            .filter(|(_, pane_group)| !(quitting && Self::runs_agent_session(pane_group, app)))
             .map(|(tab_index, pane_group_view)| {
                 let resizable_data = ResizableData::handle(app);
                 let modal_sizes = resizable_data.as_ref(app).get_all_handles(window_id);
@@ -20696,7 +20718,7 @@ impl Workspace {
                         .unwrap_or(ToolPanelView::WarpDrive)
                     {
                         ToolPanelView::Agents => "Agents",
-                ToolPanelView::ProjectExplorer => "Project explorer",
+                        ToolPanelView::ProjectExplorer => "Project explorer",
                         ToolPanelView::GlobalSearch { .. } => "Global search",
                         ToolPanelView::WarpDrive => "Drive",
                         ToolPanelView::ConversationListView => "Agent conversations",
@@ -21077,7 +21099,9 @@ impl Workspace {
                 .finish()
             })
             .on_click(|ctx, _, _| {
-                ctx.dispatch_typed_action(WorkspaceAction::OpenLink("https://github.com/xhusnain/hive#readme".to_owned()));
+                ctx.dispatch_typed_action(WorkspaceAction::OpenLink(
+                    "https://github.com/xhusnain/hive#readme".to_owned(),
+                ));
             })
             .with_cursor(Cursor::PointingHand)
             .finish();
@@ -22202,8 +22226,7 @@ impl Workspace {
         // more important that users are notified their settings file is broken
         // than that they continue to see any of the autoupdate or crash recovery
         // banners.
-        let banner_fields = self
-            .render_settings_error_banner(app);
+        let banner_fields = self.render_settings_error_banner(app);
 
         #[cfg(enable_crash_recovery)]
         let banner_fields = banner_fields.or_else(|| crash_recovery::banner_metadata(app));
@@ -22292,18 +22315,17 @@ impl Workspace {
         let text_color = theme.main_text_color(Fill::Solid(bg_color)).into_solid();
 
         // Left side: alert icon + bold heading + regular description, all inline.
-        let icon =
-            ConstrainedBox::new(
-                match fields.severity {
-                    BannerSeverity::Info => Icon::Download,
-                    BannerSeverity::Warning | BannerSeverity::Error => Icon::AlertCircle,
-                }
-                .to_warpui_icon(text_color.into())
-                .finish(),
-            )
-                .with_width(16.)
-                .with_height(16.)
-                .finish();
+        let icon = ConstrainedBox::new(
+            match fields.severity {
+                BannerSeverity::Info => Icon::Download,
+                BannerSeverity::Warning | BannerSeverity::Error => Icon::AlertCircle,
+            }
+            .to_warpui_icon(text_color.into())
+            .finish(),
+        )
+        .with_width(16.)
+        .with_height(16.)
+        .finish();
 
         let ui_font_family = appearance.ui_font_family();
         const BANNER_FONT_SIZE: f32 = 12.;
@@ -24971,8 +24993,7 @@ impl TypedActionView for Workspace {
                 }
             }
             DismissWorkspaceBanner(banner_type) => self.dismiss_workspace_banner(ctx, banner_type),
-            Crash => {
-            }
+            Crash => {}
             Panic => {
                 panic!("WorkspaceAction::Panic triggered from command palette");
             }
@@ -25921,7 +25942,6 @@ impl TypedActionView for Workspace {
                             Ok(Ok(output)) if output.status.success() => {
                                 ctx.open_file_path_in_explorer(Path::new(&output_path));
 
-
                                 format!("Process sample saved to {output_path}")
                             }
                             Ok(Ok(output)) => {
@@ -25935,7 +25955,8 @@ impl TypedActionView for Workspace {
                             }
                             Ok(Err(io_err)) => {
                                 report_error!(
-                                    anyhow::Error::new(io_err).context("Failed to run sample command")
+                                    anyhow::Error::new(io_err)
+                                        .context("Failed to run sample command")
                                 );
                                 "Failed to sample process (check logs)".to_string()
                             }

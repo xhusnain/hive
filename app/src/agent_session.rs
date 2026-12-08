@@ -251,9 +251,18 @@ pub fn run_if_requested() -> Option<anyhow::Result<()>> {
     }
 }
 
+static APP_QUITTING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether Hive is quitting (set by [`mark_app_quitting`]). The last session
+/// snapshot then leaves out agent tabs, which reattach instead.
+pub fn app_is_quitting() -> bool {
+    APP_QUITTING.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 /// Called as Hive quits, before its terminals close: holders that lose their
 /// tab now keep their agent running.
 pub fn mark_app_quitting() {
+    APP_QUITTING.store(true, std::sync::atomic::Ordering::SeqCst);
     let Some(dir) = sessions_dir() else { return };
     if dir.is_dir() {
         let _ = std::fs::write(quit_marker_path(&dir), b"");

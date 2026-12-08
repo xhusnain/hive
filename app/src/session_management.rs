@@ -180,6 +180,21 @@ impl<'a> RunningSessionSummary<'a> {
         Self { long_running_cmds }
     }
 
+    /// Leaves out agents running in a background session: quitting Hive
+    /// doesn't stop them (#9), so they aren't a reason to warn on quit.
+    pub fn without_background_agents(mut self) -> Self {
+        if cfg!(unix) {
+            self.long_running_cmds.retain(|session| {
+                !matches!(
+                    session.command_context(),
+                    CommandContext::RunningCommand { running_command }
+                        if crate::agent_session::inner_agent_command(&running_command).is_some()
+                )
+            });
+        }
+        self
+    }
+
     pub fn windows_running(&self) -> HashSet<WindowId> {
         self.long_running_cmds
             .iter()
