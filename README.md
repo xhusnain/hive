@@ -91,6 +91,15 @@ sudo apt install ./Hive-linux-amd64.deb
 hive
 ```
 
+### Linux (Fedora / RHEL / openSUSE)
+
+```bash
+sudo dnf install https://github.com/xhusnain/hive/releases/latest/download/Hive-linux-x86_64.rpm
+hive
+```
+
+On openSUSE, download the file and run `sudo zypper install ./Hive-linux-x86_64.rpm`.
+
 ### Linux (AppImage, any distro)
 
 ```bash
