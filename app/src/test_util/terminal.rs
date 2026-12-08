@@ -91,6 +91,9 @@ pub fn initialize_app_for_terminal_view(app: &mut App) {
         )
     });
     app.add_singleton_model(|ctx| ChangelogModel::new(ServerApiProvider::as_ref(ctx).get()));
+    app.update(crate::settings::UpdateSettings::register);
+    app.update(crate::settings::HiveAgentSettings::register);
+    app.add_singleton_model(crate::hive_updates::HiveUpdatesModel::new);
     app.add_singleton_model(|_| NetworkStatus::new());
     app.add_singleton_model(|_| SystemStats::new());
     app.add_singleton_model(|_| Prompt::mock());

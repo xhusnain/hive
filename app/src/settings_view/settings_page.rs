@@ -113,6 +113,8 @@ pub enum SettingsPageViewHandle {
     SharedBlocks(ViewHandle<ShowBlocksView>),
     Keybindings(ViewHandle<KeybindingsView>),
     About(ViewHandle<AboutPageView>),
+    Agents(ViewHandle<super::agents_page::AgentsPageView>),
+    Updates(ViewHandle<super::updates_page::UpdatesPageView>),
     CodeIndexing(ViewHandle<CodeIndexingPageView>),
     EditorAndCodeReview(ViewHandle<EditorAndCodeReviewPageView>),
     Teams(ViewHandle<TeamsPageView>),
@@ -141,6 +143,8 @@ impl SettingsPageViewHandle {
             SharedBlocks(view_handle) => ChildView::new(view_handle).finish(),
             Keybindings(view_handle) => ChildView::new(view_handle).finish(),
             About(view_handle) => ChildView::new(view_handle).finish(),
+            Agents(view_handle) => ChildView::new(view_handle).finish(),
+            Updates(view_handle) => ChildView::new(view_handle).finish(),
             CodeIndexing(view_handle) => ChildView::new(view_handle).finish(),
             EditorAndCodeReview(view_handle) => ChildView::new(view_handle).finish(),
             Teams(view_handle) => ChildView::new(view_handle).finish(),
@@ -186,25 +190,94 @@ impl SettingsPage {
         match_data: MatchData,
         clicked: bool,
     ) -> Hoverable {
-        appearance
-            .ui_builder()
-            .button(
-                if clicked {
-                    ButtonVariant::Accent
-                } else {
-                    ButtonVariant::Text
-                },
-                self.button_state_handle.clone(),
-            )
-            .with_text_label(self.section.to_string() + &match_data.to_string())
-            .with_style(
-                UiComponentStyles::default()
-                    .set_border_width(0.)
-                    .set_margin(Coords::default().left(NAV_ITEM_LEFT_MARGIN))
-                    .set_padding(Coords::uniform(8.)),
-            )
-            .build()
+        render_nav_row(
+            appearance,
+            self.button_state_handle.clone(),
+            self.section.icon(),
+            self.section.to_string() + &match_data.to_string(),
+            clicked,
+        )
     }
+}
+
+/// One sidebar row: an icon and a label. The selected row gets a soft
+/// background and the primary text colour rather than an accent fill, and
+/// other rows get a fainter background on hover.
+pub(super) fn render_nav_row(
+    appearance: &Appearance,
+    mouse_state: MouseStateHandle,
+    icon: Icon,
+    label: String,
+    selected: bool,
+) -> Hoverable {
+    let theme = appearance.theme();
+    let font_family = appearance.ui_font_family();
+    let font_size = appearance.ui_font_size();
+    let primary = theme.active_ui_text_color().into_solid();
+    let secondary = theme.nonactive_ui_text_color().into_solid();
+    let selected_fill = internal_colors::fg_overlay_2(theme);
+    let hover_fill = internal_colors::fg_overlay_1(theme);
+    Hoverable::new(mouse_state, move |state| {
+        let color = if selected || state.is_hovered() {
+            primary
+        } else {
+            secondary
+        };
+        let row = Flex::row()
+            .with_cross_axis_alignment(CrossAxisAlignment::Center)
+            .with_child(
+                ConstrainedBox::new(icon.to_warpui_icon(color.into()).finish())
+                    .with_width(16.)
+                    .with_height(16.)
+                    .finish(),
+            )
+            .with_child(
+                Container::new(
+                    Text::new_inline(label.clone(), font_family, font_size)
+                        .with_color(color)
+                        .with_style(Properties::default().weight(if selected {
+                            Weight::Semibold
+                        } else {
+                            Weight::Normal
+                        }))
+                        .finish(),
+                )
+                .with_padding_left(10.)
+                .finish(),
+            )
+            .finish();
+        let mut container = Container::new(row)
+            .with_vertical_padding(7.)
+            .with_horizontal_padding(10.)
+            .with_margin_left(8.)
+            .with_margin_right(8.)
+            .with_corner_radius(CornerRadius::with_all(Radius::Pixels(8.)));
+        if selected {
+            container = container.with_background(selected_fill);
+        } else if state.is_hovered() {
+            container = container.with_background(hover_fill);
+        }
+        container.finish()
+    })
+    .with_cursor(Cursor::PointingHand)
+}
+
+/// A small group heading in the settings sidebar.
+pub(super) fn render_nav_heading(appearance: &Appearance, label: &'static str) -> Box<dyn Element> {
+    Container::new(
+        Text::new_inline(
+            label.to_uppercase(),
+            appearance.ui_font_family(),
+            appearance.ui_font_size() - 2.,
+        )
+        .with_color(appearance.theme().nonactive_ui_text_color().into_solid())
+        .with_style(Properties::default().weight(Weight::Semibold))
+        .finish(),
+    )
+    .with_padding_left(18.)
+    .with_padding_top(16.)
+    .with_padding_bottom(6.)
+    .finish()
 }
 
 #[derive(PartialEq, Eq)]

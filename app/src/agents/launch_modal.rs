@@ -24,6 +24,7 @@ use crate::agents::launch::{
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
 use crate::modal::ModalAction;
+use crate::settings::HiveAgentSettings;
 use crate::tab_configs::branch_picker::BranchPicker;
 use crate::tab_configs::repo_picker::{RepoPicker, RepoPickerEvent};
 use crate::view_components::action_button::{
@@ -118,7 +119,7 @@ impl AgentLaunchModal {
             branch_picker,
             task_editor,
             counts: [1, 0, 0],
-            use_worktrees: true,
+            use_worktrees: *HiveAgentSettings::as_ref(ctx).worktree_per_agent,
             selected_repo: None,
             selected_branch: None,
             minus_buttons,
@@ -190,6 +191,8 @@ impl AgentLaunchModal {
     pub fn on_open(&mut self, cwd: Option<PathBuf>, ctx: &mut ViewContext<Self>) {
         self.selected_repo = None;
         self.selected_branch = None;
+        // Each task starts from the default set on the Agents settings page.
+        self.use_worktrees = *HiveAgentSettings::as_ref(ctx).worktree_per_agent;
         self.task_editor
             .update(ctx, |e, ctx| e.clear_buffer_and_reset_undo_stack(ctx));
 

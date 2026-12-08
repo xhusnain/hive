@@ -28,8 +28,37 @@ DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 SRC="${HIVE_SRC_DIR:-$DATA_HOME/hive/src}"
 OS="$(uname -s)"
 
+LOG="$DATA_HOME/hive/install.log"
+
 say() { printf '\033[1;33m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[0;31mError:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# Runs a long step with its output in $LOG and one line of progress on screen.
+quietly() {
+  local label="$1" start=$SECONDS pid status
+  shift
+  printf '\n==> %s\n' "$label" >>"$LOG"
+  "$@" >>"$LOG" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    printf '\r\033[1;33m==>\033[0m %s (%dm %02ds)' "$label" $(((SECONDS - start) / 60)) $(((SECONDS - start) % 60))
+    sleep 1
+  done
+  status=0
+  wait "$pid" || status=$?
+  printf '\r\033[K'
+  if [ "$status" -ne 0 ]; then
+    tail -n 30 "$LOG" >&2
+    die "$label failed. The full log is in $LOG"
+  fi
+  say "$label: done in $(((SECONDS - start) / 60))m $(((SECONDS - start) % 60))s"
+}
+
+# True if a Hive window is open (Hive.app on macOS, the hive command on Linux).
+hive_is_running() {
+  pgrep -x hive >/dev/null 2>&1 ||
+    ps -axo comm= 2>/dev/null | grep -qE '(^|/)hive$'
+}
 
 case "$OS" in
   Darwin | Linux) ;;
@@ -72,7 +101,13 @@ else
   git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$SRC"
 fi
 cd "$SRC"
-say "Building Hive $(git rev-parse --short HEAD)..."
+# The Updates page in Settings compares this commit with GitHub.
+HIVE_COMMIT="$(git rev-parse HEAD)"
+export HIVE_COMMIT
+mkdir -p "$(dirname "$LOG")"
+: >"$LOG"
+say "Building Hive from commit ${HIVE_COMMIT:0:7}. The first build often takes 20-60 minutes."
+say "Build output goes to $LOG"
 
 if [ "$OS" = Linux ]; then
   if grep -qiE '^(ID|ID_LIKE)=.*(debian|ubuntu)' /etc/os-release 2>/dev/null; then
@@ -87,13 +122,13 @@ if [ "$OS" = Linux ]; then
 fi
 
 # cargo-about writes the third-party license file bundled with Hive.
-./script/install_cargo_release_deps --no-build-deps
+quietly "Preparing build tools" ./script/install_cargo_release_deps --no-build-deps
 
 # ---- 3 and 4. Build and install ---------------------------------------------
 
 if [ "$OS" = Darwin ]; then
-  ./script/install_cargo_bundle
-  ./script/macos/bundle --channel oss --selfsign --skip-dmg
+  quietly "Preparing the app bundler" ./script/install_cargo_bundle
+  quietly "Building Hive" ./script/macos/bundle --channel oss --selfsign --skip-dmg
   APP="target/release-lto/bundle/osx/Hive.app"
   [ -d "$APP" ] || APP="$(find target -maxdepth 6 -type d -path '*bundle/osx/Hive.app' | head -n 1)"
   [ -d "$APP" ] || die "the build finished but Hive.app wasn't found."
@@ -108,7 +143,7 @@ if [ "$OS" = Darwin ]; then
   $SUDO ditto "$APP" "$DEST.new"
   $SUDO rm -rf "$DEST"
   $SUDO mv "$DEST.new" "$DEST"
-  if pgrep -xq hive; then
+  if hive_is_running; then
     say "Hive is installed. Quit and reopen Hive to use the new version."
   else
     say "Hive is installed. Opening it..."
@@ -116,7 +151,7 @@ if [ "$OS" = Darwin ]; then
   fi
 else
   PROFILE=release-lto
-  cargo build --profile "$PROFILE" -p warp --bin hive --features release_bundle,gui
+  quietly "Building Hive" cargo build --profile "$PROFILE" -p warp --bin hive --features release_bundle,gui
   BIN="target/$PROFILE/hive"
 
   INSTALL_DIR="${HIVE_INSTALL_DIR:-$DATA_HOME/hive/app}"
@@ -125,7 +160,7 @@ else
   mkdir -p "$INSTALL_DIR.new"
   install -m755 "$BIN" "$INSTALL_DIR.new/hive"
   SETTINGS_SCHEMA_EXECUTABLE="$PWD/$BIN" \
-    ./script/prepare_bundled_resources "$INSTALL_DIR.new/resources" oss
+    quietly "Copying resources" ./script/prepare_bundled_resources "$INSTALL_DIR.new/resources" oss
   rm -rf "$INSTALL_DIR"
   mv "$INSTALL_DIR.new" "$INSTALL_DIR"
 
@@ -142,7 +177,11 @@ else
     > "$DATA_HOME/applications/$APP_ID.desktop"
   command -v update-desktop-database >/dev/null && update-desktop-database "$DATA_HOME/applications" || true
 
-  say "Hive is installed. Open it from your applications menu, or run: hive"
+  if hive_is_running; then
+    say "Hive is installed. Quit and reopen Hive to use the new version."
+  else
+    say "Hive is installed. Open it from your applications menu, or run: hive"
+  fi
   case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) say "Add ~/.local/bin to your PATH to run \`hive\` from a terminal." ;;

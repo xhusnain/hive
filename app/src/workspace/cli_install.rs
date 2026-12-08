@@ -48,6 +48,12 @@ fn path_resolves_to(path: &Path, expected_path: &Path) -> bool {
 }
 
 /// Whether the installed Warp Control command resolves to this app bundle's wrapper.
+/// Whether `/usr/local/bin/hive` points at this copy of Hive.
+pub fn is_hive_command_installed() -> bool {
+    std::env::current_exe()
+        .is_ok_and(|current| path_resolves_to(&oz_install_target_path(), &current))
+}
+
 pub fn is_warpctrl_installed() -> bool {
     let Ok(source) = warpctrl_bundle_source_path() else {
         return false;

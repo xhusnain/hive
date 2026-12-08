@@ -39,7 +39,7 @@ It builds Hive from the latest source on your computer and installs it:
 
 Rust is installed for you if you don't have it. The first build takes a while (often 20 to 60 minutes); later ones reuse the build and are much faster.
 
-**To update**, run the same command again. **To uninstall**, delete `/Applications/Hive.app` on macOS, or on Linux `~/.local/share/hive`, `~/.local/bin/hive` and `~/.local/share/applications/dev.hive.Hive.desktop`.
+**To update**, open Settings > Updates to see what changed and click **Update now**, or run the same command again. **To uninstall**, delete `/Applications/Hive.app` on macOS, or on Linux `~/.local/share/hive`, `~/.local/bin/hive` and `~/.local/share/applications/dev.hive.Hive.desktop`.
 
 ## Why Hive?
 
@@ -49,14 +49,15 @@ Most terminals get heavier with every release: sign-in walls, cloud sync, built-
 
 - **Fast, GPU-rendered terminal** written in Rust (Metal on macOS).
 - **No sign-in, no account.** Hive opens straight to your shell and uses your computer's user name.
-- **No tracking.** No telemetry, no crash reporting and no update checks.
+- **No tracking.** No telemetry and no crash reporting. The only network call Hive makes on its own is a daily check of this GitHub repo for new changes, which you can turn off in Settings > Updates.
 - **Vertical tabs** with search, plus split panes, tab colours and pinned tabs.
 - **Blocks:** every command and its output grouped together, easy to copy and search.
 - **Modern input editor** with completions for hundreds of CLI tools.
 - **Built-in code editor and diff review** for quick edits without leaving the terminal.
 - **Bring your own AI agents:** run Claude Code, Codex, Gemini CLI or any CLI agent in panes, side by side.
 - **Live agent status:** Hive shows what each agent is doing (working, waiting for your permission, asking a question, done) and the tool it is running. Claude Code, Codex, Copilot CLI and OpenCode need nothing installed; Gemini CLI needs one click on Install; Aider reports when it is waiting for you.
-- **Multi-agent orchestrator** *(in progress):* an Agents panel, a task launcher with a git worktree per agent, and review and merge. See the [roadmap](ROADMAP.md).
+- **Multi-agent orchestrator:** an Agents panel, a task launcher with a git worktree per agent, review and merge, agents that keep running after Hive quits, and session sharing over Tailscale. Everything is set up in Settings > Agents.
+- **Updates you can see:** Settings > Updates lists the new changes on GitHub and rebuilds Hive in a tab when you click Update now.
 - **macOS and Linux.**
 
 ## Build from source

@@ -127,6 +127,8 @@ impl SettingsUmbrella {
 
 /// A sidebar navigation item: either a direct page link or a collapsible umbrella.
 pub enum SettingsNavItem {
+    /// A small group label above the pages that follow it.
+    Heading(&'static str),
     /// A top-level page that is rendered directly in the sidebar.
     Page(SettingsSection),
     /// A collapsible group header whose children are subpage sections.

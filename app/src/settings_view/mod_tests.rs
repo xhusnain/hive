@@ -108,7 +108,7 @@ fn subpage_display_names_are_correct() {
     );
     assert_eq!(
         SettingsSection::EditorAndCodeReview.to_string(),
-        "Editor and Code Review"
+        "Editor"
     );
     assert_eq!(
         SettingsSection::CloudEnvironments.to_string(),
@@ -128,6 +128,8 @@ fn subpage_display_names_are_correct() {
 /// breaks the exhaustive match there, which is the prompt to add it here.
 const ALL_SECTIONS: &[SettingsSection] = &[
     SettingsSection::About,
+    SettingsSection::Agents,
+    SettingsSection::Updates,
     SettingsSection::Account,
     SettingsSection::BillingAndUsage,
     SettingsSection::Appearance,
@@ -154,11 +156,15 @@ const ALL_SECTIONS: &[SettingsSection] = &[
 /// Sections whose user-facing Display label has deliberately diverged from the
 /// slug it was seeded from, because the slug is a stored contract that the
 /// rename must not follow.
-// Hive relabeled Account as "Profile" and Third party CLI agents as "CLI agents"
-// for display only; their slugs stay as stored.
+// Hive relabeled Account as "Profile", Features as "Terminal", Warpify as
+// "Shell integration", Editor and code review as "Editor" and Third party CLI
+// agents as "CLI agents" for display only; their slugs stay as stored.
 const SECTIONS_WITH_RENAMED_DISPLAY_LABELS: &[SettingsSection] = &[
     SettingsSection::WarpCloudAgentAPIKeys,
     SettingsSection::Account,
+    SettingsSection::Features,
+    SettingsSection::Warpify,
+    SettingsSection::EditorAndCodeReview,
     SettingsSection::ThirdPartyCLIAgents,
 ];
 
@@ -167,6 +173,8 @@ fn all_sections_list_is_exhaustive() {
     fn is_listed(section: SettingsSection) -> bool {
         let known = match section {
             SettingsSection::About
+            | SettingsSection::Agents
+            | SettingsSection::Updates
             | SettingsSection::Account
             | SettingsSection::BillingAndUsage
             | SettingsSection::Appearance

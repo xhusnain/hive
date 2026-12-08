@@ -21,7 +21,7 @@ use super::{
     InputSettings, LocalControlSettings, PaneSettings, SameLinePromptBlockSettings, ScrollSettings,
     SelectionSettings, SharedObjectLimitBannerSettings, SshSettings, ThemeSettings,
     TuiAutoupdateSettings, TuiThemeSettings, TuiVoiceSettings, TuiZeroStateSettings,
-    VimBannerSettings, WarpDrivePrivacySettings,
+    UpdateSettings, HiveAgentSettings, VimBannerSettings, WarpDrivePrivacySettings,
 };
 use crate::ai::cloud_agent_settings::CloudAgentSettings;
 use crate::appearance;
@@ -60,6 +60,8 @@ pub fn register_all_settings(ctx: &mut AppContext) {
     BlockListSettings::register(ctx);
     BlockVisibilitySettings::register(ctx);
     DebugSettings::register(ctx);
+    UpdateSettings::register(ctx);
+    HiveAgentSettings::register(ctx);
     SessionSettings::register(ctx);
     KeysSettings::register(ctx);
     FontSettings::register(ctx);

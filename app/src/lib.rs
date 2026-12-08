@@ -2,6 +2,7 @@
 
 pub(crate) mod agent_hooks;
 pub(crate) mod agent_session;
+pub(crate) mod hive_updates;
 pub(crate) mod agents;
 mod ai;
 mod alloc;
@@ -2217,6 +2218,7 @@ pub(crate) fn initialize_app(
     ctx.add_singleton_model(|_| DisplayCount(display_count));
 
     ctx.add_singleton_model(|_| ChangelogModel::new(server_api.clone()));
+    ctx.add_singleton_model(hive_updates::HiveUpdatesModel::new);
     #[cfg(unix)]
     if let Err(err) = agent_hooks::install() {
         log::warn!("Could not install agent status hooks: {err}");

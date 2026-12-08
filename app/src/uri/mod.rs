@@ -1700,6 +1700,14 @@ fn settings_section_for_simple_subpage(subpage: &str) -> Option<SettingsSection>
         "platform" => Some(SettingsSection::WarpCloudAgentAPIKeys),
         "appearance" => Some(SettingsSection::Appearance),
         "warp_agent" => Some(SettingsSection::WarpAgent),
+        "profile" => Some(SettingsSection::Account),
+        "terminal" | "features" => Some(SettingsSection::Features),
+        "keyboard" | "keybindings" => Some(SettingsSection::Keybindings),
+        "editor" => Some(SettingsSection::EditorAndCodeReview),
+        "shell_integration" => Some(SettingsSection::Warpify),
+        "agents" => Some(SettingsSection::Agents),
+        "updates" => Some(SettingsSection::Updates),
+        "about" => Some(SettingsSection::About),
         _ => None,
     }
 }

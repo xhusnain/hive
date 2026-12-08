@@ -271,6 +271,8 @@ pub enum WorkspaceAction {
     },
     ShowSettings,
     ShowSettingsPage(SettingsSection),
+    /// Opens a tab that runs the install command, which updates Hive.
+    RunHiveUpdate,
     ShowSettingsPageWithSearch {
         search_query: String,
         section: Option<SettingsSection>,
@@ -1009,6 +1011,7 @@ impl WorkspaceAction {
             | ExportAllWarpDriveObjects
             | ShowSettings
             | ShowSettingsPage(_)
+            | RunHiveUpdate
             | ShowSettingsPageWithSearch { .. }
             | ShowThemeChooser(_)
             | ShowThemeChooserForActiveTheme

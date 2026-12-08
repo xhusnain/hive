@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use ::settings::ToggleableSetting as _;
 use about_page::AboutPageView;
 use agent_profiles_page::{AgentProfilesPageAction, AgentProfilesPageEvent, AgentProfilesPageView};
+use agents_page::AgentsPageView;
 use appearance_page::{AppearancePageAction, AppearanceSettingsPageView};
 use billing_and_usage_dispatch::BillingAndUsageDispatchView;
 use billing_and_usage_page::BillingAndUsagePageEvent;
@@ -28,6 +29,7 @@ use settings_page::{
 };
 use show_blocks_view::{ShowBlocksEvent, ShowBlocksView};
 use teams_page::{TeamsPageAction, TeamsPageView, TeamsPageViewEvent};
+use updates_page::UpdatesPageView;
 use warp_agent_page::{WarpAgentPageAction, WarpAgentPageEvent, WarpAgentPageView};
 use warp_core::channel::ChannelState;
 use warp_core::context_flag::ContextFlag;
@@ -79,6 +81,7 @@ mod about_page;
 mod admin_actions;
 mod agent_assisted_environment_modal;
 mod agent_profiles_page;
+mod agents_page;
 mod ai_shared;
 mod appearance_page;
 mod billing_and_usage;
@@ -121,6 +124,7 @@ mod teams_page;
 mod telemetry;
 mod transfer_ownership_confirmation_modal;
 pub mod update_environment_form;
+mod updates_page;
 mod warp_agent_page;
 mod warp_drive_page;
 mod warpify_page;
@@ -309,6 +313,8 @@ pub enum SettingsViewEvent {
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum SettingsSection {
     About,
+    Agents,
+    Updates,
     #[default]
     Account,
     BillingAndUsage,
@@ -340,10 +346,38 @@ use std::fmt::{self, Display};
 
 use crate::util::bindings::custom_tag_to_keystroke;
 
+impl SettingsSection {
+    /// The icon shown next to this page in the settings sidebar.
+    pub fn icon(&self) -> warp_core::ui::icons::Icon {
+        use warp_core::ui::icons::Icon;
+        match self {
+            SettingsSection::Account => Icon::User,
+            SettingsSection::Appearance => Icon::PaintBrush,
+            SettingsSection::Features => Icon::Terminal,
+            SettingsSection::Keybindings => Icon::Keyboard,
+            SettingsSection::Warpify => Icon::Prompt,
+            SettingsSection::EditorAndCodeReview | SettingsSection::CodeIndexing => Icon::Code2,
+            SettingsSection::Agents
+            | SettingsSection::WarpAgent
+            | SettingsSection::AgentProfiles
+            | SettingsSection::ThirdPartyCLIAgents => Icon::Agent,
+            SettingsSection::Updates => Icon::RefreshCw04,
+            SettingsSection::About => Icon::Info,
+            _ => Icon::Gear,
+        }
+    }
+}
+
 impl Display for SettingsSection {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             SettingsSection::Account => write!(f, "Profile"),
+            SettingsSection::Agents => write!(f, "Agents"),
+            SettingsSection::Updates => write!(f, "Updates"),
+            SettingsSection::About => write!(f, "About"),
+            SettingsSection::Appearance => write!(f, "Appearance"),
+            SettingsSection::Features => write!(f, "Terminal"),
+            SettingsSection::Warpify => write!(f, "Shell integration"),
             SettingsSection::BillingAndUsage => write!(f, "Billing and usage"),
             SettingsSection::Keybindings => write!(f, "Keyboard shortcuts"),
             SettingsSection::SharedBlocks => write!(f, "Shared blocks"),
@@ -355,7 +389,7 @@ impl Display for SettingsSection {
             SettingsSection::Knowledge => write!(f, "Knowledge"),
             SettingsSection::ThirdPartyCLIAgents => write!(f, "CLI agents"),
             SettingsSection::CodeIndexing => write!(f, "Indexing and projects"),
-            SettingsSection::EditorAndCodeReview => write!(f, "Editor and Code Review"),
+            SettingsSection::EditorAndCodeReview => write!(f, "Editor"),
             SettingsSection::CloudEnvironments => write!(f, "Environments"),
             SettingsSection::WarpCloudAgentAPIKeys => write!(f, "API keys"),
             _ => write!(f, "{self:?}"),
@@ -380,6 +414,8 @@ impl SettingsSection {
     pub fn slug(self) -> &'static str {
         match self {
             Self::About => "About",
+            Self::Agents => "Agents",
+            Self::Updates => "Updates",
             Self::Account => "Account",
             Self::BillingAndUsage => "Billing and usage",
             Self::Appearance => "Appearance",
@@ -416,6 +452,8 @@ impl SettingsSection {
     pub fn from_slug(slug: &str) -> Option<Self> {
         let section = match slug {
             "About" => Self::About,
+            "Agents" => Self::Agents,
+            "Updates" => Self::Updates,
             "Account" => Self::Account,
             "Billing and usage" => Self::BillingAndUsage,
             "Appearance" => Self::Appearance,
@@ -1059,6 +1097,7 @@ where
         .iter()
         .enumerate()
         .flat_map(|(nav_index, item)| match item {
+            SettingsNavItem::Heading(_) => vec![],
             SettingsNavItem::Page(section) => {
                 if is_visible(*section) {
                     vec![NavStop::Section(*section)]
@@ -1155,6 +1194,8 @@ macro_rules! update_page {
             SettingsPageViewHandle::CLIAgents(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::CloudEnvironments(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::About(handle) => $ctx.update_view(handle, $update),
+            SettingsPageViewHandle::Agents(handle) => $ctx.update_view(handle, $update),
+            SettingsPageViewHandle::Updates(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::CodeIndexing(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::EditorAndCodeReview(handle) => {
                 $ctx.update_view(handle, $update)
@@ -1232,6 +1273,8 @@ impl SettingsView {
 
         // About page
         let about_page_handle = ctx.add_typed_action_view(AboutPageView::new);
+        let agents_page_handle = ctx.add_typed_action_view(AgentsPageView::new);
+        let updates_page_handle = ctx.add_typed_action_view(UpdatesPageView::new);
 
         // Warp Agent page
         let warp_agent_page_handle = ctx.add_typed_action_view(WarpAgentPageView::new);
@@ -1393,6 +1436,8 @@ impl SettingsView {
             SettingsPage::new(mcp_servers_page_handle),
             SettingsPage::new(environments_page_handle.clone()),
             SettingsPage::new(privacy_page_handle),
+            SettingsPage::new(agents_page_handle),
+            SettingsPage::new(updates_page_handle),
             SettingsPage::new(about_page_handle),
         ]);
 
@@ -1401,30 +1446,25 @@ impl SettingsView {
         // Hive keeps only the pages a developer needs; Warp's agent, billing,
         // cloud, team, referral, sharing, Drive and data-collection pages are gone.
         let mut nav_items = vec![
+            SettingsNavItem::Heading("General"),
             SettingsNavItem::Page(SettingsSection::Account),
             SettingsNavItem::Page(SettingsSection::Appearance),
-            SettingsNavItem::Page(SettingsSection::Features),
             SettingsNavItem::Page(SettingsSection::Keybindings),
-            SettingsNavItem::Page(SettingsSection::EditorAndCodeReview),
-            SettingsNavItem::Page(SettingsSection::ThirdPartyCLIAgents),
+            SettingsNavItem::Heading("Terminal"),
+            SettingsNavItem::Page(SettingsSection::Features),
             SettingsNavItem::Page(SettingsSection::Warpify),
+            SettingsNavItem::Page(SettingsSection::EditorAndCodeReview),
+            SettingsNavItem::Heading("Agents"),
+            SettingsNavItem::Page(SettingsSection::Agents),
+            SettingsNavItem::Heading("Hive"),
+            SettingsNavItem::Page(SettingsSection::Updates),
             SettingsNavItem::Page(SettingsSection::About),
         ];
 
-        if FeatureFlag::WarpControlCli.is_enabled() {
-            let about_index = nav_items
-                .iter()
-                .position(|item| matches!(item, SettingsNavItem::Page(SettingsSection::About)))
-                .unwrap_or(nav_items.len());
-            nav_items.insert(
-                about_index,
-                SettingsNavItem::Page(SettingsSection::Scripting),
-            );
-        }
-
+        // Scripting and coding-agent options now live on the Agents page.
         let initial_page = match page {
-            Some(SettingsSection::Scripting) if !FeatureFlag::WarpControlCli.is_enabled() => {
-                SettingsSection::Account
+            Some(SettingsSection::Scripting | SettingsSection::ThirdPartyCLIAgents) => {
+                SettingsSection::Agents
             }
             other => other.unwrap_or_default(),
         };
@@ -1560,7 +1600,7 @@ impl SettingsView {
                                 .iter()
                                 .any(|subpage| self.section_passes_search_filter(*subpage))
                                 .then_some(nav_index),
-                            SettingsNavItem::Page(_) => None,
+                            SettingsNavItem::Page(_) | SettingsNavItem::Heading(_) => None,
                         })
                         .collect();
                     for nav_index in matching_umbrellas {
@@ -1586,6 +1626,7 @@ impl SettingsView {
                             .iter()
                             .flat_map(|item| match item {
                                 SettingsNavItem::Page(section) => vec![*section],
+                                SettingsNavItem::Heading(_) => vec![],
                                 SettingsNavItem::Umbrella(umbrella) => umbrella.subpages.clone(),
                             })
                             .find(|section| self.section_passes_search_filter(*section))
@@ -2067,6 +2108,8 @@ impl SettingsView {
             SettingsPageViewHandle::Appearance(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::BillingAndUsage(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::About(v) => v.as_ref(app).should_render(app),
+            SettingsPageViewHandle::Agents(v) => v.as_ref(app).should_render(app),
+            SettingsPageViewHandle::Updates(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::WarpCloudAgentAPIKeys(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Privacy(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Warpify(v) => v.as_ref(app).should_render(app),
@@ -2397,7 +2440,9 @@ impl SettingsView {
             SettingsNavItem::Umbrella(umbrella) if umbrella.label == label => {
                 Some(umbrella.expanded)
             }
-            SettingsNavItem::Umbrella(_) | SettingsNavItem::Page(_) => None,
+            SettingsNavItem::Umbrella(_)
+            | SettingsNavItem::Page(_)
+            | SettingsNavItem::Heading(_) => None,
         })
     }
 
@@ -2440,6 +2485,25 @@ impl View for SettingsView {
         // Render sidebar using nav_items (pages + umbrellas).
         for (nav_index, nav_item) in self.nav_items.iter().enumerate() {
             match nav_item {
+                SettingsNavItem::Heading(label) => {
+                    // Show a heading only when a page under it is visible.
+                    let has_visible_page = self.nav_items[nav_index + 1..]
+                        .iter()
+                        .take_while(|item| !matches!(item, SettingsNavItem::Heading(_)))
+                        .any(|item| match item {
+                            SettingsNavItem::Page(section) => {
+                                settings_pages.iter().any(|(p, _)| p.section == *section)
+                            }
+                            SettingsNavItem::Umbrella(umbrella) => umbrella
+                                .subpages
+                                .iter()
+                                .any(|s| settings_pages.iter().any(|(p, _)| p.section == *s)),
+                            SettingsNavItem::Heading(_) => false,
+                        });
+                    if has_visible_page {
+                        buttons.add_child(settings_page::render_nav_heading(appearance, label));
+                    }
+                }
                 SettingsNavItem::Page(section) => {
                     let section = *section;
                     // Find the page in settings_pages for render/visibility check.

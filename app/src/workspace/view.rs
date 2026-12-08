@@ -730,6 +730,8 @@ pub enum WorkspaceBanner {
     WaylandCrashRecovery,
     /// to display when settings.toml has errors (parse failure or invalid values)
     InvalidSettings,
+    /// to display when there are new changes to Hive on GitHub
+    UpdateAvailable,
 }
 
 impl WorkspaceBanner {
@@ -739,6 +741,7 @@ impl WorkspaceBanner {
             #[cfg(target_os = "linux")]
             Self::WaylandCrashRecovery => true,
             Self::InvalidSettings => true,
+            Self::UpdateAvailable => true,
         }
     }
 }
@@ -2986,6 +2989,10 @@ impl Workspace {
         ctx.observe(&TabShortcutModifierState::handle(ctx), |_, _, ctx| {
             ctx.notify();
         });
+        ctx.subscribe_to_model(
+            &crate::hive_updates::HiveUpdatesModel::handle(ctx),
+            |_, _, _, ctx| ctx.notify(),
+        );
 
         let changelog_model = ChangelogModel::handle(ctx);
         ctx.subscribe_to_model(&changelog_model, |me, _, event, ctx| {
@@ -5081,9 +5088,10 @@ impl Workspace {
         for (index, slot) in slots.iter_mut().enumerate() {
             let env = launch::agent_env(slot, port_bases.get(index).copied());
             // On macOS and Linux the agent runs in a background session, so
-            // quitting or updating Hive doesn't stop it (#9).
+            // quitting or updating Hive doesn't stop it (#9), unless that is
+            // turned off on the Agents settings page.
             #[cfg(unix)]
-            {
+            if *crate::settings::HiveAgentSettings::as_ref(ctx).keep_agents_running_after_quit {
                 slot.command = crate::agent_session::session_command(
                     &crate::agent_session::new_id(),
                     slot.agent.slug(),
@@ -22224,7 +22232,58 @@ impl Workspace {
         #[cfg(enable_crash_recovery)]
         let banner_fields = banner_fields.or_else(|| crash_recovery::banner_metadata(app));
 
-        banner_fields
+        banner_fields.or_else(|| Self::render_update_available_banner(app))
+    }
+
+    fn render_update_available_banner(app: &AppContext) -> Option<WorkspaceBannerFields> {
+        let count = crate::hive_updates::HiveUpdatesModel::as_ref(app).banner_count()?;
+        let changes = if count == 1 {
+            "1 new change".to_owned()
+        } else {
+            format!("{count} new changes")
+        };
+        Some(WorkspaceBannerFields {
+            banner_type: WorkspaceBanner::UpdateAvailable,
+            severity: BannerSeverity::Info,
+            heading: Some(format!("Hive has {changes}.")),
+            description: "See what's new, or update now (Hive rebuilds itself in a new tab)."
+                .to_owned(),
+            secondary_button: Some(WorkspaceBannerButtonDetails {
+                text: "What's new".to_owned(),
+                action: WorkspaceAction::ShowSettingsPage(SettingsSection::Updates),
+                variant: BannerButtonVariant::Naked,
+                icon: None,
+                more_info_button_action: None,
+            }),
+            button: Some(WorkspaceBannerButtonDetails {
+                text: "Update".to_owned(),
+                action: WorkspaceAction::RunHiveUpdate,
+                variant: BannerButtonVariant::Outlined,
+                icon: None,
+                more_info_button_action: None,
+            }),
+        })
+    }
+
+    /// Opens a tab running the install command, which rebuilds and
+    /// reinstalls Hive from the latest source.
+    fn run_hive_update(&mut self, ctx: &mut ViewContext<Self>) {
+        use crate::launch_configs::launch_config::{CommandTemplate, PaneMode, PaneTemplateType};
+        let layout = PaneTemplateType::PaneTemplate {
+            cwd: dirs::home_dir().unwrap_or_default(),
+            commands: vec![CommandTemplate {
+                exec: crate::hive_updates::INSTALL_COMMAND.to_owned(),
+            }],
+            is_focused: Some(true),
+            pane_mode: PaneMode::Terminal,
+            shell: None,
+        };
+        self.add_tab_with_pane_layout(
+            PanesLayout::Template(layout),
+            Arc::new(HashMap::new()),
+            Some("Update Hive".to_owned()),
+            ctx,
+        );
     }
 
     fn render_settings_error_banner(&self, app: &AppContext) -> Option<WorkspaceBannerFields> {
@@ -22506,6 +22565,10 @@ impl Workspace {
             WorkspaceBanner::InvalidSettings => {
                 self.settings_error_banner_dismissed = true;
                 self.sync_settings_error_state_into_settings_pane(ctx);
+            }
+            WorkspaceBanner::UpdateAvailable => {
+                crate::hive_updates::HiveUpdatesModel::handle(ctx)
+                    .update(ctx, |model, ctx| model.dismiss_banner(ctx));
             }
         }
         ctx.notify();
@@ -24275,6 +24338,7 @@ impl TypedActionView for Workspace {
             }
             ShowSettings => self.show_settings(ctx),
             ShowSettingsPage(section) => self.show_settings_with_section(Some(*section), ctx),
+            RunHiveUpdate => self.run_hive_update(ctx),
             ShowSettingsPageWithSearch {
                 search_query,
                 section,
