@@ -83,6 +83,9 @@ pub struct CLIAgentSessionContext {
     /// `working` report). An agent that only ever reported `idle` is ready
     /// for its first prompt, not done.
     pub has_worked: bool,
+    /// The agent's transcript file, when its hooks report one. Hive reads
+    /// context and token use from it (see crate::agents::usage).
+    pub transcript_path: Option<String>,
 }
 
 /// The tool an agent is currently running.
@@ -113,10 +116,12 @@ impl CLIAgentActivity {
             "WebSearch" => "Searching the web for",
             "Task" | "Agent" => "Running subagent",
             "TodoWrite" => return "Updating the plan".to_owned(),
-            other => return match detail {
-                Some(detail) => format!("{other}: {detail}"),
-                None => format!("Using {other}"),
-            },
+            other => {
+                return match detail {
+                    Some(detail) => format!("{other}: {detail}"),
+                    None => format!("Using {other}"),
+                };
+            }
         };
         match detail {
             Some(detail) => format!("{verb} {detail}"),
@@ -332,6 +337,14 @@ impl CLIAgentSession {
             .session_id
             .clone()
             .or(self.session_context.session_id.take());
+        if let Some(path) = event
+            .payload
+            .transcript_path
+            .as_ref()
+            .filter(|p| !p.is_empty())
+        {
+            self.session_context.transcript_path = Some(path.clone());
+        }
 
         let new_status = match &event.event {
             CLIAgentEventType::PromptSubmit => {
@@ -345,10 +358,14 @@ impl CLIAgentSession {
             CLIAgentEventType::ToolStart => {
                 self.session_context.has_worked = true;
                 self.session_context.activity =
-                    event.payload.tool_name.clone().map(|tool_name| CLIAgentActivity {
-                        tool_name,
-                        detail: event.payload.tool_input_preview.clone(),
-                    });
+                    event
+                        .payload
+                        .tool_name
+                        .clone()
+                        .map(|tool_name| CLIAgentActivity {
+                            tool_name,
+                            detail: event.payload.tool_input_preview.clone(),
+                        });
                 // A tool starting after an answered permission or question
                 // means the agent is working again.
                 if matches!(

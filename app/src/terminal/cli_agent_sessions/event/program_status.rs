@@ -58,11 +58,13 @@ pub(super) fn parse(body: &str) -> Option<CLIAgentEvent> {
         "working" | "busy" | "running" => (CLIAgentEventType::Working, None),
         "blocked" | "waiting" | "attention" if is_question => (
             CLIAgentEventType::QuestionAsked,
-            msg.clone().or_else(|| Some("Waiting for your answer".to_owned())),
+            msg.clone()
+                .or_else(|| Some("Waiting for your answer".to_owned())),
         ),
         "blocked" | "waiting" | "attention" => (
             CLIAgentEventType::PermissionRequest,
-            msg.clone().or_else(|| Some("Needs your approval".to_owned())),
+            msg.clone()
+                .or_else(|| Some("Needs your approval".to_owned())),
         ),
         "failed" | "error" => (CLIAgentEventType::StopFailure, None),
         "idle" | "done" | "clear" => (CLIAgentEventType::Idle, None),
@@ -87,7 +89,8 @@ pub(super) fn parse(body: &str) -> Option<CLIAgentEvent> {
 }
 
 fn summary_is_failure(kind: &Option<String>) -> bool {
-    kind.as_deref().is_some_and(|k| k.contains("error") || k.contains("fail"))
+    kind.as_deref()
+        .is_some_and(|k| k.contains("error") || k.contains("fail"))
 }
 
 #[cfg(test)]
@@ -103,16 +106,22 @@ mod tests {
 
         let blocked = parse("state=blocked:app=codex:kind=permission").unwrap();
         assert_eq!(blocked.event, CLIAgentEventType::PermissionRequest);
-        assert_eq!(blocked.payload.summary.as_deref(), Some("Needs your approval"));
+        assert_eq!(
+            blocked.payload.summary.as_deref(),
+            Some("Needs your approval")
+        );
 
-        assert_eq!(parse("state=idle:app=codex").unwrap().event, CLIAgentEventType::Idle);
+        assert_eq!(
+            parse("state=idle:app=codex").unwrap().event,
+            CLIAgentEventType::Idle
+        );
     }
 
     #[test]
     fn parses_claude_code_with_message() {
         // "Allow rm?" in base64.
-        let event = parse("state=blocked:app=claude-code:kind=permission_bash:msg=QWxsb3cgcm0/")
-            .unwrap();
+        let event =
+            parse("state=blocked:app=claude-code:kind=permission_bash:msg=QWxsb3cgcm0/").unwrap();
         assert_eq!(event.agent, CLIAgent::Claude);
         assert_eq!(event.payload.summary.as_deref(), Some("Allow rm?"));
     }
@@ -121,7 +130,10 @@ mod tests {
     fn questions_and_unknown_apps() {
         let q = parse("state=blocked:app=codex:kind=question").unwrap();
         assert_eq!(q.event, CLIAgentEventType::QuestionAsked);
-        assert_eq!(parse("state=working:app=vim").unwrap().agent, CLIAgent::Unknown);
+        assert_eq!(
+            parse("state=working:app=vim").unwrap().agent,
+            CLIAgent::Unknown
+        );
         assert!(parse("state=working").is_none());
     }
 }

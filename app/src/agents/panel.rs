@@ -41,6 +41,8 @@ use crate::workspace::WorkspaceAction;
 
 /// How often elapsed times refresh while agents are running.
 const TICK: Duration = Duration::from_secs(5);
+/// How often an agent's context and plan use is re-read.
+const USAGE_REFRESH: Duration = Duration::from_secs(15);
 const ROW_PADDING: f32 = 12.;
 const ICON_SIZE: f32 = 20.;
 
@@ -141,6 +143,10 @@ pub struct AgentsPanelView {
     tick: Option<SpawnedFutureHandle>,
     new_task_button: ViewHandle<ActionButton>,
     review_button: ViewHandle<ActionButton>,
+    /// Context and plan use per agent terminal, read from the agents' files.
+    usage: HashMap<EntityId, crate::agents::usage::AgentUsage>,
+    /// When each agent's usage was last read.
+    usage_read_at: HashMap<EntityId, Instant>,
     empty_new_task_button: ViewHandle<ActionButton>,
 }
 
@@ -234,6 +240,8 @@ impl AgentsPanelView {
                 .map(|id| (*id, MouseStateHandle::default()))
                 .collect(),
             answer_states: HashMap::new(),
+            usage: HashMap::new(),
+            usage_read_at: HashMap::new(),
             reply_target: None,
             reply_editor: Self::build_reply_editor(ctx),
             scroll_state: Default::default(),
@@ -441,10 +449,56 @@ impl AgentsPanelView {
             },
             |me, _, ctx| {
                 me.tick = None;
+                me.refresh_usage(ctx);
                 ctx.notify();
                 me.ensure_ticking(ctx);
             },
         ));
+    }
+
+    /// Re-reads context and plan use for agents that record it, at most
+    /// every [`USAGE_REFRESH`] per agent.
+    fn refresh_usage(&mut self, ctx: &mut ViewContext<Self>) {
+        let now = Instant::now();
+        let sessions: Vec<(EntityId, CLIAgent, Option<String>, Option<String>)> =
+            CLIAgentSessionsModel::as_ref(ctx)
+                .sessions()
+                .filter(|(_, s)| matches!(s.agent, CLIAgent::Claude | CLIAgent::Codex))
+                .map(|(id, s)| {
+                    (
+                        id,
+                        s.agent,
+                        s.session_context.transcript_path.clone(),
+                        s.session_context.cwd.clone(),
+                    )
+                })
+                .collect();
+        let live: std::collections::HashSet<EntityId> = sessions.iter().map(|s| s.0).collect();
+        self.usage.retain(|id, _| live.contains(id));
+        self.usage_read_at.retain(|id, _| live.contains(id));
+        for (id, agent, transcript, cwd) in sessions {
+            if self
+                .usage_read_at
+                .get(&id)
+                .is_some_and(|at| now.duration_since(*at) < USAGE_REFRESH)
+            {
+                continue;
+            }
+            self.usage_read_at.insert(id, now);
+            ctx.spawn(
+                async move {
+                    crate::agents::usage::read_usage(agent, transcript.as_deref(), cwd.as_deref())
+                },
+                move |me, usage, ctx| {
+                    if usage.is_empty() {
+                        me.usage.remove(&id);
+                    } else {
+                        me.usage.insert(id, usage);
+                    }
+                    ctx.notify();
+                },
+            );
+        }
     }
 
     /// Agent sessions in display order.
@@ -667,6 +721,19 @@ impl AgentsPanelView {
             text_column.add_child(
                 Container::new(
                     Text::new_inline(prompt, font, 12.)
+                        .with_color(sub_text.into())
+                        .with_clip(ClipConfig::ellipsis())
+                        .finish(),
+                )
+                .with_margin_top(2.)
+                .finish(),
+            );
+        }
+
+        if let Some(label) = self.usage.get(&terminal_view_id).and_then(|u| u.label()) {
+            text_column.add_child(
+                Container::new(
+                    Text::new_inline(label, font, 11.)
                         .with_color(sub_text.into())
                         .with_clip(ClipConfig::ellipsis())
                         .finish(),

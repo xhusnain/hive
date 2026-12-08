@@ -16,7 +16,7 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 | ✅ | Live status for Codex, Copilot CLI, OpenCode and Aider with nothing to install; Gemini CLI after one click on Install (Hive's extension, silent outside Hive). Aider only reports when it waits for you *(on main, next release)* | [#4](https://github.com/xhusnain/hive/issues/4) |
 | ✅ | Task launcher: start several agents on one task, each in its own git worktree (Agents panel → +, or ⌘⌥N). Comparing their results is #6 | [#5](https://github.com/xhusnain/hive/issues/5) |
 | ✅ | Review and merge: per-agent change counts and diff, same-file warnings, merge into the base branch or open a pull request, safe cleanup that warns about ignored files like .env (Agents panel → branch icon) *(on main, next release)* | [#6](https://github.com/xhusnain/hive/issues/6) |
-| 📋 | Cost, tokens and context usage per agent | [#7](https://github.com/xhusnain/hive/issues/7) |
+| ✅ | Context and plan-limit use per agent in the Agents panel: Claude Code context tokens; Codex context % and 5-hour / weekly limits. Read from the agents' own files, never estimated; other agents and dollar cost when they record it *(on main, next release)* | [#7](https://github.com/xhusnain/hive/issues/7) |
 | 📋 | Separate ports and environment per worktree | [#8](https://github.com/xhusnain/hive/issues/8) |
 | 📋 | Agent sessions that keep running after Hive closes | [#9](https://github.com/xhusnain/hive/issues/9) |
 | 📋 | `hive` CLI to start and control agents from scripts | [#10](https://github.com/xhusnain/hive/issues/10) |
