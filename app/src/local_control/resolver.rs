@@ -1,10 +1,10 @@
 //! Target resolution and parameter validation for retained local-control actions.
 use ::local_control::protocol::{
-    ActionNameParams, ActionParameterSpec, BindingNameParams, BooleanValueParams, ColorValueParams,
-    DirectionParams, EmptyParams, FileOpenParams, KeyParams, KeyValueParams, NamespaceParams,
-    PageQueryParams, PaneTarget, QueryParams, RenameParams, ResizeParams, SessionTarget,
-    TabActivateParams, TabCloseParams, TabCreateParams, TabTarget, TargetSelector, TextParams,
-    ThemeNameParams, WindowTarget,
+    ActionNameParams, ActionParameterSpec, AgentInputParams, AgentStartParams, BindingNameParams,
+    BooleanValueParams, ColorValueParams, DirectionParams, EmptyParams, FileOpenParams, KeyParams,
+    KeyValueParams, NamespaceParams, PageQueryParams, PaneTarget, QueryParams, RenameParams,
+    ResizeParams, SessionTarget, TabActivateParams, TabCloseParams, TabCreateParams, TabTarget,
+    TargetSelector, TextParams, ThemeNameParams, WindowTarget,
 };
 use ::local_control::{ActionKind, ControlError, ErrorCode, TargetScope};
 use warpui::{AppContext, ModelContext, TypedActionView, ViewHandle, WindowId};
@@ -51,6 +51,8 @@ pub(crate) fn validate_action_params(action: &::local_control::Action) -> Result
         ActionParameterSpec::TabCreate => parse_params::<TabCreateParams>(action),
         ActionParameterSpec::Text => parse_params::<TextParams>(action),
         ActionParameterSpec::ThemeName => parse_params::<ThemeNameParams>(action),
+        ActionParameterSpec::AgentStart => parse_params::<AgentStartParams>(action),
+        ActionParameterSpec::AgentInput => parse_params::<AgentInputParams>(action),
     }
 }
 
@@ -69,6 +71,8 @@ pub(crate) fn validate_action_target(
         | TargetScope::Keybinding
         | TargetScope::Action
         | TargetScope::Capability => true,
+        // Agents are addressed by id in the params; agent.start may pick a window.
+        TargetScope::Agent => action != ActionKind::AgentStart,
         TargetScope::Window
         | TargetScope::Tab
         | TargetScope::Pane

@@ -5015,7 +5015,7 @@ impl Workspace {
 
     /// Starts every agent in `request`: creates their worktrees in the
     /// background, then opens one tab per agent running its CLI on the task.
-    fn launch_agents(
+    pub(crate) fn launch_agents(
         &mut self,
         request: crate::agents::launch::LaunchRequest,
         ctx: &mut ViewContext<Self>,
@@ -6222,7 +6222,7 @@ impl Workspace {
     /// Types `bytes` into the terminal view with this id in one of this window's
     /// tabs, through the same path as the user's own typing. Returns false if no
     /// tab here has that terminal.
-    fn send_input_to_terminal_view(
+    pub(crate) fn send_input_to_terminal_view(
         &mut self,
         terminal_view_id: EntityId,
         bytes: Vec<u8>,
@@ -9533,7 +9533,7 @@ impl Workspace {
     fn install_oz(&mut self, ctx: &mut ViewContext<Self>) {
         ctx.spawn(async { cli_install::install_oz() }, |view, result, ctx| {
             let command_name = ChannelState::channel().cli_command_name();
-            let message = format!("Installed the Oz CLI globally. You can now run '{command_name}' from any terminal outside of Hive.");
+            let message = format!("Installed the hive command globally. You can now run '{command_name}' from any terminal outside of Hive.");
             let toast = DismissibleToast::success(message).with_link(
                 ToastLink::new("Learn more".to_string())
                     .with_href("https://github.com/xhusnain/hive#readme".to_string()),
@@ -9549,7 +9549,7 @@ impl Workspace {
             async { cli_install::uninstall_oz() },
             |view, result, ctx| {
                 let toast = DismissibleToast::success(
-                    "Removed the global Oz CLI installation — it still works inside Hive."
+                    "Removed the global hive command — it still works inside Hive."
                         .to_string(),
                 );
                 view.handle_cli_command_result(

@@ -577,11 +577,25 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             ActionKind::FileOpen,
             vec!["warpctrl", "file", "open", "/tmp/example.txt"],
         ),
+        (ActionKind::AgentList, vec!["warpctrl", "agent", "list"]),
+        (
+            ActionKind::AgentStart,
+            vec!["warpctrl", "agent", "start", "fix it"],
+        ),
+        (
+            ActionKind::AgentSend,
+            vec!["warpctrl", "agent", "send", "4", "yes"],
+        ),
     ]
 }
 
 fn parsed_action_kind(command: &ControlCommand) -> Option<ActionKind> {
     match command {
+        ControlCommand::Agent(command) => match command {
+            AgentCommand::List(_) => Some(ActionKind::AgentList),
+            AgentCommand::Start(_) => Some(ActionKind::AgentStart),
+            AgentCommand::Send(_) => Some(ActionKind::AgentSend),
+        },
         ControlCommand::Instance(command) => match command {
             InstanceCommand::List => Some(ActionKind::InstanceList),
             InstanceCommand::Inspect(_) => Some(ActionKind::InstanceInspect),
@@ -729,4 +743,85 @@ fn parsed_action_kind(command: &ControlCommand) -> Option<ActionKind> {
         },
         ControlCommand::Completions { .. } => None,
     }
+}
+
+#[test]
+fn hive_agents_is_control_mode_without_the_flag() {
+    let args = ControlArgs::try_parse_control_mode_from(["hive", "agents", "list"])
+        .expect("`agents` selects control mode")
+        .expect("agents list parses");
+    assert!(matches!(
+        args.command,
+        ControlCommand::Agent(AgentCommand::List(_))
+    ));
+
+    let args = ControlArgs::try_parse_control_mode_from([
+        "hive",
+        "agents",
+        "start",
+        "fix login",
+        "--claude",
+        "2",
+        "--codex",
+        "1",
+        "--no-worktrees",
+    ])
+    .unwrap()
+    .unwrap();
+    let ControlCommand::Agent(AgentCommand::Start(start)) = args.command else {
+        panic!("expected agents start");
+    };
+    assert_eq!(start.task, "fix login");
+    assert_eq!((start.claude, start.codex, start.gemini), (2, 1, 0));
+    assert!(start.no_worktrees);
+
+    let args = ControlArgs::try_parse_control_mode_from([
+        "hive",
+        "agents",
+        "send",
+        "17",
+        "yes",
+        "--no-enter",
+    ])
+    .unwrap()
+    .unwrap();
+    let ControlCommand::Agent(AgentCommand::Send(send)) = args.command else {
+        panic!("expected agents send");
+    };
+    assert_eq!(
+        (send.id.as_str(), send.text.as_str(), send.no_enter),
+        ("17", "yes", true)
+    );
+}
+
+#[test]
+fn agent_command_also_works_after_the_hidden_flag() {
+    let args = ControlArgs::try_parse_control_mode_from(["hivectl", "--warpctrl", "agent", "list"])
+        .unwrap()
+        .unwrap();
+    assert!(matches!(
+        args.command,
+        ControlCommand::Agent(AgentCommand::List(_))
+    ));
+    // Only a leading `agents` switches modes; a path argument does not.
+    assert!(ControlArgs::try_parse_control_mode_from(["hive", "/tmp/agents"]).is_none());
+}
+
+#[test]
+fn renders_agent_list_as_a_table() {
+    let text = render_human_readable_for_test(
+        ActionKind::AgentList,
+        &json!({"agents": [
+            {"id": "12", "agent": "claude", "status": "needs_input", "project": "hive", "summary": "Run tests?"},
+            {"id": "130", "agent": "codex", "status": "working", "cwd": "/w/app", "query": "fix\nlogin"}
+        ]}),
+    );
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines[0], "ID   AGENT   STATUS       PROJECT / TASK");
+    assert_eq!(lines[1], "12   claude  needs_input  hive  Run tests?");
+    assert_eq!(lines[2], "130  codex   working      /w/app  fix login");
+    assert!(
+        render_human_readable_for_test(ActionKind::AgentList, &json!({"agents": []}))
+            .starts_with("No agents running")
+    );
 }

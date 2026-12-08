@@ -20,6 +20,8 @@ pub enum TargetScope {
     Keybinding,
     Action,
     Capability,
+    /// A CLI coding agent running in a Hive terminal.
+    Agent,
 }
 
 /// Whether an action has an app-side implementation in this stack layer.
@@ -53,6 +55,10 @@ pub enum ActionParameterSpec {
     TabCreate,
     Text,
     ThemeName,
+    /// `agent.start`: repo, base, task, agents and whether to use worktrees.
+    AgentStart,
+    /// `agent.send`: an agent id, text, and whether to press Enter.
+    AgentInput,
 }
 
 /// Typed result contract for a catalog action.
@@ -75,6 +81,8 @@ pub enum ActionResultSpec {
     TargetMetadata,
     ThemeList,
     ThemeState,
+    /// `agent.list`: the agents running in Hive terminals and their status.
+    AgentList,
 }
 
 /// Discoverable metadata describing one local-control action.
@@ -291,5 +299,11 @@ define_action_catalog! {
 
     file {
         FileOpen => { name: "file.open", status: Implemented, target: File, params: FileOpen, result: Acknowledgement },
+    }
+
+    agent {
+        AgentList => { name: "agent.list", status: Implemented, target: Agent, params: None, result: AgentList },
+        AgentStart => { name: "agent.start", status: Implemented, target: Agent, params: AgentStart, result: Acknowledgement },
+        AgentSend => { name: "agent.send", status: Implemented, target: Agent, params: AgentInput, result: Acknowledgement },
     }
 }

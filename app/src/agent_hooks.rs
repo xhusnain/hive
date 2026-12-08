@@ -588,6 +588,18 @@ fn shim(agent: &str) -> Option<String> {
 }
 
 /// Agents that get a wrapper.
+/// `hive` inside Hive's own terminals, so `hive agents list` works there (for
+/// people and for agents) without installing anything.
+#[cfg(unix)]
+const HIVE_COMMAND: &str = r#"#!/bin/sh
+# Written by Hive. Runs the Hive app that owns this terminal.
+if [ -n "$HIVE_BIN" ] && [ -x "$HIVE_BIN" ]; then
+  exec "$HIVE_BIN" "$@"
+fi
+echo "hive: this terminal is not running inside Hive" >&2
+exit 127
+"#;
+
 const SHIMMED_AGENTS: &[&str] = &["claude", "copilot", "opencode", "aider"];
 
 fn hook_command(agent: &str) -> String {
@@ -830,6 +842,13 @@ pub(crate) fn install_into(dir: &Path) -> std::io::Result<()> {
         write_if_changed(&dir.join(format!("opencode-{version}.json")), &config)?;
     }
 
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let path = bin.join("hive");
+        write_if_changed(&path, HIVE_COMMAND.as_bytes())?;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))?;
+    }
     for agent in SHIMMED_AGENTS {
         let Some(script) = shim(agent) else { continue };
         let path = bin.join(agent);

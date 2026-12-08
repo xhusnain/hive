@@ -837,3 +837,21 @@ fn test_warp_tui_variant_properties() {
         CLIAgent::WarpTui
     );
 }
+
+/// Hive's agent launcher sets each agent's ports with leading assignments;
+/// the agent must still be recognised.
+#[test]
+fn test_detect_skips_launcher_env_assignments() {
+    App::test((), |mut app| async move {
+        app.update(|ctx| {
+            let command = "PORT=4110 HIVE_PORT_RANGE=4110-4119 HIVE_AGENT='fix-login claude' claude 'Fix the login bug'";
+            for escape_char in [Some(EscapeChar::Backslash), Some(EscapeChar::Backtick)] {
+                assert_eq!(
+                    CLIAgent::detect(command, escape_char, None, ctx),
+                    Some(CLIAgent::Claude),
+                    "{escape_char:?}"
+                );
+            }
+        });
+    });
+}

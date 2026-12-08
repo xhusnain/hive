@@ -153,7 +153,7 @@ fn surface_list_rejects_target_selectors() {
 
 #[test]
 fn capabilities_advertises_the_complete_catalog() {
-    assert_eq!(capabilities().len(), 83);
+    assert_eq!(capabilities().len(), 86);
 }
 
 #[test]

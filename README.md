@@ -129,6 +129,18 @@ Yes, your own. Run Claude Code, OpenAI Codex, Gemini CLI or any other CLI agent 
 **How do I run several agents on one task without their dev servers clashing?**
 Start a New agent task (⌘⌥N) with "Give each agent its own worktree" on. Each agent gets its own git worktree and branch, a copy of your `.env` files, and its own block of 10 free ports: `PORT` and `HIVE_PORT_BASE` hold the first one and `HIVE_PORT_RANGE` the range (4100–4109, 4110–4119, ...). `HIVE_AGENT`, `HIVE_BRANCH` and `HIVE_WORKTREE` tell your scripts which agent they run for, for example to pick a separate database name.
 
+**Can I start and control agents from a script?**
+Yes, with the `hive agents` command. Turn it on once in Settings > Scripting, then from any Hive terminal (or anywhere, after running "Install the hive command globally" from the command palette on macOS):
+
+```sh
+hive agents list                                   # id, agent, status, project
+hive agents start "fix the flaky login test" --claude 2 --codex 1
+hive agents send 42 "yes, go ahead"                # type a reply and press Enter
+hive agents list --output-format json              # for scripts
+```
+
+`start` uses the current folder as the repository (or `--repo PATH`) and gives each agent its own worktree; add `--no-worktrees` to run them in the repository itself. Status is one of `working`, `needs_input`, `asking`, `done`, `ready`, `failed` or `cancelled`. Only your own user account can reach this: requests go through a local socket that checks who is asking.
+
 **Which platforms are supported?**
 macOS 10.14+ (Apple Silicon and Intel), Windows 10/11 x64, and x86_64 Linux (.deb and AppImage).
 

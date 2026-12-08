@@ -244,12 +244,14 @@ pub fn command_with_env(command: &str, env: &[(String, String)]) -> String {
     if env.is_empty() {
         return command.to_owned();
     }
-    // `env` works the same in bash, zsh and fish.
+    // `KEY=value command` works in bash, zsh and fish 3.1+. Not `env KEY=value
+    // command`: Hive recognises an agent by the command's first word, and
+    // skips leading assignments but not `env`.
     let vars: Vec<String> = env
         .iter()
-        .map(|(key, value)| quote_for_shell(&format!("{key}={value}")))
+        .map(|(key, value)| format!("{key}={}", quote_for_shell(value)))
         .collect();
-    format!("env {} {command}", vars.join(" "))
+    format!("{} {command}", vars.join(" "))
 }
 
 /// `command` with `env` set for it, in PowerShell.

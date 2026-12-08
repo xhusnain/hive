@@ -10,7 +10,7 @@ use ::local_control::{
 use warpui::{Entity, ModelContext, SingletonEntity};
 
 use crate::local_control::handlers::{
-    app_state, close, metadata, metadata_config, settings_surfaces,
+    agents, app_state, close, metadata, metadata_config, settings_surfaces,
 };
 use crate::local_control::permissions::{
     ensure_action_allowed, ensure_feature_enabled, ensure_protocol_version,
@@ -70,6 +70,14 @@ impl LocalControlBridge {
         let result = match request.action.kind {
             ActionKind::InstanceList => metadata::instance(&self.instance_id),
             ActionKind::InstanceInspect => metadata::inspect(&self.instance_id, ctx),
+            ActionKind::AgentList => agents::list(&self.instance_id, ctx),
+            ActionKind::AgentSend => agents::send(&self.instance_id, &request.action.params, ctx),
+            ActionKind::AgentStart => agents::start(
+                &self.instance_id,
+                &request.action.params,
+                &request.target,
+                ctx,
+            ),
             ActionKind::AppPing => metadata::ping(&self.instance_id),
             ActionKind::AppVersion => metadata::version(&self.instance_id),
             ActionKind::AppActive => metadata::active(&self.instance_id, ctx),

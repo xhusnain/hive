@@ -434,7 +434,7 @@ elif [[ $RELEASE_CHANNEL = "oss" ]]; then
     WARP_SCHEME_NAME="hive"
     # The OSS channel does not ship Sentry, so drop the cocoa_sentry feature
     # (which would otherwise pull in the Sentry framework dependency).
-    FEATURES="release_bundle,extern_plist"
+    FEATURES="release_bundle,extern_plist,warp_control_cli"
     DMG_BACKGROUND="app/assets/resources/mac/hive_install_image.png"
 fi
 

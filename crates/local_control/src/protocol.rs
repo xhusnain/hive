@@ -178,6 +178,52 @@ pub struct TextParams {
     pub text: String,
 }
 
+/// One kind of agent to start, and how many.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AgentCount {
+    /// `claude`, `codex` or `gemini`.
+    pub agent: String,
+    pub count: u8,
+}
+
+/// Parameters for `agent.start`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AgentStartParams {
+    /// Absolute path of the git repository (or folder) to work in.
+    pub repo: String,
+    /// Branch the worktrees start from. Defaults to the current branch.
+    #[serde(default)]
+    pub base: Option<String>,
+    pub task: String,
+    pub agents: Vec<AgentCount>,
+    /// Give each agent its own worktree and branch. Defaults to true.
+    #[serde(default = "default_true")]
+    pub worktrees: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// Parameters for `agent.send`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AgentInputParams {
+    /// The agent's id, as `agent.list` reports it.
+    pub agent: String,
+    #[serde(default)]
+    pub text: String,
+    /// Press Enter after the text. Defaults to true. Ignored when `keys` is set.
+    #[serde(default = "default_true")]
+    pub enter: bool,
+    /// Keys to press after the text, in order: `enter`, `escape`, `up`,
+    /// `down`, `left`, `right`, `tab`, `space`, `backspace`, `ctrl-c`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub keys: Vec<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ThemeNameParams {

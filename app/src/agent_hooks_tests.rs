@@ -325,6 +325,11 @@ fn install_writes_every_wrapper_and_config() {
         assert!(!script.contains("{{AGENT}}"), "{agent}");
         assert!(script.contains("HIVE_DISABLE_AGENT_HOOKS"), "{agent}");
     }
+    #[cfg(unix)]
+    {
+        let hive = std::fs::read_to_string(dir.join("bin/hive")).unwrap();
+        assert!(hive.contains("exec \"$HIVE_BIN\" \"$@\""));
+    }
     let gemini: Value = serde_json::from_str(
         &std::fs::read_to_string(dir.join("gemini-extension/hooks/hooks.json")).unwrap(),
     )

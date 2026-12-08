@@ -1,11 +1,11 @@
 //! Implementations for user-facing `warpctrl` command groups.
 use local_control::discovery::InstanceRecord;
 use local_control::protocol::{
-    Action, ActionKind, ActionNameParams, BindingNameParams, BooleanValueParams, ColorValueParams,
-    ControlError, DirectionParams, EmptyParams, ErrorCode, FileOpenParams, KeyParams,
-    KeyValueParams, PageQueryParams, QueryParams, RenameParams, RequestEnvelope, ResizeParams,
-    SettingListParams, TabActivateParams, TabActivationMode, TabCloseMode, TabCloseParams,
-    TabCreateParams, TextParams, ThemeNameParams,
+    Action, ActionKind, ActionNameParams, AgentCount, AgentInputParams, AgentStartParams,
+    BindingNameParams, BooleanValueParams, ColorValueParams, ControlError, DirectionParams,
+    EmptyParams, ErrorCode, FileOpenParams, KeyParams, KeyValueParams, PageQueryParams,
+    QueryParams, RenameParams, RequestEnvelope, ResizeParams, SettingListParams, TabActivateParams,
+    TabActivationMode, TabCloseMode, TabCloseParams, TabCreateParams, TextParams, ThemeNameParams,
 };
 use local_control::selection::select_instance;
 use serde::Serialize;
@@ -15,12 +15,159 @@ use crate::agent::OutputFormat;
 use crate::local_control::output::{write_json, write_json_line};
 use crate::local_control::selectors::{instance_selector, target_selector};
 use crate::local_control::{
-    ActionCatalogCommand, AppCommand, AppearanceCommand, CapabilityCommand, FileCommand,
-    InputCommand, InstanceCommand, KeybindingCommand, PaneCommand, SessionCommand, SettingCommand,
-    SurfaceCommand, SurfaceOpenCommand, SurfaceOpenToggleCommand, SurfaceQueryCommand,
-    SurfaceSettingsCommand, SurfaceToggleCommand, TabActivateArgs, TabCloseArgs, TabColorCommand,
-    TabCommand, TargetArgs, ThemeCommand, WindowCommand,
+    ActionCatalogCommand, AgentCommand, AppCommand, AppearanceCommand, CapabilityCommand,
+    FileCommand, InputCommand, InstanceCommand, KeybindingCommand, PaneCommand, SessionCommand,
+    SettingCommand, SurfaceCommand, SurfaceOpenCommand, SurfaceOpenToggleCommand,
+    SurfaceQueryCommand, SurfaceSettingsCommand, SurfaceToggleCommand, TabActivateArgs,
+    TabCloseArgs, TabColorCommand, TabCommand, TargetArgs, ThemeCommand, WindowCommand,
 };
+
+pub(super) fn run_agent_command(
+    command: AgentCommand,
+    output_format: OutputFormat,
+) -> Result<(), ControlError> {
+    match command {
+        AgentCommand::List(args) => run_action(args, ActionKind::AgentList, output_format),
+        AgentCommand::Start(args) => {
+            let params = agent_start_params(&args)?;
+            run_action_with_params(args.target, ActionKind::AgentStart, params, output_format)
+        }
+        AgentCommand::Send(args) => run_action_with_params(
+            args.target,
+            ActionKind::AgentSend,
+            AgentInputParams {
+                agent: args.id,
+                text: args.text,
+                enter: !args.no_enter,
+                keys: args.keys,
+            },
+            output_format,
+        ),
+    }
+}
+
+fn agent_start_params(
+    args: &crate::local_control::AgentStartArgs,
+) -> Result<AgentStartParams, ControlError> {
+    let repo = match &args.repo {
+        Some(repo) => repo.clone(),
+        None => std::env::current_dir().map_err(|err| {
+            ControlError::new(
+                ErrorCode::InvalidParams,
+                format!("no current folder: {err}"),
+            )
+        })?,
+    };
+    // The app checks the path, so send it absolute and without `..`.
+    let repo = std::fs::canonicalize(&repo).map_err(|err| {
+        ControlError::new(
+            ErrorCode::InvalidParams,
+            format!("{}: {err}", repo.display()),
+        )
+    })?;
+    let mut agents: Vec<AgentCount> = [
+        ("claude", args.claude),
+        ("codex", args.codex),
+        ("gemini", args.gemini),
+    ]
+    .into_iter()
+    .filter(|(_, count)| *count > 0)
+    .map(|(agent, count)| AgentCount {
+        agent: agent.to_string(),
+        count,
+    })
+    .collect();
+    if agents.is_empty() {
+        // One Claude Code agent unless told otherwise.
+        agents.push(AgentCount {
+            agent: "claude".to_string(),
+            count: 1,
+        });
+    }
+    Ok(AgentStartParams {
+        repo: repo.to_string_lossy().into_owned(),
+        base: args.base.clone(),
+        task: args.task.clone(),
+        agents,
+        worktrees: !args.no_worktrees,
+    })
+}
+
+fn render_agent_list(data: &serde_json::Value) -> String {
+    let agents = data
+        .get("agents")
+        .and_then(|agents| agents.as_array())
+        .cloned()
+        .unwrap_or_default();
+    if agents.is_empty() {
+        return "No agents running. Start one with `hive agents start \"<task>\"`.".to_owned();
+    }
+    let field = |agent: &serde_json::Value, key: &str| {
+        agent
+            .get(key)
+            .and_then(|value| value.as_str())
+            .unwrap_or("")
+            .to_owned()
+    };
+    let rows: Vec<[String; 4]> = agents
+        .iter()
+        .map(|agent| {
+            let place = field(agent, "project");
+            let place = if place.is_empty() {
+                field(agent, "cwd")
+            } else {
+                place
+            };
+            let mut what = field(agent, "summary");
+            if what.is_empty() {
+                what = field(agent, "query");
+            }
+            let what = what.replace(['\r', '\n'], " ");
+            let what: String = if what.chars().count() > 60 {
+                what.chars().take(59).chain(['…']).collect()
+            } else {
+                what
+            };
+            [
+                field(agent, "id"),
+                field(agent, "agent"),
+                field(agent, "status"),
+                format!("{place}  {what}").trim().to_owned(),
+            ]
+        })
+        .collect();
+    let headers = ["ID", "AGENT", "STATUS", "PROJECT / TASK"];
+    let widths: Vec<usize> = (0..3)
+        .map(|i| {
+            rows.iter()
+                .map(|row| row[i].chars().count())
+                .chain([headers[i].len()])
+                .max()
+                .unwrap_or(0)
+        })
+        .collect();
+    let line = |cells: [&str; 4]| {
+        format!(
+            "{:<w0$}  {:<w1$}  {:<w2$}  {}",
+            cells[0],
+            cells[1],
+            cells[2],
+            cells[3],
+            w0 = widths[0],
+            w1 = widths[1],
+            w2 = widths[2]
+        )
+        .trim_end()
+        .to_owned()
+    };
+    std::iter::once(line(headers))
+        .chain(
+            rows.iter()
+                .map(|row| line([&row[0], &row[1], &row[2], &row[3]])),
+        )
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
 pub(super) fn run_surface_command(
     command: SurfaceCommand,
@@ -150,6 +297,9 @@ fn render_human_readable(action: ActionKind, data: &serde_json::Value) -> String
             nested_value_or_unknown(data, &["tab", "active_index"]),
             nested_value_or_unknown(data, &["tab", "count"])
         ),
+        ActionKind::AgentList => render_agent_list(data),
+        ActionKind::AgentStart => "Starting agents. Watch them in Hive's Agents panel.".to_owned(),
+        ActionKind::AgentSend => "Sent.".to_owned(),
         ActionKind::PaneSplit => format!(
             "Split created pane {}",
             nested_value_or_unknown(data, &["pane", "id"])

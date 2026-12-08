@@ -9,10 +9,10 @@ use std::process::ExitCode;
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
 use clap_complete::aot::Shell;
 use commands::{
-    run_action_catalog_command, run_app_command, run_appearance_command, run_capability_command,
-    run_file_command, run_input_command, run_instance_command, run_keybinding_command,
-    run_pane_command, run_session_command, run_setting_command, run_surface_command,
-    run_tab_command, run_theme_command, run_window_command,
+    run_action_catalog_command, run_agent_command, run_app_command, run_appearance_command,
+    run_capability_command, run_file_command, run_input_command, run_instance_command,
+    run_keybinding_command, run_pane_command, run_session_command, run_setting_command,
+    run_surface_command, run_tab_command, run_theme_command, run_window_command,
 };
 use completions::generate_completions_to_stdout;
 use output::write_control_error;
@@ -21,6 +21,8 @@ use crate::agent::OutputFormat;
 
 /// Hidden flag used by the channel-specific Warp app binary to enter `warpctrl` mode.
 pub const CONTROL_MODE_FLAG: &str = "--warpctrl";
+/// First argument that makes `hive` act as the control CLI without `--warpctrl`.
+pub const AGENTS_SUBCOMMAND: &str = "agents";
 
 /// Parsed top-level arguments for `warpctrl`.
 #[derive(Debug, Parser)]
@@ -81,9 +83,16 @@ impl ControlArgs {
     {
         let mut stripped_args = vec![OsString::from("warpctrl")];
         let mut found_control_mode = false;
+        let mut args = args.into_iter().map(Into::into).peekable();
 
-        for arg in args {
-            let arg = arg.into();
+        // `hive agents ...` is the short form of `hive --warpctrl agents ...`.
+        let binary = args.next();
+        if args.peek().and_then(|arg| arg.to_str()) == Some(AGENTS_SUBCOMMAND) {
+            stripped_args.extend(args);
+            return Some(Self::try_parse_from_args(stripped_args, "hive"));
+        }
+
+        for arg in binary.into_iter().chain(args) {
             if !found_control_mode {
                 if arg.to_str() == Some(CONTROL_MODE_FLAG) {
                     found_control_mode = true;
@@ -167,6 +176,10 @@ pub enum ControlCommand {
     /// Inspect terminal input state.
     #[command(subcommand)]
     Input(InputCommand),
+
+    /// List, start and talk to the coding agents running in Hive.
+    #[command(subcommand, visible_alias = "agents")]
+    Agent(AgentCommand),
 
     /// Inspect Warp themes.
     #[command(subcommand)]
@@ -380,6 +393,73 @@ pub enum InputCommand {
 
     /// Replace the input buffer without submitting it.
     Replace(TextTargetArgs),
+}
+
+#[derive(Debug, Clone, Subcommand)]
+pub enum AgentCommand {
+    /// List the agents Hive is tracking, with their status.
+    List(TargetArgs),
+
+    /// Start agents on a task, each in its own git worktree.
+    Start(AgentStartArgs),
+
+    /// Type a reply into an agent and press Enter, or press keys (`--key down --key enter`).
+    Send(AgentSendArgs),
+}
+
+#[derive(Debug, Clone, Args)]
+pub struct AgentStartArgs {
+    /// The task, given to every agent as its first prompt.
+    pub task: String,
+
+    /// The repository to work in. Defaults to the current folder.
+    #[arg(long = "repo")]
+    pub repo: Option<std::path::PathBuf>,
+
+    /// Branch the worktrees start from. Defaults to the current branch.
+    #[arg(long = "base")]
+    pub base: Option<String>,
+
+    /// How many Claude Code agents to start.
+    #[arg(long = "claude", default_value_t = 0)]
+    pub claude: u8,
+
+    /// How many Codex agents to start.
+    #[arg(long = "codex", default_value_t = 0)]
+    pub codex: u8,
+
+    /// How many Gemini CLI agents to start.
+    #[arg(long = "gemini", default_value_t = 0)]
+    pub gemini: u8,
+
+    /// Run every agent in the repository itself instead of separate worktrees.
+    #[arg(long = "no-worktrees")]
+    pub no_worktrees: bool,
+
+    #[command(flatten)]
+    pub target: TargetArgs,
+}
+
+#[derive(Debug, Clone, Args)]
+pub struct AgentSendArgs {
+    /// The agent's id, from `agents list`.
+    pub id: String,
+
+    /// What to type.
+    #[arg(default_value = "")]
+    pub text: String,
+
+    /// Type the text without pressing Enter.
+    #[arg(long = "no-enter")]
+    pub no_enter: bool,
+
+    /// Press a key after the text instead of Enter; repeat for several, in
+    /// order: enter, escape, up, down, left, right, tab, space, backspace, ctrl-c.
+    #[arg(long = "key", value_name = "KEY")]
+    pub keys: Vec<String>,
+
+    #[command(flatten)]
+    pub target: TargetArgs,
 }
 
 #[derive(Debug, Clone, Subcommand)]
@@ -920,6 +1000,7 @@ fn run_inner(args: ControlArgs) -> Result<(), local_control::protocol::ControlEr
         ControlCommand::Pane(command) => run_pane_command(command, output_format),
         ControlCommand::Session(command) => run_session_command(command, output_format),
         ControlCommand::Input(command) => run_input_command(command, output_format),
+        ControlCommand::Agent(command) => run_agent_command(command, output_format),
         ControlCommand::Theme(command) => run_theme_command(command, output_format),
         ControlCommand::Appearance(command) => run_appearance_command(command, output_format),
         ControlCommand::Setting(command) => run_setting_command(command, output_format),

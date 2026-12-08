@@ -176,7 +176,7 @@ fn command_gets_env_prefix() {
     ];
     assert_eq!(
         command_with_env("claude 'x'", &env),
-        "env 'PORT=4110' 'HIVE_AGENT=a b' claude 'x'"
+        "PORT=4110 HIVE_AGENT='a b' claude 'x'"
     );
     assert_eq!(command_with_env("claude", &[]), "claude");
 }
