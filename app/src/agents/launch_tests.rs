@@ -143,3 +143,59 @@ fn creates_a_worktree_on_a_new_branch() {
         .unwrap_err();
     assert!(err.contains("fix-claude"), "{err}");
 }
+
+#[test]
+fn port_blocks_skip_busy_ports() {
+    // 4103 is taken, so the first block (4100-4109) is skipped.
+    let blocks = pick_port_blocks(3, |port| port != 4103);
+    assert_eq!(blocks, vec![4110, 4120, 4130]);
+    assert!(pick_port_blocks(2, |_| false).is_empty());
+}
+
+#[test]
+fn agent_env_has_ports_and_place() {
+    let slots = plan(
+        &request(vec![(LaunchAgent::Codex, 1)], true),
+        &HashSet::new(),
+        wt,
+    );
+    let env = agent_env(&slots[0], Some(4110));
+    let get = |key: &str| env.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str());
+    assert_eq!(get("PORT"), Some("4110"));
+    assert_eq!(get("HIVE_PORT_RANGE"), Some("4110-4119"));
+    assert_eq!(get("HIVE_BRANCH"), Some("fix-the-login-bug-codex"));
+    assert!(agent_env(&slots[0], None).iter().all(|(k, _)| k != "PORT"));
+}
+
+#[cfg(not(windows))]
+#[test]
+fn command_gets_env_prefix() {
+    let env = vec![
+        ("PORT".to_owned(), "4110".to_owned()),
+        ("HIVE_AGENT".to_owned(), "a b".to_owned()),
+    ];
+    assert_eq!(
+        command_with_env("claude 'x'", &env),
+        "env 'PORT=4110' 'HIVE_AGENT=a b' claude 'x'"
+    );
+    assert_eq!(command_with_env("claude", &[]), "claude");
+}
+
+#[test]
+fn env_files_are_copied_once() {
+    let root = std::env::temp_dir().join(format!("hive-envcopy-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let (repo, worktree) = (root.join("repo"), root.join("wt"));
+    std::fs::create_dir_all(repo.join(".env.d")).unwrap();
+    std::fs::create_dir_all(&worktree).unwrap();
+    for name in [".env", ".env.local", ".env.example", "README.md"] {
+        std::fs::write(repo.join(name), name).unwrap();
+    }
+    std::fs::write(worktree.join(".env.local"), "tracked copy").unwrap();
+    assert_eq!(copy_env_files(&repo, &worktree), vec![".env".to_owned()]);
+    assert_eq!(
+        std::fs::read_to_string(worktree.join(".env.local")).unwrap(),
+        "tracked copy"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}

@@ -5028,11 +5028,17 @@ impl Workspace {
         } else {
             HashSet::new()
         };
-        let slots = launch::plan(&request, &existing_branches, |name| {
+        let mut slots = launch::plan(&request, &existing_branches, |name| {
             crate::tab_configs::tab_config::generated_worktree_path(&repo, name)
         });
         if slots.is_empty() {
             return;
+        }
+        // Each agent gets its own ports, so parallel dev servers don't clash.
+        let port_bases = launch::pick_port_blocks(slots.len(), launch::port_is_free);
+        for (index, slot) in slots.iter_mut().enumerate() {
+            let env = launch::agent_env(slot, port_bases.get(index).copied());
+            slot.command = launch::command_with_env(&slot.command, &env);
         }
         if !request.use_worktrees {
             self.open_agent_tabs(slots, ctx);
@@ -5050,7 +5056,14 @@ impl Workspace {
                 for slot in slots {
                     let branch = slot.branch.clone().unwrap_or_default();
                     match launch::create_worktree(&repo, &base, &branch, &slot.cwd).await {
-                        Ok(()) => ready.push(slot),
+                        Ok(()) => {
+                            // .env and friends aren't in git; give each worktree a copy.
+                            let copied = launch::copy_env_files(&repo, &slot.cwd);
+                            if !copied.is_empty() {
+                                log::info!("Agent launcher: copied {copied:?} into {branch}");
+                            }
+                            ready.push(slot)
+                        }
                         Err(err) => errors.push(err),
                     }
                 }

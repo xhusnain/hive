@@ -126,6 +126,9 @@ No. There is no sign-in, and Hive doesn't contact any Hive or Warp servers.
 **Can I use AI coding agents in Hive?**
 Yes, your own. Run Claude Code, OpenAI Codex, Gemini CLI or any other CLI agent in a tab or pane. Hive doesn't bundle or resell any AI service.
 
+**How do I run several agents on one task without their dev servers clashing?**
+Start a New agent task (⌘⌥N) with "Give each agent its own worktree" on. Each agent gets its own git worktree and branch, a copy of your `.env` files, and its own block of 10 free ports: `PORT` and `HIVE_PORT_BASE` hold the first one and `HIVE_PORT_RANGE` the range (4100–4109, 4110–4119, ...). `HIVE_AGENT`, `HIVE_BRANCH` and `HIVE_WORKTREE` tell your scripts which agent they run for, for example to pick a separate database name.
+
 **Which platforms are supported?**
 macOS 10.14+ (Apple Silicon and Intel), Windows 10/11 x64, and x86_64 Linux (.deb and AppImage).
 

@@ -78,7 +78,6 @@ pub struct LaunchRequest {
     pub use_worktrees: bool,
 }
 
-
 /// One agent to start: where, under which branch, and with what command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LaunchSlot {
@@ -194,6 +193,104 @@ fn quote_for_shell(arg: &str) -> String {
 #[cfg(windows)]
 fn quote_for_shell(arg: &str) -> String {
     format!("'{}'", arg.replace('\'', "''"))
+}
+
+/// First port of the first agent's block; each agent gets [`PORT_BLOCK`]
+/// ports from its base (4100–4109, 4110–4119, ...).
+pub const PORT_RANGE_START: u16 = 4100;
+/// Ports reserved for each agent.
+pub const PORT_BLOCK: u16 = 10;
+/// Blocks tried before giving up (4100–6099).
+const PORT_BLOCKS_TRIED: u16 = 200;
+
+/// Picks `count` port blocks whose ports are all free, by base port.
+/// `is_free` checks one port. Returns fewer when not enough are free.
+pub fn pick_port_blocks(count: usize, is_free: impl Fn(u16) -> bool) -> Vec<u16> {
+    (0..PORT_BLOCKS_TRIED)
+        .map(|i| PORT_RANGE_START + i * PORT_BLOCK)
+        .filter(|base| (*base..*base + PORT_BLOCK).all(&is_free))
+        .take(count)
+        .collect()
+}
+
+/// Whether nothing listens on `port` on this machine.
+#[cfg(not(target_family = "wasm"))]
+pub fn port_is_free(port: u16) -> bool {
+    std::net::TcpListener::bind(("127.0.0.1", port)).is_ok()
+}
+
+/// Environment for one agent: its own ports, and where it runs.
+pub fn agent_env(slot: &LaunchSlot, port_base: Option<u16>) -> Vec<(String, String)> {
+    let mut env = Vec::new();
+    if let Some(base) = port_base {
+        env.push(("PORT".to_owned(), base.to_string()));
+        env.push(("HIVE_PORT_BASE".to_owned(), base.to_string()));
+        env.push((
+            "HIVE_PORT_RANGE".to_owned(),
+            format!("{base}-{}", base + PORT_BLOCK - 1),
+        ));
+    }
+    env.push(("HIVE_AGENT".to_owned(), slot.title.clone()));
+    if let Some(branch) = &slot.branch {
+        env.push(("HIVE_BRANCH".to_owned(), branch.clone()));
+    }
+    env.push(("HIVE_WORKTREE".to_owned(), slot.cwd.display().to_string()));
+    env
+}
+
+/// `command` with `env` set for it, in the user's shell.
+#[cfg(not(windows))]
+pub fn command_with_env(command: &str, env: &[(String, String)]) -> String {
+    if env.is_empty() {
+        return command.to_owned();
+    }
+    // `env` works the same in bash, zsh and fish.
+    let vars: Vec<String> = env
+        .iter()
+        .map(|(key, value)| quote_for_shell(&format!("{key}={value}")))
+        .collect();
+    format!("env {} {command}", vars.join(" "))
+}
+
+/// `command` with `env` set for it, in PowerShell.
+#[cfg(windows)]
+pub fn command_with_env(command: &str, env: &[(String, String)]) -> String {
+    let mut out: Vec<String> = env
+        .iter()
+        .map(|(key, value)| format!("$env:{key}={}", quote_for_shell(value)))
+        .collect();
+    out.push(command.to_owned());
+    out.join("; ")
+}
+
+/// Whether `name` is a local settings file git doesn't copy into a new
+/// worktree: `.env`, `.env.local`, `.envrc`, ...
+pub fn is_env_file(name: &str) -> bool {
+    name.starts_with(".env") && name != ".env.example" && !name.ends_with(".sample")
+}
+
+/// Copies local settings files (see [`is_env_file`]) from the repo root
+/// into a new worktree, skipping ones the worktree already has (tracked
+/// files). Returns the names copied.
+pub fn copy_env_files(repo: &Path, worktree: &Path) -> Vec<String> {
+    let Ok(entries) = std::fs::read_dir(repo) else {
+        return Vec::new();
+    };
+    let mut copied = Vec::new();
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let is_file = entry.file_type().is_ok_and(|t| t.is_file());
+        let target = worktree.join(&name);
+        if is_file
+            && is_env_file(&name)
+            && !target.exists()
+            && std::fs::copy(entry.path(), &target).is_ok()
+        {
+            copied.push(name);
+        }
+    }
+    copied.sort();
+    copied
 }
 
 /// Runs `git worktree add -b <branch> <path> <base>` in `repo`.
