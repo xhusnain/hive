@@ -249,9 +249,20 @@ fn format_text_block(label: &str, marker: &str, content: &str) -> String {
     format_block(label, marker, content)
 }
 
+/// Most of a command's output kept in the log. Git prints its whole usage
+/// text when a chip runs outside a repository, and chips re-run every 30
+/// seconds, so uncapped output grew this log by megabytes an hour.
+const MAX_LOGGED_OUTPUT_BYTES: usize = 2048;
+
 fn format_bytes_block(label: &str, marker: &str, content: &[u8]) -> String {
     let content = if content.is_empty() {
         EMPTY_VALUE.to_string()
+    } else if content.len() > MAX_LOGGED_OUTPUT_BYTES {
+        format!(
+            "{}\n[... {} more bytes not logged]",
+            String::from_utf8_lossy(&content[..MAX_LOGGED_OUTPUT_BYTES]),
+            content.len() - MAX_LOGGED_OUTPUT_BYTES
+        )
     } else {
         String::from_utf8_lossy(content).into_owned()
     };

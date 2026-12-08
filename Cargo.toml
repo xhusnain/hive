@@ -479,6 +479,10 @@ miniz_oxide.opt-level = 3
 [profile.release-lto]
 inherits = "release"
 lto = "thin"
+# Hive ships no crash reporter that would need the symbol table, and it is
+# ~22% of the binary (389 MB -> 303 MB for v0.1.4 on macOS). Panic backtraces
+# still have the separate dSYM / debug files for symbolication.
+strip = "symbols"
 
 # A shorthand profile for `release-lto`.
 # Windows enforces that any path is a maximum of 255 characters and

@@ -87,3 +87,13 @@ fn test_format_log_entry_preserves_stdout_and_stderr_sections() {
     ));
     assert!(entry.contains("stderr:\n<<<STDERR\nwarning output\n>>>STDERR"));
 }
+
+#[test]
+fn long_command_output_is_capped_in_the_log() {
+    let long = vec![b'x'; MAX_LOGGED_OUTPUT_BYTES + 500];
+    let block = format_bytes_block("stdout", "STDOUT", &long);
+    assert!(block.contains("[... 500 more bytes not logged]"));
+    assert!(block.len() < MAX_LOGGED_OUTPUT_BYTES + 200);
+    let short = format_bytes_block("stdout", "STDOUT", b"main");
+    assert!(short.contains("main") && !short.contains("not logged"));
+}
