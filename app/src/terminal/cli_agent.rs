@@ -474,6 +474,10 @@ impl CLIAgent {
 
     /// Returns whether the command's executable name identifies this CLI agent.
     pub(super) fn matches_command(&self, command: &str, escape_char: Option<EscapeChar>) -> bool {
+        // A launched agent runs behind Hive's session wrapper; look inside it.
+        if let Some(inner) = crate::agent_session::inner_agent_command(command) {
+            return self.matches_command(inner, escape_char);
+        }
         let Some(first_word) = Self::extract_first_command(command.trim_start(), escape_char)
         else {
             return false;
@@ -523,6 +527,10 @@ impl CLIAgent {
         aliases: Option<&HashMap<SmolStr, String>>,
         ctx: &AppContext,
     ) -> Option<CLIAgent> {
+        // A launched agent runs behind Hive's session wrapper; look inside it.
+        if let Some(inner) = crate::agent_session::inner_agent_command(command) {
+            return Self::detect(inner, escape_char, aliases, ctx);
+        }
         let trimmed = command.trim_start();
         let first_word = Self::extract_first_command(trimmed, escape_char)?;
 

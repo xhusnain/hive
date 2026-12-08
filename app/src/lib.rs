@@ -12,6 +12,7 @@ mod banner;
 mod billing;
 mod changelog_model;
 pub(crate) mod agent_hooks;
+pub(crate) mod agent_session;
 pub(crate) mod agents;
 pub(crate) mod hive_update;
 mod chip_configurator;
@@ -776,6 +777,11 @@ pub fn run() -> Result<()> {
     // `hive --agent-hook <agent>` is run by agent hooks inside Hive terminals:
     // convert the hook event and exit, before any app setup.
     if let Some(result) = agent_hooks::run_hook_if_requested() {
+        return result;
+    }
+    // `hive --agent-session run|hold ...` keeps a launched agent running in
+    // the background (see agent_session.rs).
+    if let Some(result) = agent_session::run_if_requested() {
         return result;
     }
 
@@ -2797,6 +2803,8 @@ pub(crate) fn app_callbacks(
             );
         })),
         on_will_terminate: Some(Box::new(move |ctx| {
+            // Before the terminals close: launched agents keep running.
+            agent_session::mark_app_quitting();
             NotebookManager::handle(ctx).update(ctx, |manager, ctx| {
                 // Notebooks are only saved periodically, so ensure that any pending changes have
                 // been sent to the writer thread before terminating.

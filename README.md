@@ -138,6 +138,9 @@ Yes, your own. Run Claude Code, OpenAI Codex, Gemini CLI or any other CLI agent 
 **How do I run several agents on one task without their dev servers clashing?**
 Start a New agent task (⌘⌥N) with "Give each agent its own worktree" on. Each agent gets its own git worktree and branch, a copy of your `.env` files, and its own block of 10 free ports: `PORT` and `HIVE_PORT_BASE` hold the first one and `HIVE_PORT_RANGE` the range (4100–4109, 4110–4119, ...). `HIVE_AGENT`, `HIVE_BRANCH` and `HIVE_WORKTREE` tell your scripts which agent they run for, for example to pick a separate database name.
 
+**Do my agents stop when I quit or update Hive?**
+Not on macOS and Linux. Agents started from the task launcher (⌘⌥N) or `hive agents start` run in a small background process, so quitting or updating Hive leaves them working, and their tabs come back when Hive opens again. Closing an agent's tab still stops that agent, like closing any terminal. On Windows, agents still stop with Hive for now.
+
 **Can I start and control agents from a script?**
 Yes, with the `hive agents` command. Turn it on once in Settings > Scripting, then from any Hive terminal (or anywhere, after running "Install the hive command globally" from the command palette on macOS):
 

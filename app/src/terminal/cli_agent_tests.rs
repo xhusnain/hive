@@ -855,3 +855,26 @@ fn test_detect_skips_launcher_env_assignments() {
         });
     });
 }
+
+/// Launched agents run behind Hive's background-session wrapper (#9).
+#[test]
+fn test_detect_looks_inside_the_session_wrapper() {
+    App::test((), |mut app| async move {
+        app.update(|ctx| {
+            let command = crate::agent_session::session_command(
+                "ab12cd34ef56",
+                "codex",
+                "fix login",
+                "codex 'Fix the login bug'",
+            );
+            let command = format!("PORT=4110 {command}");
+            for escape_char in [None, Some(EscapeChar::Backslash)] {
+                assert_eq!(
+                    CLIAgent::detect(&command, escape_char, None, ctx),
+                    Some(CLIAgent::Codex),
+                    "{escape_char:?}"
+                );
+            }
+        });
+    });
+}

@@ -3589,7 +3589,54 @@ impl Workspace {
             registry.register(window_id, weak_handle);
         });
 
+        // Agents that kept running while Hive was closed get their tabs back
+        // in the first window (#9).
+        #[cfg(all(unix, not(test)))]
+        {
+            static REATTACHED: std::sync::atomic::AtomicBool =
+                std::sync::atomic::AtomicBool::new(false);
+            if !REATTACHED.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                ctx.spawn(
+                    async { crate::agent_session::detached_sessions() },
+                    |me, sessions, ctx| me.reattach_agent_sessions(sessions, ctx),
+                );
+            }
+        }
+
         ws
+    }
+
+    /// Opens a tab for each agent still running in the background.
+    #[cfg_attr(not(unix), allow(dead_code))]
+    fn reattach_agent_sessions(
+        &mut self,
+        sessions: Vec<crate::agent_session::SessionMeta>,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        use crate::agents::launch::{LaunchAgent, LaunchSlot};
+        if sessions.is_empty() {
+            return;
+        }
+        log::info!("Reattaching {} agent session(s)", sessions.len());
+        let slots = sessions
+            .into_iter()
+            .map(|meta| LaunchSlot {
+                agent: LaunchAgent::ALL
+                    .into_iter()
+                    .find(|agent| agent.slug() == meta.agent)
+                    .unwrap_or(LaunchAgent::Claude),
+                branch: None,
+                command: crate::agent_session::session_command(
+                    &meta.id,
+                    &meta.agent,
+                    &meta.title,
+                    &meta.command,
+                ),
+                cwd: meta.cwd,
+                title: meta.title,
+            })
+            .collect();
+        self.open_agent_tabs(slots, ctx);
     }
 
     #[cfg(any(test, feature = "integration_tests"))]
@@ -5038,6 +5085,17 @@ impl Workspace {
         let port_bases = launch::pick_port_blocks(slots.len(), launch::port_is_free);
         for (index, slot) in slots.iter_mut().enumerate() {
             let env = launch::agent_env(slot, port_bases.get(index).copied());
+            // On macOS and Linux the agent runs in a background session, so
+            // quitting or updating Hive doesn't stop it (#9).
+            #[cfg(unix)]
+            {
+                slot.command = crate::agent_session::session_command(
+                    &crate::agent_session::new_id(),
+                    slot.agent.slug(),
+                    &slot.title,
+                    &slot.command,
+                );
+            }
             slot.command = launch::command_with_env(&slot.command, &env);
         }
         if !request.use_worktrees {
