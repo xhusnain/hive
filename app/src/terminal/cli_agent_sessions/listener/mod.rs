@@ -51,6 +51,8 @@ pub fn is_agent_supported(agent: &CLIAgent) -> bool {
             | CLIAgent::Muse
             | CLIAgent::WarpTui
             | CLIAgent::Antigravity
+            | CLIAgent::Copilot
+            | CLIAgent::Aider
     )
 }
 
@@ -73,14 +75,16 @@ fn create_handler(agent: &CLIAgent) -> Option<Box<dyn CLIAgentSessionHandler>> {
         | CLIAgent::OhMyPi
         | CLIAgent::Muse
         | CLIAgent::WarpTui
-        | CLIAgent::Antigravity => Some(Box::new(DefaultSessionListener)),
+        | CLIAgent::Antigravity
+        // Copilot and Aider report through Hive's own hooks (crate::agent_hooks).
+        | CLIAgent::Copilot
+        | CLIAgent::Aider => Some(Box::new(DefaultSessionListener)),
         CLIAgent::Codex | CLIAgent::Grok => {
             Some(Box::new(Osc9FallbackSessionHandler { agent: *agent }))
         }
         CLIAgent::Hermes
         | CLIAgent::Kiro
         | CLIAgent::Amp
-        | CLIAgent::Copilot
         | CLIAgent::CursorCli
         | CLIAgent::Goose
         | CLIAgent::Vibe

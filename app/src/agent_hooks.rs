@@ -3,25 +3,32 @@
 //! Hive tracks what each agent in a terminal is doing (working, waiting for
 //! permission, asking a question, done, failed, and the tool it is running)
 //! from structured OSC 777 `warp://cli-agent` events. Agents only send those
-//! events through hooks, so Hive installs its own:
+//! events through hooks or plugins, so Hive brings its own, without changing
+//! the user's agent settings:
 //!
-//! - On startup, [`install`] writes a `claude` wrapper into
-//!   `<data dir>/agent-hooks/bin` and a hooks settings file next to it. The
-//!   shell bootstrap puts that folder first on `PATH` inside Hive terminals
-//!   (after the user's rc files), so typing `claude` runs the wrapper. The
-//!   wrapper adds `--settings <hooks file>` for that one session; the user's own
-//!   Claude settings, hooks and plugins are left untouched (Claude merges hooks
-//!   from `--settings` with the user's).
-//! - Each hook runs `hive --agent-hook claude`, handled by
+//! - On startup, [`install`] writes wrappers into `<data dir>/agent-hooks/bin`
+//!   and the files they load next to it. The shell bootstrap puts that folder
+//!   first on `PATH` inside Hive terminals, so typing `claude` runs the wrapper,
+//!   which adds Hive's hooks for that one session:
+//!   - Claude Code: `--settings <hooks file>` (merged with the user's hooks).
+//!   - Copilot CLI: `--plugin-dir <Hive's plugin>` with hooks.
+//!   - OpenCode: `OPENCODE_CONFIG` naming an extra config that loads Warp's
+//!     MIT-licensed status plugin (resources/agent-hooks/opencode).
+//!   - Aider: `--notifications-command`, run whenever Aider waits for the user.
+//! - Gemini CLI only reads hooks from the user's own settings or extensions,
+//!   so its status needs Hive's extension, linked when the user clicks Install
+//!   (plugin_manager/gemini.rs). Its hooks do nothing outside Hive.
+//! - Each hook runs `hive --agent-hook <agent> [event]`, handled by
 //!   [`run_hook_if_requested`] before the app starts. It reads the hook's JSON
 //!   from stdin, turns it into a `warp://cli-agent` event and writes it to the
 //!   terminal, where the normal CLI agent pipeline picks it up.
+//! - Codex reports its own status (OSC 7501), so it needs no wrapper.
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use warp_core::cli_agent_protocol::{CLIAgentNotification, CLI_AGENT_NOTIFICATION_SENTINEL};
+use warp_core::cli_agent_protocol::{CLI_AGENT_NOTIFICATION_SENTINEL, CLIAgentNotification};
 
 /// First argument that switches the `hive` executable into hook mode.
 pub const AGENT_HOOK_ARG: &str = "--agent-hook";
@@ -34,6 +41,9 @@ pub const HIVE_HOOKS_VERSION: &str = "hive-hooks-1";
 /// by the hook commands.
 pub const HIVE_BIN_ENV: &str = "HIVE_BIN";
 
+/// Terminal device the agent wrapper ran in, recorded by the wrappers.
+const HIVE_AGENT_TTY_ENV: &str = "HIVE_AGENT_TTY";
+
 /// Longest text kept for prompts, responses and summaries.
 const MAX_TEXT_CHARS: usize = 300;
 /// Longest tool input preview kept.
@@ -44,7 +54,24 @@ const MAX_STDIN_BYTES: u64 = 8 * 1024 * 1024;
 
 /// Whether Hive's own hooks cover this agent, so the Warp plugin is not needed.
 pub fn covers_agent(agent: crate::terminal::CLIAgent) -> bool {
-    matches!(agent, crate::terminal::CLIAgent::Claude)
+    use crate::terminal::CLIAgent;
+    matches!(
+        agent,
+        CLIAgent::Claude | CLIAgent::Copilot | CLIAgent::OpenCode | CLIAgent::Aider
+    )
+}
+
+/// Name of Hive's Gemini CLI extension. Gemini only reads hooks from
+/// settings the user owns or from extensions, so Gemini status needs this
+/// extension, linked from [`gemini_extension_dir`] when the user clicks
+/// Install (see the Gemini plugin manager).
+pub const GEMINI_EXTENSION_NAME: &str = "hive-status";
+/// Version of Hive's Gemini extension.
+pub const GEMINI_EXTENSION_VERSION: &str = "1.0.0";
+
+/// Where Hive keeps its Gemini extension.
+pub fn gemini_extension_dir() -> PathBuf {
+    hooks_dir().join("gemini-extension")
 }
 
 /// Whether a reported plugin version comes from Hive's hooks.
@@ -57,10 +84,8 @@ pub fn hooks_dir() -> PathBuf {
     warp_core::paths::data_dir().join("agent-hooks")
 }
 
-/// The folder put first on `PATH` in Hive terminals.
-pub fn shims_dir() -> PathBuf {
-    hooks_dir().join("bin")
-}
+// The wrappers go in `hooks_dir()/bin`, which the terminal puts first on
+// `PATH` (`HIVE_AGENT_SHIMS`, set in warp_terminal's local_tty).
 
 /// Runs the hook processor when the executable was started as
 /// `hive --agent-hook <agent>`. Returns `None` for a normal launch.
@@ -73,20 +98,36 @@ pub fn run_hook_if_requested() -> Option<anyhow::Result<()>> {
         .next()
         .and_then(|a| a.into_string().ok())
         .unwrap_or_default();
-    Some(run_hook(&agent))
+    let event = args.next().and_then(|a| a.into_string().ok());
+    Some(run_hook(&agent, event.as_deref()))
 }
 
-fn run_hook(agent: &str) -> anyhow::Result<()> {
+/// `event` is the hook's event name for agents whose payload lacks one (Copilot).
+fn run_hook(agent: &str, event: Option<&str>) -> anyhow::Result<()> {
+    // Aider's notifications command gets no input, and its stdin is the
+    // terminal itself: reading it would swallow the user's typing.
+    if agent == "aider" {
+        emit(&aider_notification(), false);
+        return Ok(());
+    }
     let mut input = String::new();
     // A hook must never fail the agent: read what we can and carry on.
     let _ = std::io::stdin()
         .take(MAX_STDIN_BYTES)
         .read_to_string(&mut input);
-    let Ok(value) = serde_json::from_str::<Value>(&input) else {
+    let Ok(mut value) = serde_json::from_str::<Value>(&input) else {
         return Ok(());
     };
+    if let (Some(event), Some(object)) = (event, value.as_object_mut()) {
+        object.insert(
+            "hook_event_name".to_owned(),
+            Value::String(event.to_owned()),
+        );
+    }
     let notification = match agent {
         "claude" => claude_notification(&value),
+        "gemini" => gemini_notification(&value),
+        "copilot" => copilot_notification(&value),
         _ => None,
     };
     if let Some(notification) = notification {
@@ -106,11 +147,19 @@ fn emit(notification: &CLIAgentNotification, can_use_terminal_sequence: bool) {
 
     #[cfg(unix)]
     {
-        if let Ok(mut tty) = std::fs::OpenOptions::new().write(true).open("/dev/tty")
-            && tty.write_all(sequence.as_bytes()).is_ok()
-        {
-            let _ = tty.flush();
-            return;
+        // The controlling terminal, or the one the agent's wrapper recorded
+        // for hooks the agent runs detached from it (Copilot's session and
+        // prompt hooks).
+        let recorded = std::env::var(HIVE_AGENT_TTY_ENV)
+            .ok()
+            .filter(|path| path.starts_with("/dev/"));
+        for path in std::iter::once("/dev/tty".to_owned()).chain(recorded) {
+            if let Ok(mut tty) = std::fs::OpenOptions::new().write(true).open(&path)
+                && tty.write_all(sequence.as_bytes()).is_ok()
+            {
+                let _ = tty.flush();
+                return;
+            }
         }
     }
 
@@ -123,7 +172,10 @@ fn emit(notification: &CLIAgentNotification, can_use_terminal_sequence: bool) {
 }
 
 fn str_field<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
-    value.get(key).and_then(Value::as_str).filter(|s| !s.is_empty())
+    value
+        .get(key)
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
 }
 
 /// Cuts `text` to `max` characters on one line, adding "…" when shortened.
@@ -142,6 +194,9 @@ pub(crate) fn tool_input_preview(tool_input: &Value) -> Option<String> {
     const KEYS: &[&str] = &[
         "command",
         "file_path",
+        "filePath",
+        "absolute_path",
+        "dir_path",
         "notebook_path",
         "path",
         "pattern",
@@ -175,15 +230,169 @@ fn first_question(tool_input: Option<&Value>) -> Option<String> {
 }
 
 fn base_notification(input: &Value, event: &str) -> CLIAgentNotification {
-    let mut n = CLIAgentNotification::new("claude", event);
-    n.session_id = str_field(input, "session_id").map(str::to_owned);
+    agent_notification("claude", input, event)
+}
+
+/// A Hive event for `agent` with the session, folder and transcript from a
+/// hook payload (snake_case or Copilot's camelCase field names).
+fn agent_notification(agent: &str, input: &Value, event: &str) -> CLIAgentNotification {
+    let mut n = CLIAgentNotification::new(agent, event);
+    n.session_id = str_field(input, "session_id")
+        .or_else(|| str_field(input, "sessionId"))
+        .map(str::to_owned);
     n.cwd = str_field(input, "cwd").map(str::to_owned);
     n.project = n.cwd.as_deref().and_then(|cwd| {
         Path::new(cwd)
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
     });
-    n.transcript_path = str_field(input, "transcript_path").map(str::to_owned);
+    n.transcript_path = str_field(input, "transcript_path")
+        .or_else(|| str_field(input, "transcriptPath"))
+        .map(str::to_owned);
+    n.plugin_version = Some(HIVE_HOOKS_VERSION.to_owned());
+    n
+}
+
+/// "Wants to run <tool>: <preview>".
+fn permission_summary(tool: &str, preview: Option<&str>) -> String {
+    match preview {
+        Some(preview) => format!("Wants to run {tool}: {preview}"),
+        None => format!("Wants to run {tool}"),
+    }
+}
+
+/// Turns a Gemini CLI hook payload into a Hive CLI agent event.
+pub(crate) fn gemini_notification(input: &Value) -> Option<CLIAgentNotification> {
+    let hook = str_field(input, "hook_event_name")?;
+    let n = |event| agent_notification("gemini", input, event);
+    let tool_name = str_field(input, "tool_name");
+    let notification = match hook {
+        "SessionStart" => n("session_start"),
+        "BeforeAgent" => {
+            let mut e = n("prompt_submit");
+            e.query = str_field(input, "prompt").map(|p| truncate(p, MAX_TEXT_CHARS));
+            e
+        }
+        "BeforeTool" => {
+            let mut e = n("tool_start");
+            e.tool_name = tool_name.map(str::to_owned);
+            e.tool_input = compact_tool_input(input.get("tool_input"));
+            e
+        }
+        "AfterTool" => {
+            let mut e = n("tool_complete");
+            e.tool_name = tool_name.map(str::to_owned);
+            e
+        }
+        // Gemini reports its permission prompts as a ToolPermission notification.
+        "Notification" if str_field(input, "notification_type") == Some("ToolPermission") => {
+            let details = input.get("details").cloned().unwrap_or(Value::Null);
+            let tool = str_field(&details, "title").unwrap_or("a tool");
+            let preview = ["command", "filePath", "fileName", "toolName", "prompt"]
+                .iter()
+                .find_map(|key| str_field(&details, key))
+                .map(|s| truncate(s, MAX_PREVIEW_CHARS));
+            let mut e = n("permission_request");
+            e.summary = Some(permission_summary(tool, preview.as_deref()));
+            e.tool_name = Some(tool.to_owned());
+            e.tool_input = preview.map(|p| serde_json::json!({ "command": p }));
+            e
+        }
+        "AfterAgent" => {
+            if input
+                .get("stop_hook_active")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+            {
+                return None;
+            }
+            let mut e = n("stop");
+            e.query = str_field(input, "prompt").map(|p| truncate(p, MAX_TEXT_CHARS));
+            // Gemini sends this placeholder when the turn produced no text (an API error).
+            e.response = str_field(input, "prompt_response")
+                .filter(|r| *r != "[no response text]")
+                .map(|r| truncate(r, MAX_TEXT_CHARS));
+            e
+        }
+        _ => return None,
+    };
+    Some(notification)
+}
+
+/// Turns a GitHub Copilot CLI hook payload into a Hive CLI agent event.
+/// Copilot doesn't put the event name in the payload, so each hook passes it
+/// as an argument, which [`run_hook`] stores as `hook_event_name`.
+pub(crate) fn copilot_notification(input: &Value) -> Option<CLIAgentNotification> {
+    let hook = str_field(input, "hook_event_name")?;
+    let n = |event| agent_notification("copilot", input, event);
+    let tool_name = str_field(input, "toolName");
+    let notification = match hook {
+        "sessionStart" => n("session_start"),
+        "userPromptSubmitted" => {
+            let mut e = n("prompt_submit");
+            e.query = str_field(input, "prompt").map(|p| truncate(p, MAX_TEXT_CHARS));
+            e
+        }
+        "preToolUse" if tool_name == Some("ask_user") => {
+            let mut e = n("question_asked");
+            e.summary = input
+                .get("toolArgs")
+                .and_then(|args| str_field(args, "question"))
+                .map(|q| truncate(q, MAX_TEXT_CHARS))
+                .or(Some("Has a question for you".into()));
+            e
+        }
+        "preToolUse" => {
+            let mut e = n("tool_start");
+            e.tool_name = tool_name.map(str::to_owned);
+            e.tool_input = compact_tool_input(input.get("toolArgs"));
+            e
+        }
+        "permissionRequest" => {
+            let tool_input = input.get("toolInput");
+            let preview = tool_input.and_then(tool_input_preview);
+            let mut e = n("permission_request");
+            e.summary = Some(permission_summary(
+                tool_name.unwrap_or("a tool"),
+                preview.as_deref(),
+            ));
+            e.tool_name = tool_name.map(str::to_owned);
+            e.tool_input = compact_tool_input(tool_input);
+            e
+        }
+        "postToolUse" => {
+            let mut e = n("tool_complete");
+            e.tool_name = tool_name.map(str::to_owned);
+            e
+        }
+        "agentStop" => n("stop"),
+        "errorOccurred" => {
+            let error = input.get("error");
+            let mut e = n("stop_failure");
+            e.response = error
+                .and_then(|err| str_field(err, "message").or_else(|| err.as_str()))
+                .or_else(|| str_field(input, "message"))
+                .map(|m| truncate(m, MAX_TEXT_CHARS));
+            e
+        }
+        _ => return None,
+    };
+    Some(notification)
+}
+
+/// Aider runs its notifications command each time it waits for the user,
+/// after a reply or before a yes/no question, without saying which.
+fn aider_notification() -> CLIAgentNotification {
+    let mut n = CLIAgentNotification::new("aider", "stop");
+    n.cwd = std::env::current_dir()
+        .ok()
+        .map(|dir| dir.display().to_string());
+    n.project = n.cwd.as_deref().and_then(|cwd| {
+        Path::new(cwd)
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+    });
+    n.summary = Some("Waiting for you".to_owned());
     n.plugin_version = Some(HIVE_HOOKS_VERSION.to_owned());
     n
 }
@@ -278,31 +487,43 @@ pub(crate) fn claude_notification(input: &Value) -> Option<CLIAgentNotification>
     Some(notification)
 }
 
-/// The `claude` wrapper put on `PATH` in Hive terminals.
-const CLAUDE_SHIM: &str = r#"#!/bin/sh
-# Hive: runs Claude Code with Hive's status hooks for this session only.
-# Your own Claude settings, hooks and plugins are not changed.
-# Set HIVE_DISABLE_AGENT_HOOKS=1 to run Claude without them.
+/// Start of every agent wrapper: finds the real executable named `$1` on
+/// `PATH`, skipping Hive's own wrapper folder, and stores it in `$real`.
+/// `{{AGENT}}` is replaced with the agent's command name.
+const SHIM_PRELUDE: &str = r#"#!/bin/sh
+# Hive: runs {{AGENT}} with Hive's status hooks for this session only.
+# Your own settings, hooks and plugins are not changed.
+# Set HIVE_DISABLE_AGENT_HOOKS=1 to run it without them.
 shim_dir=$(cd "$(dirname "$0")" && pwd)
+hooks_dir=$(dirname "$shim_dir")
 real=""
 old_ifs=$IFS
 IFS=:
 for dir in $PATH; do
   [ -z "$dir" ] && continue
   [ "$(cd "$dir" 2>/dev/null && pwd)" = "$shim_dir" ] && continue
-  if [ -x "$dir/claude" ] && [ ! -d "$dir/claude" ]; then
-    real="$dir/claude"
+  if [ -x "$dir/{{AGENT}}" ] && [ ! -d "$dir/{{AGENT}}" ]; then
+    real="$dir/{{AGENT}}"
     break
   fi
 done
 IFS=$old_ifs
 if [ -z "$real" ]; then
-  echo "claude: command not found" >&2
+  echo "{{AGENT}}: command not found" >&2
   exit 127
 fi
-if [ -n "$HIVE_DISABLE_AGENT_HOOKS" ] || [ ! -f "$shim_dir/../claude-settings.json" ]; then
+if [ -n "$HIVE_DISABLE_AGENT_HOOKS" ]; then
   exec "$real" "$@"
 fi
+# Some agents run hooks detached from the terminal; tell them where it is.
+if [ -z "$HIVE_AGENT_TTY" ] && tty_path=$(tty 2>/dev/null); then
+  HIVE_AGENT_TTY=$tty_path
+  export HIVE_AGENT_TTY
+fi
+"#;
+
+/// What each wrapper does once it found the real executable.
+const CLAUDE_SHIM_BODY: &str = r#"[ -f "$hooks_dir/claude-settings.json" ] || exec "$real" "$@"
 # Subcommands that don't start a session run unchanged.
 case "$1" in
   -v|--version|-h|--help|mcp|config|update|upgrade|install|doctor|plugin|plugins|setup-token|migrate-installer|auth|login|logout)
@@ -310,8 +531,64 @@ case "$1" in
 esac
 # Hive's hooks report this session; keep Warp's plugin quiet so events aren't doubled.
 unset WARP_CLI_AGENT_PROTOCOL_VERSION
-exec "$real" --settings "$shim_dir/../claude-settings.json" "$@"
+exec "$real" --settings "$hooks_dir/claude-settings.json" "$@"
 "#;
+
+/// Copilot loads Hive's hooks as a plugin for this session. Only sessions get
+/// it: subcommands (words) run unchanged.
+const COPILOT_SHIM_BODY: &str = r#"[ -d "$hooks_dir/copilot-plugin" ] || exec "$real" "$@"
+case "$1" in
+  ""|-*)
+    case "$1" in -h|--help|-v|--version) exec "$real" "$@" ;; esac
+    exec "$real" --plugin-dir "$hooks_dir/copilot-plugin" "$@" ;;
+esac
+exec "$real" "$@"
+"#;
+
+/// OpenCode loads Warp's status plugin for this session through an extra
+/// config file, which OpenCode merges with the user's own.
+const OPENCODE_SHIM_BODY: &str = r#"if [ -z "$OPENCODE_CONFIG" ]; then
+  case "$("$real" --version 2>/dev/null)" in
+    1.*|0.*) config="$hooks_dir/opencode-v1.json" ;;
+    *) config="$hooks_dir/opencode-v2.json" ;;
+  esac
+  if [ -f "$config" ]; then
+    OPENCODE_CONFIG="$config"
+    export OPENCODE_CONFIG
+  fi
+fi
+exec "$real" "$@"
+"#;
+
+/// Aider runs a notifications command whenever it waits for the user.
+const AIDER_SHIM_BODY: &str = r#"case " $* " in
+  *" --notifications-command"*|*" --no-notifications "*) exec "$real" "$@" ;;
+esac
+[ -n "$AIDER_NOTIFICATIONS_COMMAND" ] && exec "$real" "$@"
+exec "$real" --notifications --notifications-command "$HIVE_AIDER_HOOK" "$@"
+"#;
+
+/// The wrapper script for `agent`.
+fn shim(agent: &str) -> Option<String> {
+    let body = match agent {
+        "claude" => CLAUDE_SHIM_BODY.to_owned(),
+        "copilot" => COPILOT_SHIM_BODY.to_owned(),
+        "opencode" => OPENCODE_SHIM_BODY.to_owned(),
+        // The command is a shell string run by Aider; quote it for `sh` here.
+        "aider" => format!(
+            "HIVE_AIDER_HOOK={}\n{AIDER_SHIM_BODY}",
+            shell_words::quote(&hook_command("aider"))
+        ),
+        _ => return None,
+    };
+    Some(format!(
+        "{}{body}",
+        SHIM_PRELUDE.replace("{{AGENT}}", agent)
+    ))
+}
+
+/// Agents that get a wrapper.
+const SHIMMED_AGENTS: &[&str] = &["claude", "copilot", "opencode", "aider"];
 
 fn hook_command(agent: &str) -> String {
     let fallback = std::env::current_exe()
@@ -352,6 +629,141 @@ fn claude_settings() -> Value {
     })
 }
 
+/// The hooks of Hive's Gemini extension (timeouts in milliseconds). The
+/// extension is installed in the user's Gemini, so its hooks do nothing
+/// outside Hive terminals, where `HIVE_BIN` is unset.
+fn gemini_extension_hooks() -> Value {
+    let command = format!(
+        "[ -n \"${HIVE_BIN_ENV}\" ] && \"${HIVE_BIN_ENV}\" {AGENT_HOOK_ARG} gemini || true"
+    );
+    let hook = |name: &str| {
+        Value::Array(vec![serde_json::json!({
+            "hooks": [{ "type": "command", "name": format!("hive-status-{name}"), "command": command, "timeout": 5000 }]
+        })])
+    };
+    let events = [
+        "SessionStart",
+        "BeforeAgent",
+        "BeforeTool",
+        "AfterTool",
+        "Notification",
+        "AfterAgent",
+    ];
+    let hooks: serde_json::Map<String, Value> = events
+        .iter()
+        .map(|event| ((*event).to_owned(), hook(event)))
+        .collect();
+    serde_json::json!({ "hooks": hooks })
+}
+
+/// Events Hive listens to in Copilot CLI.
+const COPILOT_EVENTS: &[&str] = &[
+    "sessionStart",
+    "userPromptSubmitted",
+    "preToolUse",
+    "permissionRequest",
+    "postToolUse",
+    "agentStop",
+    "errorOccurred",
+];
+
+/// The hooks file of Hive's Copilot plugin. Each hook passes its event name,
+/// which Copilot leaves out of the payload.
+fn copilot_hooks() -> Value {
+    let hooks: serde_json::Map<String, Value> = COPILOT_EVENTS
+        .iter()
+        .map(|event| {
+            let command = format!("{} {event}", hook_command("copilot"));
+            (
+                (*event).to_owned(),
+                serde_json::json!([{ "type": "command", "bash": command, "timeoutSec": 5 }]),
+            )
+        })
+        .collect();
+    serde_json::json!({ "version": 1, "hooks": hooks })
+}
+
+/// The OpenCode status plugin files, by version folder.
+const OPENCODE_PLUGIN_FILES: &[(&str, &str, &str)] = &[
+    (
+        "v1",
+        "package.json",
+        include_str!("../../resources/agent-hooks/opencode/v1/package.json"),
+    ),
+    (
+        "v1",
+        "LICENSE",
+        include_str!("../../resources/agent-hooks/opencode/v1/LICENSE"),
+    ),
+    (
+        "v1",
+        "dist/index.js",
+        include_str!("../../resources/agent-hooks/opencode/v1/dist/index.js"),
+    ),
+    (
+        "v1",
+        "dist/notify.js",
+        include_str!("../../resources/agent-hooks/opencode/v1/dist/notify.js"),
+    ),
+    (
+        "v1",
+        "dist/payload.js",
+        include_str!("../../resources/agent-hooks/opencode/v1/dist/payload.js"),
+    ),
+    (
+        "v1",
+        "dist/utils.js",
+        include_str!("../../resources/agent-hooks/opencode/v1/dist/utils.js"),
+    ),
+    (
+        "v2",
+        "package.json",
+        include_str!("../../resources/agent-hooks/opencode/v2/package.json"),
+    ),
+    (
+        "v2",
+        "LICENSE",
+        include_str!("../../resources/agent-hooks/opencode/v2/LICENSE"),
+    ),
+    (
+        "v2",
+        "dist/index.js",
+        include_str!("../../resources/agent-hooks/opencode/v2/dist/index.js"),
+    ),
+    (
+        "v2",
+        "dist/notify.js",
+        include_str!("../../resources/agent-hooks/opencode/v2/dist/notify.js"),
+    ),
+    (
+        "v2",
+        "dist/payload.js",
+        include_str!("../../resources/agent-hooks/opencode/v2/dist/payload.js"),
+    ),
+    (
+        "v2",
+        "dist/tui.js",
+        include_str!("../../resources/agent-hooks/opencode/v2/dist/tui.js"),
+    ),
+    (
+        "v2",
+        "dist/utils.js",
+        include_str!("../../resources/agent-hooks/opencode/v2/dist/utils.js"),
+    ),
+];
+
+/// The extra OpenCode config for a plugin version: OpenCode 1.x reads
+/// `plugin`, 2.x reads `plugins`.
+fn opencode_config(dir: &Path, version: &str) -> Value {
+    let plugin = dir
+        .join("opencode-plugin")
+        .join(version)
+        .display()
+        .to_string();
+    let key = if version == "v1" { "plugin" } else { "plugins" };
+    serde_json::json!({ key: [plugin] })
+}
+
 fn write_if_changed(path: &Path, contents: &[u8]) -> std::io::Result<()> {
     if std::fs::read(path).is_ok_and(|existing| existing == contents) {
         return Ok(());
@@ -365,19 +777,68 @@ fn write_if_changed(path: &Path, contents: &[u8]) -> std::io::Result<()> {
 
 /// Writes the agent wrappers and hook settings. Called at app startup.
 pub fn install() -> std::io::Result<()> {
-    let dir = hooks_dir();
-    let bin = shims_dir();
+    install_into(&hooks_dir())
+}
+
+/// Writes the wrappers (into `dir/bin`) and the files they load into `dir`.
+pub(crate) fn install_into(dir: &Path) -> std::io::Result<()> {
+    let dir = dir.to_path_buf();
+    let bin = dir.join("bin");
     std::fs::create_dir_all(&bin)?;
 
-    let settings = serde_json::to_vec_pretty(&claude_settings())?;
-    write_if_changed(&dir.join("claude-settings.json"), &settings)?;
+    let json = |value: &Value| serde_json::to_vec_pretty(value);
+    write_if_changed(
+        &dir.join("claude-settings.json"),
+        &json(&claude_settings())?,
+    )?;
+    let gemini = dir.join("gemini-extension");
+    std::fs::create_dir_all(gemini.join("hooks"))?;
+    let manifest = serde_json::json!({
+        "name": GEMINI_EXTENSION_NAME,
+        "version": GEMINI_EXTENSION_VERSION,
+        "description": "Reports Gemini CLI status to the Hive terminal. Does nothing outside Hive."
+    });
+    write_if_changed(&gemini.join("gemini-extension.json"), &json(&manifest)?)?;
+    write_if_changed(
+        &gemini.join("hooks").join("hooks.json"),
+        &json(&gemini_extension_hooks())?,
+    )?;
 
-    let shim = bin.join("claude");
-    write_if_changed(&shim, CLAUDE_SHIM.as_bytes())?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&shim, std::fs::Permissions::from_mode(0o755))?;
+    let copilot = dir.join("copilot-plugin");
+    std::fs::create_dir_all(copilot.join("hooks"))?;
+    let manifest = serde_json::json!({
+        "name": "hive-status",
+        "version": "1.0.0",
+        "description": "Reports this Copilot session's status to the Hive terminal",
+        "hooks": "hooks/hooks.json"
+    });
+    write_if_changed(&copilot.join("plugin.json"), &json(&manifest)?)?;
+    write_if_changed(
+        &copilot.join("hooks").join("hooks.json"),
+        &json(&copilot_hooks())?,
+    )?;
+
+    for (version, file, contents) in OPENCODE_PLUGIN_FILES {
+        let path = dir.join("opencode-plugin").join(version).join(file);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        write_if_changed(&path, contents.as_bytes())?;
+    }
+    for version in ["v1", "v2"] {
+        let config = json(&opencode_config(&dir, version))?;
+        write_if_changed(&dir.join(format!("opencode-{version}.json")), &config)?;
+    }
+
+    for agent in SHIMMED_AGENTS {
+        let Some(script) = shim(agent) else { continue };
+        let path = bin.join(agent);
+        write_if_changed(&path, script.as_bytes())?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))?;
+        }
     }
     Ok(())
 }

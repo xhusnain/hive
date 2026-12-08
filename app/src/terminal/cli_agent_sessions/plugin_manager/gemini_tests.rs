@@ -35,7 +35,7 @@ fn update_instructions_has_steps() {
 #[test]
 fn installed_when_extension_present() {
     let dir = tempfile::tempdir().unwrap();
-    let ext_dir = dir.path().join("gemini-warp");
+    let ext_dir = dir.path().join("hive-status");
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
@@ -61,7 +61,7 @@ fn not_installed_when_extension_missing() {
 #[test]
 fn not_installed_when_json_invalid() {
     let dir = tempfile::tempdir().unwrap();
-    let ext_dir = dir.path().join("gemini-warp");
+    let ext_dir = dir.path().join("hive-status");
     fs::create_dir_all(&ext_dir).unwrap();
     fs::write(ext_dir.join("gemini-extension.json"), "not json").unwrap();
 
@@ -71,7 +71,7 @@ fn not_installed_when_json_invalid() {
 #[test]
 fn installed_version_returns_version_when_present() {
     let dir = tempfile::tempdir().unwrap();
-    let ext_dir = dir.path().join("gemini-warp");
+    let ext_dir = dir.path().join("hive-status");
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
@@ -90,7 +90,7 @@ fn installed_version_returns_version_when_present() {
 #[test]
 fn installed_version_returns_none_when_no_version_field() {
     let dir = tempfile::tempdir().unwrap();
-    let ext_dir = dir.path().join("gemini-warp");
+    let ext_dir = dir.path().join("hive-status");
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
@@ -114,7 +114,7 @@ fn installed_version_returns_none_when_file_missing() {
 #[test]
 fn needs_update_logic_true_when_version_outdated() {
     let dir = tempfile::tempdir().unwrap();
-    let ext_dir = dir.path().join("gemini-warp");
+    let ext_dir = dir.path().join("hive-status");
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
@@ -137,7 +137,7 @@ fn needs_update_logic_true_when_version_outdated() {
 #[test]
 fn needs_update_logic_false_when_version_current() {
     let dir = tempfile::tempdir().unwrap();
-    let ext_dir = dir.path().join("gemini-warp");
+    let ext_dir = dir.path().join("hive-status");
     fs::create_dir_all(&ext_dir).unwrap();
 
     let json = serde_json::json!({
@@ -155,4 +155,30 @@ fn needs_update_logic_false_when_version_current() {
         None => check_installed(dir.path()),
     };
     assert!(!needs_update);
+}
+
+#[test]
+fn linked_extension_reads_the_source_manifest() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("hive-gemini-extension");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(
+        source.join("gemini-extension.json"),
+        r#"{"name":"hive-status","version":"1.0.0"}"#,
+    )
+    .unwrap();
+    let ext_dir = dir.path().join("extensions").join("hive-status");
+    fs::create_dir_all(&ext_dir).unwrap();
+    // What `gemini extensions link` writes (Gemini CLI 0.72).
+    fs::write(
+        ext_dir.join(".gemini-extension-install.json"),
+        format!(
+            r#"{{"source":{:?},"type":"link"}}"#,
+            source.display().to_string()
+        ),
+    )
+    .unwrap();
+    let extensions = dir.path().join("extensions");
+    assert!(check_installed(&extensions));
+    assert_eq!(installed_version(&extensions).as_deref(), Some("1.0.0"));
 }

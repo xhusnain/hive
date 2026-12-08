@@ -13,11 +13,22 @@ use super::{
 };
 use crate::terminal::model::session::LocalCommandExecutor;
 
-const EXTENSION_REPO: &str = "https://github.com/warpdotdev/gemini-cli-warp";
-const EXTENSION_NAME: &str = "gemini-warp";
+// Hive's own Gemini extension (see crate::agent_hooks), linked from the
+// folder Hive writes at startup, so it updates with Hive.
+const EXTENSION_NAME: &str = crate::agent_hooks::GEMINI_EXTENSION_NAME;
+const MINIMUM_PLUGIN_VERSION: &str = crate::agent_hooks::GEMINI_EXTENSION_VERSION;
 
-// Keep in sync with the plugin version in warpdotdev/gemini-warp.
-const MINIMUM_PLUGIN_VERSION: &str = "1.0.0";
+/// `gemini extensions link <Hive's extension folder> --consent`.
+fn link_args() -> Vec<String> {
+    vec![
+        "extensions".to_owned(),
+        "link".to_owned(),
+        crate::agent_hooks::gemini_extension_dir()
+            .display()
+            .to_string(),
+        "--consent".to_owned(),
+    ]
+}
 
 pub(super) struct GeminiPluginManager {
     executor: LocalCommandExecutor,
@@ -76,18 +87,22 @@ impl CliAgentPluginManager for GeminiPluginManager {
 
     async fn install(&self) -> Result<(), PluginInstallError> {
         let mut log = String::new();
-        self.run_logged(
-            &["extensions", "install", EXTENSION_REPO, "--consent"],
-            &mut log,
-        )
-        .await?;
+        let args = link_args();
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        self.run_logged(&args, &mut log).await?;
         Ok(())
     }
 
     async fn update(&self) -> Result<(), PluginInstallError> {
+        // A linked extension always reads Hive's current files; re-link in
+        // case the user removed it or an old copy is in the way.
         let mut log = String::new();
-        self.run_logged(&["extensions", "update", EXTENSION_NAME], &mut log)
-            .await?;
+        let _ = self
+            .run_logged(&["extensions", "uninstall", EXTENSION_NAME], &mut log)
+            .await;
+        let args = link_args();
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        self.run_logged(&args, &mut log).await?;
 
         // Sanity check: verify the on-disk version actually changed.
         let still_outdated = gemini_extensions_dir()
@@ -122,48 +137,71 @@ impl CliAgentPluginManager for GeminiPluginManager {
     }
 }
 
-static INSTALL_INSTRUCTIONS: LazyLock<PluginInstructions> = LazyLock::new(|| PluginInstructions {
-    title: "Install Hive Plugin for Gemini CLI",
-    subtitle: "Run the following command, then restart Gemini CLI.",
-    steps: &[PluginInstructionStep {
-        description: "Install the Hive extension",
-        command: "gemini extensions install https://github.com/warpdotdev/gemini-cli-warp --consent",
+/// The link command with Hive's folder in it, made once and kept for the
+/// app's lifetime (the instructions hold `&'static str`).
+static LINK_COMMAND: LazyLock<&'static str> = LazyLock::new(|| {
+    let path = crate::agent_hooks::gemini_extension_dir()
+        .display()
+        .to_string();
+    Box::leak(
+        format!(
+            "gemini extensions link {} --consent",
+            shell_words::quote(&path)
+        )
+        .into_boxed_str(),
+    )
+});
+
+static INSTALL_STEPS: LazyLock<[PluginInstructionStep; 1]> = LazyLock::new(|| {
+    [PluginInstructionStep {
+        description: "Link Hive's status extension. It only reports status inside Hive terminals.",
+        command: *LINK_COMMAND,
         executable: true,
         link: None,
-    }],
-    post_install_notes: &["Restart Gemini CLI to activate the plugin."],
+    }]
+});
+
+static INSTALL_INSTRUCTIONS: LazyLock<PluginInstructions> = LazyLock::new(|| PluginInstructions {
+    title: "Install Hive status extension for Gemini CLI",
+    subtitle: "Run the following command, then restart Gemini CLI.",
+    steps: &*INSTALL_STEPS,
+    post_install_notes: &["Restart Gemini CLI to activate the extension."],
 });
 
 static UPDATE_INSTRUCTIONS: LazyLock<PluginInstructions> = LazyLock::new(|| PluginInstructions {
-    title: "Update Hive Plugin for Gemini CLI",
+    title: "Update Hive status extension for Gemini CLI",
     subtitle: "Run the following command, then restart Gemini CLI.",
-    steps: &[PluginInstructionStep {
-        description: "Update the Hive extension",
-        command: "gemini extensions update gemini-warp",
-        executable: true,
-        link: None,
-    }],
+    steps: &*INSTALL_STEPS,
     post_install_notes: &["Restart Gemini CLI to activate the update."],
 });
 
-fn check_installed(extensions_dir: &Path) -> bool {
-    let manifest_path = extensions_dir
-        .join(EXTENSION_NAME)
-        .join("gemini-extension.json");
-    let Ok(contents) = fs::read_to_string(manifest_path) else {
-        return false;
+/// The manifest of Hive's extension: inside the extension folder for a
+/// copied install, or in the source folder a linked install points to.
+fn manifest(extensions_dir: &Path) -> Option<Value> {
+    let ext_dir = extensions_dir.join(EXTENSION_NAME);
+    let copied = ext_dir.join("gemini-extension.json");
+    let path = if copied.exists() {
+        copied
+    } else {
+        let install: Value = serde_json::from_str(
+            &fs::read_to_string(ext_dir.join(".gemini-extension-install.json")).ok()?,
+        )
+        .ok()?;
+        PathBuf::from(install.get("source")?.as_str()?).join("gemini-extension.json")
     };
-    serde_json::from_str::<Value>(&contents).is_ok()
+    serde_json::from_str(&fs::read_to_string(path).ok()?).ok()
 }
 
-/// Reads the installed version string for the Warp extension, if present.
+fn check_installed(extensions_dir: &Path) -> bool {
+    manifest(extensions_dir).is_some()
+}
+
+/// Reads the installed version string of Hive's extension, if present.
 fn installed_version(extensions_dir: &Path) -> Option<String> {
-    let manifest_path = extensions_dir
-        .join(EXTENSION_NAME)
-        .join("gemini-extension.json");
-    let contents = fs::read_to_string(manifest_path).ok()?;
-    let parsed: Value = serde_json::from_str(&contents).ok()?;
-    parsed.get("version")?.as_str().map(|s| s.to_owned())
+    manifest(extensions_dir)?
+        .get("version")?
+        .as_str()
+        .map(str::to_owned)
 }
 
 /// Returns the path to `~/.gemini/extensions`.

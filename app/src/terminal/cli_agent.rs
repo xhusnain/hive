@@ -149,6 +149,14 @@ const KIRO_PURPLE: ColorU = ColorU {
     a: 255,
 };
 
+/// Aider brand green (#14B014)
+const AIDER_COLOR: ColorU = ColorU {
+    r: 20,
+    g: 176,
+    b: 20,
+    a: 255,
+};
+
 /// Muse Code / Meta brand blue (#0081FB)
 const MUSE_COLOR: ColorU = ColorU {
     r: 0,
@@ -178,6 +186,7 @@ pub enum CLIAgent {
     Grok,
     Kiro,
     Muse,
+    Aider,
     /// Warp's own headless TUI.
     WarpTui,
     /// Represents an unknown/custom CLI agent matched by user-configured regex patterns.
@@ -206,6 +215,7 @@ impl CLIAgent {
             CLIAgent::Grok => "Grok",
             CLIAgent::Kiro => "Kiro",
             CLIAgent::Muse => "Muse",
+            CLIAgent::Aider => "Aider",
             CLIAgent::WarpTui => "WarpTui",
             CLIAgent::Unknown => "Unknown",
         }
@@ -240,6 +250,7 @@ impl CLIAgent {
             CLIAgent::Grok => &["grok"],
             CLIAgent::Kiro => &["kiro-cli", "kiro"],
             CLIAgent::Muse => &["muse"],
+            CLIAgent::Aider => &["aider"],
             CLIAgent::Unknown => &[],
         }
     }
@@ -298,6 +309,7 @@ impl CLIAgent {
             CLIAgent::Grok => "Grok Build",
             CLIAgent::Kiro => "Kiro CLI",
             CLIAgent::Muse => "Muse Code",
+            CLIAgent::Aider => "Aider",
             CLIAgent::WarpTui => "Hive TUI",
             CLIAgent::Unknown => "CLI Agent",
         }
@@ -327,6 +339,8 @@ impl CLIAgent {
             CLIAgent::Grok => Some(Icon::GrokLogo),
             CLIAgent::Kiro => Some(Icon::KiroLogo),
             CLIAgent::Muse => Some(Icon::MuseLogo),
+            // No licensed Aider logo is bundled; the brand colour marks it.
+            CLIAgent::Aider => None,
             CLIAgent::WarpTui => Some(Icon::Warp),
             CLIAgent::Unknown => None,
         }
@@ -367,6 +381,7 @@ impl CLIAgent {
                 SkillProvider::Claude,
                 SkillProvider::Codex,
             ],
+            CLIAgent::Aider => &[],
             CLIAgent::WarpTui => &[],
             CLIAgent::Unknown => &[],
         }
@@ -426,6 +441,7 @@ impl CLIAgent {
             CLIAgent::Grok => Some(GROK_COLOR),
             CLIAgent::Kiro => Some(KIRO_PURPLE),
             CLIAgent::Muse => Some(MUSE_COLOR),
+            CLIAgent::Aider => Some(AIDER_COLOR),
             CLIAgent::WarpTui => Some(ColorU::black()),
             CLIAgent::Unknown => None,
         }

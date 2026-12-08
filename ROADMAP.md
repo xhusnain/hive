@@ -13,7 +13,7 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 | ✅ | Live status for Claude Code in every tab: working, needs permission, asking a question, done, and the tool it's running. No plugin needed. *(on main, next release)* | [#1](https://github.com/xhusnain/hive/issues/1) |
 | ✅ | Agents panel: every agent, its activity, and the exact question it's waiting on; Cmd/Ctrl-Shift-J jumps to the next agent that needs you *(on main, next release)* | [#2](https://github.com/xhusnain/hive/issues/2) |
 | ✅ | Answer agents from the panel: approve or deny a permission prompt, or send a reply, without switching tabs *(on main, next release)* | [#3](https://github.com/xhusnain/hive/issues/3) |
-| 🔨 | Live status for Codex ✅, Gemini CLI, Copilot CLI, OpenCode and Aider | [#4](https://github.com/xhusnain/hive/issues/4) |
+| ✅ | Live status for Codex, Copilot CLI, OpenCode and Aider with nothing to install; Gemini CLI after one click on Install (Hive's extension, silent outside Hive). Aider only reports when it waits for you *(on main, next release)* | [#4](https://github.com/xhusnain/hive/issues/4) |
 | ✅ | Task launcher: start several agents on one task, each in its own git worktree (Agents panel → +, or ⌘⌥N). Comparing their results is #6 | [#5](https://github.com/xhusnain/hive/issues/5) |
 | ✅ | Review and merge: per-agent change counts and diff, same-file warnings, merge into the base branch or open a pull request, safe cleanup that warns about ignored files like .env (Agents panel → branch icon) *(on main, next release)* | [#6](https://github.com/xhusnain/hive/issues/6) |
 | 📋 | Cost, tokens and context usage per agent | [#7](https://github.com/xhusnain/hive/issues/7) |

@@ -55,7 +55,7 @@ Most terminals get heavier with every release: sign-in walls, cloud sync, built-
 - **Modern input editor** with completions for hundreds of CLI tools.
 - **Built-in code editor and diff review** for quick edits without leaving the terminal.
 - **Bring your own AI agents:** run Claude Code, Codex, Gemini CLI or any CLI agent in panes, side by side.
-- **Live agent status:** Hive shows what each Claude Code session is doing (working, waiting for your permission, asking a question, done) and the tool it is running, with no plugin to install.
+- **Live agent status:** Hive shows what each agent is doing (working, waiting for your permission, asking a question, done) and the tool it is running. Claude Code, Codex, Copilot CLI and OpenCode need nothing installed; Gemini CLI needs one click on Install; Aider reports when it is waiting for you.
 - **Multi-agent orchestrator** *(in progress):* an Agents panel, a task launcher with a git worktree per agent, and review and merge. See the [roadmap](ROADMAP.md).
 - **Cross-platform:** macOS, Linux and Windows.
 
@@ -135,6 +135,7 @@ Hive is based on the open-source Warp terminal by Denver Technologies, Inc. and 
 
 - The UI framework (the `warpui_core` and `warpui` crates) is under the [MIT license](LICENSE-MIT).
 - The rest of the code is under the [AGPL v3](LICENSE-AGPL).
+- Hive bundles Warp's [OpenCode status plugin](https://github.com/warpdotdev/opencode-warp) (MIT, in `resources/agent-hooks/opencode`) to show OpenCode's status.
 
 ## Open Source Dependencies
 
