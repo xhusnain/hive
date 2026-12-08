@@ -55,6 +55,7 @@ pub enum AgentReviewModalEvent {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Op {
     Diff,
+    PullRequest,
     Merge,
     Discard,
 }
@@ -76,8 +77,8 @@ enum Changes {
 struct RunView {
     record: RunRecord,
     changes: Vec<Changes>,
-    /// Per agent: mouse states for the Diff, Merge and Discard chips.
-    chip_states: Vec<[MouseStateHandle; 3]>,
+    /// Per agent: mouse states for the Diff, Pull request, Merge and Discard chips.
+    chip_states: Vec<[MouseStateHandle; 4]>,
 }
 
 impl RunView {
@@ -112,6 +113,8 @@ pub struct AgentReviewModal {
     runs: Vec<RunView>,
     /// The agent whose Discard was clicked once and waits for a second click.
     confirm_discard: Option<(usize, usize)>,
+    /// Ignored files (like `.env`) the confirming Discard would also delete.
+    discard_warning: Vec<String>,
     /// A merge or discard is running.
     busy: bool,
     /// The outcome of the last merge or discard: (is error, text).
@@ -128,6 +131,7 @@ impl AgentReviewModal {
             repos: Vec::new(),
             runs: Vec::new(),
             confirm_discard: None,
+            discard_warning: Vec::new(),
             busy: false,
             message: None,
             scroll_state: Default::default(),
@@ -220,7 +224,50 @@ impl AgentReviewModal {
             }
             Op::Discard if self.confirm_discard != Some((run, agent)) => {
                 self.confirm_discard = Some((run, agent));
+                self.discard_warning.clear();
                 ctx.notify();
+                let worktree = entry.worktree.clone();
+                ctx.spawn(
+                    async move { review::ops::ignored_files(&worktree).await },
+                    move |me, result, ctx| {
+                        if me.confirm_discard == Some((run, agent)) {
+                            me.discard_warning = result.unwrap_or_default();
+                            ctx.notify();
+                        }
+                    },
+                );
+            }
+            Op::PullRequest => {
+                self.confirm_discard = None;
+                let Some(command) = review::pull_request_command(&entry.branch, &record.base)
+                else {
+                    self.message = Some((
+                        true,
+                        format!("Can't open a pull request for {}", entry.branch),
+                    ));
+                    ctx.notify();
+                    return;
+                };
+                self.busy = true;
+                self.message = None;
+                ctx.notify();
+                ctx.spawn(
+                    async move { review::ops::commit_pending(&record, agent).await },
+                    move |me, result, ctx| {
+                        me.busy = false;
+                        match result {
+                            Ok(()) => ctx.emit(AgentReviewModalEvent::OpenTab {
+                                cwd: entry.worktree.clone(),
+                                title: format!("PR {}", entry.branch),
+                                command: command.clone(),
+                            }),
+                            Err(err) => {
+                                me.message = Some((true, err));
+                                ctx.notify();
+                            }
+                        }
+                    },
+                );
             }
             Op::Merge | Op::Discard => {
                 self.confirm_discard = None;
@@ -471,6 +518,29 @@ impl AgentReviewModal {
             }
         }
 
+        if self.confirm_discard == Some((run_index, agent_index))
+            && !self.discard_warning.is_empty()
+        {
+            let shown: Vec<&str> = self
+                .discard_warning
+                .iter()
+                .take(OVERLAP_NAMES)
+                .map(String::as_str)
+                .collect();
+            let mut line = format!("Also deletes ignored files: {}", shown.join(", "));
+            let more = self.discard_warning.len().saturating_sub(OVERLAP_NAMES);
+            if more > 0 {
+                line.push_str(&format!(" +{more} more"));
+            }
+            info.add_child(Self::text(
+                line,
+                12.,
+                theme.ui_error_color(),
+                false,
+                appearance,
+            ));
+        }
+
         let mut chips = Flex::row()
             .with_cross_axis_alignment(CrossAxisAlignment::Center)
             .with_spacing(6.);
@@ -489,9 +559,18 @@ impl AgentReviewModal {
         }
         if agent.state == AgentState::Open && ready && !self.busy {
             chips.add_child(self.chip(
+                "Pull request",
+                false,
+                states[1].clone(),
+                run_index,
+                agent_index,
+                Op::PullRequest,
+                appearance,
+            ));
+            chips.add_child(self.chip(
                 "Merge",
                 true,
-                states[1].clone(),
+                states[2].clone(),
                 run_index,
                 agent_index,
                 Op::Merge,
@@ -509,7 +588,7 @@ impl AgentReviewModal {
             chips.add_child(self.chip(
                 label,
                 false,
-                states[2].clone(),
+                states[3].clone(),
                 run_index,
                 agent_index,
                 Op::Discard,

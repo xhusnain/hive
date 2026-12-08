@@ -206,6 +206,14 @@ mod git_flow {
         std::fs::write(claude.join("new.txt"), "new\n").unwrap();
         std::fs::write(codex.join("app.txt"), "uno\n").unwrap();
 
+        std::fs::write(claude.join(".gitignore"), ".env\n").unwrap();
+        std::fs::write(claude.join(".env"), "SECRET=1\n").unwrap();
+        assert_eq!(
+            futures::executor::block_on(ops::ignored_files(&claude)).unwrap(),
+            [".env"]
+        );
+        std::fs::remove_file(claude.join(".gitignore")).unwrap();
+        std::fs::remove_file(claude.join(".env")).unwrap();
         let changes =
             futures::executor::block_on(ops::agent_changes(&claude, &record.base_sha)).unwrap();
         assert_eq!(changes.summary(), "2 files · +1 −0");
@@ -253,4 +261,22 @@ mod git_flow {
         assert!(err.contains("Switch it to main"), "{err}");
         let _ = std::fs::remove_dir_all(&root);
     }
+}
+
+#[test]
+fn pull_request_command_and_ignored_files() {
+    assert_eq!(
+        pull_request_command("fix-claude", "main").unwrap(),
+        "git push -u origin fix-claude && gh pr create --fill --head fix-claude --base main"
+    );
+    assert_eq!(
+        pull_request_command("fix-claude", "weird branch;rm").unwrap(),
+        "git push -u origin fix-claude && gh pr create --fill --head fix-claude"
+    );
+    assert!(pull_request_command("x; rm -rf /", "main").is_none());
+    assert!(pull_request_command("--force", "main").is_none());
+    assert_eq!(
+        ignored_files(".env\nnode_modules/\ntarget/\nsecrets/key.pem\n"),
+        [".env", "secrets/key.pem"]
+    );
 }

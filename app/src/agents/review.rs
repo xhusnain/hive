@@ -88,6 +88,41 @@ pub fn diff_command(base_sha: &str) -> String {
     format!("git status --short && git diff {base_sha}")
 }
 
+/// Whether `name` is safe to put in a shell command unquoted.
+fn is_plain_ref(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('-')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'))
+}
+
+/// The command a "Pull request" tab runs in the agent's worktree: push the
+/// branch, then open a pull request with the GitHub CLI. It runs in a visible
+/// tab so sign-in prompts and errors are shown. `None` for a branch name that
+/// isn't safe to type into a shell.
+pub fn pull_request_command(branch: &str, base: &str) -> Option<String> {
+    if !is_plain_ref(branch) {
+        return None;
+    }
+    let mut command = format!("git push -u origin {branch} && gh pr create --fill --head {branch}");
+    if is_plain_ref(base) {
+        command.push_str(&format!(" --base {base}"));
+    }
+    Some(command)
+}
+
+/// Ignored files (not folders) from `git ls-files --others --ignored
+/// --exclude-standard --directory`: things like `.env` that Discard would
+/// delete and git can't bring back. Folders such as `node_modules/` are left
+/// out because they can be rebuilt.
+pub fn ignored_files(output: &str) -> Vec<String> {
+    parse_file_list(output)
+        .into_iter()
+        .filter(|path| !path.ends_with('/'))
+        .collect()
+}
+
 /// The git common dir for `repo`, found without running git: `.git` itself
 /// for a main checkout, or the folder `.git`'s `gitdir:` line points at (and
 /// its `commondir`) for a linked worktree.
@@ -298,6 +333,43 @@ pub mod ops {
         })
     }
 
+    /// Commits whatever the agent left uncommitted in its worktree, if anything.
+    pub async fn commit_pending(record: &RunRecord, index: usize) -> Result<(), String> {
+        let agent = record.agents.get(index).ok_or("Unknown agent")?;
+        if !agent.worktree.exists() {
+            return Ok(());
+        }
+        let pending = git(&agent.worktree, &["status", "--porcelain"]).await?;
+        if pending.trim().is_empty() {
+            return Ok(());
+        }
+        git(&agent.worktree, &["add", "-A"]).await?;
+        let message = commit_message(&record.task, &agent.agent);
+        git(
+            &agent.worktree,
+            &["commit", "--quiet", "-m", message.as_str()],
+        )
+        .await
+        .map(|_| ())
+        .map_err(|e| format!("Couldn't commit {}'s work: {e}", agent.agent))
+    }
+
+    /// Ignored files in the agent's worktree that Discard would delete.
+    pub async fn ignored_files(worktree: &Path) -> Result<Vec<String>, String> {
+        let out = git(
+            worktree,
+            &[
+                "ls-files",
+                "--others",
+                "--ignored",
+                "--exclude-standard",
+                "--directory",
+            ],
+        )
+        .await?;
+        Ok(super::ignored_files(&out))
+    }
+
     /// Commits the agent's uncommitted work in its worktree, then merges its
     /// branch into the run's base branch in the main checkout. Refuses when
     /// the main checkout is on another branch or has uncommitted changes, and
@@ -347,19 +419,7 @@ pub mod ops {
             ));
         }
 
-        if agent.worktree.exists() {
-            let pending = git(&agent.worktree, &["status", "--porcelain"]).await?;
-            if !pending.trim().is_empty() {
-                git(&agent.worktree, &["add", "-A"]).await?;
-                let message = commit_message(&record.task, &agent.agent);
-                git(
-                    &agent.worktree,
-                    &["commit", "--quiet", "-m", message.as_str()],
-                )
-                .await
-                .map_err(|e| format!("Couldn't commit {}'s work: {e}", agent.agent))?;
-            }
-        }
+        commit_pending(&record, index).await?;
 
         let range = format!("{base}..{}", agent.branch);
         let ahead = git(&repo, &["rev-list", "--count", range.as_str()]).await?;
@@ -441,6 +501,12 @@ pub mod ops {
         Err(UNSUPPORTED.to_string())
     }
     pub async fn merge_agent(_record: RunRecord, _index: usize) -> Result<String, String> {
+        Err(UNSUPPORTED.to_string())
+    }
+    pub async fn commit_pending(_record: &RunRecord, _index: usize) -> Result<(), String> {
+        Err(UNSUPPORTED.to_string())
+    }
+    pub async fn ignored_files(_worktree: &Path) -> Result<Vec<String>, String> {
         Err(UNSUPPORTED.to_string())
     }
     pub async fn discard_agent(_record: RunRecord, _index: usize) -> Result<String, String> {

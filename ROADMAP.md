@@ -15,7 +15,7 @@ Run many CLI coding agents (Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCod
 | ✅ | Answer agents from the panel: approve or deny a permission prompt, or send a reply, without switching tabs *(on main, next release)* | [#3](https://github.com/xhusnain/hive/issues/3) |
 | 🔨 | Live status for Codex ✅, Gemini CLI, Copilot CLI, OpenCode and Aider | [#4](https://github.com/xhusnain/hive/issues/4) |
 | ✅ | Task launcher: start several agents on one task, each in its own git worktree (Agents panel → +, or ⌘⌥N). Comparing their results is #6 | [#5](https://github.com/xhusnain/hive/issues/5) |
-| 🚧 | Review and merge: per-agent change counts and diff, same-file warnings, merge into the base branch, safe cleanup (Agents panel → branch icon) *(on main, next release)*. Opening pull requests is still to do | [#6](https://github.com/xhusnain/hive/issues/6) |
+| ✅ | Review and merge: per-agent change counts and diff, same-file warnings, merge into the base branch or open a pull request, safe cleanup that warns about ignored files like .env (Agents panel → branch icon) *(on main, next release)* | [#6](https://github.com/xhusnain/hive/issues/6) |
 | 📋 | Cost, tokens and context usage per agent | [#7](https://github.com/xhusnain/hive/issues/7) |
 | 📋 | Separate ports and environment per worktree | [#8](https://github.com/xhusnain/hive/issues/8) |
 | 📋 | Agent sessions that keep running after Hive closes | [#9](https://github.com/xhusnain/hive/issues/9) |
