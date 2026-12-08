@@ -215,7 +215,15 @@ pub fn gui_mcp_config_file_path() -> Option<PathBuf> {
 /// changed once established.
 #[cfg(target_os = "macos")]
 fn macos_tui_config_dir_name() -> String {
-    macos_config_dir_name().replacen(WARP_CONFIG_DIR, ".warp_cli", 1)
+    let name = macos_config_dir_name();
+    // `.warp*` -> `.warp_cli*` and `.hive*` -> `.hive_cli*`, so the TUI never
+    // shares the GUI's directory.
+    for base in [WARP_CONFIG_DIR, HIVE_CONFIG_DIR] {
+        if let Some(rest) = name.strip_prefix(base) {
+            return format!("{base}_cli{rest}");
+        }
+    }
+    format!("{name}_cli")
 }
 
 /// Returns the path to the directory where non-portable configuration files for
