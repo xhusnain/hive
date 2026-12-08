@@ -146,6 +146,11 @@ pub enum LeftPanelEvent {
     SignInRequested,
     /// A row in the Agents panel was clicked.
     NavigateToTerminal { terminal_view_id: warpui::EntityId },
+    /// The Agents panel answered an agent: type these bytes into its terminal.
+    SendInputToTerminal {
+        terminal_view_id: warpui::EntityId,
+        bytes: Vec<u8>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -367,6 +372,15 @@ impl LeftPanelView {
             AgentsPanelEvent::NavigateToTerminal { terminal_view_id } => {
                 ctx.emit(LeftPanelEvent::NavigateToTerminal {
                     terminal_view_id: *terminal_view_id,
+                });
+            }
+            AgentsPanelEvent::SendInput {
+                terminal_view_id,
+                bytes,
+            } => {
+                ctx.emit(LeftPanelEvent::SendInputToTerminal {
+                    terminal_view_id: *terminal_view_id,
+                    bytes: bytes.clone(),
                 });
             }
         });

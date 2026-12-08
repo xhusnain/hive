@@ -1,6 +1,8 @@
 //! The Agents panel: every coding agent running in Hive, what it is doing, and
 //! what it is waiting on. Agents that need the user come first; clicking a row
-//! jumps to that agent's terminal.
+//! jumps to that agent's terminal. Agents waiting on a permission prompt can be
+//! approved or denied from here, and any agent can be sent a reply, without
+//! switching tabs: the panel types into the agent's terminal like the user would.
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -14,10 +16,10 @@ use warpui::r#async::{SpawnedFutureHandle, Timer};
 use warpui::elements::ChildView;
 use warpui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
 use warpui::elements::{
-    Border, ClippedScrollStateHandle, ConstrainedBox, Container, CrossAxisAlignment,
+    Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DispatchEventResult, Element, EventHandler, Fill as ElementFill, Flex, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, NewScrollable, Padding, ParentElement,
-    ScrollbarWidth, Shrinkable, Text,
+    Radius, ScrollbarWidth, Shrinkable, Text,
 };
 use warpui::fonts::{Properties, Weight};
 use warpui::platform::Cursor;
@@ -27,9 +29,11 @@ use warpui::{
     AppContext, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
+use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
 use crate::terminal::CLIAgent;
 use crate::terminal::cli_agent_sessions::{
-    CLIAgentSession, CLIAgentSessionStatus, CLIAgentSessionsModel, CLIAgentSessionsModelEvent,
+    BlockedSource, CLIAgentSession, CLIAgentSessionStatus, CLIAgentSessionsModel,
+    CLIAgentSessionsModelEvent,
 };
 use crate::ui_components::icon_with_status::{IconWithStatusVariant, render_icon_with_status};
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme, PrimaryTheme};
@@ -40,20 +44,97 @@ const TICK: Duration = Duration::from_secs(5);
 const ROW_PADDING: f32 = 12.;
 const ICON_SIZE: f32 = 20.;
 
+/// Enter: picks the highlighted choice of a permission prompt ("Yes" by default
+/// in Claude Code and Codex) or submits a typed reply.
+const ENTER: u8 = b'\r';
+/// Escape: dismisses a permission prompt, which both agents treat as "no".
+const ESCAPE: u8 = 0x1b;
+
 #[derive(Debug, Clone)]
 pub enum AgentsPanelEvent {
     NavigateToTerminal { terminal_view_id: EntityId },
+    /// Type these bytes into the agent's terminal, as if the user had.
+    SendInput {
+        terminal_view_id: EntityId,
+        bytes: Vec<u8>,
+    },
 }
 
 #[derive(Debug, Clone)]
 pub enum AgentsPanelAction {
     Open(EntityId),
+    Approve(EntityId),
+    Deny(EntityId),
+    StartReply(EntityId),
+}
+
+/// The quick answers a row offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Answer {
+    Approve,
+    Deny,
+    Reply,
+}
+
+impl Answer {
+    fn label(self) -> &'static str {
+        match self {
+            Answer::Approve => "Approve",
+            Answer::Deny => "Deny",
+            Answer::Reply => "Reply",
+        }
+    }
+
+    fn action(self, terminal_view_id: EntityId) -> AgentsPanelAction {
+        match self {
+            Answer::Approve => AgentsPanelAction::Approve(terminal_view_id),
+            Answer::Deny => AgentsPanelAction::Deny(terminal_view_id),
+            Answer::Reply => AgentsPanelAction::StartReply(terminal_view_id),
+        }
+    }
+}
+
+/// Which quick answers make sense for an agent in this state. Only agents with
+/// rich status (hooks) are offered answers, because only for them do we know
+/// what the terminal is showing.
+fn answers_for(session: &CLIAgentSession) -> Vec<Answer> {
+    if !session.supports_rich_status() {
+        return vec![];
+    }
+    match &session.status {
+        CLIAgentSessionStatus::Blocked {
+            source: BlockedSource::PermissionRequest,
+            ..
+        } => vec![Answer::Approve, Answer::Deny],
+        CLIAgentSessionStatus::Blocked { .. } | CLIAgentSessionStatus::Failed { .. } => {
+            vec![Answer::Reply]
+        }
+        CLIAgentSessionStatus::Success if session.session_context.has_worked => {
+            vec![Answer::Reply]
+        }
+        _ => vec![],
+    }
+}
+
+/// The bytes to type for a reply: the text, then Enter.
+pub(crate) fn reply_bytes(text: &str) -> Option<Vec<u8>> {
+    let text = text.trim();
+    if text.is_empty() {
+        return None;
+    }
+    let mut bytes = text.replace(['\r', '\n'], " ").into_bytes();
+    bytes.push(ENTER);
+    Some(bytes)
 }
 
 pub struct AgentsPanelView {
     /// When each agent entered its current status.
     since: HashMap<EntityId, Instant>,
     mouse_states: HashMap<EntityId, MouseStateHandle>,
+    answer_states: HashMap<(EntityId, Answer), MouseStateHandle>,
+    /// The agent the reply box is addressed to, if it is open.
+    reply_target: Option<EntityId>,
+    reply_editor: ViewHandle<EditorView>,
     scroll_state: ClippedScrollStateHandle,
     tick: Option<SpawnedFutureHandle>,
     new_task_button: ViewHandle<ActionButton>,
@@ -115,6 +196,11 @@ impl AgentsPanelView {
                 } => {
                     me.since.insert(*terminal_view_id, Instant::now());
                     me.mouse_states.entry(*terminal_view_id).or_default();
+                    for answer in [Answer::Approve, Answer::Deny, Answer::Reply] {
+                        me.answer_states
+                            .entry((*terminal_view_id, answer))
+                            .or_default();
+                    }
                     me.ensure_ticking(ctx);
                 }
                 CLIAgentSessionsModelEvent::Ended {
@@ -122,6 +208,10 @@ impl AgentsPanelView {
                 } => {
                     me.since.remove(terminal_view_id);
                     me.mouse_states.remove(terminal_view_id);
+                    me.answer_states.retain(|(id, _), _| id != terminal_view_id);
+                    if me.reply_target == Some(*terminal_view_id) {
+                        me.close_reply(ctx);
+                    }
                 }
                 CLIAgentSessionsModelEvent::InputSessionChanged { .. }
                 | CLIAgentSessionsModelEvent::SessionUpdated { .. } => {}
@@ -140,6 +230,9 @@ impl AgentsPanelView {
                 .iter()
                 .map(|id| (*id, MouseStateHandle::default()))
                 .collect(),
+            answer_states: HashMap::new(),
+            reply_target: None,
+            reply_editor: Self::build_reply_editor(ctx),
             scroll_state: Default::default(),
             tick: None,
             new_task_button: ctx.add_view(|_| {
@@ -159,6 +252,162 @@ impl AgentsPanelView {
         };
         view.ensure_ticking(ctx);
         view
+    }
+
+    fn build_reply_editor(ctx: &mut ViewContext<Self>) -> ViewHandle<EditorView> {
+        let text = TextOptions::ui_font_size(Appearance::as_ref(ctx));
+        let editor = ctx.add_typed_action_view(|ctx| {
+            let mut editor = EditorView::single_line(
+                SingleLineEditorOptions {
+                    text,
+                    ..Default::default()
+                },
+                ctx,
+            );
+            editor.set_placeholder_text("Type a reply and press Enter", ctx);
+            editor
+        });
+        ctx.subscribe_to_view(&editor, |me, _, event, ctx| match event {
+            EditorEvent::Enter => me.send_reply(ctx),
+            EditorEvent::Escape => me.close_reply(ctx),
+            _ => {}
+        });
+        editor
+    }
+
+    fn send_input(&mut self, terminal_view_id: EntityId, bytes: Vec<u8>, ctx: &mut ViewContext<Self>) {
+        ctx.emit(AgentsPanelEvent::SendInput {
+            terminal_view_id,
+            bytes,
+        });
+    }
+
+    fn send_reply(&mut self, ctx: &mut ViewContext<Self>) {
+        let Some(target) = self.reply_target else {
+            return;
+        };
+        let text = self.reply_editor.as_ref(ctx).buffer_text(ctx);
+        let Some(bytes) = reply_bytes(&text) else {
+            return;
+        };
+        self.send_input(target, bytes, ctx);
+        self.close_reply(ctx);
+    }
+
+    fn close_reply(&mut self, ctx: &mut ViewContext<Self>) {
+        self.reply_target = None;
+        self.reply_editor
+            .update(ctx, |editor, ctx| editor.clear_buffer(ctx));
+        ctx.notify();
+    }
+
+    fn answer_state(&self, terminal_view_id: EntityId, answer: Answer) -> MouseStateHandle {
+        self.answer_states
+            .get(&(terminal_view_id, answer))
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    fn render_answers(
+        &self,
+        terminal_view_id: EntityId,
+        answers: &[Answer],
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        let appearance = Appearance::as_ref(app);
+        let theme = appearance.theme();
+        let font = appearance.ui_font_family();
+        let mut row = Flex::row().with_cross_axis_alignment(CrossAxisAlignment::Center);
+        for (index, answer) in answers.iter().copied().enumerate() {
+            let primary = answer == Answer::Approve;
+            let text_color = if primary {
+                theme.main_text_color(theme.accent())
+            } else {
+                theme.main_text_color(theme.background())
+            };
+            let background = if primary {
+                theme.accent()
+            } else {
+                internal_colors::fg_overlay_2(theme)
+            };
+            let hover_background = internal_colors::fg_overlay_3(theme);
+            let label = answer.label();
+            let chip = Hoverable::new(self.answer_state(terminal_view_id, answer), move |state| {
+                Container::new(
+                    Text::new_inline(label.to_owned(), font, 12.)
+                        .with_color(text_color.into())
+                        .with_style(Properties::default().weight(Weight::Medium))
+                        .finish(),
+                )
+                .with_padding(Padding::default().with_horizontal(10.).with_vertical(4.))
+                .with_corner_radius(CornerRadius::with_all(Radius::Pixels(6.)))
+                .with_background(if state.is_hovered() && !primary {
+                    hover_background
+                } else {
+                    background
+                })
+                .finish()
+            })
+            .with_cursor(Cursor::PointingHand)
+            .finish();
+            let action = answer.action(terminal_view_id);
+            let chip = EventHandler::new(chip)
+                .on_left_mouse_down(move |ctx, _, _| {
+                    ctx.dispatch_typed_action(action.clone());
+                    DispatchEventResult::StopPropagation
+                })
+                .finish();
+            row.add_child(
+                Container::new(chip)
+                    .with_margin_left(if index == 0 { 0. } else { 6. })
+                    .finish(),
+            );
+        }
+        Container::new(row.finish()).with_margin_top(8.).finish()
+    }
+
+    fn render_reply_box(&self, target: EntityId, app: &AppContext) -> Option<Box<dyn Element>> {
+        let session = CLIAgentSessionsModel::as_ref(app).session(target)?;
+        let appearance = Appearance::as_ref(app);
+        let theme = appearance.theme();
+        let mut label = format!("Reply to {}", session.agent.display_name());
+        if let Some(project) = session
+            .session_context
+            .project
+            .as_deref()
+            .filter(|p| !p.is_empty())
+        {
+            label.push_str(" · ");
+            label.push_str(project);
+        }
+        Some(
+            Container::new(
+                Flex::column()
+                    .with_cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .with_child(
+                        Text::new_inline(label, appearance.ui_font_family(), 12.)
+                            .with_color(theme.sub_text_color(theme.background()).into())
+                            .with_clip(ClipConfig::ellipsis())
+                            .finish(),
+                    )
+                    .with_child(
+                        Container::new(ChildView::new(&self.reply_editor).finish())
+                            .with_margin_top(6.)
+                            .with_padding(Padding::default().with_horizontal(8.).with_vertical(6.))
+                            .with_corner_radius(CornerRadius::with_all(Radius::Pixels(6.)))
+                            .with_border(Border::all(1.).with_border_color(theme.outline().into()))
+                            .finish(),
+                    )
+                    .finish(),
+            )
+            .with_padding(
+                Padding::default()
+                    .with_horizontal(ROW_PADDING)
+                    .with_vertical(10.),
+            )
+            .with_border(Border::top(1.).with_border_color(theme.outline().into()))
+            .finish(),
+        )
     }
 
     /// Refreshes elapsed times while any agent session exists.
@@ -406,6 +655,11 @@ impl AgentsPanelView {
             );
         }
 
+        let answers = answers_for(session);
+        if !answers.is_empty() {
+            text_column.add_child(self.render_answers(terminal_view_id, &answers, app));
+        }
+
         let content = Flex::row()
             .with_cross_axis_alignment(CrossAxisAlignment::Start)
             .with_child(Container::new(icon).with_margin_right(10.).finish())
@@ -488,6 +742,12 @@ impl View for AgentsPanelView {
                 .finish(),
             );
         }
+        if let Some(reply_box) = self
+            .reply_target
+            .and_then(|target| self.render_reply_box(target, app))
+        {
+            column.add_child(reply_box);
+        }
         column.finish()
     }
 }
@@ -501,6 +761,17 @@ impl TypedActionView for AgentsPanelView {
                 ctx.emit(AgentsPanelEvent::NavigateToTerminal {
                     terminal_view_id: *terminal_view_id,
                 });
+            }
+            AgentsPanelAction::Approve(terminal_view_id) => {
+                self.send_input(*terminal_view_id, vec![ENTER], ctx);
+            }
+            AgentsPanelAction::Deny(terminal_view_id) => {
+                self.send_input(*terminal_view_id, vec![ESCAPE], ctx);
+            }
+            AgentsPanelAction::StartReply(terminal_view_id) => {
+                self.reply_target = Some(*terminal_view_id);
+                ctx.focus(&self.reply_editor);
+                ctx.notify();
             }
         }
     }
@@ -516,6 +787,13 @@ mod tests {
         assert_eq!(short_duration(Duration::from_secs(125)), "2m");
         assert_eq!(short_duration(Duration::from_secs(3600)), "1h");
         assert_eq!(short_duration(Duration::from_secs(3900)), "1h 5m");
+    }
+
+    #[test]
+    fn reply_is_text_then_enter() {
+        assert_eq!(reply_bytes("run the tests"), Some(b"run the tests\r".to_vec()));
+        assert_eq!(reply_bytes("  two\nlines  "), Some(b"two lines\r".to_vec()));
+        assert_eq!(reply_bytes("   "), None);
     }
 
     #[test]

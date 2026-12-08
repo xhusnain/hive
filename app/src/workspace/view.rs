@@ -6102,6 +6102,29 @@ impl Workspace {
         false
     }
 
+    /// Types `bytes` into the terminal view with this id in one of this window's
+    /// tabs, through the same path as the user's own typing. Returns false if no
+    /// tab here has that terminal.
+    fn send_input_to_terminal_view(
+        &mut self,
+        terminal_view_id: EntityId,
+        bytes: Vec<u8>,
+        ctx: &mut ViewContext<Self>,
+    ) -> bool {
+        let terminal_view = self.tabs.iter().find_map(|tab| {
+            let pane_group = tab.pane_group.as_ref(ctx);
+            let pane_id = pane_group.find_pane_id_for_terminal_view(terminal_view_id, ctx)?;
+            pane_group.terminal_view_from_pane_id(pane_id, ctx)
+        });
+        let Some(terminal_view) = terminal_view else {
+            return false;
+        };
+        terminal_view.update(ctx, |view, ctx| {
+            view.write_user_bytes_to_pty(bytes, ctx);
+        });
+        true
+    }
+
     /// Searches other windows for the given terminal view and focuses it there.
     /// (Uses the same cross-window dispatch pattern as open_notebook/open_workflow.)
     fn focus_terminal_view_in_other_window(
@@ -6829,6 +6852,15 @@ impl Workspace {
                     },
                     ctx,
                 );
+            }
+            LeftPanelEvent::SendInputToTerminal {
+                terminal_view_id,
+                bytes,
+            } => {
+                if !self.send_input_to_terminal_view(*terminal_view_id, bytes.clone(), ctx) {
+                    // The agent lives in another window: take the user there instead.
+                    self.focus_terminal_view_in_other_window(*terminal_view_id, ctx);
+                }
             }
             LeftPanelEvent::SignInRequested => {
                 self.open_require_login_modal(AuthViewVariant::RequireLoginCloseable, ctx);
