@@ -2,8 +2,8 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use chrono::Utc;
-use uuid::Uuid;
 use hive_harness_usage::{CaptureDiagnostics, JsonlReadStatus, extract_codex};
+use uuid::Uuid;
 
 use super::codex_transcript::{CodexTranscriptEnvelope, parse_session_meta};
 use super::transcript_persistence::{CapturedTranscript, needs_capture_retry, read_jsonl_capture};

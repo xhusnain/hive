@@ -7,12 +7,12 @@ use std::time::Duration;
 
 use anyhow::Result;
 use async_trait::async_trait;
+use hive_cli::agent::Harness;
 use instant::Instant;
 use mockito::{Matcher, Server};
 use tempfile::TempDir;
 use tokio::sync::oneshot;
 use uuid::Uuid;
-use hive_cli::agent::Harness;
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;

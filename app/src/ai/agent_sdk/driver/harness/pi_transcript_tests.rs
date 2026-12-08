@@ -1,9 +1,9 @@
 use std::fs::{self, OpenOptions};
 
-use serde_json::{Value, json};
-use tempfile::TempDir;
 use hive_harness_usage::api::HarnessUsageSnapshot;
 use hive_harness_usage::{CaptureDiagnostics, ExtractionOutcome, extract_pi, parse_jsonl};
+use serde_json::{Value, json};
+use tempfile::TempDir;
 
 use super::super::json_utils::entries_to_jsonl;
 use super::super::pi_usage::capture_transcript_with_usage;

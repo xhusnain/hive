@@ -396,12 +396,12 @@ fn codebases_for_agent_context_includes_searchable_remote_paths() {
         entries,
         vec![
             RemoteCodebaseContextEntry {
-                name: "stale".to_string(),
-                path: "/workspaces/stale".to_string(),
-            },
-            RemoteCodebaseContextEntry {
                 name: "hive".to_string(),
                 path: "/workspaces/hive".to_string(),
+            },
+            RemoteCodebaseContextEntry {
+                name: "stale".to_string(),
+                path: "/workspaces/stale".to_string(),
             },
         ]
     );

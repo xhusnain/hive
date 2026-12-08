@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use ai::agent::action_result::{AIAgentActionResultType, RequestFileEditsResult};
 use ai::llm_id::LLMId;
-use ai::skills::{ParsedSkill, HIVE_SKILL_DIRS_ENV, parse_skills_dirs_env};
+use ai::skills::{HIVE_SKILL_DIRS_ENV, ParsedSkill, parse_skills_dirs_env};
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use anyhow::{Context as _, anyhow};
 use chrono::{DateTime, Utc};
@@ -21,12 +21,6 @@ use computer_use::RecordingFinalizeReason as FinalizeReason;
 use futures::FutureExt as _;
 use futures::channel::oneshot;
 use futures::future::{self, Either, FusedFuture};
-use itertools::Itertools as _;
-use oneshot::{Canceled, Receiver};
-use session_sharing_protocol::sharer::SessionRetentionReason;
-use tempfile::TempDir;
-use tracing::Instrument as _;
-use uuid::Uuid;
 use hive_cli::agent::{Harness, HarnessTransport, OutputFormat};
 use hive_cli::mcp::MCPSpec;
 use hive_cli::share::ShareRequest;
@@ -45,6 +39,12 @@ use hiveui::r#async::{FutureExt, TimeoutError, Timer};
 use hiveui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, ModelSpawner, SingletonEntity,
 };
+use itertools::Itertools as _;
+use oneshot::{Canceled, Receiver};
+use session_sharing_protocol::sharer::SessionRetentionReason;
+use tempfile::TempDir;
+use tracing::Instrument as _;
+use uuid::Uuid;
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent::{
@@ -5063,9 +5063,7 @@ impl AgentDriver {
                     tags.cloud_agent = true,
                     "slow bootstrap"
                 );
-                eprintln!(
-                    "Warning: Terminal session is slow to bootstrap. See https://docs.hive.dev/support-and-community/troubleshooting-and-support/known-issues#shells to troubleshoot."
-                );
+                eprintln!("Warning: Terminal session is slow to bootstrap.");
             }
             TerminalDriverEvent::EstablishedSharedSession {
                 session_id,

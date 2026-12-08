@@ -16,9 +16,6 @@ use cloud_object_models::{
 use futures::channel::{mpsc, oneshot};
 use futures::executor::block_on;
 use futures::{FutureExt as _, StreamExt as _};
-use http::StatusCode;
-use instant::Instant;
-use uuid::Uuid;
 use hive_cli::agent::Harness;
 use hive_cli::mcp::MCPSpec;
 use hive_core::channel::ChannelState;
@@ -36,6 +33,9 @@ use hive_server_auth::credentials::Credentials;
 use hive_server_client::base_client::{AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER};
 use hiveui::r#async::{FutureExt as _, Timer};
 use hiveui::{App, ModelContext, ModelHandle, SingletonEntity as _};
+use http::StatusCode;
+use instant::Instant;
+use uuid::Uuid;
 
 use super::{
     AgentDriver, AgentDriverError, MANAGED_MCP_RESOLVE_MAX_ATTEMPTS, McpStartupMode,
@@ -60,6 +60,7 @@ use crate::ai::mcp::{
     FileMCPWatcher, FileMCPWatcherEvent, MCPProvider, ParsedTemplatableMCPServerResult,
     TemplatableMCPServerInstallation, TemplatableMCPServerManager,
 };
+use crate::hive_managed_paths_watcher::hive_managed_mcp_config_path;
 use crate::server::server_api::ServerApiProvider;
 use crate::server::server_api::managed_mcp::{ManagedMcpClient, MockManagedMcpClient};
 use crate::terminal::History;
@@ -67,7 +68,6 @@ use crate::terminal::model::block::BlockMetadata;
 use crate::terminal::model::session::SessionInfo;
 use crate::terminal::view::Event as TerminalViewEvent;
 use crate::test_util::terminal::{add_window_with_terminal, initialize_app_for_terminal_view};
-use crate::hive_managed_paths_watcher::hive_managed_mcp_config_path;
 
 #[test]
 fn test_normalize_single_cli_server() {

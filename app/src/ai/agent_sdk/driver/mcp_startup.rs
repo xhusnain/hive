@@ -15,10 +15,6 @@ use futures::channel::oneshot;
 use futures::future::{self, Either};
 use futures::{StreamExt as _, stream};
 use handlebars::get_arguments;
-use instant::Instant;
-use itertools::Itertools as _;
-use oneshot::Canceled;
-use uuid::Uuid;
 use hive_cli::agent::Harness;
 use hive_cli::mcp::MCPSpec;
 use hive_cli::{
@@ -35,6 +31,10 @@ use hive_server_auth::credentials::Credentials;
 use hive_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
 use hiveui::r#async::{FutureExt as _, TimeoutError};
 use hiveui::{AppContext, Entity, ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
+use instant::Instant;
+use itertools::Itertools as _;
+use oneshot::Canceled;
+use uuid::Uuid;
 
 use super::harness::{HarnessMcpSettings, ResolvedMCPServers};
 use super::managed_mcp_refresh::{self, ManagedMcpLease, ManagedMcpRefresh};

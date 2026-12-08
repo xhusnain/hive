@@ -26,12 +26,12 @@ use event_listener::Event;
 use futures::future::FusedFuture;
 use futures::stream::{FuturesOrdered, FuturesUnordered};
 use futures::{FutureExt, StreamExt, future, pin_mut, select, select_biased};
-use parking_lot::Mutex;
-use session_sharing_protocol::common::ParticipantId;
 use hive_cli::agent::Harness;
 use hive_multi_agent_api::ClientAction;
 use hive_multi_agent_api::response_event::{StreamFinished, stream_finished};
 use hiveui::r#async::Timer;
+use parking_lot::Mutex;
+use session_sharing_protocol::common::ParticipantId;
 
 use super::super::SavePoint;
 use super::attachments::AttachmentResolver;

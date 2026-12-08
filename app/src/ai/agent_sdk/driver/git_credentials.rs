@@ -20,10 +20,10 @@ use anyhow::{Context, Result, bail};
 // Use the project's allowed Command wrapper (not std::process::Command, which is
 // disallowed by clippy rules because it flashes a terminal window on Windows).
 use command::blocking::Command as BlockingCommand;
-use instant::Instant;
 use hive_graphql::queries::task_restricted_git_credentials::GitHubCredentialMode;
 use hive_isolation_platform::IsolationPlatformError;
 use hive_util::path::resolve_executable;
+use instant::Instant;
 
 use crate::server::server_api::ai::{
     AIClient, GitCredential, TaskGitCredentialsError, TaskGitCredentialsResponse,

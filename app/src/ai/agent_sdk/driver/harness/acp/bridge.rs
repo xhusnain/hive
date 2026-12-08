@@ -36,9 +36,9 @@ use anyhow::{Context as _, Result, anyhow};
 use async_io::Async;
 use futures::FutureExt as _;
 use futures::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
+use hive_util::path::ShellFamily;
 use rand::RngCore as _;
 use serde::{Deserialize, Serialize};
-use hive_util::path::ShellFamily;
 
 const LAUNCH_FILE_NAME: &str = "launch.json";
 #[cfg(unix)]

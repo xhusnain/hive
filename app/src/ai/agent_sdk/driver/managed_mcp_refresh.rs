@@ -14,8 +14,6 @@ use cloud_object_models::{JSONMCPServer, JSONTransportType};
 use futures::channel::{mpsc, oneshot};
 use futures::future::{self, BoxFuture};
 use futures::{FutureExt as _, StreamExt as _};
-use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
-use uuid::Uuid;
 use hive_features::FeatureFlag;
 use hive_graphql::client::GraphQLError;
 use hive_graphql::mutations::create_managed_mcp_client_config::{
@@ -26,6 +24,8 @@ use hive_server_client::HttpStatusError;
 use hive_server_client::graphql_helpers::is_auth_rejection;
 use hiveui::r#async::{FutureExt as _, Timer};
 use hiveui::{ModelSpawner, SingletonEntity};
+use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
+use uuid::Uuid;
 
 use super::AgentDriver;
 use crate::ai::mcp::TemplatableMCPServerInstallation;

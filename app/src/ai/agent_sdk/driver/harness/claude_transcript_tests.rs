@@ -2,10 +2,10 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
-use tempfile::TempDir;
-use uuid::Uuid;
 use hive_harness_usage::api::{CoverageStatus, HarnessUsageSnapshot};
 use hive_harness_usage::{ExtractionOutcome, JsonlReadStatus, extract_claude};
+use tempfile::TempDir;
+use uuid::Uuid;
 
 use super::*;
 #[test]

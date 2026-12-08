@@ -1,144 +1,40 @@
 # Frequently Asked Questions
 
-This FAQ covers the questions we hear most often about contributing to the Hive client, working with agents in this repository, and how this repo fits into Hive the product. For the full contribution flow, see [CONTRIBUTING.md](CONTRIBUTING.md). For engineering details — build setup, code style, testing — see [AGENTS.md](AGENTS.md).
+### How do I install Hive?
 
-## Contributing
-
-### How do I contribute?
-
-Start with a GitHub issue. Bug reports can go straight to a code PR once they are triaged as actionable; feature requests go through a short spec PR before any code is written. The full flow — readiness labels, spec PRs, code PRs, review — is documented in [CONTRIBUTING.md](CONTRIBUTING.md).
-
-### How do I file a good bug report or feature request?
-
-Use the [issue templates](https://github.com/xhusnain/hive/issues/new/choose). For bugs, include reproduction steps, expected vs. actual behavior, your Hive version (`Settings → About`), and OS. For features, describe the user-facing problem before proposing an implementation.
-
-If you're already running Hive, the `/feedback` command files an issue with logs and environment details attached automatically.
-
-### What do the readiness labels mean?
-
-- **`ready-to-spec`** — the problem is understood, the design is open. Next step is a spec PR.
-- **`ready-to-implement`** — the issue is ready for a code PR. For bugs, this means the report is sufficiently reproducible or actionable.
-- **`needs-mocks`** — design mocks are required before implementation can start.
-
-Anyone can pick up a labeled issue. Mention **@oss-maintainers** on an issue if it needs triage or readiness re-evaluation.
-
-### Why do features need a spec PR before code?
-
-Specs make scope, behavior, and architecture reviewable on their own, before someone writes code that may need to be thrown away. Each spec PR adds a `product.md` (desired behavior) and a `tech.md` (implementation plan) under `specs/GH<issue-number>/`. See [Opening a Spec PR](CONTRIBUTING.md#opening-a-spec-pr) for what each document should contain.
-
-### How do I build and run Hive from source?
+On macOS run:
 
 ```bash
-./script/bootstrap   # platform-specific setup
-cargo run            # build and run Hive
-./script/presubmit   # fmt, clippy, and tests
+curl -fsSL https://raw.githubusercontent.com/xhusnain/hive/main/install.sh | bash
 ```
 
-macOS, Linux, and Windows are all supported. Platform-specific setup is handled by `./script/bootstrap`. See [AGENTS.md](AGENTS.md) for the full engineering guide.
+It builds Hive and puts `Hive.app` in `/Applications`.
 
-### Will my PR be reviewed by a human or by an agent?
+### How do I build it from source?
 
-Both. When you open a PR, Oz is auto-assigned and produces an initial review. Once Oz approves, it automatically requests a follow-up review from a Hive team subject-matter expert. You don't need to assign reviewers manually.
+```bash
+cargo build -p hive --bin hive --features gui
+./target/debug/hive
+```
 
-### My PR has been sitting without review — what do I do?
+See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and pull requests.
 
-After you push changes that address Oz's feedback, comment `/hive-agent-review` on the PR (up to three times per PR) to request a re-review. If something looks stuck or you've used your re-reviews, mention **@oss-maintainers** to escalate to the team.
+### Do I need an account or a cloud service?
 
-### What's the difference between a contributor and a collaborator?
+No. Hive works without signing in. Update checks go to GitHub.
 
-A **contributor** is anyone who contributes to the project — by filing an issue, opening a PR, helping triage, or participating in discussion. Most people who help out are contributors. You don't need permission or a status of any kind; just file an issue or open a PR.
+### How do I get updates?
 
-A **collaborator** is a formal GitHub role we grant to contributors with a track record of merged PRs in this repo. Collaborators get expanded permissions: applying and managing issue labels, dispatching Oz directly with `@oz` on any ready issue, and using complimentary Oz credits for work in this repo.
+Open Settings > Updates to see what is new and install the latest version.
 
-### How do I become a collaborator?
+### What licence is Hive under?
 
-Contributors with several merged PRs may be invited to become collaborators. There's no formal application — keep contributing, and a maintainer will reach out.
-
-## Using an agent on this repo
-
-### Can I use my own coding agent to contribute?
-
-Yes. Use whatever you like — Hive's built-in agent, Claude Code, Codex, Gemini CLI, Cursor, others, or no agent at all. The repo ships agent-readable context (skills under [`.agents/skills/`](.agents/skills/), specs under [`specs/`](specs/), and [`AGENTS.md`](AGENTS.md)) that any harness supporting these formats can pick up.
-
-### Can I use Codex or Claude models with my existing subscriptions in Hive, or submit a PR to add that?
-
-Not today. Hive's built-in agent harness runs server-side and isn't open in this repo today.
-
-That said, we plan to support [ACP (agent client protocol)](https://agentclientprotocol.com/) in Hive, so you could connect other models or subscriptions directly and get a native Hive experience for your coding agent of choice.
-
-[This is tracked on our roadmap](https://github.com/xhusnain/hive/issues/9233), and we will update the community as we explore this.
-
-### How can I get Oz to implement an issue for me?
-
-Mention **@oss-maintainers** on any issue with a readiness label and ask. Approved requests run on **complimentary Oz credits** — you don't need to set up your own Oz account or pay for compute.
-
-Once you're a collaborator, you can mention `@oz` directly on any ready issue to dispatch it without waiting for a maintainer.
-
-### Do I have to pay anything to contribute here?
-
-No. Contributing by hand or with your own agent is free. Oz runs on Hive's credits for approved requests on this repo, and is free for collaborators contributing back to it.
-
-### Are agent-generated PRs held to the same bar as human ones?
-
-Yes. The same Oz + SME review, the same tests, and the same `./script/format` / `cargo clippy` / presubmit checks apply regardless of who (or what) wrote the code. Whether a PR is hand-written or agent-written doesn't change the quality bar — it changes how quickly you can iterate to meet it.
-
-### Will my issues, comments, or code be used to train models?
-
-No. Hive does not use contributions to this repository, or the discussion around them, for model training.
-
-## What's open source and what isn't
-
-### Is Hive fully open source?
-
-The Hive **client** is open source: the app and most crates are licensed under [AGPL v3](LICENSE-AGPL), and the UI framework crates (`hiveui_core`, `hiveui`) are licensed under [MIT](LICENSE-MIT). The **server**, the **Hive Drive backend**, and **Oz** (our agent orchestration layer) are not in this repository and remain proprietary today.
-
-### What lives in this repo and what doesn't?
-
-**In this repo:** the Hive client app, the HiveUI framework, integration tests, agent skills, and feature specs.
-
-**Not in this repo:** the server, the Drive backend, hosted authentication, and Oz orchestration.
-
-### Can I run Hive without signing in or using Hive's cloud?
-
-Some functionality works fully locally; other features (Drive sync, hosted-model agents, team features) require Hive's backend. We're working to make the locally-runnable surface clearer over time, including more explicit controls in onboarding.
-
-### Will the server or Oz ever be open-sourced?
-
-We haven't committed to a date and don't want to overpromise. Opening the client under AGPL is a one-way door, and opening the server would be a similar commitment — we'll be explicit when and if we make it.
-
-## Licensing
-
-### Why did you pick this license — AGPL for the app and MIT for the UI crates?
-
-We wanted two different things from each part of the codebase, so we picked two different licenses.
-
-For the **client app**, we chose [AGPL v3](LICENSE-AGPL) because we wanted modifications to stay open. A permissive license like MIT or Apache 2.0 would let someone fork the client, make changes, and ship a closed-source product back to users — that's a pattern we've seen burn end-user-facing open source projects, and it's not the ecosystem we want to seed. AGPL closes the network-use loophole that GPL leaves open, so a hosted derivative of the client is also covered. The trade-off is that AGPL is stricter than what some companies are comfortable embedding into proprietary products, and we accept that — the client isn't where we expect that kind of reuse.
-
-For the **UI framework crates** (`hiveui_core`, `hiveui`), we chose [MIT](LICENSE-MIT) because they're general-purpose infrastructure that's useful well outside Hive. We want people building unrelated apps in Rust to be able to pick them up without the friction AGPL introduces. Keeping that layer permissive is good for the framework's reach and good for upstream contributions back to it.
-
-In short: AGPL where we want derivatives to stay open, MIT where we want maximum reuse.
-
-### Can I use Hive at my company under AGPL?
-
-Yes. Using Hive as your terminal or development environment doesn't trigger AGPL's network or distribution obligations. AGPL applies if you modify the client *and* distribute or host that modified version for others.
-
-### Why is there a CLA?
-
-The CLA grants Hive the rights it needs to redistribute contributions under this project's licenses (AGPL and MIT) and to address future licensing and compliance needs. It does not change the license of code contributed to this repo.
-
-### Can someone fork Hive?
-
-Yes — that's what AGPL is for. The license prevents fully-proprietary relaunches; open derivatives are welcome.
-
-## Help and security
+The app is under [AGPL-3.0](LICENSE-AGPL). The UI crates `hiveui_core` and `hiveui` are under [MIT](LICENSE-MIT).
 
 ### Where do I get help?
 
-- The [Hive docs](https://docs.hive.dev/) for using the product.
-- [GitHub Issues](https://github.com/xhusnain/hive/issues) for bug reports and feature requests.
-- The [Slack community](https://go.hive.dev/join-preview) for general questions and discussion — contributors chat with each other and the Hive team in [`#oss-contributors`](https://hivecommunity.slack.com/archives/C0B0LM8N4DB).
-- Mention **@oss-maintainers** on an issue or PR to escalate to the team.
+Open an issue on [GitHub](https://github.com/xhusnain/hive/issues).
 
-### How do I report a security vulnerability?
+### How do I report a security problem?
 
-Please don't open a public GitHub issue. See [SECURITY.md](SECURITY.md) — report via [security@hive.dev](mailto:security@hive.dev) or open a private [GitHub Security Advisory](https://github.com/xhusnain/Hive/security/advisories/new).
+Please don't open a public issue. Open a private [security advisory](https://github.com/xhusnain/hive/security/advisories/new) instead.

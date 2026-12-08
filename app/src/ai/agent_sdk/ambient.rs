@@ -10,7 +10,6 @@ use cloud_object_models::{AgentConfigSnapshot, HarnessConfig};
 use cloud_objects::ids::{ServerId, SyncId};
 use comfy_table::Cell;
 use futures::{StreamExt, future};
-use serde::{Deserialize, Serialize};
 use hive_cli::agent::{Harness, OutputFormat, Prompt, RunCloudArgs};
 use hive_cli::json_filter::JsonOutput;
 use hive_cli::scope::TeamSelection;
@@ -27,6 +26,7 @@ use hive_server_client::HttpStatusError;
 use hiveui::r#async::{Spawnable, Timer};
 use hiveui::platform::TerminationMode;
 use hiveui::{AppContext, ModelContext, SingletonEntity};
+use serde::{Deserialize, Serialize};
 
 use super::common::{EnvironmentChoice, ResolveConfigurationError, parse_ambient_task_id};
 use crate::ServerApiProvider;
@@ -648,7 +648,7 @@ impl AmbientAgentRunner {
                             }
                             AmbientAgentEvent::TimedOut => {
                                 let task_id_str = spawned_task_id.as_ref().map_or_else(|| "unknown".to_string(), |id| id.to_string());
-                                println!("Agent session with run ID {task_id_str} is not ready after {}s. Check for a sharing link in the ambient agent management panel. See https://docs.hive.dev/platform/managing-cloud-agents for details.", TASK_STATUS_POLLING_DURATION.as_secs());
+                                println!("Agent session with run ID {task_id_str} is not ready after {}s. Check for a sharing link in the ambient agent management panel.", TASK_STATUS_POLLING_DURATION.as_secs());
                             }
                         },
                         Err(err) => {

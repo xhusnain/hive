@@ -3,9 +3,9 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
 
+use hive_cli::agent::Harness;
 use serde_json::{Value, json};
 use tempfile::tempdir;
-use hive_cli::agent::Harness;
 
 use super::{
     MANIFEST_FILE, default_adapter, default_manifest, discover, read_manifest,

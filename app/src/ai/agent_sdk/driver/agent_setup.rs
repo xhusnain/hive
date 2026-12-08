@@ -11,9 +11,6 @@ use ai::skills::{
 };
 use cloud_object_models::{GithubRepo, SourceRepo};
 use futures::future::join_all;
-use itertools::Itertools as _;
-use repo_metadata::local_model::IndexedRepoState;
-use repo_metadata::{RepoMetadataModel, RepositoryIdentifier};
 use hive_cli::agent::Harness;
 use hive_cli::mcp::MCPSpec;
 use hive_cli::skill::SkillSpec;
@@ -23,6 +20,9 @@ use hive_server_auth::auth_state::AuthStateProvider;
 use hive_terminal::shell::ShellType;
 use hive_util::local_or_remote_path::LocalOrRemotePath;
 use hiveui::{Entity, ModelSpawner, SingletonEntity};
+use itertools::Itertools as _;
+use repo_metadata::local_model::IndexedRepoState;
+use repo_metadata::{RepoMetadataModel, RepositoryIdentifier};
 
 use super::environment::{
     FACTORY_REPO_CLONE_URL_ENV_VAR, FACTORY_REPO_DIR_ENV_VAR,

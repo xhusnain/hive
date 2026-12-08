@@ -3,9 +3,6 @@
 use std::collections::HashMap;
 use std::time::SystemTime;
 
-use prost_types::FieldMask;
-use serde_json::Value;
-use uuid::Uuid;
 use hive_multi_agent_api::client_action::{
     AddMessagesToTask, AppendToMessageContent, CreateTask, UpdateTaskMessage,
 };
@@ -26,6 +23,9 @@ use hive_multi_agent_api::{
     RunShellCommandResult, ShellCommandFinished, Task, TodoItem, apply_file_diffs_result,
     call_mcp_tool_result, client_action, read_files_result, run_shell_command_result,
 };
+use prost_types::FieldMask;
+use serde_json::Value;
+use uuid::Uuid;
 
 use super::mcp_projection::{self, KnownMcpServers};
 use super::protocol::{

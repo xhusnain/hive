@@ -1,10 +1,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde_json::json;
-use tempfile::TempDir;
 use hive_cli::agent::{RepositoryForge, RepositoryHeadRef};
 use hiveui::App;
+use serde_json::json;
+use tempfile::TempDir;
 
 use super::super::AgentDriverOptions;
 use super::super::environment_checkout_protocol::{CheckoutFailureKind, CheckoutOutcome};

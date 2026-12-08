@@ -1,5 +1,4 @@
 // Hard coded constants to divide keybindings into their respective categories/sections.
-// This should always align with documentation: https://docs.hive.dev/getting-started/keyboard-shortcuts
 
 use hiveui::keymap::Keystroke;
 

@@ -8,8 +8,8 @@ use ai::hooks::HookFormat;
 #[cfg(feature = "local_fs")]
 use anyhow::bail;
 use anyhow::{Context as _, ensure};
-use serde::{Deserialize, Serialize};
 use hive_cli::agent::RepositoryIdentity;
+use serde::{Deserialize, Serialize};
 
 #[cfg(any(test, feature = "local_fs"))]
 use super::environment_checkout_protocol::CheckoutBatch;

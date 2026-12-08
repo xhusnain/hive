@@ -5,11 +5,11 @@ use std::sync::Arc;
 
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result};
-use shell_words::quote as shell_quote;
-use uuid::Uuid;
 use hive_cli::agent::Harness;
 use hive_graphql::ai::AgentTaskState;
 use hive_terminal::shell::ShellType;
+use shell_words::quote as shell_quote;
+use uuid::Uuid;
 
 use super::super::claude_transcript::{
     ClaudeTranscriptEnvelope, claude_config_dir, write_envelope, write_session_index_entry,

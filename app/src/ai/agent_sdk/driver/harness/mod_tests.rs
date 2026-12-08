@@ -6,10 +6,10 @@ use anyhow::Result;
 use async_trait::async_trait;
 use cloud_object_models::HarnessModelConfig;
 use futures::channel::oneshot;
-use tempfile::TempDir;
 use hive_cli::agent::{Harness, HarnessTransport};
 use hiveui::r#async::FutureExt as _;
 use hiveui::{App, ModelSpawner, SingletonEntity as _};
+use tempfile::TempDir;
 
 use super::{
     HARNESS_FAILURE_OUTPUT_TRUNCATION_MARKER, HarnessKind, HarnessPersistence, HarnessRunner,

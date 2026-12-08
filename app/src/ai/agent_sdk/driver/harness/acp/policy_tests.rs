@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
 use cloud_object_models::AgentModeCommandExecutionPredicate;
-use serde_json::json;
 use hive_util::path::EscapeChar;
 use hiveui::{App, SingletonEntity};
+use serde_json::json;
 
 use super::super::protocol::ToolCallFields;
 use super::{PolicyDecision, PolicyRequest};

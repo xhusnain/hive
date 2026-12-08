@@ -18,11 +18,6 @@ use command::blocking::Command as ProcessCommand;
 use futures::channel::oneshot;
 use futures::executor::block_on;
 use futures::poll;
-use mockito::Matcher;
-use repo_metadata::{DirectoryWatcher, RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
-use serde_json::json;
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
-use tempfile::TempDir;
 use hive_cli::agent::{Harness, HarnessTransport};
 use hive_cli::skill::SkillSpec;
 use hive_cli::{
@@ -39,14 +34,19 @@ use hive_util::local_or_remote_path::LocalOrRemotePath;
 use hive_util::standardized_path::StandardizedPath;
 use hiveui::r#async::Timer;
 use hiveui::{App, SingletonEntity as _};
+use mockito::Matcher;
+use repo_metadata::{DirectoryWatcher, RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
+use serde_json::json;
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
+use tempfile::TempDir;
 
 use super::{
     AgentDriver, AgentDriverError, AgentRunPrompt, CLIAgentSessionStatus, DebugWindowController,
-    HarnessIdleAction, IdleTimeoutSender, LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV,
-    LEGACY_OZ_PARENT_STATE_ROOT_ENV, OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
-    OZ_MESSAGE_LISTENER_STATE_ROOT_ENV, PendingNativeStart, PlatformErrorCode, PluginInstallError,
-    SDKConversationOutputStatus, HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV, build_secret_env_vars,
-    debug_turn_task_state, harness_idle_action_for_conversation_status,
+    HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV, HarnessIdleAction, IdleTimeoutSender,
+    LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV, LEGACY_OZ_PARENT_STATE_ROOT_ENV,
+    OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
+    PendingNativeStart, PlatformErrorCode, PluginInstallError, SDKConversationOutputStatus,
+    build_secret_env_vars, debug_turn_task_state, harness_idle_action_for_conversation_status,
     idle_window_for_cli_session_status, idle_window_for_terminal_status,
     setup_failure_status_update, terminal_status_log_outcome,
 };

@@ -7,9 +7,9 @@
 //! ordinary tool whose name merely looks like one never matches and the shapes stay one table.
 use std::collections::HashMap;
 
+use hive_multi_agent_api::McpServerIdentity;
 use serde_json::Value;
 use uuid::Uuid;
-use hive_multi_agent_api::McpServerIdentity;
 
 use super::super::ResolvedMCPServers;
 use super::protocol::{ToolCallFields, ToolKind};

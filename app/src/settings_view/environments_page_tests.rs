@@ -5,12 +5,12 @@ use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
 use cloud_object_models::{AmbientAgentEnvironment, CloudAmbientAgentEnvironmentModel, GithubRepo};
 use cloud_objects::cloud_object::{CloudObjectMetadata, CloudObjectPermissions};
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use instant::Instant;
 use hive_core::ui::appearance::Appearance;
 use hive_server_auth::auth_state::AuthStateProvider;
 use hiveui::elements::Empty;
 use hiveui::platform::WindowStyle;
 use hiveui::{App, AppContext, Element, Entity, TypedActionView, View, WindowId};
+use instant::Instant;
 
 use super::*;
 use crate::ai::ambient_agents::github_auth_notifier::GitHubAuthNotifier;
@@ -1256,7 +1256,7 @@ fn test_environment_matches_search_query_is_case_insensitive() {
     let mut environment = make_test_environment(
         "hive-env",
         "ubuntu:latest",
-        vec![("HiveDotDev".to_string(), "Hive-Internal".to_string())],
+        vec![("XHusnain".to_string(), "Hive-Internal".to_string())],
         vec![],
     );
     environment.description = Some("Some Description".to_string());

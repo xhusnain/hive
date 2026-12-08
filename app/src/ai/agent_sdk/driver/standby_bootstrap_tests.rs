@@ -13,9 +13,6 @@ use clap::Parser;
 use cloud_object_client::{InitialLoadResponse, MockObjectClient};
 use command::r#async::Command as ProcessCommand;
 use futures::executor::block_on;
-use mockito::Matcher;
-use serde_json::json;
-use tempfile::TempDir;
 use hive_cli::{Args, Command};
 use hive_core::channel::ChannelState;
 use hive_core::execution_mode::AppExecutionMode;
@@ -28,6 +25,9 @@ use hive_server_client::base_client::{
 use hive_server_client::network_logging::NetworkLogModel;
 use hiveui::r#async::{FutureExt as _, Timer};
 use hiveui::{App, SingletonEntity};
+use mockito::Matcher;
+use serde_json::json;
+use tempfile::TempDir;
 
 use super::AgentDriver;
 use crate::LaunchMode;

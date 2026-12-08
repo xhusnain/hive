@@ -8,17 +8,17 @@ use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
 use cloud_object_models::{HarnessModelConfig, JSONTransportType};
-use parking_lot::Mutex;
-use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
-use tempfile::NamedTempFile;
-use uuid::Uuid;
 use hive_cli::agent::Harness;
 use hive_core::safe_info;
 use hive_managed_secrets::ManagedSecretValue;
 use hive_terminal::model::BlockId;
 use hive_terminal::shell::{ShellType, shell_quote_arg};
 use hiveui::{ModelHandle, ModelSpawner};
+use parking_lot::Mutex;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+use tempfile::NamedTempFile;
+use uuid::Uuid;
 
 use super::super::terminal::{CommandHandle, TerminalDriver};
 use super::super::{AgentDriver, AgentDriverError};
@@ -49,6 +49,7 @@ use crate::terminal::model::session::ExecuteCommandOptions;
 mod parent_bridge;
 mod wake_driver;
 
+use hive_errors::report_error;
 #[cfg(test)]
 use parent_bridge::{
     MESSAGE_BRIDGE_CONTEXT_PREAMBLE, MessageBridgeHookOutput, MessageBridgeMessageRecord,
@@ -65,7 +66,6 @@ use parent_bridge::{MessageBridge, MessageBridgeCleanupDisposition};
 use shell_words::quote as shell_quote;
 #[cfg(test)]
 use wake_driver::{CLAUDE_WAKE_PROMPT_FILE_NAME, ClaudeWakeRemoteContext};
-use hive_errors::report_error;
 
 #[cfg(test)]
 use super::super::OZ_MESSAGE_LISTENER_STATE_ROOT_ENV;

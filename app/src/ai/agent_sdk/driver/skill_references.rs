@@ -13,11 +13,11 @@ use ai::skills::{
     SkillReferenceParseError, SkillSource, SkillSourceRef, is_skill_reference_file_name,
     parse_code_forge, parse_skill, parse_skill_reference_file, read_skills, resolve_skills_dirs,
 };
+use hive_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use hiveui::ModelSpawner;
 use serde::Serialize;
 use serde_json::{Value, json};
 use walkdir::WalkDir;
-use hive_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
-use hiveui::ModelSpawner;
 
 use super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutReport, CheckoutRequest, MAX_CHECKOUT_REQUESTS,

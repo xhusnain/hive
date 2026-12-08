@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use futures::executor::block_on;
 use futures::io::{AsyncBufReadExt as _, AsyncWriteExt as _, BufReader};
-use instant::Instant;
 use hive_util::path::ShellFamily;
+use instant::Instant;
 
 use super::{
     BridgeEndpoint, BridgeListener, BridgeReader, BridgeStream, BridgeWriter, MAX_TOKEN_LINE,

@@ -3,9 +3,9 @@
 
 use std::ops::BitOrAssign;
 
-use secret_redaction::SecretLevel;
 use hive_util::path::LineAndColumnArg;
 use hiveui_core::text::words::is_default_word_boundary;
+use secret_redaction::SecretLevel;
 
 use super::*;
 use crate::model::blockgrid::BlockGrid;
@@ -92,7 +92,7 @@ fn regex_right() {
     ");
 
     // Check regex across wrapped and unwrapped lines.
-    let dfas = RegexDFAs::new("Wa.*123").unwrap();
+    let dfas = RegexDFAs::new("Hi.*123").unwrap();
     let start = Point::new(1, 0);
     let end = Point::new(4, 2);
     let match_start = Point::new(1, 0);
@@ -117,7 +117,7 @@ fn regex_left() {
     ");
 
     // Check regex across wrapped and unwrapped lines.
-    let dfas = RegexDFAs::new("Wa.*123").unwrap();
+    let dfas = RegexDFAs::new("Hi.*123").unwrap();
     let start = Point::new(4, 2);
     let end = Point::new(1, 0);
     let match_start = Point::new(1, 0);
@@ -134,12 +134,12 @@ fn regex_left() {
 fn nested_regex() {
     #[rustfmt::skip]
     let blockgrid = mock_blockgrid("\
-        Wa -> Hive -> rp\r\n\
-        rp\
+        Hi -> Hive -> ve\r\n\
+        ve\
     ");
 
     // Greedy stopped at linebreak.
-    let dfas = RegexDFAs::new("Wa.*rp").unwrap();
+    let dfas = RegexDFAs::new("Hi.*ve").unwrap();
     let start = Point::new(0, 0);
     let end = Point::new(0, 15);
     assert_eq!(
@@ -150,7 +150,7 @@ fn nested_regex() {
     );
 
     // Greedy stopped at dead state.
-    let dfas = RegexDFAs::new("Wa[^y]*rp").unwrap();
+    let dfas = RegexDFAs::new("Hi[^y]*ve").unwrap();
     let start = Point::new(0, 0);
     let end = Point::new(0, 9);
     assert_eq!(
@@ -750,14 +750,14 @@ fn test_find_url_omits_trailing_periods() {
             .grid_handler
             .url_at_point(Point { row: 0, col: 10 }),
         Some(Link {
-            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 46 },
+            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 44 },
             is_empty: false
         })
     );
     assert_eq!(
         blockgrid
             .grid_handler
-            .url_at_point(Point { row: 0, col: 47 }),
+            .url_at_point(Point { row: 0, col: 45 }),
         None
     );
 
@@ -768,14 +768,14 @@ fn test_find_url_omits_trailing_periods() {
             .grid_handler
             .url_at_point(Point { row: 0, col: 10 }),
         Some(Link {
-            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 46 },
+            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 44 },
             is_empty: false
         })
     );
     assert_eq!(
         blockgrid
             .grid_handler
-            .url_at_point(Point { row: 0, col: 48 }),
+            .url_at_point(Point { row: 0, col: 46 }),
         None
     );
 

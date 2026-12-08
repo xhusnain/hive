@@ -1,10 +1,10 @@
 use asset_macro::bundled_or_fetched_asset;
-use markdown_parser::{FormattedTextFragment, FormattedTextLine};
-use onboarding::OnboardingIntention;
 use hive_core::send_telemetry_from_ctx;
 use hive_core::ui::icons::Icon;
 use hiveui::assets::asset_cache::AssetSource;
 use hiveui::{AppContext, SingletonEntity};
+use markdown_parser::{FormattedTextFragment, FormattedTextLine};
+use onboarding::OnboardingIntention;
 
 use super::{CTAButton, CheckboxConfig, LaunchModalEvent, Slide};
 use crate::ai::ambient_agents::telemetry::{CloudAgentTelemetryEvent, CloudModeEntryPoint};
@@ -100,7 +100,7 @@ impl Slide for OzLaunchSlide {
                 "Oz agents can be defined using the standard Skills format. You can use the built in scheduler to setup agents to run autonomously at set intervals, or use the Oz SDK or API to programmatically start and manage Oz agents."
             }
             OzLaunchSlide::AgentManagement => {
-                "View all of your agents across local and cloud sessions in the Hive app or at [oz.hive.dev](https://oz.hive.dev). Join live agent sessions, continue tasks locally, and steer agents with one click."
+                "View all of your agents across local and cloud sessions in the Hive app. Join live agent sessions, continue tasks locally, and steer agents with one click."
             }
             OzLaunchSlide::LaunchCredits => {
                 "Upgrade to Build this month and receive 1,000 extra credits to try using Oz. Credits are only eligible for Oz runs in hosted cloud environments."

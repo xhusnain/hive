@@ -4,8 +4,8 @@ use std::path::PathBuf;
 
 #[cfg(any(test, feature = "local_fs"))]
 use anyhow::Context as _;
-use serde::{Deserialize, Serialize};
 use hive_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use serde::{Deserialize, Serialize};
 
 pub(super) const MAX_CHECKOUT_REQUESTS: usize = 128;
 

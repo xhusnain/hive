@@ -6,13 +6,13 @@ use futures::channel::{mpsc, oneshot};
 use futures::executor::block_on;
 use futures::future::join;
 use futures::io::{AsyncBufReadExt as _, AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader};
-use serde_json::{Value, json};
-use session_sharing_protocol::common::AgentAttachment;
 use hive_multi_agent_api::client_action::Action;
 use hive_multi_agent_api::message::Message as MessageKind;
 use hive_multi_agent_api::response_event::StreamInit;
-use hive_multi_agent_api::{QueryAuthor, HiveUser, query_author};
+use hive_multi_agent_api::{HiveUser, QueryAuthor, query_author};
 use hiveui::r#async::executor::Background;
+use serde_json::{Value, json};
+use session_sharing_protocol::common::AgentAttachment;
 
 use super::super::connection::AgentRequestHandler;
 use super::super::mcp_projection::KnownMcpServers;

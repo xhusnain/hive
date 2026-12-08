@@ -20,7 +20,7 @@ import "skill.proto";
 import "orchestration.proto";
 import "attribution.proto";
 
-option go_package = "github.com/hivedotdev/hive-proto-apis/apis/multi_agent/v1/gen/go;v1";
+option go_package = "github.com/xhusnain/hive-proto-apis/apis/multi_agent/v1/gen/go;v1";
 option features.(pb.go).api_level = API_OPAQUE;
 
 // A task represents a unit of work with messages

@@ -12,14 +12,14 @@ use cloud_object_models::{CodeForge, SourceRepo};
 use command::Stdio;
 use command::r#async::Command;
 use futures::{AsyncWriteExt as _, StreamExt as _, stream};
+use hive_cli::agent::{RepositoryForge, RepositoryHeadRef};
+use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
+use hive_features::FeatureFlag;
 use instant::Instant;
 use tokio::fs;
 use tokio::io::{AsyncRead, AsyncReadExt as _};
 use tracing::Instrument as _;
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
-use hive_cli::agent::{RepositoryForge, RepositoryHeadRef};
-use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
-use hive_features::FeatureFlag;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use super::cache_setup;

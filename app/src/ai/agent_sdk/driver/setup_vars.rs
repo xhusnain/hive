@@ -9,11 +9,11 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use tempfile::TempPath;
-use uuid::Uuid;
 use hive_terminal::shell::ShellType;
 use hiveui::ModelSpawner;
 use hiveui::r#async::FutureExt as _;
+use tempfile::TempPath;
+use uuid::Uuid;
 
 use super::git_credentials::restricted::protected_environment_key;
 use super::{AgentDriver, AgentDriverError};

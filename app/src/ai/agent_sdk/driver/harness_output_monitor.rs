@@ -5,10 +5,10 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use regex::escape;
-use regex_dfas::RegexDFAs;
 use hive_terminal::model::BlockId;
 use hiveui::ModelSpawner;
+use regex::escape;
+use regex_dfas::RegexDFAs;
 
 use super::AgentDriver;
 use super::terminal::BlockOutputMatch;

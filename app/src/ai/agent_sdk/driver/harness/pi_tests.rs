@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use cloud_object_models::{HarnessModelConfig, JSONMCPServer};
-use serde_json::{Value, json};
 use hive_cli::agent::{Harness, HarnessTransport};
 use hive_managed_secrets::ManagedSecretValue;
+use serde_json::{Value, json};
 
 use super::super::{HarnessMcpSettings, ResolvedMCPServers, harness_env_vars};
 use super::{

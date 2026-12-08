@@ -16,13 +16,13 @@ use std::sync::Arc;
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
+use hiveui::ModelSpawner;
+use hiveui::r#async::SpawnedFutureHandle;
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use tempfile::NamedTempFile;
 use tokio::sync::Mutex as AsyncMutex;
 use uuid::Uuid;
-use hiveui::ModelSpawner;
-use hiveui::r#async::SpawnedFutureHandle;
 
 use crate::ai::agent_events::{
     AgentEventConsumer, AgentEventConsumerControlFlow, AgentEventDriverConfig,

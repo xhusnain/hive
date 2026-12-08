@@ -535,10 +535,10 @@ fn head_probe_timeout_preserves_later_snapshot_repositories() {
     }
     use std::io::Write as _;
 
-    use nix::sys::stat::Mode;
-    use nix::unistd::mkfifo;
     use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
     use hive_features::FeatureFlag;
+    use nix::sys::stat::Mode;
+    use nix::unistd::mkfifo;
 
     let _mirrors = FeatureFlag::GitMirrorCache.override_enabled(false);
     let directory = tempfile::tempdir().unwrap();
@@ -1020,7 +1020,7 @@ fn repo(forge: CodeForge, owner: &str, name: &str) -> SourceRepo {
 
 #[test]
 fn merge_repos_dedupes_case_insensitively_and_preserves_environment_order() {
-    let environment = vec![repo(CodeForge::GitHub, "HiveDotDev", "Hive")];
+    let environment = vec![repo(CodeForge::GitHub, "XHusnain", "Hive")];
     let additional = vec![
         repo(CodeForge::GitHub, "xhusnain", "hive"),
         repo(CodeForge::GitHub, "xhusnain", "hive-server"),
@@ -1029,7 +1029,7 @@ fn merge_repos_dedupes_case_insensitively_and_preserves_environment_order() {
     assert_eq!(
         merge_repos_deduped(environment, additional).unwrap(),
         vec![
-            repo(CodeForge::GitHub, "HiveDotDev", "Hive"),
+            repo(CodeForge::GitHub, "XHusnain", "Hive"),
             repo(CodeForge::GitHub, "xhusnain", "hive-server"),
         ]
     );
@@ -1082,7 +1082,7 @@ fn merge_repos_supports_additional_only_and_empty_inputs() {
 
 #[test]
 fn legacy_workspace_merges_environment_and_task_additions_without_deferred_inventory() {
-    let environment = environment_with_repos(vec![repo(CodeForge::GitHub, "HiveDotDev", "Hive")]);
+    let environment = environment_with_repos(vec![repo(CodeForge::GitHub, "XHusnain", "Hive")]);
     let additional = vec![repo(CodeForge::GitHub, "xhusnain", "hive-server")];
 
     let workspace =
@@ -1091,7 +1091,7 @@ fn legacy_workspace_merges_environment_and_task_additions_without_deferred_inven
     assert_eq!(
         workspace.source_repos,
         vec![
-            repo(CodeForge::GitHub, "HiveDotDev", "Hive"),
+            repo(CodeForge::GitHub, "XHusnain", "Hive"),
             repo(CodeForge::GitHub, "xhusnain", "hive-server"),
         ]
     );
@@ -1191,7 +1191,7 @@ fn single_repo_name_returns_none_for_zero_or_many_repos() {
 fn sparse_substitution_uses_target_remote_and_preserves_source_checkout_name() {
     let source_sha = "0123456789abcdef0123456789abcdef01234567";
     let repos = vec![
-        repo(CodeForge::GitHub, "HiveDotDev", "Hive")
+        repo(CodeForge::GitHub, "XHusnain", "Hive")
             .with_checkout_ref(Some("source-default".to_string())),
         repo(CodeForge::GitHub, "xhusnain", "common-skills")
             .with_checkout_ref(Some("main".to_string())),

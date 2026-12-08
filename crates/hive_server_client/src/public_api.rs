@@ -2,10 +2,10 @@ use std::collections::BTreeMap;
 
 use anyhow::{Context as _, Result};
 use cloud_objects::ids::ServerId;
-use serde::de::DeserializeOwned;
 use hive_core::channel::ChannelState;
 use hive_errors::{ErrorExt, register_error};
 use hive_graphql::platform_error::{PlatformErrorInfo, PlatformErrorMessageFormat};
+use serde::de::DeserializeOwned;
 
 use crate::base_client::{AmbientHeaderPolicy, BaseClient, TEAM_UID_HEADER};
 
@@ -76,7 +76,7 @@ impl PublicApiError {
         let code = self
             .type_uri
             .as_deref()?
-            .strip_prefix("https://github.com/xhusnain/hive#readme")
+            .strip_prefix("https://docs.hive.dev/errors/")
             .and_then(|code| code.parse().ok())?;
         let title = self.title.clone()?;
         let user_facing_messages =

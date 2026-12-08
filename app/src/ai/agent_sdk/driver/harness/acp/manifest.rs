@@ -2,10 +2,10 @@ use std::fs;
 use std::path::{Path, PathBuf, absolute};
 
 use anyhow::{Context as _, Result, anyhow, bail};
-use serde::Deserialize;
-use typed_path::{WindowsComponent, WindowsPath};
 use hive_cli::agent::Harness;
 use hive_util::path::file_exists_and_is_executable;
+use serde::Deserialize;
+use typed_path::{WindowsComponent, WindowsPath};
 
 use super::super::super::{AgentDriverError, HarnessSetupStage};
 use super::super::ThirdPartyHarness;

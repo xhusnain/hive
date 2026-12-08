@@ -3,12 +3,12 @@ use std::sync::atomic::AtomicBool;
 
 use futures::channel::oneshot;
 use futures::{StreamExt as _, future};
+use hiveui::r#async::executor::{Background, BackgroundTask};
 use signal_hook::consts::{SIGINT, SIGTERM};
 use signal_hook::iterator::exfiltrator::WithOrigin;
 use signal_hook::low_level::siginfo::{Cause, Process};
 use signal_hook::{SigId, flag};
 use signal_hook_tokio::SignalsInfo;
-use hiveui::r#async::executor::{Background, BackgroundTask};
 
 use super::Interrupt;
 

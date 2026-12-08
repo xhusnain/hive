@@ -27,10 +27,10 @@ use std::time::Duration;
 use anyhow::{Context as _, Result, anyhow};
 use futures::channel::oneshot;
 use futures::future::AbortHandle;
-use instant::Instant;
-use parking_lot::Mutex;
 use hiveui::r#async::Timer;
 use hiveui::r#async::executor::Background;
+use instant::Instant;
+use parking_lot::Mutex;
 
 use super::super::claude_transcript::{ClaudeTranscriptEnvelope, rehydrate_claude_transcript};
 use super::super::codex_transcript::{CodexTranscriptEnvelope, rehydrate_codex_transcript};

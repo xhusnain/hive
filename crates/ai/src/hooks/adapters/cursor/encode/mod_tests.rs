@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use chrono::{Local, TimeZone};
-use serde_json::{Value, json};
 use hive_terminal::event::ObservedExitStatus;
 use hive_terminal::model::BlockId;
 use hive_util::local_or_remote_path::LocalOrRemotePath;
+use serde_json::{Value, json};
 
 use super::*;
 use crate::agent::FileLocations;
@@ -654,13 +654,13 @@ fn events_hive_does_not_fire_encode_only_the_common_fields() {
             "conversation_id",
             "cursor_version",
             "generation_id",
+            "hive_version",
             "hook_event_name",
             "model",
             "model_id",
             "model_params",
             "transcript_path",
             "user_email",
-            "hive_version",
             "workspace_roots",
         ]
     );

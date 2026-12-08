@@ -11,15 +11,15 @@ use chrono::{DateTime, Utc};
 use futures::channel::{mpsc, oneshot};
 use futures::executor::LocalPool;
 use futures::task::LocalSpawnExt as _;
-use http::StatusCode;
-use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
-use uuid::Uuid;
 use hive_graphql::client::GraphQLError;
 use hive_graphql::mutations::create_managed_mcp_client_config::{
     CreateManagedMcpClientConfigOutput, ManagedMcpTransportKind,
 };
 use hive_graphql::response_context::ResponseContext;
 use hive_server_client::graphql_helpers::AUTH_REJECTED_MESSAGE;
+use http::StatusCode;
+use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
+use uuid::Uuid;
 
 use super::*;
 use crate::server::server_api::managed_mcp::{

@@ -10,6 +10,9 @@ use async_compat::Compat;
 use command::Stdio;
 use command::blocking::Command;
 use futures::executor::block_on;
+use hive_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
+use hive_features::FeatureFlag;
 use instant::Instant;
 use opentelemetry::KeyValue;
 use opentelemetry::trace::TracerProvider as _;
@@ -17,9 +20,6 @@ use opentelemetry_sdk::error::OTelSdkResult;
 use opentelemetry_sdk::trace::{SdkTracerProvider, SpanData, SpanExporter};
 use tempfile::TempDir;
 use tracing_subscriber::layer::SubscriberExt as _;
-use hive_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
-use hive_cli::environment_checkout::EnvironmentCheckoutArgs;
-use hive_features::FeatureFlag;
 
 use super::super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutOutcome, CheckoutReport, CheckoutRequest,

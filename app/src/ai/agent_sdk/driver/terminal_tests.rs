@@ -4,14 +4,14 @@ use std::sync::Arc;
 
 use futures::FutureExt as _;
 use futures::channel::oneshot;
-use regex::Regex;
-use secret_redaction::set_user_and_enterprise_secret_regexes;
-use serial_test::serial;
-use session_sharing_protocol::sharer::SessionRetentionReason;
 use hive_features::FeatureFlag;
 use hive_terminal::model::BlockId;
 use hive_terminal::model::ansi::{Handler, PreexecValue};
 use hiveui::{App, SingletonEntity as _};
+use regex::Regex;
+use secret_redaction::set_user_and_enterprise_secret_regexes;
+use serial_test::serial;
+use session_sharing_protocol::sharer::SessionRetentionReason;
 
 use super::{ShareSessionError, TerminalDriver, WaitingCommand};
 use crate::ai::agent_sdk::driver::AgentDriverError;

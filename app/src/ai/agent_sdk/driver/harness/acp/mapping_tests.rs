@@ -1,5 +1,3 @@
-use serde_json::json;
-use uuid::Uuid;
 use hive_multi_agent_api::client_action::Action;
 use hive_multi_agent_api::message::Message as MessageKind;
 use hive_multi_agent_api::message::tool_call::Tool;
@@ -10,6 +8,8 @@ use hive_multi_agent_api::{
     UserQueryOrigin, apply_file_diffs_result, call_mcp_tool_result, query_author,
     read_files_result, user_query_origin,
 };
+use serde_json::json;
+use uuid::Uuid;
 
 use super::super::mcp_projection::{KnownMcpServer, KnownMcpServers};
 use super::super::protocol::SessionUpdate;

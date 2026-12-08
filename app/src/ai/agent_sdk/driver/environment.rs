@@ -12,8 +12,6 @@ use chrono::Utc;
 use cloud_object_models::{AmbientAgentEnvironment, CodeForge, SourceRepo};
 use futures::channel::oneshot;
 use futures::future::{Either, join_all, select};
-use instant::Instant;
-use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
 use hive_cli::agent::{
     RepositoryForge, RepositoryHeadRef, RepositoryIdentity, RepositoryPreparationOverride,
 };
@@ -24,6 +22,8 @@ use hive_terminal::model::BlockId;
 use hive_terminal::shell::{ShellType, shell_escape_single_quotes};
 use hiveui::r#async::{FutureExt, Timer};
 use hiveui::{ModelContext, ModelSpawner, SingletonEntity};
+use instant::Instant;
+use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
 
 #[cfg(feature = "local_fs")]
 use super::cache_setup;

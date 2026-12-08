@@ -10,9 +10,6 @@ use cloud_object_models::{AgentConfigSnapshot, AmbientAgentEnvironment, CodeForg
 use cloud_objects::ids::ServerId;
 use command::blocking::Command as ProcessCommand;
 use futures::FutureExt;
-use http::StatusCode;
-use mockito::{Matcher, Server};
-use serde_json::json;
 use hive_cli::agent::{
     AgentCommand, Harness, HarnessTransport, OutputFormat, RepositoryForge, RepositoryHeadRef,
     RepositoryPreparationOverride, RunAgentArgs,
@@ -30,6 +27,9 @@ use hive_graphql::client::GraphQLError;
 use hive_server_auth::auth_state::AuthStateProvider;
 use hive_server_auth::user::{PrincipalType, User};
 use hiveui::{App, SingletonEntity, WindowId};
+use http::StatusCode;
+use mockito::{Matcher, Server};
+use serde_json::json;
 
 use super::driver::agent_setup::configured_skills::selected_execution_skills;
 use super::{
@@ -813,7 +813,7 @@ fn driver_validation_uses_live_repository_membership() {
     )];
     let repository_preparation_overrides = vec![RepositoryPreparationOverride {
         code_forge: RepositoryForge::GitHub,
-        repo_owner: "HiveDotDev".to_string(),
+        repo_owner: "XHusnain".to_string(),
         repo_name: "Hive".to_string(),
         head: RepositoryHeadRef::CommitSha("0123456789abcdef0123456789abcdef01234567".to_string()),
         clone_from: Some(hive_cli::agent::RepositoryIdentity {
@@ -1829,7 +1829,7 @@ fn a_canned_execution_configuration_denies_a_command_through_a_real_hook() {
     use std::os::unix::fs::PermissionsExt;
 
     use ai::agent::action_result::AIAgentActionResultType;
-    use ai::hooks::{HookRegistry, PermissionDecision, PermissionFloors, HivePermissionResult};
+    use ai::hooks::{HivePermissionResult, HookRegistry, PermissionDecision, PermissionFloors};
     use hive_multi_agent_api as api;
 
     use crate::ai::agent::AIAgentActionResult;

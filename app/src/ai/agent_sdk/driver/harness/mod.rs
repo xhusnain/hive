@@ -11,26 +11,26 @@ use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use cloud_object_models::{HarnessModelConfig, JSONMCPServer};
-use tempfile::{NamedTempFile, TempDir};
-use uuid::Uuid;
 use hive_cli::agent::{Harness, HarnessTransport};
 use hive_cli::{
-    OZ_CLI_ENV, OZ_HARNESS_ENV, OZ_PARENT_RUN_ID_ENV, OZ_RUN_ID_ENV, SERVER_ROOT_URL_OVERRIDE_ENV,
-    SESSION_SHARING_SERVER_URL_OVERRIDE_ENV, HIVE_CLI_ENV, HIVE_HARNESS_ENV,
-    HIVE_PARENT_RUN_ID_ENV, HIVE_RUN_ID_ENV, WS_SERVER_URL_OVERRIDE_ENV,
+    HIVE_CLI_ENV, HIVE_HARNESS_ENV, HIVE_PARENT_RUN_ID_ENV, HIVE_RUN_ID_ENV, OZ_CLI_ENV,
+    OZ_HARNESS_ENV, OZ_PARENT_RUN_ID_ENV, OZ_RUN_ID_ENV, SERVER_ROOT_URL_OVERRIDE_ENV,
+    SESSION_SHARING_SERVER_URL_OVERRIDE_ENV, WS_SERVER_URL_OVERRIDE_ENV,
 };
 use hive_core::channel::ChannelState;
 use hive_managed_secrets::ManagedSecretValue;
 use hive_terminal::model::BlockId;
 use hive_util::path::resolve_executable;
 use hiveui::{ModelHandle, ModelSpawner, SingletonEntity};
+use tempfile::{NamedTempFile, TempDir};
+use uuid::Uuid;
 
 use super::terminal::{CommandHandle, TerminalDriver};
 use super::{
-    AgentDriver, AgentDriverError, HarnessSetupStage,
+    AgentDriver, AgentDriverError, HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
+    HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV, HarnessSetupStage,
     LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV, LEGACY_OZ_PARENT_STATE_ROOT_ENV,
     OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
-    HIVE_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, HIVE_MESSAGE_LISTENER_STATE_ROOT_ENV,
 };
 use crate::ai::agent::BaseUserQuery;
 use crate::ai::agent::api::ServerConversationToken;

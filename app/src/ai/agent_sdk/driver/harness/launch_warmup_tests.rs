@@ -3,8 +3,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use tempfile::tempdir;
 use hiveui::r#async::executor::Background;
+use tempfile::tempdir;
 
 use super::{LaunchFileWarmup, WarmupStats, read_files};
 use crate::ai::agent_sdk::setup_observability::SetupClientEventReporter;

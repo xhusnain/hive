@@ -7,9 +7,9 @@ use futures::channel::{mpsc, oneshot};
 use futures::executor::block_on;
 use futures::io::{AsyncBufReadExt as _, AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader};
 use futures::{FutureExt as _, StreamExt as _, future, join};
+use hiveui::r#async::executor::Background;
 use parking_lot::Mutex;
 use serde_json::{Value, json};
-use hiveui::r#async::executor::Background;
 
 use super::{AcpConnection, AgentRequestHandler, MAX_RENDERED_DATA_CHARS, Notifications, RpcError};
 

@@ -13,7 +13,6 @@ use anyhow::{Context, Result, bail, ensure};
 use chrono::{DateTime, TimeDelta, Utc};
 use command::blocking::Command;
 use futures::FutureExt as _;
-use instant::Instant;
 use hive_graphql::ai::PlatformErrorCode;
 use hive_graphql::client::GraphQLError;
 use hive_graphql::queries::task_restricted_git_credentials::{
@@ -22,6 +21,7 @@ use hive_graphql::queries::task_restricted_git_credentials::{
 };
 use hive_server_client::HttpStatusError;
 use hiveui::r#async::Timer;
+use instant::Instant;
 
 use super::{
     GIT_CREDENTIALS_BOOTSTRAP_BACKOFF, GIT_CREDENTIALS_REFRESH_INTERVAL, GITHUB_HOST,

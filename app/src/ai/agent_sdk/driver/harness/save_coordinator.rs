@@ -6,11 +6,11 @@ use anyhow::{Context, Result, anyhow};
 use futures::FutureExt as _;
 use futures::channel::oneshot;
 use futures::future::{AbortHandle, Abortable, Shared};
-use instant::Instant;
-use parking_lot::Mutex;
 use hive_errors::report_if_error;
 use hiveui::r#async::executor::Background;
 use hiveui::r#async::{BoxFuture, FutureExt as _, Timer};
+use instant::Instant;
+use parking_lot::Mutex;
 
 use super::SavePoint;
 
