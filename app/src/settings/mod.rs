@@ -38,7 +38,6 @@ mod tui_autoupdate;
 mod tui_theme;
 mod tui_voice;
 mod tui_zero_state;
-mod updates;
 mod vim_banner;
 
 #[cfg(test)]
@@ -80,7 +79,6 @@ pub use tui_autoupdate::*;
 pub use tui_theme::*;
 pub use tui_voice::*;
 pub use tui_zero_state::*;
-pub use updates::*;
 pub use vim_banner::*;
 use warp_core::user_preferences::GetUserPreferences as _;
 

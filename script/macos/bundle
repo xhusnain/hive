@@ -238,6 +238,11 @@ while (( "$#" )); do
       CHECK_ONLY="true"
       shift
       ;;
+    # Build only the .app, without a .dmg (used by install.sh)
+    --skip-dmg)
+      SKIP_DMG=true
+      shift
+      ;;
     # Skip building the binary (assume it's already built)
     --skip-build)
       echo "Skipping binary build step."
@@ -966,7 +971,7 @@ fi
 ## Step 4: Create DMG ##
 ########################
 
-if [[ "$ARTIFACT" = app ]]; then
+if [[ "$ARTIFACT" = app && "${SKIP_DMG:-false}" != true ]]; then
   function create_warp_dmg() {
     echo "Creating $DMG_DIR/$DMG_NAME..."
     rm "$DMG_DIR/$DMG_NAME" || true
@@ -1064,9 +1069,12 @@ fi
 #######################################
 
 if [[ "$ARTIFACT" = app ]]; then
-  echo "Copying dmg and app to $OUT_DIR"
+  echo "Copying app to $OUT_DIR"
+  rm -rf "$OUT_DIR/$WARP_APP_NAME.app"
   cp -R "$BUNDLE_DIR/$WARP_APP_NAME.app" "$OUT_DIR"
-  cp "$DMG_DIR/$DMG_NAME" "$OUT_DIR/$FINAL_DMG_NAME"
+  if [[ "${SKIP_DMG:-false}" != true ]]; then
+    cp "$DMG_DIR/$DMG_NAME" "$OUT_DIR/$FINAL_DMG_NAME"
+  fi
 fi
 
 # If this is being run within a GitHub action, set an output variable with the

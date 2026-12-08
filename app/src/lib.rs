@@ -39,7 +39,6 @@ mod external_secrets;
 mod font_fallback;
 mod global_resource_handles;
 mod gpu_state;
-pub(crate) mod hive_update;
 mod input_classifier;
 mod linear;
 #[cfg(feature = "local_fs")]
@@ -2218,7 +2217,6 @@ pub(crate) fn initialize_app(
     ctx.add_singleton_model(|_| DisplayCount(display_count));
 
     ctx.add_singleton_model(|_| ChangelogModel::new(server_api.clone()));
-    ctx.add_singleton_model(hive_update::HiveUpdateModel::new);
     #[cfg(unix)]
     if let Err(err) = agent_hooks::install() {
         log::warn!("Could not install agent status hooks: {err}");

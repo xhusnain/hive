@@ -697,8 +697,6 @@ fn initialize_app_with_streamer(
         )
     });
     app.add_singleton_model(|ctx| ChangelogModel::new(ServerApiProvider::as_ref(ctx).get()));
-    app.update(crate::settings::UpdateSettings::register);
-    app.add_singleton_model(crate::hive_update::HiveUpdateModel::new);
     app.add_singleton_model(|_| AuthStateProvider::new_for_test());
     app.add_singleton_model(AppTelemetryContextProvider::new_context_provider);
     app.add_singleton_model(AuthManager::new_for_test);

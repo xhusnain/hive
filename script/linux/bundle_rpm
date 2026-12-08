@@ -48,15 +48,6 @@ fi
 
 RPMBUILD_DIR="$DIST_DIR/rpmbuild"
 
-SPEC_TEMPLATE="$WORKSPACE_ROOT_DIR/resources/linux/rpm/$ARTIFACT/warp.spec.template"
-HIVE_PACKAGE=false
-if [ "$RELEASE_CHANNEL" = "oss" ] && [ "$ARTIFACT" = "app" ]; then
-  # Hive: own package name and spec, no yum/zypper repository or Warp key.
-  HIVE_PACKAGE=true
-  PACKAGE_NAME="hive-terminal"
-  SPEC_TEMPLATE="$WORKSPACE_ROOT_DIR/resources/linux/rpm/hive/hive.spec.template"
-fi
-
 FULL_PACKAGE_NAME="$PACKAGE_NAME-$ARCH"
 PKGDIR="$DIST_DIR/rpmpkg/$FULL_PACKAGE_NAME"
 
@@ -76,8 +67,6 @@ mkdir -p "$RPMBUILD_DIR"/{SPEC,RPMS}
 
 # Move the RPM-specific package metadata into the package directory.
 VERSION="$GIT_RELEASE_TAG"
-# RPM versions can't start with "v" sensibly or contain "-": v0.1.5 -> 0.1.5.
-if [ "$HIVE_PACKAGE" = true ]; then VERSION="$(echo "$GIT_RELEASE_TAG" | sed -E 's/^v//; s/-/./g')"; fi
 RELEASE="1"
 sed \
     "s#@@CHANNEL_SUFFIX@@#$CHANNEL_SUFFIX#g; \
@@ -89,7 +78,7 @@ sed \
      s#@@BUNDLEID@@#$BUNDLE_ID#g; \
      s#@@REPO_NAME@@#$REPO_NAME#g; \
      s#@@RELEASE_CHANNEL@@#$RELEASE_CHANNEL#g" \
-    < "$SPEC_TEMPLATE" \
+    < "$WORKSPACE_ROOT_DIR/resources/linux/rpm/$ARTIFACT/warp.spec.template" \
     > "$RPMBUILD_DIR/SPEC/warp.spec"
 
 # Build the actual package.
@@ -101,7 +90,7 @@ cp "$RPMBUILD_DIR/RPMS/$ARCH/$RPM_NAME" "$OUT_DIR"
 
 # If we're running on GitHub, sign the package using our signing key that
 # should have already been added to the gpg-agent with a preset passphrase.
-if [ "${GITHUB_ACTIONS}" == "true" ] && [ "$HIVE_PACKAGE" != true ]; then
+if [ "${GITHUB_ACTIONS}" == "true" ]; then
   # Import our signing key's public key into rpm so the signature can be
   # verified.
   sudo rpm --import https://releases.warp.dev/linux/keys/warp.asc

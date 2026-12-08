@@ -822,7 +822,6 @@ pub enum FeaturesPageAction {
     ToggleAutosuggestions,
     ToggleConfirmCloseSession,
     ToggleShowChangelogAfterUpdate,
-    ToggleCheckForUpdates,
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     ToggleForceX11,
     ToggleAutosuggestionKeybindingHint,
@@ -1294,10 +1293,6 @@ impl FeaturesPageAction {
             Self::ToggleShowTerminalZeroStateBlock => TelemetryEvent::FeaturesPageAction {
                 action: "ToggleShowTerminalZeroStateBlock".to_string(),
                 value: to_string(*TerminalSettings::as_ref(ctx).show_terminal_zero_state_block),
-            },
-            Self::ToggleCheckForUpdates => TelemetryEvent::FeaturesPageAction {
-                action: "ToggleCheckForUpdates".to_string(),
-                value: to_string(*crate::settings::UpdateSettings::as_ref(ctx).check_for_updates),
             },
             Self::ToggleShowChangelogAfterUpdate => {
                 let changelog_settings = ChangelogSettings::as_ref(ctx);
@@ -2122,11 +2117,6 @@ impl TypedActionView for FeaturesPageView {
                     );
                 });
             }
-            ToggleCheckForUpdates => {
-                crate::settings::UpdateSettings::handle(ctx).update(ctx, |settings, ctx| {
-                    report_if_error!(settings.check_for_updates.toggle_and_save_value(ctx));
-                })
-            }
             ToggleShowChangelogAfterUpdate => {
                 ChangelogSettings::handle(ctx).update(ctx, |changelog_settings, ctx| {
                     report_if_error!(
@@ -2286,10 +2276,6 @@ impl FeaturesPageView {
             ctx.notify()
         });
         ctx.subscribe_to_model(&ChangelogSettings::handle(ctx), |_, _, _, ctx| ctx.notify());
-        ctx.subscribe_to_model(
-            &crate::settings::UpdateSettings::handle(ctx),
-            |_, _, _, ctx| ctx.notify(),
-        );
         ctx.subscribe_to_model(&CommandSearchSettings::handle(ctx), |_, _, _, ctx| {
             ctx.notify()
         });
@@ -2834,7 +2820,6 @@ impl FeaturesPageView {
 
         // Hive's changelog came from Warp's servers, so that toggle is gone;
         // the update check replaces it.
-        general_widgets.push(Box::new(CheckForUpdatesWidget::default()));
 
         let scroll_settings = ScrollSettings::as_ref(ctx);
         if scroll_settings
@@ -4981,57 +4966,6 @@ impl SettingsWidget for QuitWhenAllWindowsClosedWidget {
                 })
                 .finish(),
             None,
-        )
-    }
-}
-
-#[derive(Default)]
-struct CheckForUpdatesWidget {
-    switch_state: SwitchStateHandle,
-}
-
-impl SettingsWidget for CheckForUpdatesWidget {
-    type View = FeaturesPageView;
-
-    fn search_terms(&self) -> &str {
-        "check for updates update new version release download"
-    }
-
-    fn render(
-        &self,
-        view: &Self::View,
-        appearance: &Appearance,
-        app: &AppContext,
-    ) -> Box<dyn Element> {
-        let update_settings = crate::settings::UpdateSettings::as_ref(app);
-        render_body_item::<FeaturesPageAction>(
-            "Check for updates".into(),
-            None,
-            LocalOnlyIconState::for_setting(
-                crate::settings::CheckForUpdates::storage_key(),
-                crate::settings::CheckForUpdates::sync_to_cloud(),
-                &mut view
-                    .button_mouse_states
-                    .local_only_icon_tooltip_states
-                    .borrow_mut(),
-                app,
-            ),
-            ToggleState::Enabled,
-            appearance,
-            appearance
-                .ui_builder()
-                .switch(self.switch_state.clone())
-                .check(*update_settings.check_for_updates)
-                .build()
-                .on_click(move |ctx, _, _| {
-                    ctx.dispatch_typed_action(FeaturesPageAction::ToggleCheckForUpdates);
-                })
-                .finish(),
-            Some(
-                "Once a day, Hive asks GitHub whether a newer version is out and shows a banner if \
-                 there is one. Nothing is downloaded or installed automatically."
-                    .to_owned(),
-            ),
         )
     }
 }
