@@ -56,14 +56,20 @@ pub struct WarpServerConfig {
     pub iap_config: Option<IapConfig>,
 }
 
+/// Where Hive's (absent) server would be. See [`WarpServerConfig::production`].
+pub const OFFLINE_SERVER_ROOT_URL: &str = "https://hive.invalid";
+
 impl WarpServerConfig {
     pub fn production() -> Self {
         Self {
-            server_root_url: "https://app.warp.dev".into(),
+            // Hive has no server. `.invalid` is reserved (RFC 6761) and never
+            // resolves, so any request left over from Warp fails on this
+            // machine instead of reaching Warp's servers.
+            server_root_url: OFFLINE_SERVER_ROOT_URL.into(),
             prewarmed_sandbox_control_url: None,
-            rtc_server_url: "wss://rtc.app.warp.dev/graphql/v2".into(),
-            session_sharing_server_url: Some("wss://sessions.app.warp.dev".into()),
-            firebase_auth_api_key: "AIzaSyBdy3O3S9hrdayLJxJ7mriBR4qgUaUygAs".into(),
+            rtc_server_url: "wss://rtc.hive.invalid/graphql/v2".into(),
+            session_sharing_server_url: None,
+            firebase_auth_api_key: "".into(),
             iap_config: None,
         }
     }
