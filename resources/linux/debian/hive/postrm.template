@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-rm -f /usr/bin/hive
-if hash update-desktop-database 2>/dev/null; then
-	update-desktop-database
-fi

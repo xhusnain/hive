@@ -40,8 +40,6 @@ pub struct OneTimeModalModel {
     is_build_plan_migration_modal_open: bool,
     /// Whether the Oz launch modal is currently being shown.
     is_oz_launch_modal_open: bool,
-    /// Whether the OpenWarp launch modal is currently being shown.
-    is_openwarp_launch_modal_open: bool,
     is_orchestration_launch_modal_open: bool,
     /// Whether the Warp Agent CLI launch modal is currently being shown.
     is_agent_cli_launch_modal_open: bool,
@@ -182,14 +180,6 @@ impl OneTimeModalModel {
                 // onboarding and are treated as already-noticed (no modal).
                 mark_free_ai_removal_notice_seen(ctx);
                 hoa_onboarding::mark_hoa_onboarding_completed(ctx);
-                GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
-                    if let Err(e) = settings
-                        .did_check_to_trigger_openwarp_launch_modal
-                        .set_value(true, ctx)
-                    {
-                        log::warn!("Failed to mark OpenWarp launch modal as dismissed: {e}");
-                    }
-                });
                 // New signups skip the launch-modal queue, but the ChatGPT plan modal is
                 // aimed at them and its seen marker is cloud-synced like the others, so it
                 // still waits for the initial preferences load.
@@ -216,7 +206,6 @@ impl OneTimeModalModel {
         Self {
             is_build_plan_migration_modal_open: false,
             is_oz_launch_modal_open: false,
-            is_openwarp_launch_modal_open: false,
             is_orchestration_launch_modal_open: false,
             is_agent_cli_launch_modal_open: false,
             is_auto_handoff_sleep_modal_open: false,
@@ -266,15 +255,6 @@ impl OneTimeModalModel {
 
     pub fn mark_oz_launch_modal_dismissed(&mut self, ctx: &mut ModelContext<Self>) {
         self.set_oz_launch_modal_open(false, ctx);
-    }
-
-    /// Returns whether the OpenWarp launch modal is currently open.
-    pub fn is_openwarp_launch_modal_open(&self) -> bool {
-        self.is_openwarp_launch_modal_open && self.target_window_id.is_some()
-    }
-
-    pub fn mark_openwarp_launch_modal_dismissed(&mut self, ctx: &mut ModelContext<Self>) {
-        self.set_openwarp_launch_modal_open(false, ctx);
     }
 
     pub fn is_orchestration_launch_modal_open(&self) -> bool {
@@ -430,7 +410,6 @@ impl OneTimeModalModel {
     /// Returns true if any one-time modal is currently open.
     pub fn is_any_modal_open(&self) -> bool {
         (self.is_oz_launch_modal_open
-            || self.is_openwarp_launch_modal_open
             || self.is_orchestration_launch_modal_open
             || self.is_agent_cli_launch_modal_open
             || self.is_auto_handoff_sleep_modal_open
@@ -555,11 +534,6 @@ impl OneTimeModalModel {
     }
 
     #[cfg(debug_assertions)]
-    pub fn force_open_openwarp_launch_modal(&mut self, ctx: &mut ModelContext<Self>) {
-        self.set_openwarp_launch_modal_open(true, ctx);
-    }
-
-    #[cfg(debug_assertions)]
     pub fn force_open_orchestration_launch_modal(&mut self, ctx: &mut ModelContext<Self>) {
         self.set_orchestration_launch_modal_open(true, ctx);
     }
@@ -593,19 +567,6 @@ impl OneTimeModalModel {
     fn set_oz_launch_modal_open(&mut self, is_open: bool, ctx: &mut ModelContext<Self>) -> bool {
         if self.is_oz_launch_modal_open != is_open {
             self.is_oz_launch_modal_open = is_open;
-            ctx.emit(OneTimeModalEvent::VisibilityChanged { is_open });
-            return true;
-        }
-        false
-    }
-
-    fn set_openwarp_launch_modal_open(
-        &mut self,
-        is_open: bool,
-        ctx: &mut ModelContext<Self>,
-    ) -> bool {
-        if self.is_openwarp_launch_modal_open != is_open {
-            self.is_openwarp_launch_modal_open = is_open;
             ctx.emit(OneTimeModalEvent::VisibilityChanged { is_open });
             return true;
         }
@@ -658,12 +619,6 @@ impl OneTimeModalModel {
         // either way, don't stack launch modals on top of it. They keep their unseen
         // markers and show on a later startup.
         if self.is_chatgpt_plan_modal_open || self.maybe_trigger_chatgpt_plan_modal(ctx) {
-            return;
-        }
-
-        // The OpenWarp launch modal takes priority over the Oz launch modal
-        // when both are enabled.
-        if self.check_and_trigger_openwarp_launch_modal(ctx) {
             return;
         }
 
@@ -856,35 +811,6 @@ impl OneTimeModalModel {
         let should_show_oz_modal = !matches!(ChannelState::channel(), Channel::Integration);
         self.set_oz_launch_modal_open(should_show_oz_modal, ctx);
         should_show_oz_modal
-    }
-
-    fn check_and_trigger_openwarp_launch_modal(&mut self, ctx: &mut ModelContext<Self>) -> bool {
-        // Only show if the feature flag is enabled.
-        if !FeatureFlag::OpenWarpLaunchModal.is_enabled() {
-            return false;
-        }
-
-        let general_settings = GeneralSettings::as_ref(ctx);
-        let openwarp_modal_shown = *general_settings
-            .did_check_to_trigger_openwarp_launch_modal
-            .value();
-
-        if openwarp_modal_shown {
-            return false;
-        }
-
-        GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
-            if let Err(e) = settings
-                .did_check_to_trigger_openwarp_launch_modal
-                .set_value(true, ctx)
-            {
-                log::warn!("Failed to mark OpenWarp launch modal as dismissed: {e}");
-            }
-        });
-
-        let should_show_openwarp_modal = !matches!(ChannelState::channel(), Channel::Integration);
-        self.set_openwarp_launch_modal_open(should_show_openwarp_modal, ctx);
-        should_show_openwarp_modal
     }
 
     fn check_and_trigger_orchestration_launch_modal(

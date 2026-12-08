@@ -20,8 +20,8 @@ use crate::workspace::WorkspaceAction;
 const HIVE_TAGLINE: &str = "Hive is a fast, open-source terminal for developers. \
 No accounts, no built-in AI agents, no tracking: just the tools you need to work.";
 
-/// License and credit line. Hive is a fork of Warp, so the credit is required.
-const HIVE_LICENSE_NOTE: &str = "Open source under AGPL-3.0. Based on the open-source Warp terminal by Denver Technologies, Inc.";
+/// License line. The copyright notices are in LICENSE-AGPL and LICENSE-MIT.
+const HIVE_LICENSE_NOTE: &str = "Open source under AGPL-3.0 and MIT. See LICENSE-AGPL and LICENSE-MIT for copyright notices.";
 
 pub struct AboutPageView {
     page: PageType<Self>,

@@ -1,17 +1,14 @@
 //! Network rules for Hive.
 //!
-//! Hive is a fork of the open-source Warp terminal with all of Warp's cloud,
-//! account and AI services removed. As a safety net while that code is being
-//! deleted, every outgoing HTTP and WebSocket connection is checked here, and
-//! connections to Warp's own services are refused before they leave the
+//! Hive has no cloud, account or AI services of its own. As a safety net,
+//! every outgoing HTTP and WebSocket connection is checked here, and
+//! connections to the hosted login service are refused before they leave the
 //! machine.
 
 /// Hosts that Hive never contacts. A host matches when it equals an entry or
 /// is a subdomain of it.
 const BLOCKED_HOSTS: &[&str] = &[
-    // Warp's servers: app, RTC, session sharing, Oz, docs API, telemetry, updates.
-    "warp.dev",
-    // Firebase auth, used only by Warp's login.
+    // Firebase auth, used only by the removed login.
     "securetoken.googleapis.com",
     "identitytoolkit.googleapis.com",
 ];

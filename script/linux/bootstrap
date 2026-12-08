@@ -11,9 +11,6 @@ warp_sudo apt update -y
 # Install all dependencies needed to build, run, and test Warp.
 "$PWD"/script/linux/install_test_deps
 
-# Install linuxdeploy.
-"$PWD"/script/linux/install_linuxdeploy
-
 # Make sure we're authenticated with the gcloud CLI, otherwise SSH integration
 # tests won't work.
 if [[ "${WARP_SKIP_GCLOUD_AUTH:-0}" != "1" ]] && [[ -z "$(gcloud auth print-identity-token)" ]]; then

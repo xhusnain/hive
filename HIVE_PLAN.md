@@ -1,8 +1,7 @@
 # Hive: plan
 
-Hive is a fork of the open-source Warp terminal (github.com/warpdotdev/warp, commit 46ce2b2).
-It keeps Warp's terminal (blocks, editor, completions, panes, themes), removes all of Warp's
-own AI, cloud and account features, and adds **Orchestrator mode**, where several CLI agents
+Hive is a terminal (blocks, editor, completions, panes, themes) with no AI, cloud or account
+features of its own. It adds **Orchestrator mode**, where several CLI agents
 (Claude Code, Codex, Gemini CLI, ...) work together in one window.
 
 ## The goal

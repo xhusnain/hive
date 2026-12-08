@@ -6,7 +6,7 @@ use anyhow::Result;
 use warp_core::AppId;
 use warp_core::channel::{Channel, ChannelConfig, ChannelState, OzConfig, WarpServerConfig};
 
-// Entry point for Hive (a fork of the open-source Warp terminal).
+// Entry point for Hive.
 fn main() -> Result<()> {
     let mut state = ChannelState::new(
         Channel::Oss,
@@ -61,7 +61,7 @@ embed_plist::embed_info_plist_bytes!(r#"
     <key>CFBundleURLTypes</key>
     <array><dict><key>CFBundleURLName</key><string>Custom App</string><key>CFBundleURLSchemes</key><array><string>hive</string></array></dict></array>
     <key>NSHumanReadableCopyright</key>
-    <string>Hive contributors. Based on Warp, © 2026 Denver Technologies, Inc. AGPL-3.0</string>
+    <string>© 2026 Hive contributors. AGPL-3.0</string>
     </dict>
     </plist>
 "#.as_bytes());

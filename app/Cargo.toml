@@ -509,7 +509,7 @@ preview_urls_mcp = []
 #   ambient_agents_rtc, cloud_mode, cloud_mode_from_local_session, cloud_mode_image_context, agent_mode_computer_use, background_computer_use
 #   computer_use_mcp, oz_platform_skills, oz_identity_federation, sync_ambient_plans, conversation_artifacts, agent_view
 #   agent_view_block_context, agent_view_conversation_list_view, inline_slash_commands, inline_model_selector, restore_prompt_on_inline_model_selector_search, oz_launch_modal
-#   open_warp_launch_modal, orchestration_launch_modal, agent_cli_launch_modal, richtext_multiselect, inline_profile_selector, web_fetch_ui
+#   orchestration_launch_modal, agent_cli_launch_modal, richtext_multiselect, inline_profile_selector, web_fetch_ui
 #   oz_changelog_updates, skill_arguments, active_conversation_requires_interaction, figma_detection, file_based_mcp, inline_repo_menu
 #   conversations_as_context, blocklist_markdown_table_rendering, blocklist_markdown_images, pr_comments_v2, pr_comments_skill, revert_to_checkpoints
 #   rewind_slash_command, hoa_code_review, warpify_footer, agent_toolbar_editor, transfer_control_tool, open_code_notifications
@@ -854,7 +854,6 @@ restore_prompt_on_inline_model_selector_search = []
 oz_platform_skills = []
 oz_identity_federation = []
 oz_launch_modal = []
-open_warp_launch_modal = []
 orchestration_launch_modal = []
 agent_cli_launch_modal = []
 new_tab_styling = []
@@ -910,7 +909,7 @@ acp_harness = []
 
 [package.metadata.bundle.bin.hive]
 category = "public.app-category.developer-tools"
-copyright = "© 2025, Denver Technologies, Inc"
+copyright = "© 2026 Hive contributors"
 identifier = "dev.hive.Hive"
 name = "Hive"
 resources = ["assets/onboarding"]
@@ -919,7 +918,7 @@ short_description = "Hive: an open-source terminal where many agents work togeth
 
 [package.metadata.bundle.bin.stable]
 category = "public.app-category.developer-tools"
-copyright = "© 2025, Denver Technologies, Inc"
+copyright = "© 2026 Hive contributors"
 identifier = "dev.warp.Warp-Stable"
 name = "Warp"
 osx_frameworks = [
@@ -930,7 +929,7 @@ short_description = "The cloud-backed terminal for individuals and teams, stable
 
 [package.metadata.bundle.bin.preview]
 category = "public.app-category.developer-tools"
-copyright = "© 2025, Denver Technologies, Inc"
+copyright = "© 2026 Hive contributors"
 identifier = "dev.warp.Warp-Preview"
 name = "WarpPreview"
 osx_frameworks = [
@@ -941,7 +940,7 @@ short_description = "The cloud-backed terminal for individuals and teams, featur
 
 [package.metadata.bundle.bin.dev]
 category = "public.app-category.developer-tools"
-copyright = "© 2025, Denver Technologies, Inc"
+copyright = "© 2026 Hive contributors"
 identifier = "dev.warp.Warp-Dev"
 name = "WarpDev"
 osx_frameworks = [
@@ -952,7 +951,7 @@ short_description = "The cloud-backed terminal for individuals and teams, develo
 
 [package.metadata.bundle.bin.warp]
 category = "public.app-category.developer-tools"
-copyright = "© 2025, Denver Technologies, Inc"
+copyright = "© 2026 Hive contributors"
 identifier = "dev.warp.Warp-Local"
 name = "WarpLocal"
 resources = ["assets/onboarding"]

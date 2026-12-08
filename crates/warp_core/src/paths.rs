@@ -28,9 +28,6 @@ use crate::channel::{Channel, ChannelState};
 /// repository workflows would be stored (in "./.warp/workflows").
 pub const WARP_CONFIG_DIR: &str = ".warp";
 
-/// The home-relative config directory used by Hive (the `Oss` channel).
-pub const HIVE_CONFIG_DIR: &str = ".hive";
-
 /// The name of the folder that stores Warp execution logs and network logs.
 /// This is currently only used on Windows to maintain backwards compatibility.
 pub const WARP_LOGS_DIR: &str = "logs";
@@ -40,7 +37,7 @@ fn base_warp_config_dir_name() -> String {
         // Preview shares the same directory as Stable for backward
         // compatibility — existing users already have config in `.warp`.
         Channel::Stable | Channel::Preview => WARP_CONFIG_DIR.to_owned(),
-        Channel::Oss => HIVE_CONFIG_DIR.to_owned(),
+        Channel::Oss => WARP_CONFIG_DIR.to_owned(),
         Channel::Dev => format!("{WARP_CONFIG_DIR}-dev"),
         Channel::Integration => format!("{WARP_CONFIG_DIR}-integration"),
         Channel::Local => format!("{WARP_CONFIG_DIR}-local"),
@@ -104,7 +101,7 @@ fn macos_config_dir_name_for(channel: Channel, data_profile: Option<&str>) -> St
     let base_dir_name = match channel {
         Channel::Stable => WARP_CONFIG_DIR.to_owned(),
         Channel::Preview => format!("{WARP_CONFIG_DIR}-preview"),
-        Channel::Oss => HIVE_CONFIG_DIR.to_owned(),
+        Channel::Oss => WARP_CONFIG_DIR.to_owned(),
         Channel::Dev => format!("{WARP_CONFIG_DIR}-dev"),
         Channel::Integration => format!("{WARP_CONFIG_DIR}-integration"),
         Channel::Local => format!("{WARP_CONFIG_DIR}-local"),
@@ -216,9 +213,8 @@ pub fn gui_mcp_config_file_path() -> Option<PathBuf> {
 #[cfg(target_os = "macos")]
 fn macos_tui_config_dir_name() -> String {
     let name = macos_config_dir_name();
-    // `.warp*` -> `.warp_cli*` and `.hive*` -> `.hive_cli*`, so the TUI never
-    // shares the GUI's directory.
-    for base in [WARP_CONFIG_DIR, HIVE_CONFIG_DIR] {
+    // `.warp*` -> `.warp_cli*`, so the TUI never shares the GUI's directory.
+    for base in [WARP_CONFIG_DIR] {
         if let Some(rest) = name.strip_prefix(base) {
             return format!("{base}_cli{rest}");
         }
